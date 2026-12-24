@@ -36,7 +36,7 @@ before you reuse a package. By their wording:
 
 | What the text says | Packages |
 |---|---|
-| "may be reproduced and distributed, without modification, for noncommercial purposes" or close to it | 14 |
+| "can be reproduced and distributed, without modification, for noncommercial purposes" | 14 |
 | "may be used for internal, noncommercial purposes" | 5 |
 | "Measure specifications are in the Public Domain" | 7 |
 | CDT codes "require a license from the ADA" | 2 |

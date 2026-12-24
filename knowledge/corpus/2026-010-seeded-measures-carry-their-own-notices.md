@@ -29,7 +29,7 @@ repository LICENSE file is CC0 1.0 Universal. Read from the 52 Measure JSON file
 | "without modification, for noncommercial purposes", in `copyright` | 7 | CMS117, CMS128, CMS146, CMS155 (NCQA); CMS1056, CMS1074, CMS1206 (Alara Imaging) |
 | The same wording, only in `disclaimer` | 7 | CMS133, CMS142, CMS143 (ophthalmology); CMS135, CMS144, CMS145 (cardiology); CMS157 (oncology) |
 | "internal, noncommercial purposes", in `copyright` | 5 | CMS122, CMS124, CMS125, CMS130, CMS165 (NCQA) |
-| "Measure specifications are in the Public Domain" | 7 | CMS71, CMS72, CMS104, CMS108, CMS190, CMS334, CMS1028 (The Joint Commission) |
+| "Measure specifications are in the Public Domain" | 7 | CMS71, CMS72, CMS104, CMS108, CMS190, CMS0334, CMS1028 (The Joint Commission) |
 | CDT codes "require a license from the ADA" | 2 | CMS74, CMS75 |
 | Owned and stewarded by CMS, none of the wording above | 5 | CMS2, CMS22, CMS50, CMS56, CMS69 |
 | A copyright line for the measure, no permission stated | 3 | CMS149, CMS159, CMS986 |
