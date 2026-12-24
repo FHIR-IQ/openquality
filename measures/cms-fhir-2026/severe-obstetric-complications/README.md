@@ -17,7 +17,7 @@ in [`knowledge/`](../../../knowledge/). It needs a GitHub account and nothing el
 ## Provenance
 
 Redistributed from [https://github.com/cqframework/ecqm-content-qicore-2025](https://github.com/cqframework/ecqm-content-qicore-2025) at commit
-`d4e0edd01b7da2a3b43d5360156b43761438190a`, retrieved 2026-08-01, under CC0-1.0.
+`d4e0edd01b7da2a3b43d5360156b43761438190a`, retrieved 2026-08-01.
 
 Redistributed unmodified.
 
@@ -28,3 +28,21 @@ on this collection.
 
 Upstream describes this content as draft, translated from the QDM eCQMs as they
 existed in MADiE. The package version is the upstream version and reflects that.
+
+## Rights
+
+The upstream repository is offered under CC0-1.0. The Measure resource in this package carries its own copyright and disclaimer text, reproduced verbatim with this statement. Which of these governs the measure content is unresolved, and Open Quality takes no position on it. Read the notice before you reuse this package.
+
+From `fhir/Measure-CMS1028FHIRPCSevereOBComps.json`, element `copyright`:
+
+```text
+Measure specifications are in the Public Domain.
+
+LOINC(R) copyright 2004-2024 Regenstrief Institute, Inc. This material contains SNOMED Clinical Terms(R) (SNOMED CT[R]) copyright 2004-2024 International Health Terminology Standards Development Organisation. ICD-10 copyright 2024 World Health Organization. All Rights Reserved.
+```
+
+From `fhir/Measure-CMS1028FHIRPCSevereOBComps.json`, element `disclaimer`:
+
+```text
+These performance measures are not clinical guidelines, do not establish a standard of medical care, and have not been tested for all potential applications. The measures and specifications are provided without warranty.
+```

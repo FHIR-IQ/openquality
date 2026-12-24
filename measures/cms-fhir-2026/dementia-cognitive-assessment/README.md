@@ -17,7 +17,7 @@ in [`knowledge/`](../../../knowledge/). It needs a GitHub account and nothing el
 ## Provenance
 
 Redistributed from [https://github.com/cqframework/ecqm-content-qicore-2025](https://github.com/cqframework/ecqm-content-qicore-2025) at commit
-`d4e0edd01b7da2a3b43d5360156b43761438190a`, retrieved 2026-08-01, under CC0-1.0.
+`d4e0edd01b7da2a3b43d5360156b43761438190a`, retrieved 2026-08-01.
 
 Redistributed unmodified.
 
@@ -28,3 +28,23 @@ on this collection.
 
 Upstream describes this content as draft, translated from the QDM eCQMs as they
 existed in MADiE. The package version is the upstream version and reflects that.
+
+## Rights
+
+The upstream repository is offered under CC0-1.0. The Measure resource in this package carries its own copyright and disclaimer text, reproduced verbatim with this statement. Which of these governs the measure content is unresolved, and Open Quality takes no position on it. Read the notice before you reuse this package.
+
+From `fhir/Measure-CMS149FHIRDementiaCognitiveAssessment.json`, element `copyright`:
+
+```text
+Attribution: The American Psychiatric Association’s (APA), PCPI’s, and American Medical Association’s (AMA) significant past efforts and contributions to the development and updating of the Measure are acknowledged. 
+
+Copyright: (C)2025 American Academy of Neurology Institute (AANI). All rights reserved.
+```
+
+From `fhir/Measure-CMS149FHIRDementiaCognitiveAssessment.json`, element `disclaimer`:
+
+```text
+Limited proprietary coding may be contained in the Measure specifications for convenience. A license agreement must be entered prior to a third party’s use of Current Procedural Terminology (CPT[R]) or other proprietary code set contained in the Measure. Any other use of CPT or other coding by the third party is strictly prohibited. AANI, APA, AMA, and the former members of the PCPI disclaim all liability for use or accuracy of any CPT or other coding contained in the specifications.
+
+CPT(R) contained in the Measure specifications is copyright 2004-2024 American Medical Association. LOINC(R) is copyright 2004-2024 Regenstrief Institute, Inc. This material contains SNOMED Clinical Terms(R) (SNOMED CT[R]) copyright 2004-2024 International Health Terminology Standards Development Organisation. ICD-10 is copyright 2024 World Health Organization. All Rights Reserved.
+```

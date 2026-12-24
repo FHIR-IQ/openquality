@@ -17,7 +17,7 @@ in [`knowledge/`](../../../knowledge/). It needs a GitHub account and nothing el
 ## Provenance
 
 Redistributed from [https://github.com/cqframework/ecqm-content-qicore-2025](https://github.com/cqframework/ecqm-content-qicore-2025) at commit
-`d4e0edd01b7da2a3b43d5360156b43761438190a`, retrieved 2026-08-01, under CC0-1.0.
+`d4e0edd01b7da2a3b43d5360156b43761438190a`, retrieved 2026-08-01.
 
 Redistributed unmodified.
 
@@ -28,3 +28,25 @@ on this collection.
 
 Upstream describes this content as draft, translated from the QDM eCQMs as they
 existed in MADiE. The package version is the upstream version and reflects that.
+
+## Rights
+
+The upstream repository is offered under CC0-1.0. The Measure resource in this package carries its own copyright and disclaimer text, reproduced verbatim with this statement. Which of these governs the measure content is unresolved, and Open Quality takes no position on it. Read the notice before you reuse this package.
+
+From `fhir/Measure-CMS645FHIRBoneDensityProstateCancerAndrogenDeprivationTherapy.json`, element `copyright`:
+
+```text
+Limited proprietary coding is contained in the measure specifications for convenience. Users of the proprietary code sets should obtain all necessary licenses from the owners of these code sets. Oregon Urology Institute (OUI) and Large Urology Group Practice Association (LUGPA) disclaim all liability for the use or accuracy of third-party codes contained in the specifications.
+
+CPT(R) contained in the Measure specifications is copyright 2004-2024. American Medical Association. LOINC(R) copyright 2004-2024 Regenstrief Institute, Inc. This material contains SNOMED Clinical Terms(R) (SNOMED CT[R]) copyright 2004-2024. International Health Terminology Standards Development Organisation. ICD-10 copyright 2023 World Health Organization. All Rights Reserved.
+```
+
+From `fhir/Measure-CMS645FHIRBoneDensityProstateCancerAndrogenDeprivationTherapy.json`, element `disclaimer`:
+
+```text
+The performance measure is not a clinical guideline and does not establish a standard of medical care, and has not been tested for all potential applications.
+
+THE MEASURES AND SPECIFICATIONS ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND.
+
+Due to technical limitations, registered trademarks are indicated by (R) or [R] and unregistered trademarks are indicated by (TM) or [TM].
+```
