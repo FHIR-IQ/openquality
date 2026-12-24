@@ -12,6 +12,7 @@ export type CheckId =
   | 'manifest.measure'
   | 'manifest.library'
   | 'manifest.provenance'
+  | 'manifest.rights'
   | 'artifacts.present'
   | 'artifacts.typed'
   | 'valuesets.referenced'

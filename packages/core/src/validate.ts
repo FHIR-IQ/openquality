@@ -4,6 +4,7 @@ import { parseManifest, type Manifest } from './manifest.js'
 import { checkLicense } from './licenses.js'
 import { checkValueSetRefs } from './valuesets.js'
 import { checkProvenance } from './provenance.js'
+import { checkRights } from './rights.js'
 import { checkReadmeSections } from './readme.js'
 import { scanContent } from './scanner.js'
 import { computeLevel } from './level.js'
@@ -90,7 +91,7 @@ export async function validatePackage(dir: string): Promise<ValidationResult> {
   const manifest = parsed.manifest
 
   checksRun.push('manifest.license')
-  findings.push(...checkLicense(manifest.license))
+  findings.push(...checkLicense(manifest.license, manifest))
 
   // Emitted as a Finding rather than handled specially inside computeLevel, so
   // it behaves like every other Level 1 requirement: it prints under `error`
@@ -136,6 +137,20 @@ export async function validatePackage(dir: string): Promise<ValidationResult> {
 
   checksRun.push('manifest.provenance')
   findings.push(...checkProvenance(manifest.provenance))
+
+  // Every JSON file, not only the declared artifacts, because the whole
+  // directory ships. A declared FHIR artifact is read whatever its extension.
+  checksRun.push('manifest.rights')
+  const packageFiles = await listPackageFiles(dir)
+  const declaredFhir = new Set(manifest.artifacts.filter((a) => a.type.startsWith('fhir/')).map((a) => a.path))
+  const noticeSources = new Map<string, string>()
+  for (const relPath of packageFiles) {
+    if (!relPath.endsWith('.json') && !declaredFhir.has(relPath)) continue
+    const full = await resolveInside(dir, relPath)
+    const source = full === undefined ? undefined : await readIfPresent(full)
+    if (source !== undefined) noticeSources.set(relPath, source)
+  }
+  findings.push(...checkRights(manifest, noticeSources))
 
   checksRun.push('artifacts.present', 'artifacts.typed')
   if (manifest.artifacts.length === 0) {
@@ -199,7 +214,7 @@ export async function validatePackage(dir: string): Promise<ValidationResult> {
   // an author carry an embedded expansion in an undeclared file, or NCQA copyright
   // text in the README, straight past the one error-severity check there is.
   checksRun.push('content.forbidden')
-  for (const relPath of await listPackageFiles(dir)) {
+  for (const relPath of packageFiles) {
     const full = await resolveInside(dir, relPath)
     if (full === undefined) continue
     const content = await readIfPresent(full)

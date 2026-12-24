@@ -47,7 +47,7 @@ export function createServer(source: CorpusSource): McpServer {
     {
       title: 'Get measure',
       description:
-        'A package: title, steward, license, provenance (upstream commit, unmodified or derived, and exactly what changed), value set references, file list and known issue summaries.',
+        'A package: title, steward, license, the copyright and disclaimer text its files carry, provenance (upstream commit, unmodified or derived, and exactly what changed), value set references, file list and known issue summaries.',
       inputSchema: { id },
       annotations: READ_ONLY,
     },

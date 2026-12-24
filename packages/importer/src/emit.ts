@@ -1,5 +1,7 @@
+import { NOASSERTION, type RightsNotice } from '@openquality/core'
 import { stringify } from 'yaml'
 import type { CqlValueSet } from './cql.js'
+import { UPSTREAM } from './upstream.js'
 
 export interface PlanProvenance {
   upstream: string
@@ -40,11 +42,32 @@ export interface PackagePlan {
    */
   dependencies: PackageRef[]
   valueSets: CqlValueSet[]
+  /** The Measure resource's own copyright and disclaimer text, verbatim. */
+  notices: RightsNotice[]
   provenance: PlanProvenance
 }
 
-/** Every seeded package is CC0, matching the upstream licence. */
-const LICENSE = 'CC0-1.0'
+/** The licence the upstream repository is offered under. */
+const UPSTREAM_LICENSE = UPSTREAM.license
+
+/**
+ * Says what is known and what is not, and takes no position. The upstream
+ * repository's licence and the notice inside a file are both facts; which one
+ * governs is a question this project cannot answer for a reader.
+ */
+const RIGHTS_STATEMENT =
+  `The upstream repository is offered under ${UPSTREAM_LICENSE}. The Measure resource in this package ` +
+  'carries its own copyright and disclaimer text, reproduced verbatim with this statement. Which of these ' +
+  'governs the measure content is unresolved, and Open Quality takes no position on it. Read the notice ' +
+  'before you reuse this package.'
+
+/**
+ * A package whose files carry a copyright notice asserts no licence of its own.
+ * One whose files carry none keeps the upstream licence.
+ */
+function licenseFor(notices: RightsNotice[]): string {
+  return notices.some((n) => n.field === 'copyright') ? NOASSERTION : UPSTREAM_LICENSE
+}
 
 function valueSetsFor(input: CqlValueSet[]): Record<string, unknown>[] {
   // Only value sets that resolved to an OID or a URL are emitted. The core
@@ -94,7 +117,14 @@ export function emitManifest(plan: PackagePlan): string {
   const manifest: Record<string, unknown> = {
     id: plan.id,
     version: plan.version,
-    license: LICENSE,
+    license: licenseFor(plan.notices),
+  }
+  if (plan.notices.length > 0) {
+    manifest.rights = {
+      upstreamLicense: UPSTREAM_LICENSE,
+      statement: RIGHTS_STATEMENT,
+      notices: plan.notices,
+    }
   }
   if (plan.measurementPeriod) manifest.measurementPeriod = plan.measurementPeriod
 
@@ -143,7 +173,7 @@ export function emitReadme(plan: PackagePlan): string {
   lines.push('## Provenance', '')
   lines.push(
     `Redistributed from [${plan.provenance.upstream}](${plan.provenance.upstream}) at commit`,
-    `\`${plan.provenance.ref}\`, retrieved ${plan.provenance.retrieved}, under ${LICENSE}.`,
+    `\`${plan.provenance.ref}\`, retrieved ${plan.provenance.retrieved}.`,
     '',
   )
 
@@ -171,6 +201,16 @@ export function emitReadme(plan: PackagePlan): string {
     '',
   )
 
+  lines.push('## Rights', '')
+  if (plan.notices.length > 0) {
+    lines.push(RIGHTS_STATEMENT, '')
+    for (const notice of plan.notices) {
+      lines.push(`From \`${notice.path}\`, element \`${notice.field}\`:`, '', '```text', notice.text ?? '', '```', '')
+    }
+  } else {
+    lines.push(`Redistributed under ${UPSTREAM_LICENSE}, the licence of the upstream repository.`, '')
+  }
+
   return lines.join('\n')
 }
 
@@ -196,7 +236,7 @@ export function emitLibraryManifest(plan: LibraryPlan): string {
   const manifest: Record<string, unknown> = {
     id: plan.id,
     version: plan.version,
-    license: LICENSE,
+    license: UPSTREAM_LICENSE,
     library: { name: plan.name, version: plan.cqlVersion },
     dataModel: plan.dataModel,
     artifacts: [{ path: `cql/${plan.cqlFileName}`, type: 'cql' }],
@@ -231,7 +271,7 @@ export function emitLibraryReadme(plan: LibraryPlan): string {
   lines.push('## Provenance', '')
   lines.push(
     `Redistributed from [${plan.provenance.upstream}](${plan.provenance.upstream}) at commit`,
-    `\`${plan.provenance.ref}\`, retrieved ${plan.provenance.retrieved}, under ${LICENSE}.`,
+    `\`${plan.provenance.ref}\`, retrieved ${plan.provenance.retrieved}, under ${UPSTREAM_LICENSE}.`,
     '',
   )
   if (plan.provenance.relationship === 'derived' && plan.provenance.modifications?.length) {

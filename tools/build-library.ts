@@ -17,7 +17,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parse } from 'yaml'
 import { Marked, Renderer } from 'marked'
-import { validatePackage } from '@openquality/core'
+import { validatePackage, type Rights } from '@openquality/core'
 
 const MEASURE_ROOTS = ['measures/cms-fhir-2026', 'measures/community']
 const KNOWLEDGE_ROOT = 'knowledge'
@@ -68,6 +68,8 @@ interface Pkg {
   id: string
   version: string
   license: string
+  /** What the package's own files say about their terms. */
+  rights?: Rights
   title: string
   steward: string
   identifiers: string[]
@@ -243,6 +245,7 @@ async function readPackages(): Promise<Pkg[]> {
         id: str(m.id, slug),
         version: str(m.version),
         license: str(m.license),
+        ...(m.rights ? { rights: m.rights as Rights } : {}),
         title: library ? str(library.name, slug) : str(measure.title, slug),
         steward: str(measure.steward, 'Not stated'),
         identifiers: strArray(measure.identifiers),
@@ -733,7 +736,10 @@ function renderScript(packages: Pkg[], entries: Entry[]): string {
   // 68% before the projection existed. Listing the fields also means adding one
   // to Entry cannot silently enlarge the payload.
   const data = JSON.stringify({
-    packages,
+    // The page shows the statement and links to the full notices in the package
+    // README, so the verbatim text stays out of a file every visitor downloads.
+    // site/index.json carries all of it.
+    packages: packages.map((p) => ({ ...p, rights: p.rights?.statement })),
     entries: entries.map((e) => ({
       id: e.id,
       title: e.title,
@@ -833,7 +839,7 @@ function render(){
       '<div class="meta">' +
         '<span>' + esc(p.steward) + '</span>' +
         '<span class="mono">v' + esc(p.version) + '</span>' +
-        '<span>' + esc(p.license) + '</span>' +
+        '<span>' + (p.rights ? 'Terms: see notices' : esc(p.license)) + '</span>' +
         '<span>' + p.artifacts.length + ' artifacts</span>' +
         '<span>' + p.valueSets + ' value sets</span>' +
       '</div>' +
@@ -849,6 +855,9 @@ function render(){
                 '<p>' + esc(e.summary) + '</p>' +
               '</div>').join('')
           : '<p class="none">Nothing recorded yet. If you have implemented this measure, you know something this corpus does not.</p>') +
+        (p.rights
+          ? '<h3>Rights</h3><p>' + esc(p.rights) + ' <a class="elink" href="' + REPO + '/blob/main/' + p.dir + '/README.md#rights" target="_blank" rel="noopener">Read the notices</a></p>'
+          : '') +
         '<h3>Artifacts</h3>' +
         '<div class="files">' + p.artifacts.map(a => '<span class="file">' + esc(a) + '</span>').join('') + '</div>' +
         '<div class="acts">' +
@@ -918,6 +927,7 @@ async function renderIndex(packages: Pkg[], entries: Entry[]): Promise<string> {
       identifiers: p.identifiers,
       dataModel: p.dataModel,
       license: p.license,
+      ...(p.rights ? { rights: p.rights } : {}),
       level,
       collection: p.collection,
       path: p.dir,
@@ -945,10 +955,15 @@ async function renderIndex(packages: Pkg[], entries: Entry[]): Promise<string> {
         '`ref` is a moving branch. Pin a commit or tag and substitute it into `raw` if ' +
         'you need the same bytes twice.',
       levels: {
-        '0': 'Shared: valid manifest, open licence, at least one artifact.',
+        '0': 'Shared: valid manifest, at least one artifact, and either an open licence or, for redistributed content, the notices its files carry.',
         '1': 'Described: adds data model, measure or shared library identity, typed artifacts, value set references, and a README stating intent, known limitations and provenance.',
         '2': 'Verified: not reachable today. CQL translation, FHIR profile validation and SQL parsing are unimplemented, so every package tops out at Level 1.',
       },
+      rights:
+        '`license` is NOASSERTION where a package redistributes files that carry their own ' +
+        'copyright notice. `rights` then gives the licence the upstream repository is offered ' +
+        'under and the text of each notice, verbatim. Which governs is unresolved, and Open ' +
+        'Quality takes no position on it.',
       counts: {
         packages: packages.length,
         measures: packages.filter((p) => p.kind === 'measure').length,

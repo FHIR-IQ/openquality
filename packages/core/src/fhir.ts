@@ -11,6 +11,7 @@
  */
 import type { Manifest } from './manifest.js'
 import { parseHeader, parseIncludes } from './cql.js'
+import { NOASSERTION, renderNotices, renderRights } from './rights.js'
 
 /**
  * Canonical base for resources this repository packages.
@@ -83,6 +84,10 @@ export function buildLibrary(file: CqlFile, manifest: Manifest, opts: FhirPackag
       `version ${manifest.version}. Not an authoritative publication of this logic.`,
   }
 
+  // The CQL implements the resource that carries the notice, so the notice goes
+  // with it, introduced by the file it came from.
+  const notices = renderNotices(manifest)
+  if (notices) library.copyright = notices
   if (dependsOn.length > 0) library.relatedArtifact = dependsOn
   library.content = [{ contentType: 'text/cql', data: Buffer.from(file.source, 'utf8').toString('base64') }]
   return library
@@ -128,6 +133,7 @@ export function buildPackageJson(
   opts: FhirPackageOptions = {},
 ): Record<string, unknown> {
   const fhirVersion = fhirVersionFor(files)
+  const license = opts.license ?? manifest.license
 
   // Only what the CQL actually declares. A dependency we inferred would be a
   // claim the package cannot support, and a wrong one breaks a consumer's
@@ -152,7 +158,8 @@ export function buildPackageJson(
     url: 'https://openquality.us/library',
     homepage: 'https://openquality.us',
     author: opts.author ?? 'Open Quality',
-    license: opts.license ?? manifest.license,
+    // npm's own form for terms that are not one SPDX licence.
+    license: license === NOASSERTION && renderRights(manifest) ? 'SEE LICENSE IN NOTICE.txt' : license,
     keywords: ['cql', 'quality-measure', 'ecqm', manifest.dataModel ?? 'fhir'].filter(Boolean),
     dependencies: Object.fromEntries(Object.entries(dependencies).sort(([a], [b]) => byCodeUnit(a, b))),
   }
@@ -332,6 +339,9 @@ export function buildPackageBundle(
     })),
   }
 
+  const notices = renderNotices(manifest)
+  if (notices) collection.copyright = notices
+
   return {
     resourceType: 'Bundle',
     id,
@@ -355,7 +365,9 @@ export function buildFhirPackage(
   // including the ones pulled in from dependencies.
   const allCql = [...files, ...dependencies.flatMap((d) => d.files)]
 
+  const rights = renderRights(manifest)
   const out: FhirPackageFile[] = [
+    ...(rights ? [{ path: 'package/NOTICE.txt', content: `${rights}\n` }] : []),
     { path: 'package/package.json', content: `${JSON.stringify(buildPackageJson(manifest, allCql, opts), null, 2)}\n` },
     { path: 'package/.index.json', content: `${JSON.stringify(buildPackageIndex(indexed), null, 2)}\n` },
     ...indexed.map((entry) => ({

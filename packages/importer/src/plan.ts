@@ -1,6 +1,6 @@
 import { parseHeader, parseIncludes, parseValueSets, stripRestrictedDisplays } from './cql.js'
 import { librarySlug, normalizeVersion, packageId, slugFor } from './naming.js'
-import { stripMeasureDisplays, type UpstreamMeasure } from './measure.js'
+import { readNotices, stripMeasureDisplays, type UpstreamMeasure } from './measure.js'
 import type { LibraryPlan, PackagePlan, PackageRef } from './emit.js'
 
 export interface ImportContext {
@@ -113,6 +113,7 @@ export function planPackage(
     )
   }
 
+  const measureFileName = `Measure-${measure.name}.json`
   const plan: PackagePlan = {
     id: packageId(MEASURE_NAMESPACE, slug),
     version,
@@ -124,7 +125,8 @@ export function planPackage(
     measurementPeriod: measure.measurementPeriod,
     dataModel,
     cqlFileName: `${header.name}.cql`,
-    measureFileName: `Measure-${measure.name}.json`,
+    measureFileName,
+    notices: readNotices(measureResource.json, `fhir/${measureFileName}`),
     dependencies: [],
     valueSets: parseValueSets(cqlSource),
     provenance: {
