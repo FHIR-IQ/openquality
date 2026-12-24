@@ -26,6 +26,6 @@ kill %1
 The output must be 1200x630. Check it with `file site/og.png` before committing.
 
 Any count stated on the card has to be a count the site itself already states.
-The card currently says 52 CC0 CMS eCQM packages, which matches
+The card currently says 52 CMS eCQM packages, which matches
 `measures/cms-fhir-2026/` and the status table in `site/index.html`. If that
 number changes, both change together.

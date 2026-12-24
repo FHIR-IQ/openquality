@@ -70,7 +70,8 @@ Open Quality is a consumer and supporter of the standards, not a competing autho
 ## Licensing and intellectual property
 
 - All project code is **MIT** licensed. See [LICENSE](LICENSE).
-- Published content must carry an approved open license, and value sets are referenced,
+- Published content must carry an approved open license or, for redistributed content, the
+  copyright and disclaimer text its files embed, and value sets are referenced,
   never embedded. The rules are in [CONTRIBUTING](CONTRIBUTING.md) and the content policy in
   the [README](README.md).
 - A documented **takedown process** backs the content policy, because the automated scanner

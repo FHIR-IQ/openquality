@@ -9,7 +9,8 @@ approve even when they will not approve releasing the logic itself.
 3. [Review](#3-review)
 
 By contributing you agree to the [Code of Conduct](CODE_OF_CONDUCT.md), and you confirm
-that you have the right to publish what you submit under an approved open license. See the
+that you have the right to publish what you submit under an approved open license, or, for
+redistributed content, under the notices its files carry, reproduced verbatim. See the
 content policy in the [README](README.md#content-policy) and the governance model in
 [GOVERNANCE](GOVERNANCE.md).
 
@@ -51,7 +52,9 @@ The full format, the conformance levels, and the CRMI mapping are in [`spec/`](s
 
 **What gets accepted**
 
-- Open-licensed, publicly redistributable content only.
+- Publicly redistributable content only. Original work needs an open license from the
+  allowlist. Redistributed files that embed `copyright` or `disclaimer` text need that text
+  in `rights.notices`, verbatim; see [the spec](spec/README.md#rights).
 - No HEDIS logic, no redistributed VSAC expansions. No CPT display descriptors, which are
   AMA licensed; a CPT code and code system may be referenced. Full rules per code system are
   in [TERMINOLOGY](TERMINOLOGY.md). You may publish your own implementation written against

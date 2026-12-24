@@ -96,7 +96,11 @@ not an authoritative publication of this logic. The `Library` resources are
 marked `experimental` and their canonical URLs point at `openquality.us` rather
 than at the measure steward, because a repackaged copy is not a publication.
 
-**Content**: cqframework/ecqm-content-qicore-2025, under CC0-1.0.
+**Content**: cqframework/ecqm-content-qicore-2025, a repository offered under CC0-1.0.
+**Notice**: the Measure resource carries NCQA's own copyright text, which describes
+internal, noncommercial use and says other uses need NCQA's approval. Which governs is
+unresolved. Read it in the
+[package README](../measures/cms-fhir-2026/diabetes-glycemic-status-assessment-greater-than-9/README.md#rights).
 **Measure steward**: National Committee for Quality Assurance.
 **Packaged by**: Open Quality, <https://openquality.us>.
 
