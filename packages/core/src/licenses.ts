@@ -1,4 +1,6 @@
+import type { Manifest } from './manifest.js'
 import type { Finding } from './report.js'
+import { NOASSERTION, carriesCopyright } from './rights.js'
 
 /**
  * SPDX identifiers Open Quality accepts. Deliberately short. Non-commercial
@@ -19,8 +21,16 @@ export const ALLOWED_LICENSES = [
   'MPL-2.0',
 ] as const
 
-export function checkLicense(license: string): Finding[] {
+/**
+ * NOASSERTION is accepted in one case only: redistributed content whose own
+ * files carry a copyright notice, which the manifest reproduces. There the
+ * allowlist has nothing true to say, because the package can neither grant a
+ * licence over the content nor settle which terms govern it. Everywhere else it
+ * would be a way to publish without choosing a licence.
+ */
+export function checkLicense(license: string, manifest?: Manifest): Finding[] {
   if ((ALLOWED_LICENSES as readonly string[]).includes(license)) return []
+  if (license === NOASSERTION && manifest?.provenance && carriesCopyright(manifest)) return []
   return [{
     check: 'manifest.license',
     severity: 'error',

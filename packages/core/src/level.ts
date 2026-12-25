@@ -10,6 +10,7 @@ const LEVEL_1_CHECKS: CheckId[] = [
   'manifest.measure',
   'manifest.library',
   'manifest.provenance',
+  'manifest.rights',
   'artifacts.typed',
   'valuesets.referenced',
   'readme.sections',

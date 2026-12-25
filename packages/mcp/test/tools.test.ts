@@ -182,6 +182,12 @@ describe('every result', () => {
       expect(footer(result)).toMatch(/never embedded/)
       expect(footer(result)).toMatch(/CPT display text/)
     }
-    expect(footer(results[1]!)).toMatch(/license: CC0-1\.0/)
+    expect(footer(results[1]!)).toMatch(/license: NOASSERTION/)
+  })
+
+  it('says in search results that a package carries its own notices', async () => {
+    const [hit] = json(await searchMeasures(source, { query: 'cms122fhir', collection: 'cms-fhir-2026' })).results
+    expect(hit.license).toBe('NOASSERTION')
+    expect(hit.rights).toMatch(/copyright/)
   })
 })

@@ -17,7 +17,7 @@ in [`knowledge/`](../../../knowledge/). It needs a GitHub account and nothing el
 ## Provenance
 
 Redistributed from [https://github.com/cqframework/ecqm-content-qicore-2025](https://github.com/cqframework/ecqm-content-qicore-2025) at commit
-`d4e0edd01b7da2a3b43d5360156b43761438190a`, retrieved 2026-08-01, under CC0-1.0.
+`d4e0edd01b7da2a3b43d5360156b43761438190a`, retrieved 2026-08-01.
 
 Modified from the upstream content:
 
@@ -31,3 +31,21 @@ on this collection.
 
 Upstream describes this content as draft, translated from the QDM eCQMs as they
 existed in MADiE. The package version is the upstream version and reflects that.
+
+## Rights
+
+The upstream repository is offered under CC0-1.0. The Measure resource in this package carries its own copyright and disclaimer text, reproduced verbatim with this statement. Which of these governs the measure content is unresolved, and Open Quality takes no position on it. Read the notice before you reuse this package.
+
+From `fhir/Measure-Example.json`, element `copyright`:
+
+```text
+Copyright 2025 Example Steward.
+
+May be used for noncommercial purposes.
+```
+
+From `fhir/Measure-Example.json`, element `disclaimer`:
+
+```text
+The Measure is not a clinical guideline.
+```

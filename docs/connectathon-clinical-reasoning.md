@@ -18,7 +18,7 @@ useful result.
 
 ## Preconditions
 
-54 measure packages are published, 52 of them CC0 eCQMs imported from
+54 measure packages are published, 52 of them eCQMs imported from
 [cqframework/ecqm-content-qicore-2025](https://github.com/cqframework/ecqm-content-qicore-2025)
 at a pinned commit, plus 17 shared library packages those measures depend on. Every
 measure package carries:

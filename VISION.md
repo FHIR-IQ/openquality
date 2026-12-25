@@ -41,8 +41,9 @@ founder.
 
 ## What exists today, honestly
 
-- **52 measure packages** under [`measures/`](measures/): the CC0 CMS eCQMs for
-  the 2026 reporting year, each self-contained, with machine-readable
+- **52 measure packages** under [`measures/`](measures/): the CMS eCQMs for
+  the 2026 reporting year, each self-contained, with the copyright and disclaimer
+  text its Measure resource carries, with machine-readable
   provenance pinned to the upstream commit. A CI drift check re-runs the
   importer and fails on any difference, so "unmodified" is a verified claim,
   not an asserted one.

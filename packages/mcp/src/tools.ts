@@ -3,6 +3,7 @@
 import { buildPackageBundle, type CqlFile, type FhirResourceFile, type PackageDependency } from '../../core/src/fhir.js'
 import { resolveDependencies } from '../../core/src/corpus.js'
 import { parseManifest, type Manifest } from '../../core/src/manifest.js'
+import { renderRights } from '../../core/src/rights.js'
 import { loadCatalogue, type Catalogue, type PackageEntry } from './catalogue.js'
 import type { CorpusSource } from './source.js'
 
@@ -15,21 +16,24 @@ export interface ToolResult {
 /**
  * Appended to every result. It is the reason to use this server over fetching
  * raw files: the terms the content is published under travel with the code into
- * the agent's context. Keep it in step with TERMINOLOGY.md.
+ * the agent's context, including any copyright and disclaimer text the package's
+ * own files carry, verbatim. Keep it in step with TERMINOLOGY.md.
  */
-export function footer(ref: string, license?: string): string {
+export function footer(ref: string, pkg?: Pick<PackageEntry, 'license' | 'rights'>): string {
+  const rights = pkg && renderRights(pkg)
   return [
     `served-from: ${ref}`,
-    ...(license ? [`license: ${license}`] : []),
+    ...(pkg ? [`license: ${pkg.license}`] : []),
     'policy: Value sets are referenced by OID or canonical URL, never embedded.',
     '        CPT display text is removed; codes and code systems are kept.',
     '        Repackaged copy, not an authoritative publication. See https://openquality.us/terminology',
+    ...(rights ? ['', `rights: ${rights}`] : []),
   ].join('\n')
 }
 
-function ok(source: CorpusSource, payload: unknown, license?: string): ToolResult {
+function ok(source: CorpusSource, payload: unknown, pkg?: PackageEntry): ToolResult {
   const text = typeof payload === 'string' ? payload : JSON.stringify(payload, null, 2)
-  return { content: [{ type: 'text', text }, { type: 'text', text: footer(source.ref, license) }] }
+  return { content: [{ type: 'text', text }, { type: 'text', text: footer(source.ref, pkg) }] }
 }
 
 function fail(source: CorpusSource, message: string): ToolResult {
@@ -58,6 +62,9 @@ function summary(pkg: PackageEntry) {
     collection: pkg.collection,
     dataModel: pkg.dataModel,
     license: pkg.license,
+    ...(pkg.rights
+      ? { rights: 'Files in this package carry their own copyright or disclaimer text. get_measure returns it verbatim. Read it before reuse.' }
+      : {}),
     level: pkg.level,
     relationship: pkg.relationship,
     kind: pkg.kind ?? 'measure',
@@ -131,7 +138,7 @@ export function getMeasure(source: CorpusSource, input: { id: string }): Promise
           'packages: get_measure on one gives its files. get_bundle returns the package and ' +
           'every dependency as one CRMI Bundle.',
       },
-      pkg.license,
+      pkg,
     )
   })
 }
@@ -147,7 +154,7 @@ export function getArtifact(source: CorpusSource, input: { path: string }): Prom
       )
     }
     const owner = catalogue.packages.find((p) => input.path.startsWith(`${p.path}/`))
-    return ok(source, await source.readText(input.path), owner?.license)
+    return ok(source, await source.readText(input.path), owner)
   })
 }
 
@@ -177,7 +184,7 @@ export function getBundle(source: CorpusSource, input: { id: string }): Promise<
     for (const dep of resolved) {
       dependencies.push({ manifest: await readManifest(source, dep.entry), files: (await readArtifacts(source, dep.entry)).cql })
     }
-    return ok(source, buildPackageBundle(manifest, cql, resources, { license: manifest.license }, dependencies), pkg.license)
+    return ok(source, buildPackageBundle(manifest, cql, resources, { license: manifest.license }, dependencies), pkg)
   })
 }
 

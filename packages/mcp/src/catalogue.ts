@@ -1,3 +1,4 @@
+import type { Rights } from '../../core/src/manifest.js'
 import type { CorpusSource } from './source.js'
 
 /** One package as `site/index.json` describes it. */
@@ -9,6 +10,8 @@ export interface PackageEntry {
   identifiers: string[]
   dataModel?: string
   license: string
+  /** Present when the package's own files carry copyright or disclaimer text. */
+  rights?: Rights
   level: number
   collection: string
   path: string

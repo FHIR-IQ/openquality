@@ -58,6 +58,25 @@ const ProvenanceSchema = z.object({
   modifications: z.array(z.string()).optional(),
 })
 
+// What the package's own files say about their terms, carried so the text cannot
+// be dropped. Permissive for the same reason as ProvenanceSchema; the rules live
+// in rights.ts.
+const RightsNoticeSchema = z.object({
+  /** Package-relative path of the file the text was taken from. */
+  path: z.string().optional(),
+  /** The FHIR element it was taken from: `copyright` or `disclaimer`. */
+  field: z.string().optional(),
+  text: z.string().optional(),
+})
+
+const RightsSchema = z.object({
+  /** SPDX id of the licence the upstream source is offered under. */
+  upstreamLicense: z.string().optional(),
+  /** What is and is not settled about the terms, in plain words. */
+  statement: z.string().optional(),
+  notices: z.array(RightsNoticeSchema).optional(),
+})
+
 // A shared CQL library's identity, used instead of `measure` by a package that
 // publishes one library for measures to depend on. Both fields optional, and the
 // rule that a package is a measure or a library and not both lives in
@@ -88,6 +107,7 @@ export const ManifestSchema = z.object({
     z.string().regex(SEMVER, 'version must be semver, for example 1.2.0'),
   ),
   license: z.string().min(1),
+  rights: RightsSchema.optional(),
   measurementPeriod: z.number().int().min(1990).max(2100).optional(),
   measure: MeasureSchema.optional(),
   library: LibraryIdentitySchema.optional(),
@@ -99,6 +119,8 @@ export const ManifestSchema = z.object({
 })
 
 export type Manifest = z.infer<typeof ManifestSchema>
+export type Rights = z.infer<typeof RightsSchema>
+export type RightsNotice = z.infer<typeof RightsNoticeSchema>
 export type Artifact = z.infer<typeof ArtifactSchema>
 
 export type ParseResult =

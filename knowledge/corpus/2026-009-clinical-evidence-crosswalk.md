@@ -41,7 +41,9 @@ AMA participates in the 2025 multisociety blood-pressure guideline and provides
 measurement implementation resources. ADA, USPSTF, ACC/AHA, and CDC supply the
 other guidance cited here. Those organizations are not interchangeable authorities
 for all clinical topics. External documents are linked and briefly paraphrased;
-their inclusion does not extend the seeded packages' CC0 license to those sources.
+their inclusion does not extend the terms on the seeded packages to those sources. (Changed
+2026-12-24: this said "CC0 license"; see
+[[2026-010-seeded-measures-carry-their-own-notices]].)
 
 ## Resolution
 

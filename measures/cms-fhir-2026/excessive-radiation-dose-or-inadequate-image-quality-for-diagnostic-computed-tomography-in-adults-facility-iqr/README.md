@@ -17,7 +17,7 @@ in [`knowledge/`](../../../knowledge/). It needs a GitHub account and nothing el
 ## Provenance
 
 Redistributed from [https://github.com/cqframework/ecqm-content-qicore-2025](https://github.com/cqframework/ecqm-content-qicore-2025) at commit
-`d4e0edd01b7da2a3b43d5360156b43761438190a`, retrieved 2026-08-01, under CC0-1.0.
+`d4e0edd01b7da2a3b43d5360156b43761438190a`, retrieved 2026-08-01.
 
 Redistributed unmodified.
 
@@ -28,3 +28,29 @@ on this collection.
 
 Upstream describes this content as draft, translated from the QDM eCQMs as they
 existed in MADiE. The package version is the upstream version and reflects that.
+
+## Rights
+
+The upstream repository is offered under CC0-1.0. The Measure resource in this package carries its own copyright and disclaimer text, reproduced verbatim with this statement. Which of these governs the measure content is unresolved, and Open Quality takes no position on it. Read the notice before you reuse this package.
+
+From `fhir/Measure-CMS1074FHIRCTIQR.json`, element `copyright`:
+
+```text
+The translation software was written and will be updated and maintained by Alara Imaging and will be accessible by creating a secure account through Alara’s website.
+
+Copyright (C) 2025 Alara Imaging, Inc. All Rights Reserved. 
+
+This Measure and related data specifications are owned by Alara Imaging, Inc. Alara Imaging, Inc. is not responsible for any use of the Measure. Alara Imaging, Inc. makes no representations, warranties, or endorsement about the quality of any organization or physician that uses or reports performance measures and Alara Imaging, Inc. has no liability to anyone who relies on such measures or specifications.
+
+The Measure can be reproduced and distributed, without modification, for noncommercial purposes (e.g., use by healthcare providers in connection with their practices). Commercial use is defined as the sale, licensing, or distribution of the Measure for commercial gain, or incorporation of the Measure into a product or service that is sold, licensed or distributed for commercial gain. All commercial uses or requests for modification must be approved by Alara Imaging, Inc. and are subject to a license at the discretion of Alara Imaging, Inc.
+
+Limited proprietary coding is contained in the Measure specifications for convenience. Users of the proprietary code sets should obtain all necessary licenses from the owners of these code sets. Alara Imaging, Inc. disclaims all liability for use or accuracy of any third-party code contained in the specifications. CPT(R) contained in the Measure specifications is copyright 2004-2025 American Medical Association. LOINC(R) is copyright 2004-2025 Regenstrief Institute, Inc. SNOMED Clinical Terms(R) (SNOMED CT[R]) is copyright 2004-2025 International Health Terminology Standards Development Organisation. ICD-10 is copyright 2025 World Health Organization. All Rights Reserved. Due to technical limitations, registered trademarks are indicated by (R) or [R].
+```
+
+From `fhir/Measure-CMS1074FHIRCTIQR.json`, element `disclaimer`:
+
+```text
+The Measure is not a clinical guideline, does not establish a standard of medical care, and has not been tested for all potential applications.
+
+Alara Imaging, Inc., the University of California San Francisco, and its members and users shall not be responsible for any use or accuracy of the Measure or any code contained within the Measure. THE MEASURE AND SPECIFICATIONS ARE PROVIDED “AS IS” WITHOUT WARRANTY OF ANY KIND.
+```

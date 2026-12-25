@@ -1,4 +1,4 @@
-import { policyFor } from '@openquality/core'
+import { noticesIn, policyFor, type RightsNotice } from '@openquality/core'
 
 export interface UpstreamMeasure {
   name: string
@@ -99,6 +99,18 @@ export function readMeasure(json: string): UpstreamMeasure | undefined {
   }
 }
 
+
+/**
+ * The steward's own `copyright` and `disclaimer` text, verbatim, for the file
+ * the resource is written to. Empty for text that does not parse.
+ */
+export function readNotices(json: string, path: string): RightsNotice[] {
+  try {
+    return noticesIn(JSON.parse(json), path)
+  } catch {
+    return []
+  }
+}
 
 export interface MeasureStripResult {
   /** The resource to write. Byte-identical to the input when nothing was removed. */

@@ -108,7 +108,7 @@ Pre-launch.
 | Package format | shipped | Manifest schema, conformance levels, license policy, content scanning, provenance |
 | Validation core | shipped | Validates a package directory and computes its level |
 | `oq` CLI | shipped | `oq validate`, `oq validate-all`, `oq pack`, `oq fhir-package`, `oq fhir-bundle` |
-| Seed corpus | shipped | 52 CC0 eCQM packages imported from cqframework, plus the 17 shared CQL libraries they depend on as packages of their own, with a CI drift check |
+| Seed corpus | shipped | 52 eCQM packages imported from cqframework, each with the copyright and disclaimer text its Measure carries, plus the 17 shared CQL libraries they depend on as packages of their own, with a CI drift check |
 | MCP server | shipped | Read-only, five tools, at `https://openquality.us/mcp`; see [below](#connecting-an-agent-or-ide-mcp) |
 | Deep validators | next | CQL to ELM, FHIR profile validation, SQL parsing, VSAC resolution |
 | Registry | planned | Publish, search, install |
@@ -238,7 +238,14 @@ manifest declares.
 ```yaml
 id: cms/diabetes-glycemic-status-assessment-greater-than-9
 version: 0.5.0
-license: CC0-1.0
+license: NOASSERTION          # the files carry their own notice
+rights:
+  upstreamLicense: CC0-1.0    # what the upstream repository is offered under
+  statement: ...              # says which terms govern is unresolved
+  notices:
+    - path: fhir/Measure-CMS122FHIRDiabetesAssessGreaterThan9Percent.json
+      field: copyright        # and a second entry for disclaimer
+      text: ...               # verbatim, in full
 measurementPeriod: 2026
 measure:
   title: "Diabetes: Glycemic Status Assessment Greater Than 9%"
@@ -270,7 +277,8 @@ Levels measure rigor, not FHIR adoption. A SQL-only package can reach the top. M
 organizations doing quality measurement write SQL against a warehouse, not CQL. A level
 system that required FHIR to reach the top would exclude them.
 
-- **Level 0, Shared.** Valid manifest, open license, at least one artifact. Any language.
+- **Level 0, Shared.** Valid manifest, at least one artifact, and either an open license or,
+  for redistributed content, the notices its files carry. Any language.
 - **Level 1, Described.** Declared data model, typed artifacts, resolvable value sets, and
   a README stating intent, known limitations, and provenance.
 - **Level 2, Verified.** Deep validation passes for every artifact. CQL translates to ELM.
@@ -295,7 +303,8 @@ so the corpus is continuous with where implementers already file questions.
 
 ## Content policy
 
-Open licenses only. No HEDIS logic. No redistributed VSAC expansions. No CPT
+Original work needs an open license. Redistributed content must carry, verbatim, any
+copyright and disclaimer text its files embed. No HEDIS logic. No redistributed VSAC expansions. No CPT
 display descriptors, which are AMA licensed; a CPT code and code system may be
 referenced. Full rules per code system are in [TERMINOLOGY](TERMINOLOGY.md).
 
@@ -344,5 +353,11 @@ package.
 
 ## License
 
-The tooling is MIT. See [LICENSE](LICENSE). Measure content keeps the license
-its manifest declares; the imported CMS eCQMs are CC0-1.0.
+The tooling is MIT. See [LICENSE](LICENSE). Measure content is under the terms
+its manifest states.
+
+The 52 imported CMS eCQMs come from an upstream repository offered under CC0-1.0, and each
+Measure resource also carries its own copyright and disclaimer text. Some of those notices
+limit use to noncommercial purposes. Which governs is unresolved, and Open Quality takes no
+position on it. Each package's manifest and README reproduce the text in full; read it before
+you reuse a package. See [`corpus-2026-010`](knowledge/corpus/2026-010-seeded-measures-carry-their-own-notices.md).

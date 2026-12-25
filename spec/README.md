@@ -18,7 +18,14 @@ A package is a directory with an `openquality.yaml` manifest and the artifacts i
 ```yaml
 id: cms/diabetes-glycemic-status-assessment-greater-than-9   # namespace/name
 version: 0.5.0                             # semver, immutable once published
-license: CC0-1.0                           # SPDX id, from the allowlist
+license: NOASSERTION                       # SPDX id from the allowlist, or NOASSERTION: see Rights
+rights:                                    # required when redistributed files carry a notice
+  upstreamLicense: CC0-1.0                 # what the upstream source is offered under
+  statement: ...                           # what is and is not settled, in plain words
+  notices:                                 # every embedded notice, verbatim
+    - path: fhir/Measure-CMS122FHIRDiabetesAssessGreaterThan9Percent.json
+      field: copyright                     # copyright | disclaimer
+      text: ...
 measurementPeriod: 2026                    # the measurement year, not the package version
 measure:
   title: "Diabetes: Glycemic Status Assessment Greater Than 9%"
@@ -78,6 +85,20 @@ descriptors were removed from the CQL. `unmodified` is a claim that the bytes ma
 and CI checks it by re-running the importer and diffing. Do not write `unmodified` on content
 you changed.
 
+### Rights
+
+A FHIR resource can state its own terms in `copyright` and `disclaimer`. When a package
+redistributes such a file, the manifest reproduces each notice in `rights.notices`, character
+for character, and `license` is `NOASSERTION`: the package does not claim a license over text
+that carries someone else's. `rights.upstreamLicense` records what the upstream source is
+offered under, and `rights.statement` says what is unresolved. Recording both is not a
+position on which one governs.
+
+`oq validate` checks this (`manifest.rights`). On redistributed content, a notice that is
+missing, reworded, or not found in the file it names is an error, and so is `CC0-1.0` beside
+an embedded copyright notice. `NOASSERTION` is accepted only with `provenance` and a carried
+copyright notice, so original work still needs a license from the allowlist.
+
 Two fields carry more weight than their size suggests. `dataModel` is what makes shared SQL
 usable by anyone other than its author. `valueSets` are references only — a licensing
 control and a correctness control, since embedded expansions go stale.
@@ -88,7 +109,7 @@ Levels measure rigor, not FHIR adoption. A SQL-only package can reach the top.
 
 | Level | Name | Requires |
 |-------|------|----------|
-| 0 | Shared | Valid manifest, an open license, at least one artifact. Any language. |
+| 0 | Shared | Valid manifest, at least one artifact, and either an open license or, for redistributed content, the notices its files carry. Any language. |
 | 1 | Described | Level 0, plus a declared data model, typed artifacts, value sets resolvable by OID or canonical URL, and a README stating intent, known limitations, and provenance. |
 | 2 | Verified | Level 1, plus deep validation passing per artifact: CQL translates to ELM; FHIR resources validate against the CRMI and QI-Core profiles; SQL parses against its declared dialect and ships its schema. |
 
@@ -109,6 +130,7 @@ follows.
 | `id` (namespace/name) | Canonical `url` (globally unique, version-independent) |
 | `version` (semver, immutable) | Business `version` (CRMI CR 3.3), independent of resource history; immutability = CRMI released content |
 | `license` | `crmi-license` extension, SPDX code |
+| `rights.notices` | `copyright` on the bundle's asset-collection Library and on the package's own CQL Libraries; `NOTICE.txt` in the FHIR package |
 | `measurementPeriod` | `effectivePeriod` |
 | `measure.title` / `steward` / `identifiers` | `Measure.title` / `publisher` / `identifier` |
 | `library.name` / `library.version` | `Library.name` / `Library.version`, from the CQL header |

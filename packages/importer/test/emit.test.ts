@@ -26,6 +26,15 @@ const PLAN: PackagePlan = {
     { id: 'cms/lib-fhirhelpers', version: '4.4.0' },
     { id: 'cms/lib-qicorecommon', version: '4.0.0' },
   ],
+  notices: [
+    {
+      path: 'fhir/Measure-Example.json',
+      field: 'copyright',
+      // Odd on purpose: trailing spaces, a CRLF, blank lines and an entity must
+      // all survive YAML, because the manifest claims to be verbatim.
+      text: 'Copyright 2025 Example &amp; Co. \r\n\n  Indented: "quoted" #1 \n“HL7”',
+    },
+  ],
   provenance: {
     upstream: 'https://github.com/cqframework/ecqm-content-qicore-2025',
     ref: 'd4e0edd01b7da2a3b43d5360156b43761438190a',
@@ -44,9 +53,22 @@ describe('emitManifest', () => {
     const manifest = parse(emitManifest(PLAN))
     expect(manifest.id).toBe('cms/diabetes-glycemic-status-assessment-greater-than-9')
     expect(manifest.version).toBe('0.5.0')
-    expect(manifest.license).toBe('CC0-1.0')
+    expect(manifest.license).toBe('NOASSERTION')
     expect(manifest.dataModel).toBe('qi-core')
     expect(manifest.measurementPeriod).toBe(2026)
+  })
+
+  it('carries the embedded notices verbatim, beside the upstream licence', () => {
+    const { rights } = parse(emitManifest(PLAN))
+    expect(rights.upstreamLicense).toBe('CC0-1.0')
+    expect(rights.statement).toMatch(/unresolved/)
+    expect(rights.notices).toEqual(PLAN.notices)
+  })
+
+  it('keeps the upstream licence when the resource carries no notice', () => {
+    const manifest = parse(emitManifest({ ...PLAN, notices: [] }))
+    expect(manifest.license).toBe('CC0-1.0')
+    expect(manifest.rights).toBeUndefined()
   })
 
   it('records the steward as given, not as CMS', () => {

@@ -57,7 +57,8 @@ sequence of checks, each owned by its own module, each returning `Finding[]`:
 | Module | Owns |
 |---|---|
 | `manifest.ts` | Zod schema for `openquality.yaml` |
-| `licenses.ts` | SPDX allowlist |
+| `licenses.ts` | SPDX allowlist, and the one case where `NOASSERTION` is accepted |
+| `rights.ts` | Copyright and disclaimer text embedded in files: the manifest must carry it verbatim. Checks that the text travels; never interprets it |
 | `provenance.ts` | Upstream provenance block rules |
 | `valuesets.ts` | Value set reference format |
 | `readme.ts` | Required README sections |
@@ -97,8 +98,11 @@ package sits at Level 1. This is deliberate and documented; do not fake it.
 
 ### `packages/importer` — the seed corpus generator
 
-Generates `measures/cms-fhir-2026/` from a pinned upstream commit of the CC0
-`cqframework/ecqm-content-qicore-2025`. Only `upstream.ts` touches the network;
+Generates `measures/cms-fhir-2026/` from a pinned upstream commit of
+`cqframework/ecqm-content-qicore-2025`. That repository is offered under CC0-1.0, and each
+Measure resource in it carries its own `copyright` and `disclaimer`. The importer copies both
+into `rights.notices` verbatim (no entity decoding, no typo fixes) and writes
+`license: NOASSERTION`. Never describe the measures themselves as CC0. Only `upstream.ts` touches the network;
 everything else is a pure function over strings, which is what makes it testable
 without a fixture repo.
 
@@ -155,7 +159,8 @@ A read-only MCP server with five tools (`search_measures`, `get_measure`,
 - `get_bundle` builds the CRMI Bundle on request. A test holds it equal to
   `buildPackageBundle` over the same files for every package. Bundles are not
   committed (13 MB for 54 packages).
-- Every result ends with `footer()` in `tools.ts`: ref, license, content policy.
+- Every result ends with `footer()` in `tools.ts`: ref, license, content policy,
+  and the package's `rights` statement and notices, verbatim.
   Keep it in step with `TERMINOLOGY.md`.
 - `tools.ts` imports `core/src/fhir.ts` and `manifest.ts` by relative path, not
   through core's index, so the server does not pull in `tar`.
