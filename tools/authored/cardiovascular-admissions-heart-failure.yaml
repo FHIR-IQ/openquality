@@ -28,6 +28,9 @@ specification:
     version: "2026, version 6.0"
     retrieved: "2026-12-31"
     access: "The code workbook names clinical categories and does not list their codes. This map expands them."
+references:
+  - citation: "CMS State Operations Manual, chapter 2, section 2779. The certification number ranges for each kind of hospital, and the state codes."
+    url: https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/som107c02.pdf
 coverage: "The unadjusted patient-level part of the measure: who is in the group, how many days each person was at risk, and which cardiovascular admissions count. It leaves out attribution to a clinician or group, and with it the later start of time at risk for new patients. CMS counts only people it can attribute to a primary care clinician or a cardiologist, and this package also counts the others. The rate it gives is an observed, unadjusted rate for whatever group of people it is run on. CMS publishes a risk-standardized rate, which comes from a statistical model fitted to all attributed patients in the country, and this package does not compute it. Never present the result as the CMS measure rate."
 decisions:
   - "The measure is a rate of admissions per 100 person-years at risk. A FHIR ratio counts members of two populations and not days, so the measure is written as two sums over the same people: days at risk in the first group and admissions in the second. The observed rate is the second sum divided by the first, times 365.25, times 100. The specification does not say how many days a person-year has. The other groups show the same two values as counts of people."
@@ -50,6 +53,7 @@ decisions:
   - "A transfer is one admission, dated at the first hospital. The specification does not say which stay of a chain decides whether the admission was planned and what it was for. Here the first one does, because it is the one that began in the community."
   - "When two stays began on one day, the one that ended first came first. If they also ended on one day, neither came first, and the date counts once if either stay counts."
   - "The admissions counted are to short-term acute care and critical access hospitals, recognized by the CMS certification number. The specification says acute hospital admissions and gives no list. An admission belongs to the period by its admission date."
+  - "The first two characters of a certification number are the state code. Newer state codes begin with a letter, such as A0, and hospitals with them count like any other. Section 2779A1 of the CMS State Operations Manual lists these codes."
   - "Observation care is outpatient care. It is not an admission and takes no days away."
   - "An admission is cardiovascular when its principal diagnosis is in a clinical category of table 3 or is a code of table 4. The 2026 map turns the categories into codes. The two tables are kept in one list."
   - "Planned admissions follow tables PAA1 to PAA4 of the code workbook, which are based on the 2025 lists of the CMS Planned Readmission Algorithm. The shared library PlannedReadmission has the 2026 lists. They were compared code by code over the 2026 map. The later lists add 14 procedures (new technology codes that begin with X2K, X2U or XNS) and nine acute diagnoses (T45.AX and T81.32 codes). A short list takes the procedures out again. The nine diagnoses make no difference, because none of them is a cardiovascular diagnosis in tables 3 and 4."
@@ -64,7 +68,6 @@ limitations:
   - "Medicare claims show skilled nursing days only while Medicare pays for them. Later days in the same facility count as days at risk."
   - "A stay without a final bill ends on the last day billed. A person who is still in a hospital or facility after that is counted as at risk from the 11th day."
   - "The specification does not ask that two outpatient claims be on different days. A hospital claim and a physician claim for one visit are therefore two claims."
-  - "Short-term and critical access hospitals are recognized only when all six characters of the certification number are digits. That is a rule of the shared library, and it misses hospitals with a letter in the state code."
   - "The specification lists codes through fiscal year 2026, but the latest map of clinical categories has descriptions as of October 2024. A diagnosis code that was new in October 2025 is found only when the workbook names it."
   - "A death shown only as Patient.deceasedBoolean, without a date, is not seen."
   - "Durable medical equipment claims have the professional claim type and cannot be told from physician claims, so they are read as physician claims."
@@ -447,6 +450,20 @@ cases:
       - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
       - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
       - {"hospitalStay": {"facility": "011301", "admit": "2026-03-01", "discharge": "2026-03-05", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: hospital-with-letter-in-state-code
+    description: "Admitted to an acute care hospital whose certification number begins with a letter, as in the newer state codes. The admission counts like any other."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "A00001", "admit": "2026-03-01", "discharge": "2026-03-05", "principal": "I50.23"}}
     expect:
       - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
       - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}

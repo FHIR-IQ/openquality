@@ -1,12 +1,11 @@
 library HospitalWideMortality30Day version '0.1.0'
 
 // Computed from Medicare claims. MedicareClaims reads the stays, the transfers, the enrollment and the
-// date of death. PlannedReadmission is used only to find the first day of an admission billed as two stays.
+// date of death.
 using FHIR version '4.0.1'
 
 include FHIRHelpers version '4.4.000' called FHIRHelpers
 include MedicareClaims version '0.1.0' called Claims
-include PlannedReadmission version '0.1.0' called Readmission
 
 codesystem "C4BBSupportingInfoType": 'http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType'
 
@@ -23,7 +22,7 @@ define "Initial Population":
     where Claims."Discharge Date"(Stay) in day of "Performance Period"
       and CalculateAgeInYearsAt(Patient.birthDate.value, Claims."Admission Date"(Stay)) between 65 and 94
       and not "Is Still A Patient"(Stay)
-      and not "Is Transferred In"(Stay)
+      and not Claims."Is Transferred In"(Stay)
       and "Was Enrolled Before And During"(Stay)
 
 define "Denominator":
@@ -123,23 +122,6 @@ define function "Shows Major Surgery"(stay FHIR.ExplanationOfBenefit):
   )
 
 // ---- Inclusion ----
-
-// The hospital that received the patient can bill a second stay with the same principal diagnosis from the
-// day the first one ended. That stay belongs to the transfer too.
-define function "Is Transferred In"(stay FHIR.ExplanationOfBenefit):
-  Claims."Is Transferred In"(stay)
-    or exists (
-      Claims."Acute Care Stays" Part
-        where Part.id != stay.id
-          and Claims."Same Facility"(Part, stay)
-          and exists (Claims."Principal Diagnosis Codes"(Part) intersect Claims."Principal Diagnosis Codes"(stay))
-          and Claims."Is Later Stay"(stay, Part)
-          and "First Admission Date"(Part) = "First Admission Date"(stay)
-          and Claims."Is Transferred In"(Part)
-    )
-
-define function "First Admission Date"(stay FHIR.ExplanationOfBenefit):
-  Readmission."First Admission Date"(stay, Claims."Principal Diagnosis Codes"(stay))
 
 define function "Is Still A Patient"(stay FHIR.ExplanationOfBenefit):
   '30' in Claims."Discharge Status Codes"(stay)

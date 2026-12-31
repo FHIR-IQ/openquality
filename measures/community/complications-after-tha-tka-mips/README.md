@@ -27,6 +27,7 @@ The unadjusted patient-level part of the measure: which stays are index stays, w
 - More than two replacements means more than two procedure entries from table 1, so a code written twice counts twice. The R pack counts at most two hips and two knees, so it would keep three entries for the same kind of joint. The written specification has no such cap.
 - The CMS sources differ on fractures. The measures inventory entry of April 2026 and the 2018 draft methodology leave out a stay only when the fracture is the principal diagnosis. The form gives no position. The 2026 code file marks the fracture codes for principal and secondary diagnoses, and the hospital report says the same. This package follows the code file, so a fracture as a secondary diagnosis also removes the stay.
 - The form lists transfer from another hospital as an exclusion, so it is one here. The hospital measure keeps such stays out of the initial population instead.
+- The hospital that received the patient can bill a second stay with the same principal ICD-10-CM code from the day its first one ended. A replacement on that second stay is part of the transfer, so the stay is excluded. The form does not discuss such stays.
 - The form asks for Part A for 90 days after discharge, and in one place for 90 days after the admission. This package counts from the day of discharge. Part B is not needed after admission. A patient who died during the stay or within 90 days of its start is kept.
 - Only fee-for-service patients count. Medicare Advantage enrollees still have Part A and Part B, so any day with Part C in the 12 months before, the stay or the 90 days after it means that the condition is not met.
 - The form does not say how a patient with two operations is counted. The 2018 draft methodology and the hospital report draw one eligible stay at random for each patient and year. A random draw cannot be repeated, so this package takes the first eligible stay of each year by admission date. Years start on October 1. The other eligible stays are counted under Denominator Exclusions.
@@ -58,7 +59,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/HipKneeReplacementComplicationsMIPS.cql` and runs the 138 synthetic
+`pnpm oq test` on this directory translates `cql/HipKneeReplacementComplicationsMIPS.cql` and runs the 140 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 ## Known Limitations

@@ -23,7 +23,7 @@ define "Initial Population":
       and "Has Qualifying Diagnosis"(Stay)
       and CalculateAgeInYearsAt(Patient.birthDate.value, Claims."Admission Date"(Stay)) >= 65
       and not "Is Still A Patient"(Stay)
-      and not Claims."Is Transferred In"(Stay)
+      and not Claims."Is Transferred In For Condition"(Stay, "Stays For This Condition")
       and "Was In Fee-For-Service Medicare"(Stay)
 
 define "Denominator":
@@ -96,6 +96,10 @@ define function "Start Of Stay"(stay FHIR.ExplanationOfBenefit):
   )
 
 // ---- Inclusion ----
+
+define "Stays For This Condition":
+  Claims."Acute Care Stays" Stay
+    where "Has Qualifying Diagnosis"(Stay)
 
 define function "Has Qualifying Diagnosis"(stay FHIR.ExplanationOfBenefit):
   exists (Claims."Principal Diagnosis Codes"(stay) intersect "Acute Myocardial Infarction")

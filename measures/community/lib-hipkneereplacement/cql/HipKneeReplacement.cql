@@ -45,7 +45,7 @@ define "Hospital Stays In Order":
     sort by position
 
 define function "Is Transferred In"(stay FHIR.ExplanationOfBenefit):
-  exists ("Hospital Stays" Previous where Claims."Is Transfer Between"(Previous, stay))
+  Claims."Is Transferred In"(stay)
 
 // The first day on the claim, which includes outpatient care in the same hospital in the three days before the
 // admission. CMS counts the follow-up from it, and to it.

@@ -54,6 +54,7 @@ decisions:
   - "Before admission the patient needs Part A and Part B, or Medicare Advantage, for the 12 months that end the day before. During the stay Part A or Medicare Advantage is enough. Enrollment is read to the day."
   - "A patient who died 1 to 30 days after discharge is kept without 30 days of enrollment. The date of death is Patient.deceasedDateTime or, without it, the discharge date of an inpatient claim with a status that means died."
   - "The 5,086 codes of table 2 are written as the shortest beginnings of codes that select the same codes. They were computed by a script against every ICD-10-PCS code in the 2026 CMS category map, and the finished list was compared with the CMS file."
+  - "When a hospital bills a readmission as two stays, the second from the day the first ended, each is read alone. The first decides whether the readmission was planned, so a planned procedure that is only on the second does not make it planned. The R pack does the same: it joins such stays only for the index admission, and applies the planned readmission algorithm to each later claim."
 limitations:
   - "The result is unadjusted. It must not be used to compare hospitals, because patients differ between them."
   - "CMS removes stays with a rehabilitation revenue code. The specification does not list those codes, so this package recognizes a rehabilitation stay only by the certification number or by discharge status 62."
@@ -137,6 +138,16 @@ cases:
       - { hospitalStay: { facility: "010001", admit: "2024-03-20", discharge: "2024-03-25", principal: N18.6, procedures: ["0TY00Z0"] } }
     expect:
       - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: readmission-in-two-bills-second-planned
+    description: "Readmitted for kidney failure. The hospital billed the readmission as two stays, the second from the day the first ended, and only the second lists the kidney transplant. The first bill is read alone, so the readmission is unplanned."
+    patient: { gender: female, birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-03-01", discharge: "2024-03-05", principal: I25.10, procedures: ["021109W"] } }
+      - { hospitalStay: { facility: "010001", admit: "2024-03-20", discharge: "2024-03-22", principal: N18.6 } }
+      - { hospitalStay: { facility: "010001", admit: "2024-03-22", discharge: "2024-03-29", principal: N18.6, procedures: ["0TY00Z0"] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
   - name: planned-always-diagnosis
     description: "The next admission is for chemotherapy, which is always planned."
     patient: { gender: female, birthDate: "1945-06-15" }

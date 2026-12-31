@@ -24,6 +24,7 @@ The unadjusted patient-level part of the measure, as the ESRD Quality Incentive 
 - The unit counted is the hospital stay, and one ExplanationOfBenefit stands for each stay. A patient can have several, and a readmission can be an index discharge itself.
 - The manual has two versions of this measure. This is the one for the Quality Incentive Program.
 - The initial population is every discharge in the period from a short-term or critical access hospital while the patient is on dialysis for kidney failure. The conditions that the manual lists as index discharge exclusions are the denominator exclusions.
+- The first two characters of a certification number are the state code. Newer state codes begin with a letter, such as A0, and hospitals with them count like any other. Section 2779A1 of the CMS State Operations Manual lists these codes.
 - CMS takes the treatment history from its ESRD Quality Reporting System (EQRS). Those records have no FHIR profile. As in the other dialysis packages here, a dialysis prescription (ServiceRequest) holds the same facts: the facility as performer, and the start and end dates. It counts if it is active, or completed with an end date. The manual names no codes for dialysis, so the dialysis types are the SNOMED CT codes of those packages.
 - On dialysis at discharge means that a prescription covers the day of discharge. One that begins the day after does not count, because the manual takes the facility used on the date of discharge.
 - The hospitalization measure waits for 90 days of treatment and 60 days at the facility. This one does not mention such a wait, so none is applied.
@@ -58,7 +59,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/DialysisReadmission30Day.cql` and runs the 75 synthetic
+`pnpm oq test` on this directory translates `cql/DialysisReadmission30Day.cql` and runs the 76 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 ## Known Limitations
@@ -73,7 +74,6 @@ cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 - Hospital claims are needed for the whole calendar year and for the 30 days after it. Without them a readmission in January is missed.
 - Hospital claims with more than 365 days between admission and discharge are left out of every step, as an index discharge, as a readmission and in the count of 12 admissions. The shared library MedicareClaims does this, and section 2.11 does not ask for it.
 - Stays of Medicare Advantage members are counted only when their claims are in the data.
-- Acute care hospitals are recognized only when all six characters of the certification number are digits. Newer state codes that contain a letter are missed.
 - CMS leaves out stays in hospice, rehabilitation and psychiatric units of a hospital. They are recognized here only by the certification number.
 - The code files are dated January 30, 2026. Codes added later need the later file. The five long lists are written as the shortest beginnings of codes, and check-codes does not look those up. When the package was written, a script expanded each list over the ICD-10 codes of 2023 to 2026 and found exactly the codes of the CMS file.
 - The terminology server does not hold the discharge status, bill type, revenue or CARIN Blue Button codes, so check-codes could not look them up. Their meaning comes from the shared library and the claim layout.
@@ -86,3 +86,7 @@ Original CQL and synthetic test cases. The measure definition comes from:
 - [CMS ESRD Measures Manual for the 2027 Performance Period](https://www.cms.gov/files/document/esrd-measures-manual-v12-1.pdf), Version 12.1, November 2026, retrieved 2026-12-31. Compared with version 11.2. The rules used here are the same.
 - [Code maps for the ESRD measures, January 30, 2026](https://www.cms.gov/files/zip/international-statistical-classification-diseases-related-health-problems-icd-codes-manual-10-2.zip), January 30, 2026, retrieved 2026-12-31. The SRR files for cancer, mental health and rehabilitation diagnoses, always planned diagnoses and procedures, potentially planned procedures, and acute diagnoses. Only their ICD-10 codes were taken.
 - [PPS-Exempt Cancer Hospitals (PCHs)](https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/pps-exempt-cancer-hospitals-pchs), as retrieved, retrieved 2026-12-31. The certification numbers of the 11 hospitals.
+
+Evidence cited by the specification:
+
+- [CMS State Operations Manual, chapter 2, section 2779. The certification number ranges for each kind of hospital, and the state codes.](https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/som107c02.pdf)

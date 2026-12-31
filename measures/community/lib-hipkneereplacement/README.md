@@ -35,6 +35,8 @@ It reads `ExplanationOfBenefit` in the shape of the [CARIN Blue Button](http://h
 - Complications on a planned second replacement, and on every admission after it, do not count against the first
   operation. A death within 30 days of the start of the first stay still does.
 - A complication or death that could belong to two index stays belongs to the later one.
+- **`Is Transferred In`** is also true for a second stay that the receiving hospital billed from the day its first one
+  ended, with the same principal ICD-10-CM code.
 - When a hospital bills one admission in two claims, `Last Claim Of Admission` gives the one that ends it.
 
 ## Known Limitations

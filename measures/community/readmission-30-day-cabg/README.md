@@ -39,6 +39,7 @@ The unadjusted patient-level part of the measure: which stays are index stays, w
 - Before admission the patient needs Part A and Part B, or Medicare Advantage, for the 12 months that end the day before. During the stay Part A or Medicare Advantage is enough. Enrollment is read to the day.
 - A patient who died 1 to 30 days after discharge is kept without 30 days of enrollment. The date of death is Patient.deceasedDateTime or, without it, the discharge date of an inpatient claim with a status that means died.
 - The 5,086 codes of table 2 are written as the shortest beginnings of codes that select the same codes. They were computed by a script against every ICD-10-PCS code in the 2026 CMS category map, and the finished list was compared with the CMS file.
+- When a hospital bills a readmission as two stays, the second from the day the first ended, each is read alone. The first decides whether the readmission was planned, so a planned procedure that is only on the second does not make it planned. The R pack does the same: it joins such stays only for the index admission, and applies the planned readmission algorithm to each later claim.
 
 ## Data needed
 
@@ -53,7 +54,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/BypassSurgeryReadmission30Day.cql` and runs the 91 synthetic
+`pnpm oq test` on this directory translates `cql/BypassSurgeryReadmission30Day.cql` and runs the 92 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 ## Known Limitations

@@ -87,7 +87,7 @@ define function "Is Transferred Out"(stay FHIR.ExplanationOfBenefit):
   exists (Claims."Acute Care Stays" Next where Claims."Is Transfer Between"(stay, Next))
 
 define function "Is Transferred In"(stay FHIR.ExplanationOfBenefit):
-  exists (Claims."Acute Care Stays" Previous where Claims."Is Transfer Between"(Previous, stay))
+  Claims."Is Transferred In"(stay)
 
 // ---- Elective primary total hip or knee replacement ----
 

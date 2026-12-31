@@ -26,6 +26,7 @@ The unadjusted patient-level part of the measure: which skilled nursing stays ar
 - The hospital stay before is the last stay in a short-term, critical access or psychiatric hospital that ended on or before the day skilled nursing began. Exempt cancer hospitals have short-term hospital numbers. Psychiatric units of hospitals count as psychiatric hospitals.
 - The 30 days start at the hospital discharge and not at the start of skilled nursing. Days are counted to the admission date.
 - Only admissions to short-term and critical access hospitals count as readmissions. Admissions to psychiatric hospitals and units do not, although the measure is called all-cause: the 2015 report classes them as planned, and the 2023 report defines the outcome as readmission to a short-term acute care hospital.
+- The first two characters of a certification number are the state code. Newer state codes begin with a letter, such as A0, and hospitals with them count like any other. Section 2779A1 of the CMS State Operations Manual lists these codes.
 - Any unplanned admission in the 30 days counts, also after a planned one. The CMS hospital measures look only at the first admission. The reports for this measure say that one readmission is counted and do not say that a planned one ends the window.
 - Another skilled nursing, rehabilitation or long-term care hospital stay in the 30 days excludes the stay, unless a hospital stay lies between the two. The hospital stay must begin on or after the day the first stay began and end by the day the next one begins. The reports do not state that condition. Without it, nearly every resident who is readmitted and then returns to skilled nursing would be dropped. The reports show that this is not what CMS does: the 2024 report removes only 2.5% of stays for this reason while about 20% have a readmission.
 - Original Medicare is read as Part A and no Medicare Advantage plan, for the calendar month of the hospital discharge, the 12 months before it and the month after. The 2015 and 2019 reports name Part A and count 11 months before. The 2023 report says 12, and it is followed. After a death, enrollment is needed only until the date of death, which the reports do not discuss.
@@ -48,14 +49,13 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/SkilledNursingReadmission30Day.cql` and runs the 74 synthetic
+`pnpm oq test` on this directory translates `cql/SkilledNursingReadmission30Day.cql` and runs the 75 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 ## Known Limitations
 
 - The result is unadjusted. It must not be used to compare facilities, because residents differ between them.
 - A skilled nursing claim is recognized only by the CMS certification number. Claims without the number are not counted.
-- MedicareClaims recognizes an acute care hospital only when all six characters of its number are digits. Hospitals with the newer state codes that contain a letter are missed.
 - Discharge status codes belong to the National Uniform Billing Committee. The terminology server does not hold them. The one used here is 07, for leaving against medical advice, which was not checked against the publisher's list, because the list is licensed.
 - CMS also removes stays with missing or contradictory data, 22% of stays in the 2024 report. The report does not say how, so this package removes only stays that begin before the hospital stay ends.
 - The report points to a data dictionary with the code lists for this measure. It is not on the CMS measures page. This package uses the lists that CMS published for the skilled nursing within-stay readmission measure, which are built on the same algorithm. Individual codes can differ.

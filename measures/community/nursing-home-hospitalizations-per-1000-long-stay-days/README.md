@@ -41,6 +41,7 @@ The unadjusted patient-level part of the measure: the long-stay days of each nur
 - Planned admissions follow the CMS Planned Readmission Algorithm with the 2024 hospital-wide code lists, which the specification names. The shared library PlannedReadmission has the 2026 lists. For codes valid in both years they differ in four COVID-19 diagnoses (J12.82, U07.1, U09.9, Z86.16), which are acute only in 2026. The logic treats them as the 2024 lists do.
 - Each date counts once. Observation in one hospital and admission to another on the same day are one departure from the nursing home, and one hospitalization. The specification does not discuss it.
 - The specification does not list the numbers or codes that show the kind of claim. Hospitals are told apart by the ranges and unit letters in chapter 2 of the CMS State Operations Manual. A hospice claim is one with type of bill 081x or 082x, as in chapter 11 of the Medicare Claims Processing Manual.
+- The first two characters of a certification number are the state code. Newer state codes begin with a letter, such as A0, and hospitals with them count like any other. Section 2779A1 of the CMS State Operations Manual lists these codes.
 
 ## Data needed
 
@@ -61,7 +62,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/NursingHomeHospitalizationsLongStay.cql` and runs the 74 synthetic
+`pnpm oq test` on this directory translates `cql/NursingHomeHospitalizationsLongStay.cql` and runs the 75 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 ## Known Limitations
@@ -75,7 +76,6 @@ cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 - No published FHIR profile for MDS records was used, and the shape of the data is this project's own. MDS submissions have to be converted to it first.
 - The logic does not check that a facility is a nursing home. Leave out records of swing-bed hospitals that carry a whole-instrument or shared code.
 - LOINC 50786-3 stands for A1600 and 52525-3 for A2000. They were chosen by name, and it was not checked that the LOINC panels for the MDS use these two codes.
-- Short-term and critical access hospitals are recognized only when all six characters of the certification number are digits. In the shared library the newer state codes that contain a letter are missed for the count of admissions.
 - The revenue, type of bill and discharge status codes belong to the National Uniform Billing Committee. The terminology server does not hold them, and the committee's own list is licensed, so it was not used. The revenue codes are the ones that the specification names.
 
 ## Provenance

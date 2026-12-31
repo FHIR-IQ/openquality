@@ -43,6 +43,7 @@ The observed, unadjusted, patient-level part of the measure: which stays are ind
 - The CMS Measures Inventory entry says that Medicare Advantage counts for enrollment before and during the stay. The report and the R pack include fee-for-service patients only, and this package follows them.
 - The 2025 report leaves out stays and events with COVID-19. CMS removed those rules for 2026, so this package has none.
 - A patient who died 1 to 30 days after discharge is kept without 30 days of enrollment. The date of death is Patient.deceasedDateTime or, without it, the discharge date of an inpatient claim with a status that means died.
+- When a hospital bills a readmission as two stays, the second from the day the first ended, each is read alone. The days of an unplanned first bill count, and the days of a second bill with a planned procedure do not. The R pack does the same: it joins such stays only for the index admission, and applies the planned readmission algorithm to each later claim.
 
 ## Data needed
 
@@ -60,7 +61,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/HeartFailureExcessDays.cql` and runs the 133 synthetic
+`pnpm oq test` on this directory translates `cql/HeartFailureExcessDays.cql` and runs the 134 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 ## Known Limitations

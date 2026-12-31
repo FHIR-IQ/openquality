@@ -49,7 +49,7 @@ define "Performance Period":
 define function "Is Paid Under The Inpatient Prospective Payment System"(stay FHIR.ExplanationOfBenefit):
   exists (
     (Claims."Certification Numbers"(stay)) Number
-      where Matches(Number, '[0-9]{6}')
+      where Matches(Number, '^[0-9A-Z][0-9]{5}$')
         and Substring(Number, 2) >= '0001'
         and Substring(Number, 2) <= '0879'
   )

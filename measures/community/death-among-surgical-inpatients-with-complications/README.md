@@ -25,6 +25,7 @@ The observed, unadjusted, patient-level part of the measure: which surgical stay
 - Ages 18 to 89 on the day of admission. One line of the specification leaves out patients older than 90, but the population is defined as 18 to 89, so a patient aged 90 is out.
 - On the day of discharge the patient needs Part A or Medicare Advantage. CMS includes both in this measure.
 - Hospitals are recognized by the CMS certification number. Only numbers whose last four digits are 0001 to 0879 are used. Critical access hospitals do not report whether a diagnosis was present on admission.
+- The first two characters of a certification number are the state code. Newer state codes begin with a letter, such as A0, and hospitals with them count like any other. Section 2779A1 of the CMS State Operations Manual lists these codes.
 - The first operation is the earliest dated procedure of the operating room list. It must be from 3 days before the admission to the day of discharge. When the earliest is outside that window, a later one does not take its place.
 - MS-DRGs 003 and 004 replace the group that the operation would have given. The specification asks whether the stay would be in an eligible group without the tracheostomy. The package reads that as: a principal diagnosis of major diagnostic categories 5 to 10, an operation that the CMS list marks for this purpose, no extracorporeal membrane oxygenation, and no tracheostomy on or before the day of the first other operation. The category comes from Appendix B of the MS-DRG Definitions Manual.
 - The CMS documents differ on how far the rules about extracorporeal membrane oxygenation and tracheostomy reach. The specification puts them only on stays in MS-DRG 003 or 004, and the package follows it, because it is the document that defines the population. The questions and answers, and the note on Table 5 of the code workbook, leave out every stay with membrane oxygenation, and the questions and answers do the same for every tracheostomy on or before the day of the first operation. Few stays should be affected, because the MS-DRG grouper normally puts such stays in 003 or 004.
@@ -53,7 +54,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/DeathAfterSurgicalComplication30Day.cql` and runs the 121 synthetic
+`pnpm oq test` on this directory translates `cql/DeathAfterSurgicalComplication30Day.cql` and runs the 123 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 ## Known Limitations
@@ -80,3 +81,7 @@ Original CQL and synthetic test cases. The measure definition comes from:
 - [ICD-10 MS-DRG Definitions Manual, Appendix B](https://www.cms.gov/files/zip/icd-10-ms-drg-definitions-manual-files-v42.zip), v42, compared with v41 and v40.1, retrieved 2026-12-31. Gives the major diagnostic category of each principal diagnosis, for stays in MS-DRG 003 and 004.
 - [Present on Admission Exempt List, Fiscal Year 2025](https://www.cms.gov/files/zip/fy-2025-present-admission-poa-exempt-list.zip), FY 2025, compared with FY 2024 and FY 2023 (updated March 2023), retrieved 2026-12-31. Gives the diagnoses that count as present on admission without a code on the claim.
 - [AHRQ Quality Indicator Empirical Methods, v2025](https://qualityindicators.ahrq.gov/Downloads/Resources/Publications/2025/Empirical_Methods_2025.pdf), v2025, August 2025, retrieved 2026-12-31. Settles how each present on admission code is read, in section D.3.
+
+Evidence cited by the specification:
+
+- [CMS State Operations Manual, chapter 2, section 2779. The certification number ranges for each kind of hospital, and the state codes.](https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/som107c02.pdf)

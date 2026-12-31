@@ -34,6 +34,7 @@ The unadjusted patient-level part of the measure: which stays are index stays, w
 - A claim with discharge status 30 (still a patient) does not show a finished stay, so it is not counted.
 - The rule for a discharge alive on the day of admission or the day after counts from the admission date, as the R pack does, and not from the first day on the claim.
 - The transplant and assist device rule reads every claim of the stay, so a stay billed in parts is excluded when any part has the code. It also reads all active claims that ended in the 12 months before admission, and claims that started before the day of admission and ended on it. A claim that started before the admission and ended after it is not read as earlier care. A code on the claim of a second hospital after a transfer does not exclude the first stay, because the workbook asks for the index claim and the R pack keeps only the first hospital's claim.
+- The hospital that received the patient can bill a second stay for the same condition from the day its first one ended. This package reads that stay as part of the transfer, so it does not count either. The condition is the same when both stays have the same principal ICD-10-CM code, or when both have a principal diagnosis that qualifies for this measure. The report does not discuss such stays. It says only that later admissions in a series of transfers are left out.
 
 ## Data needed
 
@@ -50,7 +51,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/HeartFailureMortality30Day.cql` and runs the 92 synthetic
+`pnpm oq test` on this directory translates `cql/HeartFailureMortality30Day.cql` and runs the 95 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 ## Known Limitations

@@ -56,6 +56,7 @@ decisions:
   - "More than two replacements means more than two procedure entries from table 1, so a code written twice counts twice. The R pack counts at most two hips and two knees, so it would keep three entries for the same kind of joint. The written specification has no such cap."
   - "The CMS sources differ on fractures. The measures inventory entry of April 2026 and the 2018 draft methodology leave out a stay only when the fracture is the principal diagnosis. The form gives no position. The 2026 code file marks the fracture codes for principal and secondary diagnoses, and the hospital report says the same. This package follows the code file, so a fracture as a secondary diagnosis also removes the stay."
   - "The form lists transfer from another hospital as an exclusion, so it is one here. The hospital measure keeps such stays out of the initial population instead."
+  - "The hospital that received the patient can bill a second stay with the same principal ICD-10-CM code from the day its first one ended. A replacement on that second stay is part of the transfer, so the stay is excluded. The form does not discuss such stays."
   - "The form asks for Part A for 90 days after discharge, and in one place for 90 days after the admission. This package counts from the day of discharge. Part B is not needed after admission. A patient who died during the stay or within 90 days of its start is kept."
   - "Only fee-for-service patients count. Medicare Advantage enrollees still have Part A and Part B, so any day with Part C in the 12 months before, the stay or the 90 days after it means that the condition is not met."
   - "The form does not say how a patient with two operations is counted. The 2018 draft methodology and the hospital report draw one eligible stay at random for each patient and year. A random draw cannot be repeated, so this package takes the first eligible stay of each year by admission date. Years start on October 1. The other eligible stays are counted under Denominator Exclusions."
@@ -846,6 +847,26 @@ cases:
       - { hospitalStay: { facility: "010001", admit: "2024-05-06", discharge: "2024-05-08", principal: "M17.11", procedures: ["0SRC0J9"] } }
     expect:
       - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: transferred-in-second-bill
+    description: "Moved from another hospital. The second hospital billed two stays with the same principal diagnosis, the second from the day the first ended, and only the second lists the replacement. It belongs to the transfer."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010002", admit: "2024-05-02", discharge: "2024-05-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-05-06", discharge: "2024-05-08", principal: "M17.11" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-05-08", discharge: "2024-05-10", principal: "M17.11", procedures: ["0SRC0J9"] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: transferred-in-then-other-diagnosis
+    description: "The same, but the first bill of the second hospital has another principal diagnosis. The replacement is in a stay of its own, which was not a transfer."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010002", admit: "2024-05-02", discharge: "2024-05-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-05-06", discharge: "2024-05-08", principal: "N39.0" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-05-08", discharge: "2024-05-10", principal: "M17.11", procedures: ["0SRC0J9"] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
   - name: other-hospital-two-days-before
     description: "The other stay ended two days before, so it is not a transfer."
     patient: { gender: "female", birthDate: "1945-06-15" }

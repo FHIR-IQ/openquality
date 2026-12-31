@@ -25,6 +25,7 @@ The observed, unadjusted, patient-level part of the ten component indicators, on
 - The period is 1 July 2023 to 30 June 2025, two years, taken from the CMS reporting period for v16.
 - Only stays paid by traditional Medicare count: Part A, and no Medicare Advantage, on the day of discharge.
 - Hospitals are recognized by the CMS certification number. Only numbers whose last four digits are 0001 to 0879 are used. Critical access hospitals do not report whether a diagnosis was present on admission, and CMS leaves them out.
+- The first two characters of a certification number are the state code. Newer state codes begin with a letter, such as A0, and hospitals with them count like any other. Section 2779A1 of the CMS State Operations Manual lists these codes.
 - A diagnosis on the CMS list of codes exempt from present on admission reporting counts as present, whatever code the claim gives. Hospitals leave the code out for these. Any other diagnosis counts as present with Y (present) or W (clinically undetermined), and as not present with N, U, 1 or no code. The CMS questions and answers name Y and W. The rest comes from the AHRQ Quality Indicator Empirical Methods, v2025, because the CMS software is not public and CMS describes its version 16 as consistent with AHRQ v2025. The principal diagnosis is always treated as present.
 - Eight exempt codes are in lists that ask about presence on admission: Z90.5, Q60.0, Q60.2 and Q60.6 for a single kidney in PSI 10, and Z43.0, Z93.0, Z99.11 and Z99.12 for a tracheostomy or a ventilator in PSI 11. A script took them from the CMS exempt lists of the three fiscal years in the period, which agree on all eight.
 - The admitting diagnosis and the reason for a visit are on the claim but are not diagnoses of the stay, so they are not read as secondary diagnoses.
@@ -55,7 +56,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/PatientSafetyIndicators90.cql` and runs the 188 synthetic
+`pnpm oq test` on this directory translates `cql/PatientSafetyIndicators90.cql` and runs the 190 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 ## Known Limitations
@@ -81,3 +82,7 @@ Original CQL and synthetic test cases. The measure definition comes from:
 - [ICD-10 MS-DRG Definitions Manual, Appendix B](https://www.cms.gov/files/zip/icd-10-ms-drg-definitions-manual-files-v42.zip), v42, compared with v41 and v40.1, retrieved 2026-12-31. Gives the major diagnostic category of each principal diagnosis, for the respiratory category in PSI 11.
 - [Present on Admission Exempt List, Fiscal Year 2025](https://www.cms.gov/files/zip/fy-2025-present-admission-poa-exempt-list.zip), FY 2025, compared with FY 2024 and FY 2023 (updated March 2023), retrieved 2026-12-31. Gives the diagnoses that count as present on admission without a code on the claim.
 - [AHRQ Quality Indicator Empirical Methods, v2025](https://qualityindicators.ahrq.gov/Downloads/Resources/Publications/2025/Empirical_Methods_2025.pdf), v2025, August 2025, retrieved 2026-12-31. Settles how each present on admission code is read, in section D.3.
+
+Evidence cited by the specification:
+
+- [CMS State Operations Manual, chapter 2, section 2779. The certification number ranges for each kind of hospital, and the state codes.](https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/som107c02.pdf)

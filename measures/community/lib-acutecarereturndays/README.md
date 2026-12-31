@@ -43,7 +43,9 @@ For a hospital stay:
   An emergency visit is one day, the day it began, also when it went on past midnight. Both CMS reports say so. The CMS
   R pack instead counts every date that has an emergency line.
 - **`Unplanned Readmissions`** uses the planned readmission rules of PlannedReadmission, and also leaves out stays with
-  a revenue code for rehabilitation (0024, 0118, 0128, 0138, 0148, 0158).
+  a revenue code for rehabilitation (0024, 0118, 0128, 0138, 0148, 0158). When a hospital bills one readmission as two
+  stays, the second from the day the first ended, each is read alone, as in the R pack for AMI, heart failure and
+  pneumonia. The first can be unplanned and the second planned.
 - **`First Day`**, **`Continues In A Second Claim`** and **`Without Stays Within 30 Days Of An Index Stay`** choose
   index stays when a hospital bills one admission in several claims. They take the list of stays for the condition.
 - **`Was Fee-For-Service Before And During`** and **`Was Fee-For-Service Or Died After Discharge`** do not count a day

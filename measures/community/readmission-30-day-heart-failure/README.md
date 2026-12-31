@@ -22,6 +22,7 @@ The unadjusted patient-level part of the measure: which stays are index stays, w
 
 - The unit counted is the hospital stay, and one ExplanationOfBenefit stands for each stay. A patient can have several.
 - Acute care hospitals are recognized by the CMS certification number, short-term hospitals (last four digits 0001 to 0879) and critical access hospitals (1300 to 1399). A claim with no such number is not counted, because the claim type alone also covers psychiatric, rehabilitation and long-term care hospitals.
+- The first two characters of a certification number are the state code. Newer state codes begin with a letter, such as A0, and hospitals with them count like any other. Section 2779A1 of the CMS State Operations Manual lists these codes.
 - Claims from one hospital with the same admission date are one stay, and the one with the latest discharge date stands for it. The exception is a claim that begins and ends on that date with a discharge status other than 30 (still a patient). It is a stay of its own, so a longer claim from the same day is a new admission. The report counts a return to the same hospital on the day of discharge as a readmission when the condition differs, if it was unplanned.
 - A stay billed in parts is read as a whole. Its procedures come from all its claims, because a later claim need not repeat them. The principal diagnosis and the discharge status come from the claim that ends it. Its first day of care is the earliest one on any of its claims, because the first day on a later claim is only the start of that bill.
 - Days to readmission run from the discharge date to the first day of care at the next hospital, as the report says, and not to the admission date.
@@ -34,6 +35,7 @@ The unadjusted patient-level part of the measure: which stays are index stays, w
 - The exclusion also reads hospital stays that ended on the day of admission. For a transfer the R pack does this too. For an earlier stay in the same hospital with another principal diagnosis this package reads it as part of the 12 months before. Other claims count when they ended in the 12 months up to the day before admission.
 - Before admission the patient needs Part A and Part B, or Medicare Advantage, for the 12 months that end the day before. During the stay Part A or Medicare Advantage is enough. Enrollment is read to the day.
 - A patient who died 1 to 30 days after discharge is kept without 30 days of enrollment. The date of death is Patient.deceasedDateTime or, without it, the discharge date of an inpatient claim with a status that means died.
+- When a hospital bills a readmission as two stays, the second from the day the first ended, each is read alone. The first decides whether the readmission was planned, so a planned procedure that is only on the second does not make it planned. The R pack does the same: it joins such stays only for the index admission, and applies the planned readmission algorithm to each later claim.
 
 ## Data needed
 
@@ -49,7 +51,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/HeartFailureReadmission30Day.cql` and runs the 81 synthetic
+`pnpm oq test` on this directory translates `cql/HeartFailureReadmission30Day.cql` and runs the 85 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 ## Known Limitations
@@ -70,3 +72,7 @@ Original CQL and synthetic test cases. The measure definition comes from:
 - [2026 Condition-Specific Readmission Measures Updates and Specifications Report (AMI, COPD, HF, Pneumonia)](https://qualitynet.cms.gov/files/6a03778f0bc8b455c239e213?filename=2026_CSR_AUS_Report.pdf_v2.0), 2026, retrieved 2026-12-31
 - [2026 HF Readmission Measure Code Specifications](https://qualitynet.cms.gov/files/6a0378440bc8b455c239e33d?filename=2026_HF_Readmission_v0.1.xlsx), 2026, v0.1, retrieved 2026-12-31
 - [2026 Readmission R Pack](https://qualitynet.cms.gov/files/6aa1756b8f3395fafef8bd80?filename=2026-Readmission-RPack.zip), 2026, retrieved 2026-12-31. Read to settle points the report leaves open. No code was copied.
+
+Evidence cited by the specification:
+
+- [CMS State Operations Manual, chapter 2, section 2779. The certification number ranges for each kind of hospital, and the state codes.](https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/som107c02.pdf)

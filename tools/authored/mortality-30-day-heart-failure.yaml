@@ -59,6 +59,7 @@ decisions:
   - "A claim with discharge status 30 (still a patient) does not show a finished stay, so it is not counted."
   - "The rule for a discharge alive on the day of admission or the day after counts from the admission date, as the R pack does, and not from the first day on the claim."
   - "The transplant and assist device rule reads every claim of the stay, so a stay billed in parts is excluded when any part has the code. It also reads all active claims that ended in the 12 months before admission, and claims that started before the day of admission and ended on it. A claim that started before the admission and ended after it is not read as earlier care. A code on the claim of a second hospital after a transfer does not exclude the first stay, because the workbook asks for the index claim and the R pack keeps only the first hospital's claim."
+  - "The hospital that received the patient can bill a second stay for the same condition from the day its first one ended. This package reads that stay as part of the transfer, so it does not count either. The condition is the same when both stays have the same principal ICD-10-CM code, or when both have a principal diagnosis that qualifies for this measure. The report does not discuss such stays. It says only that later admissions in a series of transfers are left out."
 limitations:
   - "The result is unadjusted. It must not be used to compare hospitals, because patients differ between them."
   - "Taking the first stay of each year, and not a random one, pushes the observed rate down. A patient who dies after a later stay of the same year, and more than 30 days after the first, always counts as a survivor here. A random draw would count that death some of the time. For one patient and year the first stay never counts a death that a random draw could not."
@@ -198,6 +199,36 @@ cases:
       - { hospitalStay: { facility: "010002", admit: "2024-03-06", discharge: "2024-03-12", principal: "I50.9" } }
     expect:
       - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: transferred-in-second-bill
+    description: "Moved from another hospital, and the second hospital billed two stays, the second from the day the first ended. Both belong to the transfer, so neither counts."
+    patient: { gender: "female", birthDate: "1945-06-15", deceasedDateTime: "2024-03-20" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010002", admit: "2024-03-01", discharge: "2024-03-03", principal: "N39.0" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-03-03", discharge: "2024-03-06", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-03-06", discharge: "2024-03-12", principal: "I50.9" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: transferred-in-second-bill-other-code
+    description: "The same, but the second bill has another code for the same condition. It still belongs to the transfer."
+    patient: { gender: "female", birthDate: "1945-06-15", deceasedDateTime: "2024-03-20" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010002", admit: "2024-03-01", discharge: "2024-03-03", principal: "N39.0" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-03-03", discharge: "2024-03-06", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-03-06", discharge: "2024-03-12", principal: "I50.23" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: transferred-in-then-other-condition
+    description: "Moved from another hospital for a kidney infection. From the day that stay ended, the second hospital billed a stay for this condition. It is a stay of its own."
+    patient: { gender: "female", birthDate: "1945-06-15", deceasedDateTime: "2024-03-20" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010002", admit: "2024-03-01", discharge: "2024-03-03", principal: "N39.0" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-03-03", discharge: "2024-03-06", principal: "N10" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-03-06", discharge: "2024-03-12", principal: "I50.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
   - name: other-hospital-two-days-later
     description: "Entered a second hospital two days after leaving the first. It is not a transfer."
     patient: { gender: "female", birthDate: "1945-06-15" }
