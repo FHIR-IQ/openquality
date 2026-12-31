@@ -6,12 +6,18 @@
  *   node --import tsx tools/check-codes.ts <slug>...
  *
  * CPT descriptions are licensed, so for CPT it says only whether the code exists.
+ *
+ * Claims write ICD-10-CM with and without the decimal point, so the point is put
+ * back before the lookup. A CQL list of plain code strings is checked when the
+ * line above its define is `// codes: icd-10-cm` or `// codes: icd-10-pcs`.
  */
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 
 const SERVER = 'https://tx.fhir.org/r4/CodeSystem/$lookup'
 const CPT = 'http://www.ama-assn.org/go/cpt'
+const ICD10CM = 'http://hl7.org/fhir/sid/icd-10-cm'
+const LISTED: Record<string, string> = { 'icd-10-cm': ICD10CM, 'icd-10-pcs': 'http://www.cms.gov/Medicare/Coding/ICD10' }
 type Status = { found: boolean | undefined; text: string }
 
 async function lookup(system: string, code: string): Promise<Status> {
@@ -45,7 +51,8 @@ let unchecked = 0
 for (const slug of process.argv.slice(2)) {
   const dir = join('measures/community', slug)
   const codes = new Map<string, { system: string; code: string; label: string }>()
-  const add = (system: string, code: string, label: string) => {
+  const add = (system: string, written: string, label: string) => {
+    const code = system === ICD10CM && written.length > 3 && !written.includes('.') ? `${written.slice(0, 3)}.${written.slice(3)}` : written
     const key = `${system}|${code}`
     if (!codes.get(key)?.label) codes.set(key, { system, code, label })
   }
@@ -53,6 +60,10 @@ for (const slug of process.argv.slice(2)) {
     const cql = await readFile(join(dir, 'cql', file), 'utf8')
     const systems = new Map([...cql.matchAll(/^codesystem "([^"]+)": '([^']+)'/gm)].map((m) => [m[1], m[2]]))
     for (const [, label, code, system] of cql.matchAll(/^code "([^"]+)": '([^']+)' from "([^"]+)"/gm)) add(systems.get(system) ?? system, code, label)
+    for (const [, kind, name, body] of cql.matchAll(/^\/\/ codes: (\S+)\ndefine "([^"]+)":\s*\{([^}]*)\}/gm)) {
+      if (!LISTED[kind]) throw new Error(`${file}: "${name}" names code system "${kind}", and only ${Object.keys(LISTED).join(' and ')} are known`)
+      for (const [, code] of body.matchAll(/'([^']+)'/g)) add(LISTED[kind], code, name)
+    }
   }
   for (const file of await readdir(join(dir, 'tests')).catch(() => [] as string[])) codingsIn(JSON.parse(await readFile(join(dir, 'tests', file), 'utf8')), add)
   const queue = [...codes.values()].sort((a, b) => (a.system + a.code < b.system + b.code ? -1 : 1))

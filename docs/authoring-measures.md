@@ -149,6 +149,10 @@ every key.
       - { professionalClaim: { date: "2024-03-20", principal: I50.9, lines: [{ cpt: "99213", place: "11" }] } }
 ```
 
+The libraries return ICD-10 codes as text without the decimal point. Write a code list for them as a list of strings,
+with `// codes: icd-10-cm` or `// codes: icd-10-pcs` on the line above its `define`, so that `check-codes` looks up
+every one. A list that CMS publishes in a file should be copied by a script and compared with the file afterwards.
+
 These measures are risk-adjusted by CMS. What is written here is the unadjusted patient-level part, and the coverage
 statement must say so.
 

@@ -64,6 +64,7 @@ define function "Had Heart Transplant Or Assist Device"(stay FHIR.ExplanationOfB
 
 // ---- Code lists: the 2026 code specifications, tables 1 and 2, written without the decimal point ----
 
+// codes: icd-10-cm
 define "Heart Failure":
   {
     'I110', 'I130', 'I132', 'I501', 'I5020', 'I5021', 'I5022', 'I5023', 'I5030', 'I5031', 'I5032',
@@ -71,11 +72,13 @@ define "Heart Failure":
     'I5082', 'I5083', 'I5084', 'I5089', 'I509'
   }
 
+// codes: icd-10-cm
 define "Heart Transplant Complications":
   {
     'T8620', 'T8621', 'T8622', 'T8623', 'T86290', 'T86298', 'T8630', 'T8631', 'T8632', 'T8633', 'T8639'
   }
 
+// codes: icd-10-pcs
 define "Heart Transplants And Assist Devices":
   {
     '02HA0QZ', '02HA0RJ', '02HA0RS', '02HA0RZ', '02HA3QZ', '02HA3RJ', '02HA3RS', '02HA3RZ', '02HA4QZ',
