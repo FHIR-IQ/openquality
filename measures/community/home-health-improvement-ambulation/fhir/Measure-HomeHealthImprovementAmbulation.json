@@ -1,0 +1,151 @@
+{
+  "resourceType": "Measure",
+  "id": "HomeHealthImprovementAmbulation",
+  "url": "http://openquality.us/Measure/HomeHealthImprovementAmbulation",
+  "version": "0.1.0",
+  "name": "HomeHealthImprovementAmbulation",
+  "title": "Improvement in Ambulation/Locomotion",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of home health quality episodes, ending in a discharge from the agency, in which patients improved in their ability to walk or, if they cannot walk, to move about in a wheelchair between the start or resumption of care and discharge. A higher rate is better. The result here is not adjusted for risk.",
+  "effectivePeriod": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "library": [
+    "http://openquality.us/Library/HomeHealthImprovementAmbulation"
+  ],
+  "rationale": "Being able to get around safely helps a person stay at home. Agency staff can teach the use of a cane, walker or wheelchair and encourage practice, so a better level at discharge is a sign that care met its goal. The specification gives no rationale; this one draws on the CMS inventory entry.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "Home Health Quality Reporting Program Measure Calculations and Reporting User's Manual, Version 3.1, effective January 2026",
+      "url": "https://www.cms.gov/files/document/hh-qrp-qm-manual-v3-1.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "Home Health Outcome Measures Table, Updated April 1, 2026",
+      "url": "https://www.cms.gov/files/document/home-health-outcome-measures-table-2026-pdf.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "OASIS-E2 Guidance Manual, OASIS-E2, effective April 1, 2026",
+      "url": "https://www.cms.gov/files/document/final-oasis-e2-manual-04-01-2026.pdf"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "Observation"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Home health quality episodes that ended in the period, with a Medicare or Medicaid payer and a patient aged 18 or over at the start.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "Episodes that ended in a discharge from the agency.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Episodes in which the patient walked independently, without a device or help at the start or resumption of care, or was nonresponsive then, or was discharged to a non-institutional hospice.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Episodes, not excluded, in which the M1860 answer shows a better level at discharge than at the start or resumption of care.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}
