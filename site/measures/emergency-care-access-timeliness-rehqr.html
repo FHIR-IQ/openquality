@@ -46,7 +46,7 @@ Emergency care access and timeliness gaps are inclusive of several concepts pert
     <div class="facts"><span class="fact mono">CMS1264FHIR</span><span class="fact">Centers for Medicare &amp; Medicaid Services (CMS)</span></div>
     <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a></div>
     
-    
+    <p class="warn">Draft. Open Quality has not validated it clinically. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/emergency-care-access-timeliness-rehqr/README.md">README</a> lists known limits.</p>
     
   </div>
   <section class="part" id="flow"><h2>Who lands where</h2>
@@ -60,10 +60,11 @@ Emergency care access and timeliness gaps are inclusive of several concepts pert
 ED encounters with ED observation stays are excluded from criteria #3 (boarded) and #4 (ED LOS)</small></li></ul></section>
   <section class="part" id="logic"><h2>How the logic fits together</h2>
     <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
     <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d5" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d6" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
     <div class="map" id="map" hidden></div>
     <h3>Definitions</h3>
-    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/emergency-care-access-timeliness-rehqr/cql/CMS1264FHIRECATREHQR.cql">cql/CMS1264FHIRECATREHQR.cql</a>, without a CQL translator. The file is what runs.</p>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/emergency-care-access-timeliness-rehqr/cql/CMS1264FHIRECATREHQR.cql">cql/CMS1264FHIRECATREHQR.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
     <details class="def" id="d1" data-name="Initial Population" data-to="d2 d3"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
   &quot;ED Evaluation and Management&quot;
     union &quot;ED Triage Excluding Those Prior To ED Encounters&quot;</pre></details>
@@ -94,7 +95,7 @@ ED encounters with ED observation stays are excluded from criteria #3 (boarded) 
 <details class="def" id="d7" data-name="Time to Treatment Room Greater Than 60 Minutes" data-to="d2 d8 d11"><summary>Time to Treatment Room Greater Than 60 Minutes</summary><pre>define &quot;Time to Treatment Room Greater Than 60 Minutes&quot;:
   &quot;ED Evaluation and Management&quot; EDEvalManagementinMP
     where &quot;EDArrivalTime&quot;(EDEvalManagementinMP) 61 minutes or more before &quot;EDTreatmentRoomTimeArrivalTime&quot;(EDEvalManagementinMP)</pre></details>
-<details class="def" id="d8" data-name="EDArrivalTime" data-to="d9"><summary>EDArrivalTime</summary><pre>define function &quot;EDArrivalTime&quot;(EDEncounter Encounter):
+<details class="def" id="d8" data-name="EDArrivalTime" data-to="d9 x1"><summary>EDArrivalTime</summary><pre>define function &quot;EDArrivalTime&quot;(EDEncounter Encounter):
   Last(&quot;ED Triage and Evaluation Management&quot;.location Location
       where Location.location.getLocation().type in &quot;Emergency Department Location&quot;
         and start of Location.period is not null
@@ -117,7 +118,7 @@ ED encounters with ED observation stays are excluded from criteria #3 (boarded) 
           or ( EDEncounter.period during EDTriageinMP.period )
           or ( EDTriageinMP.period ends 120 minutes or less before start of EDEncounter.period )
       )</pre></details>
-<details class="def" id="d11" data-name="EDTreatmentRoomTimeArrivalTime" data-to=""><summary>EDTreatmentRoomTimeArrivalTime</summary><pre>define function &quot;EDTreatmentRoomTimeArrivalTime&quot;(EDEncounter Encounter):
+<details class="def" id="d11" data-name="EDTreatmentRoomTimeArrivalTime" data-to="x1"><summary>EDTreatmentRoomTimeArrivalTime</summary><pre>define function &quot;EDTreatmentRoomTimeArrivalTime&quot;(EDEncounter Encounter):
   First(EDEncounter.location Location
       where Location.location.getLocation().type in &quot;Emergency Department Treatment Location&quot;
         and start of Location.period is not null
@@ -144,7 +145,7 @@ ED encounters with ED observation stays are excluded from criteria #3 (boarded) 
       return TransferOrder.authoredOn
       sort ascending
   )</pre></details>
-<details class="def" id="d16" data-name="EDDepartureTime" data-to="d9"><summary>EDDepartureTime</summary><pre>define function &quot;EDDepartureTime&quot;(EDEncounter Encounter):
+<details class="def" id="d16" data-name="EDDepartureTime" data-to="d9 x1"><summary>EDDepartureTime</summary><pre>define function &quot;EDDepartureTime&quot;(EDEncounter Encounter):
   Last(&quot;ED Triage and Evaluation Management&quot;.location Location
       where Location.location.getLocation().type in &quot;Emergency Department Location&quot;
         and 
@@ -172,11 +173,11 @@ ED encounters with ED observation stays are excluded from criteria #3 (boarded) 
 <details class="def" id="d19" data-name="ED Length of Stay Greater Than 480 Minutes" data-to="d5 d8 d16"><summary>ED Length of Stay Greater Than 480 Minutes</summary><pre>define &quot;ED Length of Stay Greater Than 480 Minutes&quot;:
   &quot;Denominator&quot; EDEncounter
     where &quot;EDArrivalTime&quot;(EDEncounter) 481 minutes or more before &quot;EDDepartureTime&quot;(EDEncounter)</pre></details>
-    
-    <ul hidden><li id="n1" data-name="Emergency Department Evaluation and Management Visit" data-sub="Encounter"></li><li id="n2" data-name="Triage" data-sub="Encounter"></li><li id="n3" data-name="Decision to Transfer" data-sub="ServiceRequest"></li><li id="n4" data-name="Observation Services" data-sub="Encounter"></li></ul></section>
+    <details class="more"><summary>1 definition from shared libraries</summary><ul><li id="x1" data-name="getLocation" data-sub="CQMCommon" data-to="n5"><code>CQMCommon</code> getLocation</li></ul></details>
+    <ul hidden><li id="n1" data-name="Emergency Department Evaluation and Management Visit" data-sub="Encounter"></li><li id="n2" data-name="Triage" data-sub="Encounter"></li><li id="n3" data-name="Decision to Transfer" data-sub="ServiceRequest"></li><li id="n4" data-name="Observation Services" data-sub="Encounter"></li><li id="n5" data-name="Any code" data-sub="Location"></li></ul></section>
   <section class="part" id="data"><h2>Data it needs</h2>
-    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
-    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Encounter</td><td>Emergency Department Evaluation and Management Visit</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.464.1003.101.12.1010/expansion" rel="noopener">2.16.840.1.113883.3.464.1003.101.12.1010</a></td></tr><tr><td>Encounter</td><td>Observation Services</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1111.143/expansion" rel="noopener">2.16.840.1.113762.1.4.1111.143</a></td></tr><tr><td>Encounter</td><td>Triage</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1046.279/expansion" rel="noopener">2.16.840.1.113762.1.4.1046.279</a></td></tr><tr><td>ServiceRequest</td><td>Decision to Transfer</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1046.286/expansion" rel="noopener">2.16.840.1.113762.1.4.1046.286</a></td></tr></tbody></table></div></section>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Encounter</td><td>Emergency Department Evaluation and Management Visit</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.464.1003.101.12.1010/expansion" rel="noopener">2.16.840.1.113883.3.464.1003.101.12.1010</a></td></tr><tr><td>Encounter</td><td>Observation Services</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1111.143/expansion" rel="noopener">2.16.840.1.113762.1.4.1111.143</a></td></tr><tr><td>Encounter</td><td>Triage</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1046.279/expansion" rel="noopener">2.16.840.1.113762.1.4.1046.279</a></td></tr><tr><td>Location</td><td>No code filter</td><td class="mono"></td></tr><tr><td>ServiceRequest</td><td>Decision to Transfer</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1046.286/expansion" rel="noopener">2.16.840.1.113762.1.4.1046.286</a></td></tr></tbody></table></div></section>
   <section class="part" id="known"><h2>What implementers found</h2>
     <p class="note">Nothing recorded yet.</p>
     <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=cms%2Femergency-care-access-timeliness-rehqr&amp;version=0.5.1">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=cms%2Femergency-care-access-timeliness-rehqr">Report a defect</a></div></section>

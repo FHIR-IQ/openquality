@@ -44,7 +44,7 @@
     <div class="facts"><span class="fact mono">CMS0334FHIR</span><span class="fact">The Joint Commission</span><span class="fact">Hospital Inpatient Quality Reporting Program</span><span class="fact">Medicare Promoting Interoperability Program</span></div>
     <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=pay-for-reporting">Pay for reporting</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a></div>
     <p class="note" style="margin-top:14px">Other versions of this measure, with their own rules, are used in: Medicaid Adult Core Set, Medicaid and CHIP Child Core Set.</p>
-    
+    <p class="warn">Draft. Open Quality has not validated it clinically. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/cesarean-birth/README.md">README</a> lists known limits.</p>
     
   </div>
   <section class="part" id="flow"><h2>Who lands where</h2>
@@ -61,10 +61,11 @@ See Guidance and Definition Sections for more details.</small></li><li><b>Denomi
 -placenta percreta</small></li><li><b>Numerator</b><span class="bar"><i style="width:20.7%"></i></span><span class="n">28 of 135</span><small>Inpatient hospitalizations for patients who deliver by cesarean section</small></li></ul></section>
   <section class="part" id="logic"><h2>How the logic fits together</h2>
     <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
     <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d2" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d13" aria-pressed="false">Denominator exclusion</button><button class="pick" type="button" data-start="d17" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
     <div class="map" id="map" hidden></div>
     <h3>Definitions</h3>
-    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/cesarean-birth/cql/CMS0334FHIRPCCesareanBirth.cql">cql/CMS0334FHIRPCCesareanBirth.cql</a>, without a CQL translator. The file is what runs.</p>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/cesarean-birth/cql/CMS0334FHIRPCCesareanBirth.cql">cql/CMS0334FHIRPCCesareanBirth.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
     <details class="def" id="d1" data-name="Initial Population" data-to="x1"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
   PCMaternal.&quot;Delivery Encounter With Age Range&quot;</pre></details>
 <details class="def" id="d2" data-name="Denominator" data-to="d3"><summary>Denominator</summary><pre>define &quot;Denominator&quot;:
@@ -82,14 +83,14 @@ See Guidance and Definition Sections for more details.</small></li><li><b>Denomi
   &quot;Delivery Encounter With Calculated Gestational Age Greater Than Or Equal To 37 Weeks&quot;
     union &quot;Delivery Encounter With Estimated Gestational Age Greater Than Or Equal To 37 Weeks&quot;
     union &quot;Delivery Encounter With Gestational Age Greater Than Or Equal To 37 Weeks Based On Coding&quot;</pre></details>
-<details class="def" id="d5" data-name="Delivery Encounter With Calculated Gestational Age Greater Than Or Equal To 37 Weeks" data-to="x1"><summary>Delivery Encounter With Calculated Gestational Age Greater Than Or Equal To 37 Weeks</summary><pre>define &quot;Delivery Encounter With Calculated Gestational Age Greater Than Or Equal To 37 Weeks&quot;:
+<details class="def" id="d5" data-name="Delivery Encounter With Calculated Gestational Age Greater Than Or Equal To 37 Weeks" data-to="x1 x2"><summary>Delivery Encounter With Calculated Gestational Age Greater Than Or Equal To 37 Weeks</summary><pre>define &quot;Delivery Encounter With Calculated Gestational Age Greater Than Or Equal To 37 Weeks&quot;:
   PCMaternal.&quot;Delivery Encounter With Age Range&quot; DeliveryEncounter
     where DeliveryEncounter.calculatedGestationalAge ( ) &gt;= 37</pre></details>
-<details class="def" id="d6" data-name="Delivery Encounter With Estimated Gestational Age Greater Than Or Equal To 37 Weeks" data-to="x1"><summary>Delivery Encounter With Estimated Gestational Age Greater Than Or Equal To 37 Weeks</summary><pre>define &quot;Delivery Encounter With Estimated Gestational Age Greater Than Or Equal To 37 Weeks&quot;:
+<details class="def" id="d6" data-name="Delivery Encounter With Estimated Gestational Age Greater Than Or Equal To 37 Weeks" data-to="x1 x2 x3"><summary>Delivery Encounter With Estimated Gestational Age Greater Than Or Equal To 37 Weeks</summary><pre>define &quot;Delivery Encounter With Estimated Gestational Age Greater Than Or Equal To 37 Weeks&quot;:
   PCMaternal.&quot;Delivery Encounter With Age Range&quot; DeliveryEncounter
     where DeliveryEncounter.calculatedGestationalAge ( ) is null
       and DeliveryEncounter.lastEstimatedGestationalAge ( ) &gt;= 37 weeks</pre></details>
-<details class="def" id="d7" data-name="Delivery Encounter With Gestational Age Greater Than Or Equal To 37 Weeks Based On Coding" data-to="x1"><summary>Delivery Encounter With Gestational Age Greater Than Or Equal To 37 Weeks Based On Coding</summary><pre>define &quot;Delivery Encounter With Gestational Age Greater Than Or Equal To 37 Weeks Based On Coding&quot;:
+<details class="def" id="d7" data-name="Delivery Encounter With Gestational Age Greater Than Or Equal To 37 Weeks Based On Coding" data-to="x1 x2 x3 x4"><summary>Delivery Encounter With Gestational Age Greater Than Or Equal To 37 Weeks Based On Coding</summary><pre>define &quot;Delivery Encounter With Gestational Age Greater Than Or Equal To 37 Weeks Based On Coding&quot;:
   PCMaternal.&quot;Delivery Encounter With Age Range&quot; DeliveryEncounter
     let CGA: DeliveryEncounter.calculatedGestationalAge ( ),
     EGA: DeliveryEncounter.lastEstimatedGestationalAge ( )
@@ -102,32 +103,32 @@ See Guidance and Definition Sections for more details.</small></li><li><b>Denomi
       
       
       )</pre></details>
-<details class="def" id="d8" data-name="Encounter With Singleton Delivery" data-to="x1"><summary>Encounter With Singleton Delivery</summary><pre>define &quot;Encounter With Singleton Delivery&quot;:
+<details class="def" id="d8" data-name="Encounter With Singleton Delivery" data-to="x1 x4"><summary>Encounter With Singleton Delivery</summary><pre>define &quot;Encounter With Singleton Delivery&quot;:
   PCMaternal.&quot;Delivery Encounter With Age Range&quot; DeliveryEncounter
     where DeliveryEncounter.reasonCode in &quot;Delivery of Singleton&quot;
       or DeliveryEncounter.encounterDiagnosis ( ).code in &quot;Delivery of Singleton&quot;</pre></details>
-<details class="def" id="d9" data-name="lastGravida" data-to="n1"><summary>lastGravida</summary><pre>define fluent function lastGravida(TheEncounter Encounter):
+<details class="def" id="d9" data-name="lastGravida" data-to="x5 n1"><summary>lastGravida</summary><pre>define fluent function lastGravida(TheEncounter Encounter):
   Last([&quot;SimpleObservation&quot;: &quot;[#] Pregnancies&quot;] Gravida
       where Gravida.value is not null
         and Gravida.status in { 'final', 'amended', 'corrected' }
         and Gravida.effective.earliest() 42 weeks or less before TheEncounter.lastTimeOfDelivery()
       sort by effective.earliest()
   ).value as Integer</pre></details>
-<details class="def" id="d10" data-name="lastParity" data-to="n2"><summary>lastParity</summary><pre>define fluent function lastParity(TheEncounter Encounter):
+<details class="def" id="d10" data-name="lastParity" data-to="x5 n2"><summary>lastParity</summary><pre>define fluent function lastParity(TheEncounter Encounter):
   Last([&quot;SimpleObservation&quot;: &quot;[#] Parity&quot;] Parity
       where Parity.effective.earliest() 42 weeks or less before TheEncounter.lastTimeOfDelivery()
         and Parity.status in { 'final', 'amended', 'corrected' }
         and Parity.value is not null
       sort by effective.earliest()
   ).value as Integer</pre></details>
-<details class="def" id="d11" data-name="lastHistoryPretermBirth" data-to="n3"><summary>lastHistoryPretermBirth</summary><pre>define fluent function lastHistoryPretermBirth(TheEncounter Encounter):
+<details class="def" id="d11" data-name="lastHistoryPretermBirth" data-to="x5 n3"><summary>lastHistoryPretermBirth</summary><pre>define fluent function lastHistoryPretermBirth(TheEncounter Encounter):
   Last([&quot;SimpleObservation&quot;: &quot;[#] Births.preterm&quot;] PretermBirth
       where PretermBirth.effective.earliest() 42 weeks or less before TheEncounter.lastTimeOfDelivery()
         and PretermBirth.status in { 'final', 'amended', 'corrected' }
         and PretermBirth.value is not null
       sort by effective.earliest()
   ).value as Integer</pre></details>
-<details class="def" id="d12" data-name="lastHistoryTermBirth" data-to="n4"><summary>lastHistoryTermBirth</summary><pre>define fluent function lastHistoryTermBirth(TheEncounter Encounter):
+<details class="def" id="d12" data-name="lastHistoryTermBirth" data-to="x5 n4"><summary>lastHistoryTermBirth</summary><pre>define fluent function lastHistoryTermBirth(TheEncounter Encounter):
   Last([&quot;SimpleObservation&quot;: &quot;[#] Births.term&quot;] TermBirth
       where TermBirth.effective.earliest() 42 weeks or less before TheEncounter.lastTimeOfDelivery()
         and TermBirth.status in { 'final', 'amended', 'corrected' }
@@ -139,7 +140,7 @@ See Guidance and Definition Sections for more details.</small></li><li><b>Denomi
 <details class="def" id="d14" data-name="Delivery Encounter With Abnormal Presentation, Genital Herpes, Placenta Previa, Vasa Previa Or Placenta Accreta Spectrum" data-to="d15 d16"><summary>Delivery Encounter With Abnormal Presentation, Genital Herpes, Placenta Previa, Vasa Previa Or Placenta Accreta Spectrum</summary><pre>define &quot;Delivery Encounter With Abnormal Presentation, Genital Herpes, Placenta Previa, Vasa Previa Or Placenta Accreta Spectrum&quot;:
   &quot;Encounter With Abnormal Presentation&quot;
     union &quot;Encounter With Genital Herpes, Placenta Previa, Vasa Previa Or Placenta Accreta Spectrum&quot;</pre></details>
-<details class="def" id="d15" data-name="Encounter With Abnormal Presentation" data-to="d3 n5"><summary>Encounter With Abnormal Presentation</summary><pre>define &quot;Encounter With Abnormal Presentation&quot;:
+<details class="def" id="d15" data-name="Encounter With Abnormal Presentation" data-to="d3 x5 x6 x4 n5"><summary>Encounter With Abnormal Presentation</summary><pre>define &quot;Encounter With Abnormal Presentation&quot;:
   &quot;Singleton Delivery Encounters At 37 Plus Weeks Gravida 1 Parity 0, No Previous Births&quot; ThirtySevenWeeksPlusEncounter
     let LastAbnormalPresentation: Last([&quot;SimpleObservation&quot;: &quot;Abnormal Presentation&quot;] AbnormalPresentation
         where AbnormalPresentation.effective.earliest() before or on ThirtySevenWeeksPlusEncounter.lastTimeOfDelivery()
@@ -150,7 +151,7 @@ See Guidance and Definition Sections for more details.</small></li><li><b>Denomi
       or exists ( ( ThirtySevenWeeksPlusEncounter.encounterDiagnosis ( ) ) EncounterDiagnosis
           where EncounterDiagnosis.code in &quot;Abnormal Presentation&quot;
       )</pre></details>
-<details class="def" id="d16" data-name="Encounter With Genital Herpes, Placenta Previa, Vasa Previa Or Placenta Accreta Spectrum" data-to="d3"><summary>Encounter With Genital Herpes, Placenta Previa, Vasa Previa Or Placenta Accreta Spectrum</summary><pre>define &quot;Encounter With Genital Herpes, Placenta Previa, Vasa Previa Or Placenta Accreta Spectrum&quot;:
+<details class="def" id="d16" data-name="Encounter With Genital Herpes, Placenta Previa, Vasa Previa Or Placenta Accreta Spectrum" data-to="d3 x4"><summary>Encounter With Genital Herpes, Placenta Previa, Vasa Previa Or Placenta Accreta Spectrum</summary><pre>define &quot;Encounter With Genital Herpes, Placenta Previa, Vasa Previa Or Placenta Accreta Spectrum&quot;:
   &quot;Singleton Delivery Encounters At 37 Plus Weeks Gravida 1 Parity 0, No Previous Births&quot; ThirtySevenWeeksPlusEncounter
     where exists ( ( ThirtySevenWeeksPlusEncounter.encounterDiagnosis ( ) ) EncounterDiagnosis
         where EncounterDiagnosis.code in &quot;Placenta Accreta Spectrum Previa or Vasa Previa&quot;
@@ -158,16 +159,16 @@ See Guidance and Definition Sections for more details.</small></li><li><b>Denomi
     )</pre></details>
 <details class="def" id="d17" data-name="Numerator" data-to="d18"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
   &quot;Delivery Encounter With Cesarean Birth&quot;</pre></details>
-<details class="def" id="d18" data-name="Delivery Encounter With Cesarean Birth" data-to="d3 n6"><summary>Delivery Encounter With Cesarean Birth</summary><pre>define &quot;Delivery Encounter With Cesarean Birth&quot;:
+<details class="def" id="d18" data-name="Delivery Encounter With Cesarean Birth" data-to="d3 x6 n6"><summary>Delivery Encounter With Cesarean Birth</summary><pre>define &quot;Delivery Encounter With Cesarean Birth&quot;:
   &quot;Singleton Delivery Encounters At 37 Plus Weeks Gravida 1 Parity 0, No Previous Births&quot; ThirtySevenWeeksPlusEncounter
     with [&quot;Procedure&quot;: &quot;Cesarean Birth&quot;] CSection
       such that CSection.performed.toInterval ( ) during ThirtySevenWeeksPlusEncounter.hospitalizationWithEDOBTriageObservation ( )
         and CSection.status = 'completed'</pre></details>
-    <details class="more"><summary>1 definition from shared libraries</summary><ul><li id="x1" data-name="Delivery Encounter With Age Range" data-sub="PCMaternal" data-to="n7 n8 n9 n10"><code>PCMaternal</code> Delivery Encounter With Age Range</li></ul></details>
-    <ul hidden><li id="n1" data-name="[#] Pregnancies" data-sub="SimpleObservation"></li><li id="n2" data-name="[#] Parity" data-sub="SimpleObservation"></li><li id="n3" data-name="[#] Births.preterm" data-sub="SimpleObservation"></li><li id="n4" data-name="[#] Births.term" data-sub="SimpleObservation"></li><li id="n5" data-name="Abnormal Presentation" data-sub="SimpleObservation"></li><li id="n6" data-name="Cesarean Birth" data-sub="Procedure"></li><li id="n7" data-name="ED Visit and OB Triage" data-sub="Encounter"></li><li id="n8" data-name="Encounter Inpatient" data-sub="Encounter"></li><li id="n9" data-name="Observation Services" data-sub="Encounter"></li><li id="n10" data-name="Delivery Procedures" data-sub="Procedure"></li></ul></section>
+    <details class="more"><summary>6 definitions from shared libraries</summary><ul><li id="x1" data-name="Delivery Encounter With Age Range" data-sub="PCMaternal" data-to="n7 n8 n9 n10"><code>PCMaternal</code> Delivery Encounter With Age Range</li><li id="x2" data-name="calculatedGestationalAge" data-sub="PCMaternal" data-to="n7 n9 n11 n12"><code>PCMaternal</code> calculatedGestationalAge</li><li id="x3" data-name="lastEstimatedGestationalAge" data-sub="PCMaternal" data-to="n7 n9 n11 n13"><code>PCMaternal</code> lastEstimatedGestationalAge</li><li id="x4" data-name="encounterDiagnosis" data-sub="CQMCommon" data-to="n14 n15"><code>CQMCommon</code> encounterDiagnosis</li><li id="x5" data-name="lastTimeOfDelivery" data-sub="PCMaternal" data-to="n7 n9 n11"><code>PCMaternal</code> lastTimeOfDelivery</li><li id="x6" data-name="hospitalizationWithEDOBTriageObservation" data-sub="PCMaternal" data-to="n7 n9"><code>PCMaternal</code> hospitalizationWithEDOBTriageObservation</li></ul></details>
+    <ul hidden><li id="n1" data-name="[#] Pregnancies" data-sub="SimpleObservation"></li><li id="n2" data-name="[#] Parity" data-sub="SimpleObservation"></li><li id="n3" data-name="[#] Births.preterm" data-sub="SimpleObservation"></li><li id="n4" data-name="[#] Births.term" data-sub="SimpleObservation"></li><li id="n5" data-name="Abnormal Presentation" data-sub="SimpleObservation"></li><li id="n6" data-name="Cesarean Birth" data-sub="Procedure"></li><li id="n7" data-name="ED Visit and OB Triage" data-sub="Encounter"></li><li id="n8" data-name="Encounter Inpatient" data-sub="Encounter"></li><li id="n9" data-name="Observation Services" data-sub="Encounter"></li><li id="n10" data-name="Delivery Procedures" data-sub="Procedure"></li><li id="n11" data-name="Date and time of obstetric delivery" data-sub="SimpleObservation"></li><li id="n12" data-name="Delivery date Estimated" data-sub="SimpleObservation"></li><li id="n13" data-name="Estimated Gestational Age at Delivery" data-sub="SimpleObservation"></li><li id="n14" data-name="Any code" data-sub="ConditionEncounterDiagnosis"></li><li id="n15" data-name="Any code" data-sub="ConditionProblemsHealthConcerns"></li></ul></section>
   <section class="part" id="data"><h2>Data it needs</h2>
-    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
-    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Encounter</td><td>ED Visit and OB Triage</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1029.369/expansion" rel="noopener">2.16.840.1.113762.1.4.1029.369</a></td></tr><tr><td>Encounter</td><td>Encounter Inpatient</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.666.5.307/expansion" rel="noopener">2.16.840.1.113883.3.666.5.307</a></td></tr><tr><td>Encounter</td><td>Observation Services</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1111.143/expansion" rel="noopener">2.16.840.1.113762.1.4.1111.143</a></td></tr><tr><td>Procedure</td><td>Cesarean Birth</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.117.1.7.1.282/expansion" rel="noopener">2.16.840.1.113883.3.117.1.7.1.282</a></td></tr><tr><td>Procedure</td><td>Delivery Procedures</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1045.59/expansion" rel="noopener">2.16.840.1.113762.1.4.1045.59</a></td></tr><tr><td>SimpleObservation</td><td>[#] Births.preterm</td><td class="mono"></td></tr><tr><td>SimpleObservation</td><td>[#] Births.term</td><td class="mono"></td></tr><tr><td>SimpleObservation</td><td>[#] Parity</td><td class="mono"></td></tr><tr><td>SimpleObservation</td><td>[#] Pregnancies</td><td class="mono"></td></tr><tr><td>SimpleObservation</td><td>Abnormal Presentation</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1045.105/expansion" rel="noopener">2.16.840.1.113762.1.4.1045.105</a></td></tr></tbody></table></div></section>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>ConditionEncounterDiagnosis</td><td>No code filter</td><td class="mono"></td></tr><tr><td>ConditionProblemsHealthConcerns</td><td>No code filter</td><td class="mono"></td></tr><tr><td>Encounter</td><td>ED Visit and OB Triage</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1029.369/expansion" rel="noopener">2.16.840.1.113762.1.4.1029.369</a></td></tr><tr><td>Encounter</td><td>Encounter Inpatient</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.666.5.307/expansion" rel="noopener">2.16.840.1.113883.3.666.5.307</a></td></tr><tr><td>Encounter</td><td>Observation Services</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1111.143/expansion" rel="noopener">2.16.840.1.113762.1.4.1111.143</a></td></tr><tr><td>Procedure</td><td>Cesarean Birth</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.117.1.7.1.282/expansion" rel="noopener">2.16.840.1.113883.3.117.1.7.1.282</a></td></tr><tr><td>Procedure</td><td>Delivery Procedures</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1045.59/expansion" rel="noopener">2.16.840.1.113762.1.4.1045.59</a></td></tr><tr><td>SimpleObservation</td><td>[#] Births.preterm</td><td class="mono"></td></tr><tr><td>SimpleObservation</td><td>[#] Births.term</td><td class="mono"></td></tr><tr><td>SimpleObservation</td><td>[#] Parity</td><td class="mono"></td></tr><tr><td>SimpleObservation</td><td>[#] Pregnancies</td><td class="mono"></td></tr><tr><td>SimpleObservation</td><td>Abnormal Presentation</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1045.105/expansion" rel="noopener">2.16.840.1.113762.1.4.1045.105</a></td></tr><tr><td>SimpleObservation</td><td>Date and time of obstetric delivery</td><td class="mono"></td></tr><tr><td>SimpleObservation</td><td>Delivery date Estimated</td><td class="mono"></td></tr><tr><td>SimpleObservation</td><td>Estimated Gestational Age at Delivery</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1045.26/expansion" rel="noopener">2.16.840.1.113762.1.4.1045.26</a></td></tr></tbody></table></div></section>
   <section class="part" id="known"><h2>What implementers found</h2>
     <p class="note">Nothing recorded yet.</p>
     <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=cms%2Fcesarean-birth&amp;version=0.6.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=cms%2Fcesarean-birth">Report a defect</a></div></section>

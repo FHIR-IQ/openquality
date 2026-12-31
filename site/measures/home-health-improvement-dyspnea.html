@@ -44,7 +44,7 @@
     <div class="facts"><span class="fact mono">CMIT 00369</span><span class="fact mono">CMS ID 0187-11</span><span class="fact mono">CBE 0179 (endorsement removed)</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">Home Health Quality Reporting Program</span><span class="fact">Expanded Home Health Value-Based Purchasing Model</span></div>
     <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=value-based-care">Value-based care</a><a class="fact" href="/explore?program=pay-for-reporting">Pay for reporting</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a><a class="fact" href="/explore?runs=sql">SQL on FHIR</a></div>
     
-    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
+    <p class="warn">Draft. AI agents wrote it from the public specification, and no clinician has reviewed it. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/home-health-improvement-dyspnea/README.md">README</a> lists known limits.</p>
     
   </div>
   <section class="part" id="flow"><h2>Who lands where</h2>
@@ -52,10 +52,11 @@
     <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:72.2%"></i></span><span class="n">52 of 72</span><small>Home health quality episodes that ended in the period, with a Medicare or Medicaid payer and a patient aged 18 or over at the start.</small></li><li><b>Denominator</b><span class="bar"><i style="width:66.7%"></i></span><span class="n">48 of 72</span><small>Episodes that ended in a discharge from the agency.</small></li><li><b>Denominator exclusion</b><span class="bar"><i style="width:4.2%"></i></span><span class="n">3 of 72</span><small>Episodes in which the patient was not short of breath at the start or resumption of care, or was discharged to a non-institutional hospice.</small></li><li><b>Numerator</b><span class="bar"><i style="width:50%"></i></span><span class="n">36 of 72</span><small>Episodes, not excluded, in which the M1400 answer shows a better level at discharge than at the start or resumption of care.</small></li></ul></section>
   <section class="part" id="logic"><h2>How the logic fits together</h2>
     <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
     <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d15" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d18" aria-pressed="false">Denominator exclusion</button><button class="pick" type="button" data-start="d19" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
     <div class="map" id="map" hidden></div>
     <h3>Definitions</h3>
-    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/home-health-improvement-dyspnea/cql/HomeHealthImprovementDyspnea.cql">cql/HomeHealthImprovementDyspnea.cql</a>, without a CQL translator. The file is what runs.</p>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/home-health-improvement-dyspnea/cql/HomeHealthImprovementDyspnea.cql">cql/HomeHealthImprovementDyspnea.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
     <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
   &quot;Reported Episodes&quot; Episode
     return all Episode.endRecord</pre></details>
@@ -65,7 +66,7 @@
       and Episode.startDate on or after @2017-01-01
       and Episode.isMedicareOrMedicaid
       and AgeInYearsAt(Episode.startDate) &gt;= 18</pre></details>
-<details class="def" id="d3" data-name="Quality Episodes" data-to="d4 d5 n1 n2"><summary>Quality Episodes</summary><pre>define &quot;Quality Episodes&quot;:
+<details class="def" id="d3" data-name="Quality Episodes" data-to="d4 d5"><summary>Quality Episodes</summary><pre>define &quot;Quality Episodes&quot;:
   ( &quot;Positions&quot;(Count(&quot;OASIS Records&quot;)) ) Position
     let first: &quot;OASIS Records&quot;[Position],
       nextPosition: Min((&quot;Positions&quot;(Count(&quot;OASIS Records&quot;))) Later
@@ -99,7 +100,7 @@
   if size &lt; 1 then List&lt;Integer&gt;{ }
     else ( expand { Interval[0, size - 1] } ) Unit
       return all start of Unit</pre></details>
-<details class="def" id="d5" data-name="OASIS Records" data-to="d4 d6 n1 n2"><summary>OASIS Records</summary><pre>define &quot;OASIS Records&quot;:
+<details class="def" id="d5" data-name="OASIS Records" data-to="d4 d6"><summary>OASIS Records</summary><pre>define &quot;OASIS Records&quot;:
   ( &quot;Positions&quot;(Count(&quot;Dated OASIS Records&quot;)) ) Position
     let current: &quot;Dated OASIS Records&quot;[Position]
     where not exists ( (&quot;Positions&quot;(Count(&quot;Dated OASIS Records&quot;))) Later
@@ -146,7 +147,7 @@
     }
     // Whole numbers only. Some engines do not see two equal dates as a tie.
     sort by (difference in days between @2000-01-01 and effectiveDate), reason, issuedSecond, recordId</pre></details>
-<details class="def" id="d7" data-name="OASIS Observations" data-to="d8 n3"><summary>OASIS Observations</summary><pre>define &quot;OASIS Observations&quot;:
+<details class="def" id="d7" data-name="OASIS Observations" data-to="d8 n1"><summary>OASIS Observations</summary><pre>define &quot;OASIS Observations&quot;:
   [ObservationScreeningAssessment: &quot;OASIS Record Codes&quot;] Record
     where Record.status in { 'final', 'amended', 'corrected' }</pre></details>
 <details class="def" id="d8" data-name="OASIS Record Codes" data-to=""><summary>OASIS Record Codes</summary><pre>define &quot;OASIS Record Codes&quot;:
@@ -248,10 +249,10 @@
       and not Episode.isExcluded
     return all Episode.endRecord</pre></details>
     
-    <ul hidden><li id="n1" data-name="Any code" data-sub="Position"></li><li id="n2" data-name="Any code" data-sub="Later"></li><li id="n3" data-name="OASIS Record Codes" data-sub="ObservationScreeningAssessment"></li></ul></section>
+    <ul hidden><li id="n1" data-name="OASIS Record Codes" data-sub="ObservationScreeningAssessment"></li></ul></section>
   <section class="part" id="data"><h2>Data it needs</h2>
-    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
-    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Later</td><td>No code filter</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>OASIS Record Codes</td><td class="mono"></td></tr><tr><td>Position</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>ObservationScreeningAssessment</td><td>OASIS Record Codes</td><td class="mono"></td></tr></tbody></table></div></section>
   <section class="part" id="known"><h2>What implementers found</h2>
     <p class="note">Nothing recorded yet.</p>
     <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=community%2Fhome-health-improvement-dyspnea&amp;version=0.1.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=community%2Fhome-health-improvement-dyspnea">Report a defect</a></div></section>

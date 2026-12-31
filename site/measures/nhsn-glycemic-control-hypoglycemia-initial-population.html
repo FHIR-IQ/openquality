@@ -45,7 +45,7 @@
     <div class="facts"><span class="fact mono">NHSNHypoglycemia</span><span class="fact">Centers for Disease Control and Prevention (CDC)</span></div>
     <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=cohort">Cohort</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a></div>
     
-    
+    <p class="warn">Draft. Open Quality has not validated it clinically. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-glycemic-control-hypoglycemia-initial-population/README.md">README</a> lists known limits.</p>
     
   </div>
   <section class="part" id="flow"><h2>Who lands where</h2>
@@ -54,11 +54,12 @@
 </small></li></ul></section>
   <section class="part" id="logic"><h2>How the logic fits together</h2>
     <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
     <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
     <div class="map" id="map" hidden></div>
     <h3>Definitions</h3>
-    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-glycemic-control-hypoglycemia-initial-population/cql/NHSNGlycemicControlHypoglycemiaInitialPopulation.cql">cql/NHSNGlycemicControlHypoglycemiaInitialPopulation.cql</a>, without a CQL translator. The file is what runs.</p>
-    <details class="def" id="d1" data-name="Initial Population" data-to="d2 d3 d4"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-glycemic-control-hypoglycemia-initial-population/cql/NHSNGlycemicControlHypoglycemiaInitialPopulation.cql">cql/NHSNGlycemicControlHypoglycemiaInitialPopulation.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
+    <details class="def" id="d1" data-name="Initial Population" data-to="d2 d3 d4 x1"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
   ( &quot;Inpatient Encounters During Measurement Period&quot;
     union &quot;Encounters with Patient Hospital Locations&quot; ) InpatientEncounters
     with &quot;Antidiabetic Drugs Administered or Ordered&quot; ADD
@@ -78,13 +79,13 @@
           or InpatientEncounters.class ~ QICoreCommon.&quot;inpatient acute&quot;
           or InpatientEncounters.class ~ QICoreCommon.&quot;inpatient encounter&quot;
       )</pre></details>
-<details class="def" id="d3" data-name="Encounters with Patient Hospital Locations" data-to="d2"><summary>Encounters with Patient Hospital Locations</summary><pre>define &quot;Encounters with Patient Hospital Locations&quot;:
+<details class="def" id="d3" data-name="Encounters with Patient Hospital Locations" data-to="d2 x2"><summary>Encounters with Patient Hospital Locations</summary><pre>define &quot;Encounters with Patient Hospital Locations&quot;:
   &quot;Inpatient Encounters During Measurement Period&quot; InpatientEncounter
     where exists ( InpatientEncounter.location HospitalLocation
         where HospitalLocation.location.getLocation ( ).type in &quot;Inpatient, Emergency, and Observation Locations&quot;
           and HospitalLocation.period during day of InpatientEncounter.period
     )</pre></details>
-<details class="def" id="d4" data-name="Antidiabetic Drugs Administered or Ordered" data-to="d5 d6 d7"><summary>Antidiabetic Drugs Administered or Ordered</summary><pre>define &quot;Antidiabetic Drugs Administered or Ordered&quot;:
+<details class="def" id="d4" data-name="Antidiabetic Drugs Administered or Ordered" data-to="d5 d6 d7 x3"><summary>Antidiabetic Drugs Administered or Ordered</summary><pre>define &quot;Antidiabetic Drugs Administered or Ordered&quot;:
   ( &quot;MedicationRequests&quot;
     union &quot;MedicationAdministrations&quot; ) MedReqOrAdmin
     where Coalesce(MedReqOrAdmin.getMedicationCode(), MedReqOrAdmin.getMedicationAdministrationCode()) in &quot;Diabetes Medications&quot;</pre></details>
@@ -98,11 +99,11 @@
         where admin.medication.references ( M )
     )
   ).code</pre></details>
-    
-    <ul hidden><li id="n1" data-name="Encounter Inpatient" data-sub="Encounter"></li><li id="n2" data-name="Any code" data-sub="MedicationRequest"></li><li id="n3" data-name="Any code" data-sub="MedicationAdministration"></li><li id="n4" data-name="Any code" data-sub="Medication"></li></ul></section>
+    <details class="more"><summary>3 definitions from shared libraries</summary><ul><li id="x1" data-name="hospitalizationWithObservation" data-sub="CQMCommon" data-to="n5 n6"><code>CQMCommon</code> hospitalizationWithObservation</li><li id="x2" data-name="getLocation" data-sub="CQMCommon" data-to="n7"><code>CQMCommon</code> getLocation</li><li id="x3" data-name="getMedicationCode" data-sub="CQMCommon" data-to="n4"><code>CQMCommon</code> getMedicationCode</li></ul></details>
+    <ul hidden><li id="n1" data-name="Encounter Inpatient" data-sub="Encounter"></li><li id="n2" data-name="Any code" data-sub="MedicationRequest"></li><li id="n3" data-name="Any code" data-sub="MedicationAdministration"></li><li id="n4" data-name="Any code" data-sub="Medication"></li><li id="n5" data-name="Emergency Department Visit" data-sub="Encounter"></li><li id="n6" data-name="Observation Services" data-sub="Encounter"></li><li id="n7" data-name="Any code" data-sub="Location"></li></ul></section>
   <section class="part" id="data"><h2>Data it needs</h2>
-    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
-    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Encounter</td><td>Encounter Inpatient</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.666.5.307/expansion" rel="noopener">2.16.840.1.113883.3.666.5.307</a></td></tr><tr><td>Medication</td><td>No code filter</td><td class="mono"></td></tr><tr><td>MedicationAdministration</td><td>No code filter</td><td class="mono"></td></tr><tr><td>MedicationRequest</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Encounter</td><td>Emergency Department Visit</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.117.1.7.1.292/expansion" rel="noopener">2.16.840.1.113883.3.117.1.7.1.292</a></td></tr><tr><td>Encounter</td><td>Encounter Inpatient</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.666.5.307/expansion" rel="noopener">2.16.840.1.113883.3.666.5.307</a></td></tr><tr><td>Encounter</td><td>Observation Services</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1111.143/expansion" rel="noopener">2.16.840.1.113762.1.4.1111.143</a></td></tr><tr><td>Location</td><td>No code filter</td><td class="mono"></td></tr><tr><td>Medication</td><td>No code filter</td><td class="mono"></td></tr><tr><td>MedicationAdministration</td><td>No code filter</td><td class="mono"></td></tr><tr><td>MedicationRequest</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
   <section class="part" id="known"><h2>What implementers found</h2>
     <p class="note">Nothing recorded yet.</p>
     <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=cms-dqm%2Fnhsn-glycemic-control-hypoglycemia-initial-population&amp;version=0.0.3">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=cms-dqm%2Fnhsn-glycemic-control-hypoglycemia-initial-population">Report a defect</a></div></section>

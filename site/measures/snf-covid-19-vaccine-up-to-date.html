@@ -44,7 +44,7 @@
     <div class="facts"><span class="fact mono">CMIT 01699</span><span class="fact mono">CMS ID S045.01</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">Skilled Nursing Facility Quality Reporting Program</span></div>
     <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=pay-for-reporting">Pay for reporting</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a><a class="fact" href="/explore?runs=sql">SQL on FHIR</a></div>
     
-    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
+    <p class="warn">Draft. AI agents wrote it from the public specification, and no clinician has reviewed it. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/README.md">README</a> lists known limits.</p>
     
   </div>
   <section class="part" id="flow"><h2>Who lands where</h2>
@@ -52,10 +52,11 @@
     <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:59.6%"></i></span><span class="n">31 of 52</span><small>Medicare Part A stays that ended in the quarter, with a 5-day assessment and either a Part A discharge record or a death in the facility.</small></li><li><b>Denominator</b><span class="bar"><i style="width:59.6%"></i></span><span class="n">31 of 52</span><small>All stays in the initial population.</small></li><li><b>Numerator</b><span class="bar"><i style="width:44.2%"></i></span><span class="n">23 of 52</span><small>Stays in which the resident was up to date (O0350 = 1) on the Part A discharge record or, after a death in the facility, on the 5-day assessment.</small></li></ul></section>
   <section class="part" id="logic"><h2>How the logic fits together</h2>
     <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
     <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d20" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d21" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
     <div class="map" id="map" hidden></div>
     <h3>Definitions</h3>
-    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/cql/SNFCOVID19VaccineUpToDate.cql">cql/SNFCOVID19VaccineUpToDate.cql</a>, without a CQL translator. The file is what runs.</p>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/cql/SNFCOVID19VaccineUpToDate.cql">cql/SNFCOVID19VaccineUpToDate.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
     <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
   &quot;Part A Stays&quot; Stay
     return all Stay.answeringRecord</pre></details>
@@ -72,10 +73,10 @@
       answeringRecord: if death is null then Record.observation else fiveDay.observation,
       endDate: if death is null then Record.stayEnd else death.targetDate
     }</pre></details>
-<details class="def" id="d4" data-name="Newest Records" data-to="d5 d7 n1"><summary>Newest Records</summary><pre>define &quot;Newest Records&quot;:
+<details class="def" id="d4" data-name="Newest Records" data-to="d5 d7"><summary>Newest Records</summary><pre>define &quot;Newest Records&quot;:
   ( &quot;Newest Record Positions&quot; ) Position
     return all &quot;PPS Records&quot;[Position]</pre></details>
-<details class="def" id="d5" data-name="Newest Record Positions" data-to="d6 d7 n2 n1"><summary>Newest Record Positions</summary><pre>define &quot;Newest Record Positions&quot;:
+<details class="def" id="d5" data-name="Newest Record Positions" data-to="d6 d7"><summary>Newest Record Positions</summary><pre>define &quot;Newest Record Positions&quot;:
   ( &quot;Positions&quot;(Count(&quot;PPS Records&quot;)) ) Position
     aggregate all Selected starting ( List&lt;Integer&gt;{ } ):
       if exists ( ( Selected ) Newer
@@ -148,7 +149,7 @@
       issuedSecond: Coalesce(difference in seconds between @2000-01-01T00:00:00.0Z and Observation.issued, minimum Integer),
       recordId: Observation.id
     }</pre></details>
-<details class="def" id="d9" data-name="MDS Observations" data-to="d10 n3"><summary>MDS Observations</summary><pre>define &quot;MDS Observations&quot;:
+<details class="def" id="d9" data-name="MDS Observations" data-to="d10 n1"><summary>MDS Observations</summary><pre>define &quot;MDS Observations&quot;:
   [ObservationScreeningAssessment: &quot;MDS Record Codes&quot;] Record
     where Record.status in { 'final', 'amended', 'corrected' }</pre></details>
 <details class="def" id="d10" data-name="MDS Record Codes" data-to=""><summary>MDS Record Codes</summary><pre>define &quot;MDS Record Codes&quot;:
@@ -234,10 +235,10 @@
     where &quot;Coded Answer&quot;(Record, &quot;O0350 Up to date v1.20.1&quot;) ~ &quot;Patient is up to date&quot;
       or &quot;Coded Answer&quot;(Record, &quot;O0350 Up to date v1.19.1&quot;) ~ &quot;Resident is up to date&quot;</pre></details>
     
-    <ul hidden><li id="n1" data-name="Any code" data-sub="Position"></li><li id="n2" data-name="Any code" data-sub="Newer"></li><li id="n3" data-name="MDS Record Codes" data-sub="ObservationScreeningAssessment"></li></ul></section>
+    <ul hidden><li id="n1" data-name="MDS Record Codes" data-sub="ObservationScreeningAssessment"></li></ul></section>
   <section class="part" id="data"><h2>Data it needs</h2>
-    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
-    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Newer</td><td>No code filter</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>MDS Record Codes</td><td class="mono"></td></tr><tr><td>Position</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>ObservationScreeningAssessment</td><td>MDS Record Codes</td><td class="mono"></td></tr></tbody></table></div></section>
   <section class="part" id="guidelines"><h2>Beside current recommendations</h2>
     <p class="note">Compared by an AI agent, not reviewed by a clinician. <a href="/learn/guidelines">All recommendations</a></p>
     <div class="entry"><div class="eh"><span class="et">Measure asks something else</span><span class="es">CDC and ACIP, 2025-01-16</span></div><p><a class="elink" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11737654/" rel="noopener">COVID-19 vaccine for adults</a></p><p>January 2025 schedule: at least one 2024-25 dose at 19 to 64 and at least two from 65. A court has stayed votes by ACIP members appointed since June 2025. The advice in force now could not be read.</p><p>Uses the facility answer that the patient is up to date (MDS item O0350) for Medicare Part A stays. The CQL holds no dose count or season, so its meaning follows whatever definition CDC has in force.</p></div></section>

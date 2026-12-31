@@ -44,8 +44,8 @@
     <div class="facts"><span class="fact mono">CMS529FHIR</span><span class="fact">Centers for Medicare &amp; Medicaid Services (CMS)</span></div>
     <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=cohort">Cohort</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a></div>
     
-    
-    <p class="note" style="margin-top:14px">Enrollment: Coverage only names the payer.</p>
+    <p class="warn">Draft. Open Quality has not validated it clinically. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/core-clinical-data-elements-hw-readmn/README.md">README</a> lists known limits.</p>
+    <p class="note" style="margin-top:14px">Enrollment: Coverage only names the payer. (This project's own reading.)</p>
   </div>
   <section class="part" id="flow"><h2>Who lands where</h2>
     <p class="note">Each bar is the share of this package's 1 synthetic test case that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
@@ -54,13 +54,14 @@
 NOTE: All Medicare FFS and MA hospitalizations meeting the above criteria should be included, regardless of whether Medicare FFS/MA is the primary, secondary, or tertiary payer.</small></li></ul></section>
   <section class="part" id="logic"><h2>How the logic fits together</h2>
     <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
     <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
     <div class="map" id="map" hidden></div>
     <h3>Definitions</h3>
-    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/core-clinical-data-elements-hw-readmn/cql/CMSFHIR529HybridHospitalWideReadmission.cql">cql/CMSFHIR529HybridHospitalWideReadmission.cql</a>, without a CQL translator. The file is what runs.</p>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/core-clinical-data-elements-hw-readmn/cql/CMSFHIR529HybridHospitalWideReadmission.cql">cql/CMSFHIR529HybridHospitalWideReadmission.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
     <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
   &quot;Inpatient Encounters&quot;</pre></details>
-<details class="def" id="d2" data-name="Inpatient Encounters" data-to="n1 n2 n3"><summary>Inpatient Encounters</summary><pre>define &quot;Inpatient Encounters&quot;:
+<details class="def" id="d2" data-name="Inpatient Encounters" data-to="x1 n1 n2 n3"><summary>Inpatient Encounters</summary><pre>define &quot;Inpatient Encounters&quot;:
   [Encounter: &quot;Encounter Inpatient&quot;] InpatientEncounter
     with ( [Coverage: &quot;Medicare FFS payer&quot;]
       union [Coverage: &quot;Medicare Advantage payer&quot;] ) MedicarePayer
@@ -68,11 +69,11 @@ NOTE: All Medicare FFS and MA hospitalizations meeting the above criteria should
         and InpatientEncounter.status = 'finished'
         and AgeInYearsAt(date from start of InpatientEncounter.period) &gt;= 65
         and InpatientEncounter.period ends during day of &quot;Measurement Period&quot;</pre></details>
-    
-    <ul hidden><li id="n1" data-name="Encounter Inpatient" data-sub="Encounter"></li><li id="n2" data-name="Medicare FFS payer" data-sub="Coverage"></li><li id="n3" data-name="Medicare Advantage payer" data-sub="Coverage"></li></ul></section>
+    <details class="more"><summary>1 definition from shared libraries</summary><ul><li id="x1" data-name="hospitalizationWithObservationAndOutpatientSurgeryService" data-sub="CQMCommon" data-to="n4 n5 n6"><code>CQMCommon</code> hospitalizationWithObservationAndOutpatientSurgeryService</li></ul></details>
+    <ul hidden><li id="n1" data-name="Encounter Inpatient" data-sub="Encounter"></li><li id="n2" data-name="Medicare FFS payer" data-sub="Coverage"></li><li id="n3" data-name="Medicare Advantage payer" data-sub="Coverage"></li><li id="n4" data-name="Emergency Department Visit" data-sub="Encounter"></li><li id="n5" data-name="Observation Services" data-sub="Encounter"></li><li id="n6" data-name="Outpatient Surgery Service" data-sub="Encounter"></li></ul></section>
   <section class="part" id="data"><h2>Data it needs</h2>
-    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
-    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Coverage</td><td>Medicare Advantage payer</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1104.12/expansion" rel="noopener">2.16.840.1.113762.1.4.1104.12</a></td></tr><tr><td>Coverage</td><td>Medicare FFS payer</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1104.10/expansion" rel="noopener">2.16.840.1.113762.1.4.1104.10</a></td></tr><tr><td>Encounter</td><td>Encounter Inpatient</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.666.5.307/expansion" rel="noopener">2.16.840.1.113883.3.666.5.307</a></td></tr></tbody></table></div></section>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Coverage</td><td>Medicare Advantage payer</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1104.12/expansion" rel="noopener">2.16.840.1.113762.1.4.1104.12</a></td></tr><tr><td>Coverage</td><td>Medicare FFS payer</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1104.10/expansion" rel="noopener">2.16.840.1.113762.1.4.1104.10</a></td></tr><tr><td>Encounter</td><td>Emergency Department Visit</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.117.1.7.1.292/expansion" rel="noopener">2.16.840.1.113883.3.117.1.7.1.292</a></td></tr><tr><td>Encounter</td><td>Encounter Inpatient</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.666.5.307/expansion" rel="noopener">2.16.840.1.113883.3.666.5.307</a></td></tr><tr><td>Encounter</td><td>Observation Services</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1111.143/expansion" rel="noopener">2.16.840.1.113762.1.4.1111.143</a></td></tr><tr><td>Encounter</td><td>Outpatient Surgery Service</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1110.38/expansion" rel="noopener">2.16.840.1.113762.1.4.1110.38</a></td></tr></tbody></table></div></section>
   <section class="part" id="known"><h2>What implementers found</h2>
     <p class="note">Nothing recorded yet.</p>
     <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=cms-dqm%2Fcore-clinical-data-elements-hw-readmn&amp;version=0.5.1-draft">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=cms-dqm%2Fcore-clinical-data-elements-hw-readmn">Report a defect</a></div></section>

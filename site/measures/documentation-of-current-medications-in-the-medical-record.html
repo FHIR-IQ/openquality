@@ -44,7 +44,7 @@
     <div class="facts"><span class="fact mono">CMS68FHIR</span><span class="fact">Centers for Medicare &amp; Medicaid Services (CMS)</span><span class="fact">Merit-based Incentive Payment System</span></div>
     <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=value-based-care">Value-based care</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a></div>
     
-    
+    <p class="warn">Draft. Open Quality has not validated it clinically. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/documentation-of-current-medications-in-the-medical-record/README.md">README</a> lists known limits.</p>
     
   </div>
   <section class="part" id="flow"><h2>Who lands where</h2>
@@ -52,10 +52,11 @@
     <p class="note">Percentage of visits for patients aged 18 years and older for which the eligible clinician attests to documenting a list of current medications using all immediate resources available on the date of the encounter</p><ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:63.2%"></i></span><span class="n">12 of 19</span><small>All visits occurring during the 12-month measurement period</small></li><li><b>Denominator</b><span class="bar"><i style="width:63.2%"></i></span><span class="n">12 of 19</span><small>Equals Initial Population</small></li><li><b>Numerator</b><span class="bar"><i style="width:21.1%"></i></span><span class="n">4 of 19</span><small>Eligible clinician attests to documenting, updating, or reviewing the patient's current medications using all immediate resources available on the date of the encounter</small></li><li><b>Denominator exception</b><span class="bar"><i style="width:5.3%"></i></span><span class="n">1 of 19</span><small>Documentation of acute health crisis where time is of the essence and delay of treatment would jeopardize the patient's health status</small></li></ul></section>
   <section class="part" id="logic"><h2>How the logic fits together</h2>
     <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
     <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d3" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d4" aria-pressed="false">Numerator</button><button class="pick" type="button" data-start="d5" aria-pressed="false">Denominator exception</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
     <div class="map" id="map" hidden></div>
     <h3>Definitions</h3>
-    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/documentation-of-current-medications-in-the-medical-record/cql/CMS68FHIRDocumentationofCurrentMedications.cql">cql/CMS68FHIRDocumentationofCurrentMedications.cql</a>, without a CQL translator. The file is what runs.</p>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/documentation-of-current-medications-in-the-medical-record/cql/CMS68FHIRDocumentationofCurrentMedications.cql">cql/CMS68FHIRDocumentationofCurrentMedications.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
     <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
   &quot;Qualifying Encounter During Day of Measurement Period&quot; QualifyingEncounter</pre></details>
 <details class="def" id="d2" data-name="Qualifying Encounter During Day of Measurement Period" data-to="n1"><summary>Qualifying Encounter During Day of Measurement Period</summary><pre>define &quot;Qualifying Encounter During Day of Measurement Period&quot;:
@@ -80,7 +81,7 @@
     
     <ul hidden><li id="n1" data-name="Encounter to Document Medications" data-sub="Encounter"></li><li id="n2" data-name="Documentation of current medications (procedure)" data-sub="Procedure + 1 more"></li></ul></section>
   <section class="part" id="data"><h2>Data it needs</h2>
-    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
     <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Encounter</td><td>Encounter to Document Medications</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.600.1.1834/expansion" rel="noopener">2.16.840.1.113883.3.600.1.1834</a></td></tr><tr><td>Procedure</td><td>Documentation of current medications (procedure)</td><td class="mono"></td></tr><tr><td>ProcedureNotDone</td><td>Documentation of current medications (procedure)</td><td class="mono"></td></tr></tbody></table></div></section>
   <section class="part" id="known"><h2>What implementers found</h2>
     <p class="note">Nothing recorded yet.</p>

@@ -44,18 +44,19 @@
     <div class="facts"><span class="fact mono">CMIT 00329</span><span class="fact mono">CBE 3645</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">Hospice Quality Reporting Program</span></div>
     <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=pay-for-reporting">Pay for reporting</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=patients">Patients</a><a class="fact" href="/explore?runs=cql">CQL</a><a class="fact" href="/explore?runs=sql">SQL on FHIR</a></div>
     
-    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
-    <p class="note" style="margin-top:14px">Timing: The patient has died.</p>
+    <p class="warn">Draft. AI agents wrote it from the public specification, and no clinician has reviewed it. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/hospice-visits-last-days-of-life/README.md">README</a> lists known limits.</p>
+    <p class="note" style="margin-top:14px">Timing: The patient has died. (This project's own reading.)</p>
   </div>
   <section class="part" id="flow"><h2>Who lands where</h2>
     <p class="note">Each bar is the share of this package's 62 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
     <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:85.5%"></i></span><span class="n">53 of 62</span><small>Patients whose hospice stay ended in death during the measurement period, shown by discharge status 40, 41 or 42 on a hospice claim.</small></li><li><b>Denominator</b><span class="bar"><i style="width:85.5%"></i></span><span class="n">53 of 62</span><small>The initial population.</small></li><li><b>Denominator exclusion</b><span class="bar"><i style="width:21%"></i></span><span class="n">13 of 62</span><small>Patients with continuous home care, respite care or general inpatient care on any of the final three days, or enrolled with the hospice for fewer than three calendar days.</small></li><li><b>Numerator</b><span class="bar"><i style="width:40.3%"></i></span><span class="n">25 of 62</span><small>Patients with an in-person visit by a registered nurse or medical social worker, before death, on at least two of the day of death and the two days before it.</small></li></ul></section>
   <section class="part" id="logic"><h2>How the logic fits together</h2>
     <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
     <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d8" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d9" aria-pressed="false">Denominator exclusion</button><button class="pick" type="button" data-start="d21" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
     <div class="map" id="map" hidden></div>
     <h3>Definitions</h3>
-    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/hospice-visits-last-days-of-life/cql/HospiceVisitsLastDaysOfLife.cql">cql/HospiceVisitsLastDaysOfLife.cql</a>, without a CQL translator. The file is what runs.</p>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/hospice-visits-last-days-of-life/cql/HospiceVisitsLastDaysOfLife.cql">cql/HospiceVisitsLastDaysOfLife.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
     <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
   &quot;Death Claim&quot; is not null</pre></details>
 <details class="def" id="d2" data-name="Death Claim" data-to="d3 d5"><summary>Death Claim</summary><pre>define &quot;Death Claim&quot;:
@@ -176,7 +177,7 @@
     <details class="more"><summary>1 definition from shared libraries</summary><ul><li id="x1" data-name="ToInterval" data-sub="FHIRHelpers" data-to=""><code>FHIRHelpers</code> ToInterval</li></ul></details>
     <ul hidden><li id="n1" data-name="Any code" data-sub="ExplanationOfBenefit"></li></ul></section>
   <section class="part" id="data"><h2>Data it needs</h2>
-    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
     <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>ExplanationOfBenefit</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
   <section class="part" id="known"><h2>What implementers found</h2>
     <p class="note">Nothing recorded yet.</p>

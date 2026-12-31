@@ -44,7 +44,7 @@
     <div class="facts"><span class="fact mono">CMS832FHIR</span><span class="fact">Centers for Medicare &amp; Medicaid Services (CMS)</span><span class="fact">Hospital Inpatient Quality Reporting Program</span><span class="fact">Medicare Promoting Interoperability Program</span></div>
     <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=pay-for-reporting">Pay for reporting</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a></div>
     
-    
+    <p class="warn">Draft. Open Quality has not validated it clinically. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-acute-kidney-injury/README.md">README</a> lists known limits.</p>
     
   </div>
   <section class="part" id="flow"><h2>Who lands where</h2>
@@ -81,18 +81,19 @@ Kidney dialysis (CRRT, hemodialysis or peritoneal dialysis) initiated more than 
 Only one harm is counted per encounter.</small></li></ul></section>
   <section class="part" id="logic"><h2>How the logic fits together</h2>
     <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
     <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d5" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d6" aria-pressed="false">Denominator exclusion</button><button class="pick" type="button" data-start="d34" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
     <div class="map" id="map" hidden></div>
     <h3>Definitions</h3>
-    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-acute-kidney-injury/cql/CMS832HHAKIFHIR.cql">cql/CMS832HHAKIFHIR.cql</a>, without a CQL translator. The file is what runs.</p>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-acute-kidney-injury/cql/CMS832HHAKIFHIR.cql">cql/CMS832HHAKIFHIR.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
     <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
   &quot;Encounter with Creatinine and without Obstetrical Conditions&quot;</pre></details>
-<details class="def" id="d2" data-name="Encounter with Creatinine and without Obstetrical Conditions" data-to="d3"><summary>Encounter with Creatinine and without Obstetrical Conditions</summary><pre>define &quot;Encounter with Creatinine and without Obstetrical Conditions&quot;:
+<details class="def" id="d2" data-name="Encounter with Creatinine and without Obstetrical Conditions" data-to="d3 x1"><summary>Encounter with Creatinine and without Obstetrical Conditions</summary><pre>define &quot;Encounter with Creatinine and without Obstetrical Conditions&quot;:
   &quot;Inpatient Encounter with Creatinine&quot; EncounterWithCreatinine
     where not exists ( ( EncounterWithCreatinine.encounterDiagnosis ( ) ) EncounterDiagnosis
         where EncounterDiagnosis.code in &quot;Obstetrics and VTE Obstetrics&quot;
     )</pre></details>
-<details class="def" id="d3" data-name="Inpatient Encounter with Creatinine" data-to="d4 n1"><summary>Inpatient Encounter with Creatinine</summary><pre>define &quot;Inpatient Encounter with Creatinine&quot;:
+<details class="def" id="d3" data-name="Inpatient Encounter with Creatinine" data-to="d4 x2 n1"><summary>Inpatient Encounter with Creatinine</summary><pre>define &quot;Inpatient Encounter with Creatinine&quot;:
   from
     &quot;Encounter with Age 18 and Length of Stay 48 Hours or More&quot; Encounter48Hours,
     [&quot;LaboratoryResultObservation&quot;: &quot;Creatinine Mass Per Volume&quot;] CreatinineTest
@@ -102,7 +103,7 @@ Only one harm is counted per encounter.</small></li></ul></section>
       and CreatinineTestStart during Interval[start of HospitalizationPeriod + 48 hours, end of HospitalizationPeriod]
       and CreatinineTest.status in { 'final', 'amended', 'corrected' }
     return Encounter48Hours</pre></details>
-<details class="def" id="d4" data-name="Encounter with Age 18 and Length of Stay 48 Hours or More" data-to="n2"><summary>Encounter with Age 18 and Length of Stay 48 Hours or More</summary><pre>define &quot;Encounter with Age 18 and Length of Stay 48 Hours or More&quot;:
+<details class="def" id="d4" data-name="Encounter with Age 18 and Length of Stay 48 Hours or More" data-to="x2 n2"><summary>Encounter with Age 18 and Length of Stay 48 Hours or More</summary><pre>define &quot;Encounter with Age 18 and Length of Stay 48 Hours or More&quot;:
   [&quot;Encounter&quot;: &quot;Encounter Inpatient&quot;] InpatientEncounter
     where Patient.sex in { '248153007', '248152002' }
       and InpatientEncounter.period ends during day of &quot;Measurement Period&quot;
@@ -125,7 +126,7 @@ Only one harm is counted per encounter.</small></li></ul></section>
 <details class="def" id="d7" data-name="Encounter with Less Than 2 Creatinine Results within 48 Hours of Arrival" data-to="d2 d8"><summary>Encounter with Less Than 2 Creatinine Results within 48 Hours of Arrival</summary><pre>define &quot;Encounter with Less Than 2 Creatinine Results within 48 Hours of Arrival&quot;:
   &quot;Encounter with Creatinine and without Obstetrical Conditions&quot; QualifyingEncounter
     where ( Count(&quot;CreatinineLabTestwithResultwithinFirst48Hours&quot;(QualifyingEncounter)) &lt; 2 ) </pre></details>
-<details class="def" id="d8" data-name="CreatinineLabTestwithResultwithinFirst48Hours" data-to="n1"><summary>CreatinineLabTestwithResultwithinFirst48Hours</summary><pre>define function &quot;CreatinineLabTestwithResultwithinFirst48Hours&quot;(QualifyingEncounter Encounter):
+<details class="def" id="d8" data-name="CreatinineLabTestwithResultwithinFirst48Hours" data-to="x2 n1"><summary>CreatinineLabTestwithResultwithinFirst48Hours</summary><pre>define function &quot;CreatinineLabTestwithResultwithinFirst48Hours&quot;(QualifyingEncounter Encounter):
   from
     [&quot;LaboratoryResultObservation&quot;: &quot;Creatinine Mass Per Volume&quot;] CreatinineTest
     where CreatinineTest.value is not null
@@ -140,12 +141,12 @@ Only one harm is counted per encounter.</small></li></ul></section>
   &quot;Encounter with Creatinine and without Obstetrical Conditions&quot; QualifyingEncounter
     where &quot;MaleeGFR&quot;(QualifyingEncounter) is not null
       and &quot;MaleeGFR&quot;(QualifyingEncounter) as Decimal &lt; 60</pre></details>
-<details class="def" id="d11" data-name="MaleeGFR" data-to="d12"><summary>MaleeGFR</summary><pre>define function &quot;MaleeGFR&quot;(QualifyingEncounter Encounter):
+<details class="def" id="d11" data-name="MaleeGFR" data-to="d12 x2"><summary>MaleeGFR</summary><pre>define function &quot;MaleeGFR&quot;(QualifyingEncounter Encounter):
   if Patient.sex = '248153007' then ( 142 * Min({(&quot;IndexCreatinine&quot;(QualifyingEncounter).value / 0.9), 1 }) ^ ( - 0.302 ) * Max({(&quot;IndexCreatinine&quot;(QualifyingEncounter).value / 0.9), 1 }) ^ ( - 1.200 ) * 0.9938 ^ ( AgeInYearsAt(start of QualifyingEncounter.hospitalizationWithObservation()) ) ) 
     else null</pre></details>
 <details class="def" id="d12" data-name="IndexCreatinine" data-to="d13 d15"><summary>IndexCreatinine</summary><pre>define function &quot;IndexCreatinine&quot;(QualifyingEncounter Encounter):
   Coalesce(&quot;LowestSerumCreatinineIn24Hours&quot;(QualifyingEncounter), singleton from &quot;FirstSerumCreatinineIn48Hours&quot;(QualifyingEncounter))  </pre></details>
-<details class="def" id="d13" data-name="LowestSerumCreatinineIn24Hours" data-to="d14"><summary>LowestSerumCreatinineIn24Hours</summary><pre>define function &quot;LowestSerumCreatinineIn24Hours&quot;(QualifyingEncounter Encounter):
+<details class="def" id="d13" data-name="LowestSerumCreatinineIn24Hours" data-to="d14 x2"><summary>LowestSerumCreatinineIn24Hours</summary><pre>define function &quot;LowestSerumCreatinineIn24Hours&quot;(QualifyingEncounter Encounter):
   Min((from
         &quot;Qualifying Creatinine Lab Result by Time&quot; LabTestsLow
         let LabResult: LabTestsLow.CrLabResult
@@ -153,7 +154,7 @@ Only one harm is counted per encounter.</small></li></ul></section>
           and LabTestsLow.CrLabTime during Interval[start of QualifyingEncounter.hospitalizationWithObservation(), start of QualifyingEncounter.hospitalizationWithObservation() + 24 hours]
     ).CrLabResult
   ) </pre></details>
-<details class="def" id="d14" data-name="Qualifying Creatinine Lab Result by Time" data-to="d2 n1"><summary>Qualifying Creatinine Lab Result by Time</summary><pre>define &quot;Qualifying Creatinine Lab Result by Time&quot;:
+<details class="def" id="d14" data-name="Qualifying Creatinine Lab Result by Time" data-to="d2 x2 n1"><summary>Qualifying Creatinine Lab Result by Time</summary><pre>define &quot;Qualifying Creatinine Lab Result by Time&quot;:
   from
     &quot;Encounter with Creatinine and without Obstetrical Conditions&quot; QualifyingEncounter,
     [&quot;LaboratoryResultObservation&quot;: &quot;Creatinine Mass Per Volume&quot;] CreatinineTestByTime
@@ -193,7 +194,7 @@ Only one harm is counted per encounter.</small></li></ul></section>
     let LabResult: LabTests.CrLabResult
     where ( &quot;EarliestSerumCreatinineTimeIn48Hours&quot;(QualifyingEncounter) = LabTests.CrLabTime )
     return LabResult as Quantity</pre></details>
-<details class="def" id="d16" data-name="EarliestSerumCreatinineTimeIn48Hours" data-to="d14"><summary>EarliestSerumCreatinineTimeIn48Hours</summary><pre>define function &quot;EarliestSerumCreatinineTimeIn48Hours&quot;(QualifyingEncounter Encounter):
+<details class="def" id="d16" data-name="EarliestSerumCreatinineTimeIn48Hours" data-to="d14 x2"><summary>EarliestSerumCreatinineTimeIn48Hours</summary><pre>define function &quot;EarliestSerumCreatinineTimeIn48Hours&quot;(QualifyingEncounter Encounter):
   ( Min((from
           &quot;Qualifying Creatinine Lab Result by Time&quot; LabTests48
           let LabResult48: LabTests48.CrLabResult
@@ -206,13 +207,13 @@ Only one harm is counted per encounter.</small></li></ul></section>
   &quot;Encounter with Creatinine and without Obstetrical Conditions&quot; QualifyingEncounter
     where &quot;FemaleeGFR&quot;(QualifyingEncounter) is not null
       and &quot;FemaleeGFR&quot;(QualifyingEncounter) as Decimal &lt; 60</pre></details>
-<details class="def" id="d18" data-name="FemaleeGFR" data-to="d12"><summary>FemaleeGFR</summary><pre>define function &quot;FemaleeGFR&quot;(QualifyingEncounter Encounter):
+<details class="def" id="d18" data-name="FemaleeGFR" data-to="d12 x2"><summary>FemaleeGFR</summary><pre>define function &quot;FemaleeGFR&quot;(QualifyingEncounter Encounter):
   if Patient.sex = '248152002' then ( 142 * Min({(&quot;IndexCreatinine&quot;(QualifyingEncounter).value / 0.7), 1 }) ^ ( - 0.241 ) * Max({(&quot;IndexCreatinine&quot;(QualifyingEncounter).value / 0.7), 1 }) ^ ( - 1.200 ) * 0.9938 ^ ( AgeInYearsAt(start of QualifyingEncounter.hospitalizationWithObservation()) ) * 1.012 ) 
     else null</pre></details>
 <details class="def" id="d19" data-name="Encounter with 0.3 mg dL or More Increase in Creatinine" data-to="d20 d22"><summary>Encounter with 0.3 mg dL or More Increase in Creatinine</summary><pre>define &quot;Encounter with 0.3 mg dL or More Increase in Creatinine&quot;:
   &quot;Increase of 0.3 or More Using Lowest Creatinine within 24 Hours&quot;
     union &quot;Increase of 0.3 or More Using First Creatinine within First 48 Hours&quot;</pre></details>
-<details class="def" id="d20" data-name="Increase of 0.3 or More Using Lowest Creatinine within 24 Hours" data-to="d2 d21 n1"><summary>Increase of 0.3 or More Using Lowest Creatinine within 24 Hours</summary><pre>define &quot;Increase of 0.3 or More Using Lowest Creatinine within 24 Hours&quot;:
+<details class="def" id="d20" data-name="Increase of 0.3 or More Using Lowest Creatinine within 24 Hours" data-to="d2 d21 x2 n1"><summary>Increase of 0.3 or More Using Lowest Creatinine within 24 Hours</summary><pre>define &quot;Increase of 0.3 or More Using Lowest Creatinine within 24 Hours&quot;:
   from
     &quot;Encounter with Creatinine and without Obstetrical Conditions&quot; QualifyingEncounter,
     [&quot;LaboratoryResultObservation&quot;: &quot;Creatinine Mass Per Volume&quot;] IndexCreatinineLabResult,
@@ -239,7 +240,7 @@ Only one harm is counted per encounter.</small></li></ul></section>
       ).CrLabResult
     )
   )</pre></details>
-<details class="def" id="d22" data-name="Increase of 0.3 or More Using First Creatinine within First 48 Hours" data-to="d2 d23 n1"><summary>Increase of 0.3 or More Using First Creatinine within First 48 Hours</summary><pre>define &quot;Increase of 0.3 or More Using First Creatinine within First 48 Hours&quot;:
+<details class="def" id="d22" data-name="Increase of 0.3 or More Using First Creatinine within First 48 Hours" data-to="d2 d23 x2 n1"><summary>Increase of 0.3 or More Using First Creatinine within First 48 Hours</summary><pre>define &quot;Increase of 0.3 or More Using First Creatinine within First 48 Hours&quot;:
   from
     &quot;Encounter with Creatinine and without Obstetrical Conditions&quot; QualifyingEncounter,
     [&quot;LaboratoryResultObservation&quot;: &quot;Creatinine Mass Per Volume&quot;] IndexCreatinineLabResult,
@@ -279,7 +280,7 @@ Only one harm is counted per encounter.</small></li></ul></section>
           where ( EncounterWithHighCreatinine.period includes EncounterWithKidneyDialysis48HoursOrAfter.period )
       )
     )</pre></details>
-<details class="def" id="d26" data-name="Encounter with Kidney Dialysis Started 48 Hours or Less After Arrival" data-to="d2 n3"><summary>Encounter with Kidney Dialysis Started 48 Hours or Less After Arrival</summary><pre>define &quot;Encounter with Kidney Dialysis Started 48 Hours or Less After Arrival&quot;:
+<details class="def" id="d26" data-name="Encounter with Kidney Dialysis Started 48 Hours or Less After Arrival" data-to="d2 x2 n3"><summary>Encounter with Kidney Dialysis Started 48 Hours or Less After Arrival</summary><pre>define &quot;Encounter with Kidney Dialysis Started 48 Hours or Less After Arrival&quot;:
   from
     [&quot;Procedure&quot;: &quot;Hospital Based Dialysis Services&quot;] Dialysis,
     &quot;Encounter with Creatinine and without Obstetrical Conditions&quot; QualifyingEncounter
@@ -287,7 +288,7 @@ Only one harm is counted per encounter.</small></li></ul></section>
     where Dialysis.performed.toInterval ( ) starts during Interval[start of HospitalWithObservationPeriod, start of HospitalWithObservationPeriod + 48 hours]
       and Dialysis.performed.toInterval ( ) starts during HospitalWithObservationPeriod
     return QualifyingEncounter</pre></details>
-<details class="def" id="d27" data-name="Encounter with 2 Times Serum Creatinine Increase" data-to="d28 d29 d30 d21 n1"><summary>Encounter with 2 Times Serum Creatinine Increase</summary><pre>define &quot;Encounter with 2 Times Serum Creatinine Increase&quot;:
+<details class="def" id="d27" data-name="Encounter with 2 Times Serum Creatinine Increase" data-to="d28 d29 d30 d21 x2 n1"><summary>Encounter with 2 Times Serum Creatinine Increase</summary><pre>define &quot;Encounter with 2 Times Serum Creatinine Increase&quot;:
   from
     &quot;Encounter with 1.5 Times Serum Creatinine Increase&quot; EncounterWithHighCreatinine,
     [&quot;LaboratoryResultObservation&quot;: &quot;Creatinine Mass Per Volume&quot;] HighCreatinineTest,
@@ -306,7 +307,7 @@ Only one harm is counted per encounter.</small></li></ul></section>
       and HighCreatinineTestTime during Interval[start of HospitalWithObservationPeriod + 48 hours, start of HospitalWithObservationPeriod + 30 days]
       and HighCreatinineTestTime during HospitalWithObservationPeriod
     return EncounterWithHighCreatinine</pre></details>
-<details class="def" id="d28" data-name="Encounter with 1.5 Times Serum Creatinine Increase" data-to="d2 d29 d30 d21 d31 n1"><summary>Encounter with 1.5 Times Serum Creatinine Increase</summary><pre>define &quot;Encounter with 1.5 Times Serum Creatinine Increase&quot;:
+<details class="def" id="d28" data-name="Encounter with 1.5 Times Serum Creatinine Increase" data-to="d2 d29 d30 d21 d31 x2 n1"><summary>Encounter with 1.5 Times Serum Creatinine Increase</summary><pre>define &quot;Encounter with 1.5 Times Serum Creatinine Increase&quot;:
   from
     &quot;Encounter with Creatinine and without Obstetrical Conditions&quot; QualifyingEncounter,
     [&quot;LaboratoryResultObservation&quot;: &quot;Creatinine Mass Per Volume&quot;] HighCreatinineTest,
@@ -338,12 +339,12 @@ Only one harm is counted per encounter.</small></li></ul></section>
   )</pre></details>
 <details class="def" id="d31" data-name="1.5IncreaseInCreatinine" data-to="d30"><summary>1.5IncreaseInCreatinine</summary><pre>define function &quot;1.5IncreaseInCreatinine&quot;(QualifyingEncounter Encounter):
   &quot;HighestSerumCreatinineResult&quot;(QualifyingEncounter) / 1.5</pre></details>
-<details class="def" id="d32" data-name="Encounter with High Risk Diagnosis for AKI" data-to="d2"><summary>Encounter with High Risk Diagnosis for AKI</summary><pre>define &quot;Encounter with High Risk Diagnosis for AKI&quot;:
+<details class="def" id="d32" data-name="Encounter with High Risk Diagnosis for AKI" data-to="d2 x1"><summary>Encounter with High Risk Diagnosis for AKI</summary><pre>define &quot;Encounter with High Risk Diagnosis for AKI&quot;:
   &quot;Encounter with Creatinine and without Obstetrical Conditions&quot; QualifyingEncounter
     where exists ( ( QualifyingEncounter.encounterDiagnosis ( ) ) EncounterDiagnosis
         where ( EncounterDiagnosis.code in &quot;High Risk Diagnosis for AKI&quot; )
     )</pre></details>
-<details class="def" id="d33" data-name="Encounter with High Risk Procedures for AKI" data-to="d2 n4"><summary>Encounter with High Risk Procedures for AKI</summary><pre>define &quot;Encounter with High Risk Procedures for AKI&quot;:
+<details class="def" id="d33" data-name="Encounter with High Risk Procedures for AKI" data-to="d2 x2 n4"><summary>Encounter with High Risk Procedures for AKI</summary><pre>define &quot;Encounter with High Risk Procedures for AKI&quot;:
   &quot;Encounter with Creatinine and without Obstetrical Conditions&quot; QualifyingEncounter
     with [&quot;Procedure&quot;: &quot;High Risk Procedures for AKI&quot;] HighRiskProcedures
       such that HighRiskProcedures.performed.toInterval ( ) starts during QualifyingEncounter.hospitalizationWithObservation ( )</pre></details>
@@ -357,7 +358,7 @@ Only one harm is counted per encounter.</small></li></ul></section>
           where ( EncounterWithHighCreatinine.period includes EncounterWithDialysisAfter48Hours.period )
       )
     )</pre></details>
-<details class="def" id="d36" data-name="Encounter with Kidney Dialysis Started More Than 48 Hours After Arrival" data-to="d2 n3"><summary>Encounter with Kidney Dialysis Started More Than 48 Hours After Arrival</summary><pre>define &quot;Encounter with Kidney Dialysis Started More Than 48 Hours After Arrival&quot;:
+<details class="def" id="d36" data-name="Encounter with Kidney Dialysis Started More Than 48 Hours After Arrival" data-to="d2 x2 n3"><summary>Encounter with Kidney Dialysis Started More Than 48 Hours After Arrival</summary><pre>define &quot;Encounter with Kidney Dialysis Started More Than 48 Hours After Arrival&quot;:
   from
     [&quot;Procedure&quot;: &quot;Hospital Based Dialysis Services&quot;] Dialysis,
     &quot;Encounter with Creatinine and without Obstetrical Conditions&quot; QualifyingEncounter
@@ -365,11 +366,11 @@ Only one harm is counted per encounter.</small></li></ul></section>
     where Dialysis.performed.toInterval ( ) starts during Interval[start of HospitalWithObservationPeriod + 48 hours, end of HospitalWithObservationPeriod]
       and Dialysis.performed.toInterval ( ) starts during HospitalWithObservationPeriod
     return QualifyingEncounter</pre></details>
-    
-    <ul hidden><li id="n1" data-name="Creatinine Mass Per Volume" data-sub="LaboratoryResultObservation"></li><li id="n2" data-name="Encounter Inpatient" data-sub="Encounter"></li><li id="n3" data-name="Hospital Based Dialysis Services" data-sub="Procedure"></li><li id="n4" data-name="High Risk Procedures for AKI" data-sub="Procedure"></li></ul></section>
+    <details class="more"><summary>2 definitions from shared libraries</summary><ul><li id="x1" data-name="encounterDiagnosis" data-sub="CQMCommon" data-to="n5 n6"><code>CQMCommon</code> encounterDiagnosis</li><li id="x2" data-name="hospitalizationWithObservation" data-sub="CQMCommon" data-to="n7 n8"><code>CQMCommon</code> hospitalizationWithObservation</li></ul></details>
+    <ul hidden><li id="n1" data-name="Creatinine Mass Per Volume" data-sub="LaboratoryResultObservation"></li><li id="n2" data-name="Encounter Inpatient" data-sub="Encounter"></li><li id="n3" data-name="Hospital Based Dialysis Services" data-sub="Procedure"></li><li id="n4" data-name="High Risk Procedures for AKI" data-sub="Procedure"></li><li id="n5" data-name="Any code" data-sub="ConditionEncounterDiagnosis"></li><li id="n6" data-name="Any code" data-sub="ConditionProblemsHealthConcerns"></li><li id="n7" data-name="Emergency Department Visit" data-sub="Encounter"></li><li id="n8" data-name="Observation Services" data-sub="Encounter"></li></ul></section>
   <section class="part" id="data"><h2>Data it needs</h2>
-    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
-    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Encounter</td><td>Encounter Inpatient</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.666.5.307/expansion" rel="noopener">2.16.840.1.113883.3.666.5.307</a></td></tr><tr><td>LaboratoryResultObservation</td><td>Creatinine Mass Per Volume</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1248.21/expansion" rel="noopener">2.16.840.1.113762.1.4.1248.21</a></td></tr><tr><td>Procedure</td><td>High Risk Procedures for AKI</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1248.19/expansion" rel="noopener">2.16.840.1.113762.1.4.1248.19</a></td></tr><tr><td>Procedure</td><td>Hospital Based Dialysis Services</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1248.199/expansion" rel="noopener">2.16.840.1.113762.1.4.1248.199</a></td></tr></tbody></table></div></section>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>ConditionEncounterDiagnosis</td><td>No code filter</td><td class="mono"></td></tr><tr><td>ConditionProblemsHealthConcerns</td><td>No code filter</td><td class="mono"></td></tr><tr><td>Encounter</td><td>Emergency Department Visit</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.117.1.7.1.292/expansion" rel="noopener">2.16.840.1.113883.3.117.1.7.1.292</a></td></tr><tr><td>Encounter</td><td>Encounter Inpatient</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.666.5.307/expansion" rel="noopener">2.16.840.1.113883.3.666.5.307</a></td></tr><tr><td>Encounter</td><td>Observation Services</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1111.143/expansion" rel="noopener">2.16.840.1.113762.1.4.1111.143</a></td></tr><tr><td>LaboratoryResultObservation</td><td>Creatinine Mass Per Volume</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1248.21/expansion" rel="noopener">2.16.840.1.113762.1.4.1248.21</a></td></tr><tr><td>Procedure</td><td>High Risk Procedures for AKI</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1248.19/expansion" rel="noopener">2.16.840.1.113762.1.4.1248.19</a></td></tr><tr><td>Procedure</td><td>Hospital Based Dialysis Services</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1248.199/expansion" rel="noopener">2.16.840.1.113762.1.4.1248.199</a></td></tr></tbody></table></div></section>
   <section class="part" id="known"><h2>What implementers found</h2>
     <p class="note">Nothing recorded yet.</p>
     <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=cms%2Fhospital-harm-acute-kidney-injury&amp;version=0.2.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=cms%2Fhospital-harm-acute-kidney-injury">Report a defect</a></div></section>

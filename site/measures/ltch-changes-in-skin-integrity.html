@@ -44,7 +44,7 @@
     <div class="facts"><span class="fact mono">CMIT 00121</span><span class="fact mono">CMS L021.01</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">Long-Term Care Hospital Quality Reporting Program</span></div>
     <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=pay-for-reporting">Pay for reporting</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a><a class="fact" href="/explore?runs=sql">SQL on FHIR</a></div>
     <p class="note" style="margin-top:14px">Other versions of this measure, with their own rules, are used in: Home Health Quality Reporting Program, Inpatient Rehabilitation Facility Quality Reporting Program, Nursing Home Quality Initiative, Skilled Nursing Facility Quality Reporting Program.</p>
-    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
+    <p class="warn">Draft. AI agents wrote it from the public specification, and no clinician has reviewed it. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-changes-in-skin-integrity/README.md">README</a> lists known limits.</p>
     
   </div>
   <section class="part" id="flow"><h2>Who lands where</h2>
@@ -52,10 +52,11 @@
     <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:72.1%"></i></span><span class="n">44 of 61</span><small>Eligible LTCH stays that ended in the measurement period, by discharge or by death.</small></li><li><b>Denominator</b><span class="bar"><i style="width:67.2%"></i></span><span class="n">41 of 61</span><small>Stays that ended with a planned or unplanned discharge.</small></li><li><b>Denominator exclusion</b><span class="bar"><i style="width:14.8%"></i></span><span class="n">9 of 61</span><small>Stays whose discharge record has no usable count for any of the six kinds of ulcer.</small></li><li><b>Numerator</b><span class="bar"><i style="width:39.3%"></i></span><span class="n">24 of 61</span><small>Stays with more ulcers of at least one kind than were present on admission.</small></li></ul></section>
   <section class="part" id="logic"><h2>How the logic fits together</h2>
     <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
     <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d12" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d13" aria-pressed="false">Denominator exclusion</button><button class="pick" type="button" data-start="d21" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
     <div class="map" id="map" hidden></div>
     <h3>Definitions</h3>
-    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-changes-in-skin-integrity/cql/LTCHChangesInSkinIntegrity.cql">cql/LTCHChangesInSkinIntegrity.cql</a>, without a CQL translator. The file is what runs.</p>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-changes-in-skin-integrity/cql/LTCHChangesInSkinIntegrity.cql">cql/LTCHChangesInSkinIntegrity.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
     <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
   &quot;LTCH Stays&quot; Stay
     return all Stay.closing</pre></details>
@@ -209,7 +210,7 @@
     
     <ul hidden><li id="n1" data-name="LCDS Record Codes" data-sub="ObservationScreeningAssessment"></li></ul></section>
   <section class="part" id="data"><h2>Data it needs</h2>
-    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
     <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>ObservationScreeningAssessment</td><td>LCDS Record Codes</td><td class="mono"></td></tr></tbody></table></div></section>
   <section class="part" id="known"><h2>What implementers found</h2>
     <p class="note">Nothing recorded yet.</p>

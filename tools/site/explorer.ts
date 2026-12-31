@@ -5,7 +5,7 @@ import { FACETS, categorizer, type Categories, type Facet } from './categories.j
 import { ENTRY_STYLE, REPO, SITE, esc, pageOpen } from './chrome.js'
 import { readFacts, type Facts, type Group } from './facts.js'
 import { RELATIONS, type Guidelines, type Recommendation } from './guides.js'
-import { reach, type Need } from './logic.js'
+import { outside as elsewhere, reach, type Need } from './logic.js'
 
 const OUT = 'site/measures'
 
@@ -58,23 +58,23 @@ const STYLE = `${ENTRY_STYLE}
   .data th,.data td{text-align:left; vertical-align:top; padding:8px 14px 8px 0; border-bottom:1px solid var(--hairline)}
   .data th{font-weight:500; font-size:13px; color:var(--muted)} .data td.num{font-variant-numeric:tabular-nums}
   details.more>summary{cursor:pointer; font-weight:500; margin:6px 0 12px} .legal{font-size:13px; color:var(--muted); white-space:pre-wrap}
-  .entry-head .note{font-size:14px} .flow .n{white-space:nowrap} .flow small, .entry-head p{white-space:pre-line}
+  .entry-head .note{font-size:14px} .flow .n{white-space:nowrap}
   @media(max-width:640px){.flow li{grid-template-columns:104px minmax(40px,1fr) 64px; gap:8px}}
 `
 
 const word = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 const humanFacet = (facet: Facet, value: string) => (FACETS[facet].values as Record<string, string>)[value] ?? value
 
-/** The draft packages written here, as opposed to those imported from CMS content. */
-const isDraft = (page: MeasurePage) => page.facts.dir.startsWith('measures/community/')
-
 /** Upstream runs its bullets together in one line ("criteria: - One - Two"). Shows each on its own; the words are unchanged. */
 const lines = (text: string) => esc(text.replace(/ - (?=[A-Z])/g, '\n- '))
 
+/** An observation is a value, such as minutes, and a case can hold several. Its test case file is the place to read them. */
+const isCount = (p: { code: string }) => p.code !== 'measure-observation'
+
 function flow(group: Group, total: number): string {
   return `<ul class="flow">${group.populations
-    .filter((p) => p.code !== 'measure-observation')
-    .map((p) => `<li><b>${esc(p.label)}</b><span class="bar"><i style="width:${total ? Math.round((p.cases / total) * 1000) / 10 : 0}%"></i></span><span class="n">${p.cases} of ${total}</span>${p.description ? `<small>${lines(p.description)}</small>` : ''}</li>`)
+    .filter(isCount)
+    .map((p) => `<li><b>${esc(p.label)}</b><span class="bar"><i style="width:${total ? Math.round((p.cases / total) * 1000) / 10 : 0}%"></i></span><span class="n">${p.stated ? `${p.cases} of ${total}` : 'not stated'}</span>${p.description ? `<small>${lines(p.description)}</small>` : ''}</li>`)
     .join('')}</ul>`
 }
 
@@ -93,12 +93,14 @@ function logic(page: MeasurePage): string {
     return id
   }
   const starts: { label: string; id: string }[] = []
+  const unmatched: string[] = []
   const idFor = (map: Map<string, string>, key: string, prefix: string) => map.get(key) ?? map.set(key, `${prefix}${map.size + 1}`).get(key)!
 
   for (const [i, group] of groups.entries()) {
     for (const p of group.populations) {
-      if (!library.definitions.has(p.expression)) continue
-      starts.push({ label: groups.length > 1 ? `${p.label} ${i + 1}` : p.label, id: p.expression })
+      const label = groups.length > 1 ? `${p.label} ${i + 1}` : p.label
+      if (library.definitions.has(p.expression)) starts.push({ label, id: p.expression })
+      else unmatched.push(`${label} ("${p.expression}")`)
     }
   }
   for (const s of starts) for (const key of reach(s.id, library, new Map()).keys) idFor(own, key.slice(library.name.length + 1), 'd')
@@ -107,7 +109,10 @@ function logic(page: MeasurePage): string {
     const d = library.definitions.get(name)!
     const to = [
       ...d.uses.map((u) => own.get(u)!),
-      ...d.imports.filter((u) => libraries.get(u.library)?.definitions.has(u.name)).map((u) => idFor(outside, `${u.library}|${u.name}`, 'x')),
+      // A helper that reads no records would only add clutter.
+      ...elsewhere(d, library, libraries)
+        .filter((u) => d.imports.includes(u) || reach(u.name, libraries.get(u.library)!, libraries).needs.length)
+        .map((u) => idFor(outside, `${u.library}|${u.name}`, 'x')),
       ...new Set(d.needs.map(record)),
     ]
     return `<details class="def" id="${id}" data-name="${esc(name)}" data-to="${to.join(' ')}"><summary>${esc(name)}</summary><pre>${esc(d.cql)}</pre></details>`
@@ -124,10 +129,11 @@ function logic(page: MeasurePage): string {
   const cqlPath = manifest.artifacts.find((a) => a.type === 'cql')!.path
   return `<section class="part" id="logic"><h2>How the logic fits together</h2>
     <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    ${unmatched.length ? `<p class="warn">The Measure file names definitions that the CQL does not have under exactly that name, so they are not drawn: ${esc(unmatched.join('; '))}.</p>` : ''}
     <div class="picks" id="picks">${unique.map((s) => `<button class="pick" type="button" data-start="${own.get(s.id)}" aria-pressed="false">${esc(starts.filter((o) => o.id === s.id).map((o) => o.label).join(', '))}</button>`).join('')}<button class="pick" type="button" id="whole" hidden>Show everything</button></div>
     <div class="map" id="map" hidden></div>
     <h3>Definitions</h3>
-    <p class="note">Drawn from the text of <a href="${REPO}/blob/main/${dir}/${esc(cqlPath)}">${esc(cqlPath)}</a>, without a CQL translator. The file is what runs.</p>
+    <p class="note">Drawn from the text of <a href="${REPO}/blob/main/${dir}/${esc(cqlPath)}">${esc(cqlPath)}</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
     ${definitions.join('\n')}
     ${shared.length ? `<details class="more"><summary>${word(shared.length, 'definition')} from shared libraries</summary><ul>${shared.join('')}</ul></details>` : ''}
     <ul hidden>${records.join('')}</ul></section>`
@@ -141,11 +147,14 @@ function valueSet(url: string): string {
 function render(page: MeasurePage, known: Known[], advice: { r: Recommendation; relation: string; detail: string }[]): string {
   const { facts, categories } = page
   const { manifest, groups, cases, dir } = facts
-  const file = (path: string) => `${REPO}/blob/main/${dir}/${path}`
+  const file = (path: string) => esc(`${REPO}/blob/main/${dir}/${path}`)
   const facets = (Object.keys(FACETS) as Facet[]).filter((f) => categories.values[f].length)
   const parts: string[] = []
 
-  if (groups.length) {
+  if (groups.length && !cases.length) {
+    parts.push(`<section class="part" id="flow"><h2>Who lands where</h2>
+    <p class="note">This package has no test cases yet.</p>${groups.map((g) => `<ul class="flow">${g.populations.map((p) => `<li><b>${esc(p.label)}</b>${p.description ? `<small>${lines(p.description)}</small>` : ''}</li>`).join('')}</ul>`).join('')}</section>`)
+  } else if (groups.length) {
     parts.push(`<section class="part" id="flow"><h2>Who lands where</h2>
     <p class="note">Each bar is the share of this package's ${word(cases.length, 'synthetic test case')} that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
     ${groups.map((g, i) => `${groups.length > 1 ? `<h3>Rate ${i + 1}</h3>` : ''}${g.description ? `<p class="note">${lines(g.description)}</p>` : ''}${flow(g, cases.length)}`).join('\n')}</section>`)
@@ -153,7 +162,7 @@ function render(page: MeasurePage, known: Known[], advice: { r: Recommendation; 
   parts.push(logic(page))
   if (facts.needs.length) {
     parts.push(`<section class="part" id="data"><h2>Data it needs</h2>
-    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
     <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody>${facts.needs.map((n) => `<tr><td>${esc(n.type)}</td><td>${esc(n.filter || 'No code filter')}</td><td class="mono">${valueSet(n.url)}</td></tr>`).join('')}</tbody></table></div></section>`)
   }
   if (advice.length) {
@@ -168,8 +177,8 @@ function render(page: MeasurePage, known: Known[], advice: { r: Recommendation; 
   if (groups.length) {
     parts.push(`<section class="part" id="run"><h2>Run it</h2>
     <p class="note">From a clone of the repository, on the test cases it carries. <a href="${REPO}/blob/main/docs/running-measures.md">Running measures</a> covers your own patients and other engines.</p>
-    <pre class="cmd">${facts.library ? `pnpm oq test ${dir}\n` : ''}${facts.sql.length ? `pnpm oq test-sql ${dir}\n` : ''}pnpm oq fhir-bundle ${dir}</pre>
-    <details class="more"><summary>${word(cases.length, 'test case')}</summary><div class="scroll"><table class="data"><thead><tr><th>Case</th>${groups.map((g, i) => g.populations.map((p) => `<th>${esc(p.label)}${groups.length > 1 ? ` ${i + 1}` : ''}</th>`).join('')).join('')}</tr></thead><tbody>${cases.map((c) => `<tr><td><a href="${file(`tests/${encodeURIComponent(c.name)}.json`)}">${esc(c.name)}</a>${c.description ? `<br>${esc(c.description)}` : ''}</td>${c.counts.flat().map((n) => `<td class="num">${n}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details></section>`)
+    <pre class="cmd">${facts.library && cases.length ? `pnpm oq test ${dir}\n` : ''}${facts.sql.length ? `pnpm oq test-sql ${dir}\n` : ''}pnpm oq fhir-bundle ${dir}</pre>
+    ${cases.length ? `<details class="more"><summary>${word(cases.length, 'test case')}</summary><div class="scroll"><table class="data"><thead><tr><th>Case</th>${groups.map((g, i) => g.populations.filter(isCount).map((p) => `<th>${esc(p.label)}${groups.length > 1 ? ` ${i + 1}` : ''}</th>`).join('')).join('')}</tr></thead><tbody>${cases.map((c) => `<tr><td><a href="${file(`tests/${encodeURIComponent(c.name)}.json`)}">${esc(c.name)}</a>${c.description ? `<br>${esc(c.description)}` : ''}</td>${c.counts.flatMap((row, g) => row.filter((_, p) => isCount(groups[g].populations[p]))).map((n) => `<td class="num">${n ?? 'not stated'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>` : ''}</section>`)
   }
   parts.push(`<section class="part" id="files"><h2>Files and terms</h2>
     <ul>${['README.md', 'openquality.yaml', ...manifest.artifacts.map((a) => a.path)].map((p) => `<li><a class="mono" href="${file(p)}">${esc(p)}</a></li>`).join('')}</ul>
@@ -185,8 +194,8 @@ function render(page: MeasurePage, known: Known[], advice: { r: Recommendation; 
     <div class="facts">${(manifest.measure?.identifiers ?? []).map((i) => `<span class="fact mono">${esc(i)}</span>`).join('')}<span class="fact">${esc(manifest.measure?.steward ?? '')}</span>${categories.programs.map((p) => `<span class="fact">${esc(p.name)}</span>`).join('')}</div>
     <div class="facts" style="margin-top:8px">${facets.flatMap((f) => categories.values[f].map((v) => `<a class="fact" href="/explore?${f}=${v}">${esc(humanFacet(f, v))}</a>`)).join('')}</div>
     ${categories.otherPrograms.length ? `<p class="note" style="margin-top:14px">Other versions of this measure, with their own rules, are used in: ${esc(categories.otherPrograms.map((p) => p.name).join(', '))}.</p>` : ''}
-    ${isDraft(page) ? '<p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>' : ''}
-    ${Object.values(categories.notes).length ? `<p class="note" style="margin-top:14px">${Object.entries(categories.notes).map(([f, why]) => `${FACETS[f as Facet].title}: ${esc(why)}`).join(' ')}</p>` : ''}
+    <p class="warn">Draft. ${facts.byAgents ? 'AI agents wrote it from the public specification, and no clinician has reviewed it.' : 'Open Quality has not validated it clinically.'} Do not use it for reporting or care. Its <a href="${file('README.md')}">README</a> lists known limits.</p>
+    ${Object.values(categories.notes).length ? `<p class="note" style="margin-top:14px">${Object.entries(categories.notes).map(([f, why]) => `${FACETS[f as Facet].title}: ${esc(why)}`).join(' ')} (This project's own reading.)</p>` : ''}
   </div>
   ${parts.filter(Boolean).join('\n  ')}
   <footer>Generated from the repository by <code>pnpm build-library</code>. How measures are sorted: <a href="/learn/measure-categories">Measure categories</a>.
@@ -212,7 +221,7 @@ function index(pages: MeasurePage[]): string {
   @media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr); gap:10px} #facets{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 20px}}
 ` })}
 <div class="wrap">
-  <header><h1>Explore measures</h1><p class="lede">Pick what matters to you, then open a measure to see who it counts, how its logic fits together and what data it reads. <a href="/learn/measure-categories">What the categories mean</a></p></header>
+  <header><h1>Explore measures</h1><p class="lede">Pick what matters to you, then open a measure to see who it counts, how its logic fits together and what data it reads. Every package here is a draft, not approved for reporting or care. <a href="/learn/measure-categories">What the categories mean</a></p></header>
   <div class="cols">
     <form id="facets">${(Object.keys(FACETS) as Facet[]).map((f) => `<fieldset><legend>${FACETS[f].title}</legend>${Object.entries(FACETS[f].values).filter(([v]) => count(f, v)).map(([v, label]) => `<label class="opt"><input type="checkbox" name="${f}" value="${v}"><span>${label}</span><span>${count(f, v)}</span></label>`).join('')}</fieldset>`).join('')}</form>
     <div>
@@ -220,7 +229,7 @@ function index(pages: MeasurePage[]): string {
       <ul class="res" id="res">${pages.map((p) => {
         const { values, programs } = p.categories
         const ids = p.facts.manifest.measure?.identifiers ?? []
-        return `<li ${(Object.keys(FACETS) as Facet[]).map((f) => `data-${f}="${values[f].join(' ')}"`).join(' ')}><a href="${p.url}">${esc(p.title)}</a><p>${esc([ids.join(', '), p.facts.manifest.measure?.steward, programs.map((x) => x.name).join(', '), word(p.facts.cases.length, 'test case'), isDraft(p) ? 'draft' : ''].filter(Boolean).join(' · '))}</p></li>`
+        return `<li ${(Object.keys(FACETS) as Facet[]).map((f) => `data-${f}="${values[f].join(' ')}"`).join(' ')}><a href="${p.url}">${esc(p.title)}</a><p>${esc([ids.join(', '), p.facts.manifest.measure?.steward, programs.map((x) => x.name).join(', '), word(p.facts.cases.length, 'test case')].filter(Boolean).join(' · '))}</p></li>`
       }).join('\n')}</ul>
       <p class="empty" id="empty" hidden>No measure matches. Clear a filter or try another word.</p>
     </div>

@@ -44,7 +44,7 @@
     <div class="facts"><span class="fact mono">CMIT 00225</span><span class="fact mono">CMS ID I021.01</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">Inpatient Rehabilitation Facility Quality Reporting Program</span></div>
     <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=pay-for-reporting">Pay for reporting</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a><a class="fact" href="/explore?runs=sql">SQL on FHIR</a></div>
     <p class="note" style="margin-top:14px">Other versions of this measure, with their own rules, are used in: Home Health Quality Reporting Program, Long-Term Care Hospital Quality Reporting Program, Skilled Nursing Facility Quality Reporting Program.</p>
-    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
+    <p class="warn">Draft. AI agents wrote it from the public specification, and no clinician has reviewed it. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/README.md">README</a> lists known limits.</p>
     
   </div>
   <section class="part" id="flow"><h2>Who lands where</h2>
@@ -52,10 +52,11 @@
     <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:76.3%"></i></span><span class="n">29 of 38</span><small>Medicare stays with a discharge date in the period, without duplicates and overlapping stays.</small></li><li><b>Denominator</b><span class="bar"><i style="width:76.3%"></i></span><span class="n">29 of 38</span><small>All stays in the initial population.</small></li><li><b>Numerator</b><span class="bar"><i style="width:52.6%"></i></span><span class="n">20 of 38</span><small>Stays with a review at admission that found no issue, found no medicines in use, or found issues that were handled in time, and with every later issue handled in time or none found.</small></li></ul></section>
   <section class="part" id="logic"><h2>How the logic fits together</h2>
     <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
     <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d9" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d10" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
     <div class="map" id="map" hidden></div>
     <h3>Definitions</h3>
-    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/cql/IRFDrugRegimenReview.cql">cql/IRFDrugRegimenReview.cql</a>, without a CQL translator. The file is what runs.</p>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/cql/IRFDrugRegimenReview.cql">cql/IRFDrugRegimenReview.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
     <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
   &quot;IRF Stays&quot; Stay
     return all Stay.observation</pre></details>
@@ -71,7 +72,7 @@
               )
           )
     )</pre></details>
-<details class="def" id="d3" data-name="Records Without Duplicates" data-to="d4 d5 n1 n2"><summary>Records Without Duplicates</summary><pre>define &quot;Records Without Duplicates&quot;:
+<details class="def" id="d3" data-name="Records Without Duplicates" data-to="d4 d5"><summary>Records Without Duplicates</summary><pre>define &quot;Records Without Duplicates&quot;:
   ( &quot;Positions&quot;(Count(&quot;Medicare Records&quot;)) ) Position
     let record: &quot;Medicare Records&quot;[Position]
     where not exists ( (&quot;Positions&quot;(Count(&quot;Medicare Records&quot;))) Better
@@ -104,7 +105,7 @@
     }
     // Whole numbers only. Some engines do not see two equal dates as a tie.
     sort by (difference in days between dischargeDate and @2100-01-01), (-issuedSecond), recordId desc</pre></details>
-<details class="def" id="d6" data-name="IRF-PAI Observations" data-to=""><summary>IRF-PAI Observations</summary><pre>define &quot;IRF-PAI Observations&quot;:
+<details class="def" id="d6" data-name="IRF-PAI Observations" data-to="n1"><summary>IRF-PAI Observations</summary><pre>define &quot;IRF-PAI Observations&quot;:
   [ObservationScreeningAssessment: { &quot;IRF-PAI v4.4&quot;, &quot;IRF-PAI v4.2&quot; }] Record
     where Record.status in { 'final', 'amended', 'corrected' }</pre></details>
 <details class="def" id="d7" data-name="Date Answer" data-to=""><summary>Date Answer</summary><pre>define function &quot;Date Answer&quot;(record ObservationScreeningAssessment, item Code):
@@ -136,10 +137,10 @@
   &quot;Coded Answer&quot;(record, &quot;N2005 Medication intervention&quot;) ~ &quot;Yes&quot;
     or &quot;Coded Answer&quot;(record, &quot;N2005 Medication intervention&quot;) ~ &quot;No issues during the stay&quot;</pre></details>
     
-    <ul hidden><li id="n1" data-name="Any code" data-sub="Position"></li><li id="n2" data-name="Any code" data-sub="Better"></li></ul></section>
+    <ul hidden><li id="n1" data-name="IRF-PAI v4.4, IRF-PAI v4.2" data-sub="ObservationScreeningAssessment"></li></ul></section>
   <section class="part" id="data"><h2>Data it needs</h2>
-    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
-    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Better</td><td>No code filter</td><td class="mono"></td></tr><tr><td>Position</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>ObservationScreeningAssessment</td><td>IRF-PAI v4.4, IRF-PAI v4.2</td><td class="mono"></td></tr></tbody></table></div></section>
   <section class="part" id="known"><h2>What implementers found</h2>
     <p class="note">Nothing recorded yet.</p>
     <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=community%2Firf-drug-regimen-review&amp;version=0.1.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=community%2Firf-drug-regimen-review">Report a defect</a></div></section>

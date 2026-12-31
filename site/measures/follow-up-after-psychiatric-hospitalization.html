@@ -44,8 +44,8 @@
     <div class="facts"><span class="fact mono">CMIT 00269</span><span class="fact mono">FAPH</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">Inpatient Psychiatric Facility Quality Reporting Program</span></div>
     <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=pay-for-reporting">Pay for reporting</a><a class="fact" href="/explore?timing=prospective">Prospective</a><a class="fact" href="/explore?enrollment=continuous">Continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a></div>
     
-    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
-    <p class="note" style="margin-top:14px">Timing: Follow-up can still happen in the days after discharge. Enrollment: In Medicare Parts A and B and outside a health plan for the months around the stay.</p>
+    <p class="warn">Draft. AI agents wrote it from the public specification, and no clinician has reviewed it. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/follow-up-after-psychiatric-hospitalization/README.md">README</a> lists known limits.</p>
+    <p class="note" style="margin-top:14px">Timing: Follow-up can still happen in the days after discharge. Enrollment: In Medicare Parts A and B and outside a health plan for the months around the stay. (This project's own reading.)</p>
   </div>
   <section class="part" id="flow"><h2>Who lands where</h2>
     <p class="note">Each bar is the share of this package's 91 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
@@ -53,10 +53,11 @@
 <h3>Rate 2</h3><p class="note">Follow-up within 30 days of discharge</p><ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:80.2%"></i></span><span class="n">73 of 91</span><small>Same as for the 7-day rate</small></li><li><b>Denominator</b><span class="bar"><i style="width:80.2%"></i></span><span class="n">73 of 91</span><small>Same as the initial population</small></li><li><b>Denominator exclusion</b><span class="bar"><i style="width:12.1%"></i></span><span class="n">11 of 91</span><small>Same as for the 7-day rate</small></li><li><b>Numerator</b><span class="bar"><i style="width:26.4%"></i></span><span class="n">24 of 91</span><small>A qualifying outpatient visit within 30 days of discharge</small></li></ul></section>
   <section class="part" id="logic"><h2>How the logic fits together</h2>
     <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
     <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population 1, Initial population 2</button><button class="pick" type="button" data-start="d22" aria-pressed="false">Denominator 1, Denominator 2</button><button class="pick" type="button" data-start="d23" aria-pressed="false">Denominator exclusion 1, Denominator exclusion 2</button><button class="pick" type="button" data-start="d32" aria-pressed="false">Numerator 1</button><button class="pick" type="button" data-start="d42" aria-pressed="false">Numerator 2</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
     <div class="map" id="map" hidden></div>
     <h3>Definitions</h3>
-    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/follow-up-after-psychiatric-hospitalization/cql/FollowUpAfterPsychiatricHospitalization.cql">cql/FollowUpAfterPsychiatricHospitalization.cql</a>, without a CQL translator. The file is what runs.</p>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/follow-up-after-psychiatric-hospitalization/cql/FollowUpAfterPsychiatricHospitalization.cql">cql/FollowUpAfterPsychiatricHospitalization.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
     <details class="def" id="d1" data-name="Initial Population" data-to="d2 d4 d7 d8 d9 d10 d11 d13 d14 d16"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
   &quot;Inpatient Claims&quot; Stay
     where &quot;Is Inpatient Psychiatric Facility&quot;(Stay)
@@ -275,7 +276,7 @@
     <details class="more"><summary>1 definition from shared libraries</summary><ul><li id="x1" data-name="ToInterval" data-sub="FHIRHelpers" data-to=""><code>FHIRHelpers</code> ToInterval</li></ul></details>
     <ul hidden><li id="n1" data-name="Any code" data-sub="ExplanationOfBenefit"></li><li id="n2" data-name="Any code" data-sub="Organization"></li><li id="n3" data-name="Any code" data-sub="Coverage"></li></ul></section>
   <section class="part" id="data"><h2>Data it needs</h2>
-    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
     <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Coverage</td><td>No code filter</td><td class="mono"></td></tr><tr><td>ExplanationOfBenefit</td><td>No code filter</td><td class="mono"></td></tr><tr><td>Organization</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
   <section class="part" id="known"><h2>What implementers found</h2>
     <p class="note">Nothing recorded yet.</p>

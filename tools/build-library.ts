@@ -545,6 +545,7 @@ function renderScript(packages: Pkg[], entries: Entry[]): string {
       scope: e.scope,
       measureVersion: e.measureVersion,
       status: e.status,
+      categories: e.categories,
       reporter: e.reporter,
       summary: e.summary,
     })),

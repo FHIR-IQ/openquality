@@ -46,7 +46,7 @@ Emergency care access and timeliness gaps are inclusive of several concepts pert
     <div class="facts"><span class="fact mono">CMS1244FHIR</span><span class="fact">Centers for Medicare &amp; Medicaid Services (CMS)</span></div>
     <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a></div>
     
-    
+    <p class="warn">Draft. Open Quality has not validated it clinically. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/emergency-care-access-timeliness-hoqr/README.md">README</a> lists known limits.</p>
     
   </div>
   <section class="part" id="flow"><h2>Who lands where</h2>
@@ -60,10 +60,11 @@ Emergency care access and timeliness gaps are inclusive of several concepts pert
 ED encounters with ED observation stays are excluded from criteria #3 (boarding) and #4 (ED LOS). To clarify, patients who have a ‘decision to admit’ after an ED observation stay remain excluded from criteria #3 (boarded) calculations. </small></li></ul></section>
   <section class="part" id="logic"><h2>How the logic fits together</h2>
     <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
     <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d5" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d6" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
     <div class="map" id="map" hidden></div>
     <h3>Definitions</h3>
-    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/emergency-care-access-timeliness-hoqr/cql/CMS1244FHIRECATHOQR.cql">cql/CMS1244FHIRECATHOQR.cql</a>, without a CQL translator. The file is what runs.</p>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/emergency-care-access-timeliness-hoqr/cql/CMS1244FHIRECATHOQR.cql">cql/CMS1244FHIRECATHOQR.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
     <details class="def" id="d1" data-name="Initial Population" data-to="d2 d3"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
   &quot;ED Evaluation and Management&quot;
     union &quot;ED Triage Excluding Those Prior To ED Encounters&quot;</pre></details>
@@ -95,7 +96,7 @@ ED encounters with ED observation stays are excluded from criteria #3 (boarding)
 <details class="def" id="d7" data-name="Time to Treatment Room Greater Than 60 Minutes" data-to="d2 d8 d11"><summary>Time to Treatment Room Greater Than 60 Minutes</summary><pre>define &quot;Time to Treatment Room Greater Than 60 Minutes&quot;:
   &quot;ED Evaluation and Management&quot; EDEvalManagementInMP
     where &quot;EDArrivalTime&quot;(EDEvalManagementInMP) 61 minutes or more before &quot;EDTreatmentRoomTimeArrivalTime&quot;(EDEvalManagementInMP)</pre></details>
-<details class="def" id="d8" data-name="EDArrivalTime" data-to="d9"><summary>EDArrivalTime</summary><pre>define function &quot;EDArrivalTime&quot;(EDEncounter Encounter):
+<details class="def" id="d8" data-name="EDArrivalTime" data-to="d9 x1"><summary>EDArrivalTime</summary><pre>define function &quot;EDArrivalTime&quot;(EDEncounter Encounter):
   Last(&quot;ED Triage and Evaluation Management&quot;.location Location
       where Location.location.getLocation().type in &quot;Emergency Department Location&quot;
         and start of Location.period is not null
@@ -118,7 +119,7 @@ ED encounters with ED observation stays are excluded from criteria #3 (boarding)
           or ( EDEncounter.period during EDTriageinMP.period )
           or ( EDTriageinMP.period ends 120 minutes or less before start of EDEncounter.period )
       )</pre></details>
-<details class="def" id="d11" data-name="EDTreatmentRoomTimeArrivalTime" data-to=""><summary>EDTreatmentRoomTimeArrivalTime</summary><pre>define function &quot;EDTreatmentRoomTimeArrivalTime&quot;(EDEncounter Encounter):
+<details class="def" id="d11" data-name="EDTreatmentRoomTimeArrivalTime" data-to="x1"><summary>EDTreatmentRoomTimeArrivalTime</summary><pre>define function &quot;EDTreatmentRoomTimeArrivalTime&quot;(EDEncounter Encounter):
   First(EDEncounter.location Location
       where Location.location.getLocation().type in &quot;Emergency Department Treatment Location&quot;
         and start of Location.period is not null
@@ -139,7 +140,7 @@ ED encounters with ED observation stays are excluded from criteria #3 (boarding)
     union &quot;Decision to Admit Using Assessment&quot;
     union &quot;Time of Admit Order Or Bed Assignment to Departure Greater Than 241 Minutes&quot;
     union &quot;Admitted to Inpatient 241 Minutes or More Before Departure&quot;</pre></details>
-<details class="def" id="d15" data-name="Decision to Admit Encounter Order" data-to="d5 d16 d19 x1"><summary>Decision to Admit Encounter Order</summary><pre>define &quot;Decision to Admit Encounter Order&quot;:
+<details class="def" id="d15" data-name="Decision to Admit Encounter Order" data-to="d5 d16 d19 x2"><summary>Decision to Admit Encounter Order</summary><pre>define &quot;Decision to Admit Encounter Order&quot;:
   &quot;Denominator&quot; EDEncounter
     with CQMCommon.&quot;Inpatient Encounter&quot; EncounterInpatient
       such that &quot;AdmitDecisionUsingEncounterOrder&quot;(EncounterInpatient) 241 minutes or more before &quot;EDDepartureTime&quot;(EDEncounter)</pre></details>
@@ -163,7 +164,7 @@ ED encounters with ED observation stays are excluded from criteria #3 (boarding)
       sort by 
       end of period ascending
   )</pre></details>
-<details class="def" id="d19" data-name="EDDepartureTime" data-to="d9"><summary>EDDepartureTime</summary><pre>define function &quot;EDDepartureTime&quot;(EDEncounter Encounter):
+<details class="def" id="d19" data-name="EDDepartureTime" data-to="d9 x1"><summary>EDDepartureTime</summary><pre>define function &quot;EDDepartureTime&quot;(EDEncounter Encounter):
   Last(&quot;ED Triage and Evaluation Management&quot;.location Location
       where Location.location.getLocation().type in &quot;Emergency Department Location&quot;
         and 
@@ -177,7 +178,7 @@ ED encounters with ED observation stays are excluded from criteria #3 (boarding)
       end of Location.period
       sort ascending
   )</pre></details>
-<details class="def" id="d20" data-name="Decision to Admit Using Assessment" data-to="d5 d21 d19 x1"><summary>Decision to Admit Using Assessment</summary><pre>define &quot;Decision to Admit Using Assessment&quot;:
+<details class="def" id="d20" data-name="Decision to Admit Using Assessment" data-to="d5 d21 d19 x2"><summary>Decision to Admit Using Assessment</summary><pre>define &quot;Decision to Admit Using Assessment&quot;:
   &quot;Denominator&quot; EDEncounter
     with CQMCommon.&quot;Inpatient Encounter&quot; EncounterInpatient
       such that &quot;AdmitDecisionUsingAssessment&quot;(EncounterInpatient) 241 minutes or more before &quot;EDDepartureTime&quot;(EDEncounter)</pre></details>
@@ -193,7 +194,7 @@ ED encounters with ED observation stays are excluded from criteria #3 (boarding)
   [&quot;ObservationClinicalResult&quot;: &quot;Emergency Department Evaluation&quot;]
     union [&quot;SimpleObservation&quot;: &quot;Emergency Department Evaluation&quot;] ObsInED
       where ObsInED.value as Concept in &quot;Admit Inpatient&quot;</pre></details>
-<details class="def" id="d23" data-name="Time of Admit Order Or Bed Assignment to Departure Greater Than 241 Minutes" data-to="d5 d24 d19 x1"><summary>Time of Admit Order Or Bed Assignment to Departure Greater Than 241 Minutes</summary><pre>define &quot;Time of Admit Order Or Bed Assignment to Departure Greater Than 241 Minutes&quot;:
+<details class="def" id="d23" data-name="Time of Admit Order Or Bed Assignment to Departure Greater Than 241 Minutes" data-to="d5 d24 d19 x2"><summary>Time of Admit Order Or Bed Assignment to Departure Greater Than 241 Minutes</summary><pre>define &quot;Time of Admit Order Or Bed Assignment to Departure Greater Than 241 Minutes&quot;:
   &quot;Denominator&quot; EDEncounter
     with CQMCommon.&quot;Inpatient Encounter&quot; InpatientEncounter
       such that &quot;AdmitInpatientOrBedAssignmentEncounterOrder&quot;(InpatientEncounter) 241 minutes or more before &quot;EDDepartureTime&quot;(EDEncounter)</pre></details>
@@ -208,11 +209,11 @@ ED encounters with ED observation stays are excluded from criteria #3 (boarding)
   ( [ServiceRequest: &quot;Encounter Inpatient&quot;]
     union [ServiceRequest: &quot;Patient bed assigned (finding)&quot;] ) IPRequest
     where IPRequest.status in { 'active', 'completed' }</pre></details>
-<details class="def" id="d26" data-name="Admitted to Inpatient 241 Minutes or More Before Departure" data-to="d5 d27 d19 x1"><summary>Admitted to Inpatient 241 Minutes or More Before Departure</summary><pre>define &quot;Admitted to Inpatient 241 Minutes or More Before Departure&quot;:
+<details class="def" id="d26" data-name="Admitted to Inpatient 241 Minutes or More Before Departure" data-to="d5 d27 d19 x2"><summary>Admitted to Inpatient 241 Minutes or More Before Departure</summary><pre>define &quot;Admitted to Inpatient 241 Minutes or More Before Departure&quot;:
   &quot;Denominator&quot; EDEncounter
     with CQMCommon.&quot;Inpatient Encounter&quot; Inpatient
       such that &quot;HoldingInEDAfterAdmission&quot;(Inpatient) 241 minutes or more before &quot;EDDepartureTime&quot;(EDEncounter)</pre></details>
-<details class="def" id="d27" data-name="HoldingInEDAfterAdmission" data-to="d18 x1"><summary>HoldingInEDAfterAdmission</summary><pre>define function &quot;HoldingInEDAfterAdmission&quot;(InpatientEncounter Encounter):
+<details class="def" id="d27" data-name="HoldingInEDAfterAdmission" data-to="d18 x2"><summary>HoldingInEDAfterAdmission</summary><pre>define function &quot;HoldingInEDAfterAdmission&quot;(InpatientEncounter Encounter):
   Last(CQMCommon.&quot;Inpatient Encounter&quot; AdmittedInpatient
       let LastEDVisit: &quot;LastEDEncounter&quot;(InpatientEncounter)
       where start of AdmittedInpatient.period during LastEDVisit.period
@@ -233,11 +234,11 @@ ED encounters with ED observation stays are excluded from criteria #3 (boarding)
 <details class="def" id="d30" data-name="ED Length of Stay Greater Than 480 Minutes" data-to="d5 d8 d19"><summary>ED Length of Stay Greater Than 480 Minutes</summary><pre>define &quot;ED Length of Stay Greater Than 480 Minutes&quot;:
   &quot;Denominator&quot; EDEncounter
     where &quot;EDArrivalTime&quot;(EDEncounter) 481 minutes or more before &quot;EDDepartureTime&quot;(EDEncounter)</pre></details>
-    <details class="more"><summary>1 definition from shared libraries</summary><ul><li id="x1" data-name="Inpatient Encounter" data-sub="CQMCommon" data-to="n5"><code>CQMCommon</code> Inpatient Encounter</li></ul></details>
-    <ul hidden><li id="n1" data-name="Emergency Department Evaluation and Management Visit" data-sub="Encounter"></li><li id="n2" data-name="Triage" data-sub="Encounter"></li><li id="n3" data-name="Decision to Admit to Hospital Inpatient" data-sub="ServiceRequest"></li><li id="n4" data-name="Emergency Department Evaluation" data-sub="ObservationClinicalResult + 1 more"></li><li id="n5" data-name="Encounter Inpatient" data-sub="Encounter + 1 more"></li><li id="n6" data-name="Patient bed assigned (finding)" data-sub="ServiceRequest"></li><li id="n7" data-name="Observation Services" data-sub="Encounter"></li></ul></section>
+    <details class="more"><summary>2 definitions from shared libraries</summary><ul><li id="x1" data-name="getLocation" data-sub="CQMCommon" data-to="n8"><code>CQMCommon</code> getLocation</li><li id="x2" data-name="Inpatient Encounter" data-sub="CQMCommon" data-to="n5"><code>CQMCommon</code> Inpatient Encounter</li></ul></details>
+    <ul hidden><li id="n1" data-name="Emergency Department Evaluation and Management Visit" data-sub="Encounter"></li><li id="n2" data-name="Triage" data-sub="Encounter"></li><li id="n3" data-name="Decision to Admit to Hospital Inpatient" data-sub="ServiceRequest"></li><li id="n4" data-name="Emergency Department Evaluation" data-sub="ObservationClinicalResult + 1 more"></li><li id="n5" data-name="Encounter Inpatient" data-sub="Encounter + 1 more"></li><li id="n6" data-name="Patient bed assigned (finding)" data-sub="ServiceRequest"></li><li id="n7" data-name="Observation Services" data-sub="Encounter"></li><li id="n8" data-name="Any code" data-sub="Location"></li></ul></section>
   <section class="part" id="data"><h2>Data it needs</h2>
-    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
-    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Encounter</td><td>Emergency Department Evaluation and Management Visit</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.464.1003.101.12.1010/expansion" rel="noopener">2.16.840.1.113883.3.464.1003.101.12.1010</a></td></tr><tr><td>Encounter</td><td>Encounter Inpatient</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.666.5.307/expansion" rel="noopener">2.16.840.1.113883.3.666.5.307</a></td></tr><tr><td>Encounter</td><td>Observation Services</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1111.143/expansion" rel="noopener">2.16.840.1.113762.1.4.1111.143</a></td></tr><tr><td>Encounter</td><td>Triage</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1046.279/expansion" rel="noopener">2.16.840.1.113762.1.4.1046.279</a></td></tr><tr><td>ObservationClinicalResult</td><td>Emergency Department Evaluation</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1111.163/expansion" rel="noopener">2.16.840.1.113762.1.4.1111.163</a></td></tr><tr><td>ServiceRequest</td><td>Decision to Admit to Hospital Inpatient</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.117.1.7.1.294/expansion" rel="noopener">2.16.840.1.113883.3.117.1.7.1.294</a></td></tr><tr><td>ServiceRequest</td><td>Encounter Inpatient</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.666.5.307/expansion" rel="noopener">2.16.840.1.113883.3.666.5.307</a></td></tr><tr><td>ServiceRequest</td><td>Patient bed assigned (finding)</td><td class="mono"></td></tr><tr><td>SimpleObservation</td><td>Emergency Department Evaluation</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1111.163/expansion" rel="noopener">2.16.840.1.113762.1.4.1111.163</a></td></tr></tbody></table></div></section>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Encounter</td><td>Emergency Department Evaluation and Management Visit</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.464.1003.101.12.1010/expansion" rel="noopener">2.16.840.1.113883.3.464.1003.101.12.1010</a></td></tr><tr><td>Encounter</td><td>Encounter Inpatient</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.666.5.307/expansion" rel="noopener">2.16.840.1.113883.3.666.5.307</a></td></tr><tr><td>Encounter</td><td>Observation Services</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1111.143/expansion" rel="noopener">2.16.840.1.113762.1.4.1111.143</a></td></tr><tr><td>Encounter</td><td>Triage</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1046.279/expansion" rel="noopener">2.16.840.1.113762.1.4.1046.279</a></td></tr><tr><td>Location</td><td>No code filter</td><td class="mono"></td></tr><tr><td>ObservationClinicalResult</td><td>Emergency Department Evaluation</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1111.163/expansion" rel="noopener">2.16.840.1.113762.1.4.1111.163</a></td></tr><tr><td>ServiceRequest</td><td>Decision to Admit to Hospital Inpatient</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.117.1.7.1.294/expansion" rel="noopener">2.16.840.1.113883.3.117.1.7.1.294</a></td></tr><tr><td>ServiceRequest</td><td>Encounter Inpatient</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.666.5.307/expansion" rel="noopener">2.16.840.1.113883.3.666.5.307</a></td></tr><tr><td>ServiceRequest</td><td>Patient bed assigned (finding)</td><td class="mono"></td></tr><tr><td>SimpleObservation</td><td>Emergency Department Evaluation</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1111.163/expansion" rel="noopener">2.16.840.1.113762.1.4.1111.163</a></td></tr></tbody></table></div></section>
   <section class="part" id="known"><h2>What implementers found</h2>
     <p class="note">Nothing recorded yet.</p>
     <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=cms%2Femergency-care-access-timeliness-hoqr&amp;version=0.4.1">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=cms%2Femergency-care-access-timeliness-hoqr">Report a defect</a></div></section>

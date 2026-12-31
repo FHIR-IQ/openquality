@@ -44,18 +44,19 @@
     <div class="facts"><span class="fact mono">CMIT 01183</span><span class="fact mono">CMS N011.03</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">Nursing Home Quality Initiative</span></div>
     <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=patients">Patients</a><a class="fact" href="/explore?runs=cql">CQL</a><a class="fact" href="/explore?runs=sql">SQL on FHIR</a></div>
     
-    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
-    <p class="note" style="margin-top:14px">Timing: It reads assessments already made.</p>
+    <p class="warn">Draft. AI agents wrote it from the public specification, and no clinician has reviewed it. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/README.md">README</a> lists known limits.</p>
+    <p class="note" style="margin-top:14px">Timing: It reads assessments already made. (This project's own reading.)</p>
   </div>
   <section class="part" id="flow"><h2>Who lands where</h2>
     <p class="note">Each bar is the share of this package's 67 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
     <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:88.1%"></i></span><span class="n">59 of 67</span><small>Residents whose latest episode ends in the target period, or is ongoing at its end, with 100 or fewer days in the facility.</small></li><li><b>Denominator</b><span class="bar"><i style="width:76.1%"></i></span><span class="n">51 of 67</span><small>Short-stay residents with a target assessment and a separate initial assessment no more than 130 days before it.</small></li><li><b>Denominator exclusion</b><span class="bar"><i style="width:14.9%"></i></span><span class="n">10 of 67</span><small>Residents whose initial assessment shows an antipsychotic or leaves it unknown, whose later assessments all leave it unknown, or who have schizophrenia, Tourette syndrome or Huntington disease on any assessment of the scan.</small></li><li><b>Numerator</b><span class="bar"><i style="width:49.3%"></i></span><span class="n">33 of 67</span><small>Residents with an antipsychotic on at least one assessment of the look-back scan after the initial one.</small></li></ul></section>
   <section class="part" id="logic"><h2>How the logic fits together</h2>
     <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
     <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d23" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d29" aria-pressed="false">Denominator exclusion</button><button class="pick" type="button" data-start="d37" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
     <div class="map" id="map" hidden></div>
     <h3>Definitions</h3>
-    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/cql/NursingHomeNewAntipsychoticShortStay.cql">cql/NursingHomeNewAntipsychoticShortStay.cql</a>, without a CQL translator. The file is what runs.</p>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/cql/NursingHomeNewAntipsychoticShortStay.cql">cql/NursingHomeNewAntipsychoticShortStay.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
     <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
   &quot;Is Short Stay Resident&quot;</pre></details>
 <details class="def" id="d2" data-name="Is Short Stay Resident" data-to="d3 d21"><summary>Is Short Stay Resident</summary><pre>define &quot;Is Short Stay Resident&quot;:
@@ -81,7 +82,7 @@
         then (difference in days between Stay.startDate and Stay.endDate) + 1
         else Max({ 1, difference in days between Stay.startDate and Stay.endDate })
     }</pre></details>
-<details class="def" id="d5" data-name="Stay Bounds" data-to="d6 d8 d19 d20 d17 n1"><summary>Stay Bounds</summary><pre>define &quot;Stay Bounds&quot;:
+<details class="def" id="d5" data-name="Stay Bounds" data-to="d6 d8 d19 d20 d17"><summary>Stay Bounds</summary><pre>define &quot;Stay Bounds&quot;:
   &quot;Stay Starts&quot; Position
     let first: &quot;Data Stream&quot;[Position],
       previous: if Position = 0 then null else &quot;Data Stream&quot;[Position - 1],
@@ -102,7 +103,7 @@
       isOngoing: nextStart is null and last.kind != 'discharge',
       endDate: if nextStart is null and last.kind != 'discharge' then &quot;Target Period End&quot; else last.targetDate
     }</pre></details>
-<details class="def" id="d6" data-name="Stay Starts" data-to="d7 d8 n1"><summary>Stay Starts</summary><pre>define &quot;Stay Starts&quot;:
+<details class="def" id="d6" data-name="Stay Starts" data-to="d7 d8"><summary>Stay Starts</summary><pre>define &quot;Stay Starts&quot;:
   ( &quot;Positions&quot;(Count(&quot;Data Stream&quot;)) ) Position
     where Position = 0
       or &quot;Data Stream&quot;[Position].kind = 'entry'
@@ -111,7 +112,7 @@
   if size &lt; 1 then List&lt;Integer&gt;{ }
     else ( expand { Interval[0, size - 1] } ) Unit
       return all start of Unit</pre></details>
-<details class="def" id="d8" data-name="Data Stream" data-to="d7 d9 n1"><summary>Data Stream</summary><pre>define &quot;Data Stream&quot;:
+<details class="def" id="d8" data-name="Data Stream" data-to="d7 d9"><summary>Data Stream</summary><pre>define &quot;Data Stream&quot;:
   ( &quot;Positions&quot;(Count(&quot;Facility Records&quot;)) ) Position
     let record: &quot;Facility Records&quot;[Position],
       next: &quot;Facility Records&quot;[Position + 1]
@@ -174,7 +175,7 @@
       issuedSecond: Coalesce(difference in seconds between @2000-01-01T00:00:00.0Z and Observation.issued, minimum Integer),
       recordId: Observation.id
     }</pre></details>
-<details class="def" id="d12" data-name="MDS Observations" data-to="d13 n2"><summary>MDS Observations</summary><pre>define &quot;MDS Observations&quot;:
+<details class="def" id="d12" data-name="MDS Observations" data-to="d13 n1"><summary>MDS Observations</summary><pre>define &quot;MDS Observations&quot;:
   [ObservationScreeningAssessment: &quot;MDS Record Codes&quot;] Record
     where Record.status in { 'final', 'amended', 'corrected' }</pre></details>
 <details class="def" id="d13" data-name="MDS Record Codes" data-to=""><summary>MDS Record Codes</summary><pre>define &quot;MDS Record Codes&quot;:
@@ -287,9 +288,9 @@
     and &quot;Initial Assessment Position&quot; is not null</pre></details>
 <details class="def" id="d24" data-name="Target Assessment" data-to="d25"><summary>Target Assessment</summary><pre>define &quot;Target Assessment&quot;:
   &quot;Target Record&quot;.observation</pre></details>
-<details class="def" id="d25" data-name="Target Record" data-to="d8 d26 n3"><summary>Target Record</summary><pre>define &quot;Target Record&quot;:
+<details class="def" id="d25" data-name="Target Record" data-to="d8 d26"><summary>Target Record</summary><pre>define &quot;Target Record&quot;:
   &quot;Data Stream&quot;[&quot;Target Assessment Position&quot;]</pre></details>
-<details class="def" id="d26" data-name="Target Assessment Position" data-to="d7 d8 d22 d3 n1"><summary>Target Assessment Position</summary><pre>define &quot;Target Assessment Position&quot;:
+<details class="def" id="d26" data-name="Target Assessment Position" data-to="d7 d8 d22 d3"><summary>Target Assessment Position</summary><pre>define &quot;Target Assessment Position&quot;:
   Last(( &quot;Positions&quot;(Count(&quot;Data Stream&quot;)) ) Position
       let record: &quot;Data Stream&quot;[Position]
       where Position &gt;= &quot;Episode Start Position&quot;
@@ -297,12 +298,12 @@
         and difference in days between record.targetDate and &quot;Episode End Date&quot; &lt;= 120
       return all Position
   )</pre></details>
-<details class="def" id="d27" data-name="Initial Assessment Position" data-to="d28 d26 d8 d25 n4"><summary>Initial Assessment Position</summary><pre>define &quot;Initial Assessment Position&quot;:
+<details class="def" id="d27" data-name="Initial Assessment Position" data-to="d28 d26 d8 d25"><summary>Initial Assessment Position</summary><pre>define &quot;Initial Assessment Position&quot;:
   if &quot;Earliest Admission Assessment Position&quot; &lt; &quot;Target Assessment Position&quot;
     and difference in days between &quot;Data Stream&quot;[&quot;Earliest Admission Assessment Position&quot;].targetDate and &quot;Target Record&quot;.targetDate &lt;= 130
     then &quot;Earliest Admission Assessment Position&quot;
     else null</pre></details>
-<details class="def" id="d28" data-name="Earliest Admission Assessment Position" data-to="d7 d8 d22 n1"><summary>Earliest Admission Assessment Position</summary><pre>define &quot;Earliest Admission Assessment Position&quot;:
+<details class="def" id="d28" data-name="Earliest Admission Assessment Position" data-to="d7 d8 d22"><summary>Earliest Admission Assessment Position</summary><pre>define &quot;Earliest Admission Assessment Position&quot;:
   First(( &quot;Positions&quot;(Count(&quot;Data Stream&quot;)) ) Position
       where Position &gt;= &quot;Episode Start Position&quot;
         and &quot;Data Stream&quot;[Position].hasInitialReason
@@ -322,7 +323,7 @@
   &quot;Look-Back Scan&quot; Scanned
     where Scanned.position != &quot;Initial Assessment Position&quot;
     return all &quot;Antipsychotic Status&quot;(Scanned.observation)</pre></details>
-<details class="def" id="d32" data-name="Look-Back Scan" data-to="d7 d8 d22 d26 n1"><summary>Look-Back Scan</summary><pre>define &quot;Look-Back Scan&quot;:
+<details class="def" id="d32" data-name="Look-Back Scan" data-to="d7 d8 d22 d26"><summary>Look-Back Scan</summary><pre>define &quot;Look-Back Scan&quot;:
   ( &quot;Positions&quot;(Count(&quot;Data Stream&quot;)) ) Position
     let record: &quot;Data Stream&quot;[Position]
     where Position between &quot;Episode Start Position&quot; and &quot;Target Assessment Position&quot;
@@ -351,7 +352,7 @@
         or &quot;Has Answer&quot;(Scanned.observation, &quot;Section I Active diagnoses&quot;, &quot;Tourette syndrome&quot;)
         or &quot;Has Answer&quot;(Scanned.observation, &quot;Section I Active diagnoses&quot;, &quot;Huntington disease&quot;)
   )</pre></details>
-<details class="def" id="d36" data-name="Initial Assessment Status" data-to="d33 d8 d27 n5"><summary>Initial Assessment Status</summary><pre>define &quot;Initial Assessment Status&quot;:
+<details class="def" id="d36" data-name="Initial Assessment Status" data-to="d33 d8 d27"><summary>Initial Assessment Status</summary><pre>define &quot;Initial Assessment Status&quot;:
   &quot;Antipsychotic Status&quot;(&quot;Data Stream&quot;[&quot;Initial Assessment Position&quot;].observation)</pre></details>
 <details class="def" id="d37" data-name="Numerator" data-to="d23 d38"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
   &quot;Denominator&quot;
@@ -361,10 +362,10 @@
       where Status = 'received'
   )</pre></details>
     
-    <ul hidden><li id="n1" data-name="Any code" data-sub="Position"></li><li id="n2" data-name="MDS Record Codes" data-sub="ObservationScreeningAssessment"></li><li id="n3" data-name="Any code" data-sub="Target Assessment Position"></li><li id="n4" data-name="Any code" data-sub="Earliest Admission Assessment Position"></li><li id="n5" data-name="Any code" data-sub="Initial Assessment Position"></li></ul></section>
+    <ul hidden><li id="n1" data-name="MDS Record Codes" data-sub="ObservationScreeningAssessment"></li></ul></section>
   <section class="part" id="data"><h2>Data it needs</h2>
-    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
-    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Earliest Admission Assessment Position</td><td>No code filter</td><td class="mono"></td></tr><tr><td>Initial Assessment Position</td><td>No code filter</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>MDS Record Codes</td><td class="mono"></td></tr><tr><td>Position</td><td>No code filter</td><td class="mono"></td></tr><tr><td>Target Assessment Position</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>ObservationScreeningAssessment</td><td>MDS Record Codes</td><td class="mono"></td></tr></tbody></table></div></section>
   <section class="part" id="known"><h2>What implementers found</h2>
     <p class="note">Nothing recorded yet.</p>
     <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=community%2Fnursing-home-new-antipsychotic-short-stay&amp;version=0.1.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=community%2Fnursing-home-new-antipsychotic-short-stay">Report a defect</a></div></section>

@@ -44,8 +44,8 @@
     <div class="facts"><span class="fact mono">CMIT 00685</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">Medicare Part C Star Ratings</span></div>
     <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=health-plans">Health plans</a><a class="fact" href="/explore?program=value-based-care">Value-based care</a><a class="fact" href="/explore?timing=prospective">Prospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=patients">Patients</a><a class="fact" href="/explore?runs=cql">CQL</a><a class="fact" href="/explore?runs=sql">SQL on FHIR</a></div>
     
-    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
-    <p class="note" style="margin-top:14px">Enrollment: Enrollment starts the clock for an assessment. No unbroken year is asked for.</p>
+    <p class="warn">Draft. AI agents wrote it from the public specification, and no clinician has reviewed it. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snp-care-management/README.md">README</a> lists known limits.</p>
+    <p class="note" style="margin-top:14px">Enrollment: Enrollment starts the clock for an assessment. No unbroken year is asked for. (This project's own reading.)</p>
   </div>
   <section class="part" id="flow"><h2>Who lands where</h2>
     <p class="note">Each bar is the share of this package's 72 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
@@ -53,10 +53,11 @@
 <h3>Rate 2</h3><p class="note">Annual reassessment (data elements B and F).</p><ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:91.7%"></i></span><span class="n">66 of 72</span><small>Enrolled in the contract on at least one day of the year.</small></li><li><b>Denominator</b><span class="bar"><i style="width:40.3%"></i></span><span class="n">29 of 72</span><small>Reassessed on time in the year, or enrolled for 365 days without one since the last assessment, the effective date or the return.</small></li><li><b>Numerator</b><span class="bar"><i style="width:20.8%"></i></span><span class="n">15 of 72</span><small>Reassessed in the year, no more than 365 days after the last assessment or, for a first assessment, the effective date.</small></li></ul></section>
   <section class="part" id="logic"><h2>How the logic fits together</h2>
     <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
     <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population 1, Initial population 2</button><button class="pick" type="button" data-start="d9" aria-pressed="false">Denominator 1</button><button class="pick" type="button" data-start="d17" aria-pressed="false">Numerator 1</button><button class="pick" type="button" data-start="d18" aria-pressed="false">Denominator 2</button><button class="pick" type="button" data-start="d27" aria-pressed="false">Numerator 2</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
     <div class="map" id="map" hidden></div>
     <h3>Definitions</h3>
-    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snp-care-management/cql/SNPCareManagement.cql">cql/SNPCareManagement.cql</a>, without a CQL translator. The file is what runs.</p>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snp-care-management/cql/SNPCareManagement.cql">cql/SNPCareManagement.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
     <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
   exists &quot;Enrollments In Year&quot;</pre></details>
 <details class="def" id="d2" data-name="Enrollments In Year" data-to="d3 d8"><summary>Enrollments In Year</summary><pre>define &quot;Enrollments In Year&quot;:
@@ -197,7 +198,7 @@
     
     <ul hidden><li id="n1" data-name="Any code" data-sub="Coverage"></li><li id="n2" data-name="Assessment of health and social care needs" data-sub="Procedure"></li></ul></section>
   <section class="part" id="data"><h2>Data it needs</h2>
-    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
     <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Coverage</td><td>No code filter</td><td class="mono"></td></tr><tr><td>Procedure</td><td>Assessment of health and social care needs</td><td class="mono"></td></tr></tbody></table></div></section>
   <section class="part" id="known"><h2>What implementers found</h2>
     <p class="note">Nothing recorded yet.</p>

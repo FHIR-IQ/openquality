@@ -44,7 +44,7 @@
     <div class="facts"><span class="fact mono">CMIT 00579</span><span class="fact mono">PQI08-AD</span><span class="fact mono">PQI 08</span><span class="fact">Agency for Healthcare Research and Quality</span><span class="fact">Medicaid Adult Core Set</span></div>
     <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicaid">Medicaid</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=cohort">Cohort</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a></div>
     
-    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
+    <p class="warn">Draft. AI agents wrote it from the public specification, and no clinician has reviewed it. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/pqi-08-heart-failure/README.md">README</a> lists known limits.</p>
     
   </div>
   <section class="part" id="flow"><h2>Who lands where</h2>
@@ -52,10 +52,11 @@
     <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:35.6%"></i></span><span class="n">21 of 59</span><small>Hospital discharges in the period, at age 18 and older on admission, with a principal diagnosis of heart failure, less the exclusions: transfers from another institution, stays with a cardiac procedure, ungroupable stays and records with no sex.</small></li></ul></section>
   <section class="part" id="logic"><h2>How the logic fits together</h2>
     <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
     <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
     <div class="map" id="map" hidden></div>
     <h3>Definitions</h3>
-    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/pqi-08-heart-failure/cql/PQI08HeartFailure.cql">cql/PQI08HeartFailure.cql</a>, without a CQL translator. The file is what runs.</p>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/pqi-08-heart-failure/cql/PQI08HeartFailure.cql">cql/PQI08HeartFailure.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
     <details class="def" id="d1" data-name="Initial Population" data-to="d2 d12"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
   &quot;Numerator&quot; except &quot;Numerator Exclusions&quot;</pre></details>
 <details class="def" id="d2" data-name="Numerator" data-to="d3 d10 d11"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
@@ -149,7 +150,7 @@
     
     <ul hidden><li id="n1" data-name="Any code" data-sub="ExplanationOfBenefit"></li></ul></section>
   <section class="part" id="data"><h2>Data it needs</h2>
-    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
     <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>ExplanationOfBenefit</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
   <section class="part" id="known"><h2>What implementers found</h2>
     <p class="note">Nothing recorded yet.</p>

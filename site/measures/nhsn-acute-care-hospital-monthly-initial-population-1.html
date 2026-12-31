@@ -45,7 +45,7 @@
     <div class="facts"><span class="fact mono">NHSNACHMonthly1</span><span class="fact">Centers for Disease Control and Prevention (CDC)</span></div>
     <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=cohort">Cohort</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a></div>
     
-    
+    <p class="warn">Draft. Open Quality has not validated it clinically. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/README.md">README</a> lists known limits.</p>
     
   </div>
   <section class="part" id="flow"><h2>Who lands where</h2>
@@ -54,10 +54,11 @@
 </small></li></ul></section>
   <section class="part" id="logic"><h2>How the logic fits together</h2>
     <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
     <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
     <div class="map" id="map" hidden></div>
     <h3>Definitions</h3>
-    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/cql/NHSNAcuteCareHospitalMonthlyInitialPopulation1.cql">cql/NHSNAcuteCareHospitalMonthlyInitialPopulation1.cql</a>, without a CQL translator. The file is what runs.</p>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/cql/NHSNAcuteCareHospitalMonthlyInitialPopulation1.cql">cql/NHSNAcuteCareHospitalMonthlyInitialPopulation1.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
     <details class="def" id="d1" data-name="Initial Population" data-to="d2 d4"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
   &quot;Qualifying Encounters During Measurement Period&quot;
     union &quot;Encounters with Patient Hospital Locations&quot;</pre></details>
@@ -76,7 +77,7 @@
       or Enc.class ~ QICoreCommon.&quot;inpatient acute&quot;
       or Enc.class ~ QICoreCommon.&quot;inpatient non-acute&quot;
       or Enc.class ~ QICoreCommon.&quot;short stay&quot;</pre></details>
-<details class="def" id="d4" data-name="Encounters with Patient Hospital Locations" data-to="d5"><summary>Encounters with Patient Hospital Locations</summary><pre>define &quot;Encounters with Patient Hospital Locations&quot;:
+<details class="def" id="d4" data-name="Encounters with Patient Hospital Locations" data-to="d5 x1"><summary>Encounters with Patient Hospital Locations</summary><pre>define &quot;Encounters with Patient Hospital Locations&quot;:
   &quot;Encounters&quot; Ens
     where exists ( Ens.location EncounterLocation
         where EncounterLocation.period overlaps Ens.period
@@ -86,11 +87,11 @@
       and Ens.period overlaps &quot;Measurement Period&quot;</pre></details>
 <details class="def" id="d5" data-name="Encounters" data-to="n6"><summary>Encounters</summary><pre>define &quot;Encounters&quot;:
   [Encounter]</pre></details>
-    
-    <ul hidden><li id="n1" data-name="Encounter Inpatient" data-sub="Encounter"></li><li id="n2" data-name="Emergency Department Visit" data-sub="Encounter"></li><li id="n3" data-name="Observation Services" data-sub="Encounter"></li><li id="n4" data-name="emergency" data-sub="Encounter"></li><li id="n5" data-name="observation encounter" data-sub="Encounter"></li><li id="n6" data-name="Any code" data-sub="Encounter"></li></ul></section>
+    <details class="more"><summary>1 definition from shared libraries</summary><ul><li id="x1" data-name="getLocation" data-sub="CQMCommon" data-to="n7"><code>CQMCommon</code> getLocation</li></ul></details>
+    <ul hidden><li id="n1" data-name="Encounter Inpatient" data-sub="Encounter"></li><li id="n2" data-name="Emergency Department Visit" data-sub="Encounter"></li><li id="n3" data-name="Observation Services" data-sub="Encounter"></li><li id="n4" data-name="emergency" data-sub="Encounter"></li><li id="n5" data-name="observation encounter" data-sub="Encounter"></li><li id="n6" data-name="Any code" data-sub="Encounter"></li><li id="n7" data-name="Any code" data-sub="Location"></li></ul></section>
   <section class="part" id="data"><h2>Data it needs</h2>
-    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
-    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Encounter</td><td>No code filter</td><td class="mono"></td></tr><tr><td>Encounter</td><td>emergency</td><td class="mono"></td></tr><tr><td>Encounter</td><td>Emergency Department Visit</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.117.1.7.1.292/expansion" rel="noopener">2.16.840.1.113883.3.117.1.7.1.292</a></td></tr><tr><td>Encounter</td><td>Encounter Inpatient</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.666.5.307/expansion" rel="noopener">2.16.840.1.113883.3.666.5.307</a></td></tr><tr><td>Encounter</td><td>observation encounter</td><td class="mono"></td></tr><tr><td>Encounter</td><td>Observation Services</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1111.143/expansion" rel="noopener">2.16.840.1.113762.1.4.1111.143</a></td></tr></tbody></table></div></section>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Encounter</td><td>No code filter</td><td class="mono"></td></tr><tr><td>Encounter</td><td>emergency</td><td class="mono"></td></tr><tr><td>Encounter</td><td>Emergency Department Visit</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.117.1.7.1.292/expansion" rel="noopener">2.16.840.1.113883.3.117.1.7.1.292</a></td></tr><tr><td>Encounter</td><td>Encounter Inpatient</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.666.5.307/expansion" rel="noopener">2.16.840.1.113883.3.666.5.307</a></td></tr><tr><td>Encounter</td><td>observation encounter</td><td class="mono"></td></tr><tr><td>Encounter</td><td>Observation Services</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1111.143/expansion" rel="noopener">2.16.840.1.113762.1.4.1111.143</a></td></tr><tr><td>Location</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
   <section class="part" id="known"><h2>What implementers found</h2>
     <p class="note">Nothing recorded yet.</p>
     <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=cms-dqm%2Fnhsn-acute-care-hospital-monthly-initial-population-1&amp;version=0.0.0-draft">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=cms-dqm%2Fnhsn-acute-care-hospital-monthly-initial-population-1">Report a defect</a></div></section>

@@ -2,11 +2,11 @@
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parseHeader, parseManifest, resolveDependencies, type CorpusPackage, type Manifest } from '@openquality/core'
-import { reach, readLibrary, type Library, type Need } from './logic.js'
+import { nameCptByNumber, reach, readLibrary, type Library, type Need } from './logic.js'
 
-export interface Population { code: string; label: string; expression: string; description: string; cases: number }
-export interface Group { description: string; scoring: string; basis: string; type: string; improvement: string; populations: Population[] }
-export interface TestCase { name: string; description: string; counts: number[][] }
+export interface Population { code: string; label: string; expression: string; description: string; cases: number; stated: boolean }
+export interface Group { description: string; scoring: string; basis: string; populations: Population[] }
+export interface TestCase { name: string; description: string; counts: (number | undefined)[][] }
 
 export interface Facts {
   dir: string
@@ -14,17 +14,14 @@ export interface Facts {
   manifest: Manifest
   title: string
   description: string
-  rationale: string
-  guidance: string
   groups: Group[]
   cases: TestCase[]
   library?: Library
   libraries: Map<string, Library>
   needs: (Need & { url: string })[]
   sql: string[]
-  views: string[]
-  cql?: string
-  measurePath?: string
+  /** The README says AI agents wrote the package. */
+  byAgents: boolean
 }
 
 type Json = Record<string, any>
@@ -55,7 +52,7 @@ export async function readFacts(dir: string, corpus: Map<string, CorpusPackage>)
   for (const from of [...resolved.map((r) => r.dir), dir]) {
     for (const file of (await readdir(join(from, 'cql')).catch(() => [] as string[])).sort()) {
       if (!file.endsWith('.cql')) continue
-      const text = await readFile(join(from, 'cql', file), 'utf8')
+      const text = nameCptByNumber(await readFile(join(from, 'cql', file), 'utf8'))
       const header = parseHeader(text)
       if (header) libraries.set(header.name, readLibrary(header.name, text))
     }
@@ -67,10 +64,8 @@ export async function readFacts(dir: string, corpus: Map<string, CorpusPackage>)
     description: g.description ?? '',
     scoring: setting(measure, g, 'scoring') || code(measure.scoring),
     basis: setting(measure, g, 'populationBasis'),
-    type: setting(measure, g, 'type') || code(measure.type?.[0]),
-    improvement: setting(measure, g, 'improvementNotation') || code(measure.improvementNotation),
     populations: (g.population ?? []).map((p: Json) => ({
-      code: code(p.code), label: LABELS[code(p.code)] ?? code(p.code), expression: p.criteria?.expression ?? '', description: p.description ?? '', cases: 0,
+      code: code(p.code), label: LABELS[code(p.code)] ?? code(p.code), expression: p.criteria?.expression ?? '', description: p.description ?? '', cases: 0, stated: false,
     })),
   }))
 
@@ -86,10 +81,14 @@ export async function readFacts(dir: string, corpus: Map<string, CorpusPackage>)
         const nth = taken.get(population.code) ?? 0
         taken.set(population.code, nth + 1)
         const same = (report.group?.[g]?.population ?? []).filter((p: Json) => code(p.code) === population.code)
-        return Number(same[nth]?.count ?? 0)
+        return same[nth]?.count as number | undefined
       })
     })
-    counts.forEach((row, g) => row.forEach((n, p) => { if (n > 0) groups[g].populations[p].cases++ }))
+    counts.forEach((row, g) => row.forEach((n, p) => {
+      const population = groups[g].populations[p]
+      if (n !== undefined) population.stated = true
+      if (n) population.cases++
+    }))
     cases.push({ name: file.replace(/\.json$/, ''), description: String(extensions(report, 'testCaseDescription')[0]?.valueMarkdown ?? ''), counts })
   }
 
@@ -97,9 +96,10 @@ export async function readFacts(dir: string, corpus: Map<string, CorpusPackage>)
   if (library) for (const g of groups) for (const p of g.populations) for (const n of reach(p.expression, library, libraries).needs) needs.set(`${n.type}|${n.filter}`, n)
   const paths = manifest.artifacts.map((a) => a.path)
   return {
-    dir, slug: dir.split('/').pop()!, manifest, title: manifest.measure?.title ?? dir, groups, cases, library, libraries, cql, measurePath,
-    description: measure.description ?? '', rationale: measure.rationale ?? '', guidance: measure.guidance ?? '',
+    dir, slug: dir.split('/').pop()!, manifest, title: manifest.measure?.title ?? dir, groups, cases, library, libraries,
+    description: measure.description ?? '',
     needs: [...needs.values()].sort((a, b) => a.type.localeCompare(b.type) || a.filter.localeCompare(b.filter)),
-    sql: paths.filter((p) => p.endsWith('.sql')).sort(), views: paths.filter((p) => p.startsWith('views/')).sort(),
+    byAgents: (await readFile(join(dir, 'README.md'), 'utf8').catch(() => '')).includes('written by AI agents'),
+    sql: paths.filter((p) => p.endsWith('.sql')).sort(),
   }
 }

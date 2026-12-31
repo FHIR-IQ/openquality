@@ -44,8 +44,8 @@
     <div class="facts"><span class="fact mono">CMIT 01002</span><span class="fact">HHS Office of Population Affairs</span><span class="fact">Medicaid Adult Core Set</span></div>
     <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicaid">Medicaid</a><a class="fact" href="/explore?timing=prospective">Prospective</a><a class="fact" href="/explore?enrollment=continuous">Continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=patients">Patients</a><a class="fact" href="/explore?runs=cql">CQL</a></div>
     <p class="note" style="margin-top:14px">Other versions of this measure, with their own rules, are used in: Medicaid and CHIP Child Core Set.</p>
-    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
-    <p class="note" style="margin-top:14px">Enrollment: Enrolled on the last day of the year, with at most one gap of up to 45 days.</p>
+    <p class="warn">Draft. AI agents wrote it from the public specification, and no clinician has reviewed it. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/contraceptive-care-all-women/README.md">README</a> lists known limits.</p>
+    <p class="note" style="margin-top:14px">Enrollment: Enrolled on the last day of the year, with at most one gap of up to 45 days. (This project's own reading.)</p>
   </div>
   <section class="part" id="flow"><h2>Who lands where</h2>
     <p class="note">Each bar is the share of this package's 60 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
@@ -53,10 +53,11 @@
 <h3>Rate 2</h3><p class="note">Rate 2: long-acting reversible method</p><ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:85%"></i></span><span class="n">51 of 60</span><small>Women ages 15 to 44 on December 31 who were enrolled all year, with at most one gap of up to 45 days.</small></li><li><b>Denominator</b><span class="bar"><i style="width:85%"></i></span><span class="n">51 of 60</span><small>The initial population.</small></li><li><b>Denominator exclusion</b><span class="bar"><i style="width:16.7%"></i></span><span class="n">10 of 60</span><small>Women who were infecund for a reason other than contraception, had a live birth after September 30, or were still pregnant at the end of the year.</small></li><li><b>Numerator</b><span class="bar"><i style="width:15%"></i></span><span class="n">9 of 60</span><small>Women with a claim in the year for provision of an IUD or implant.</small></li></ul></section>
   <section class="part" id="logic"><h2>How the logic fits together</h2>
     <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
     <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population 1, Initial population 2</button><button class="pick" type="button" data-start="d13" aria-pressed="false">Denominator 1, Denominator 2</button><button class="pick" type="button" data-start="d14" aria-pressed="false">Denominator exclusion 1, Denominator exclusion 2</button><button class="pick" type="button" data-start="d35" aria-pressed="false">Numerator 1</button><button class="pick" type="button" data-start="d37" aria-pressed="false">Numerator 2</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
     <div class="map" id="map" hidden></div>
     <h3>Definitions</h3>
-    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/contraceptive-care-all-women/cql/ContraceptiveCareAllWomen.cql">cql/ContraceptiveCareAllWomen.cql</a>, without a CQL translator. The file is what runs.</p>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/contraceptive-care-all-women/cql/ContraceptiveCareAllWomen.cql">cql/ContraceptiveCareAllWomen.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
     <details class="def" id="d1" data-name="Initial Population" data-to="d2 d4 d5"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
   Patient.gender = 'female'
     and (&quot;Age 15 To 20&quot; or &quot;Age 21 To 44&quot;)
@@ -226,7 +227,7 @@
     
     <ul hidden><li id="n1" data-name="Any code" data-sub="Coverage"></li><li id="n2" data-name="Any code" data-sub="ExplanationOfBenefit"></li></ul></section>
   <section class="part" id="data"><h2>Data it needs</h2>
-    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
     <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Coverage</td><td>No code filter</td><td class="mono"></td></tr><tr><td>ExplanationOfBenefit</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
   <section class="part" id="known"><h2>What implementers found</h2>
     <p class="note">Nothing recorded yet.</p>

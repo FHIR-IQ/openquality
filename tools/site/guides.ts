@@ -10,7 +10,7 @@ const SECTIONS = ['Start here', 'Measures', 'Data', 'Standards']
 
 export interface Recommendation {
   id: string; body: string; topic: string; grade?: string; published: string; status: string; population: string
-  statement: string; url: string; notMeasured?: boolean
+  statement: string; url: string
   measures: { package: string; relation: string; detail: string }[]
 }
 export interface Guidelines {
@@ -79,7 +79,7 @@ function article(guide: Guide): string {
   <div class="crumbs"><a href="/learn">Learn</a> &nbsp;/&nbsp; ${esc(guide.section)}</div>
   <div class="entry-head">
     <h1>${esc(guide.title)}</h1>
-    <div class="facts"><span class="fact">Facts checked ${esc(guide.checked)}</span>
+    <div class="facts"><span class="fact">Facts checked by an AI agent ${esc(guide.checked)}</span><span class="fact">Not reviewed by a human expert</span>
       <a class="fact" href="${REPO}/blob/main/${SOURCE}/${guide.slug}.md">Source</a></div>
     <ul class="toc">${headings.map((h) => `<li><a href="#${h.id}">${h.text}</a></li>`).join('')}</ul>
   </div>
@@ -97,7 +97,7 @@ function guidelinesPage(g: Guidelines, pages: Map<string, { url: string; title: 
   }
   const row = (r: Recommendation) => `<tr id="${esc(r.id)}">
 <td><a href="${esc(r.url)}" rel="noopener">${esc(r.topic)}</a><br>${esc([r.grade && `Grade ${r.grade}`, r.published, r.status !== 'final' && r.status].filter(Boolean).join(' · '))}</td>
-<td>${esc(r.statement)}</td>
+<td>${r.population ? `<b>${esc(r.population)}.</b> ` : ''}${esc(r.statement)}</td>
 <td>${r.measures.length ? r.measures.map((m) => `<p>${link(m.package)}<br><b>${esc(RELATIONS[m.relation] ?? m.relation)}.</b> ${esc(m.detail)}</p>`).join('') : 'No package here'}</td></tr>`
   const covered = g.recommendations.filter((r) => r.measures.length).length
   return `${pageOpen({ title: 'Guidelines and measures — Open Quality', description: 'Current clinical recommendations beside the measures that touch them, and where the two differ.', canonical: `${SITE}/learn/guidelines`, extraStyle: `${STYLE}
@@ -133,7 +133,7 @@ export async function buildGuides(guidelines: Guidelines, pages: Map<string, { u
   const cards = [...guides, { slug: 'guidelines', title: 'Guidelines and measures', section: 'Measures', summary: 'Current recommendations from USPSTF, CDC and others, beside the measures that touch them.' }]
   await writeFile('site/learn.html', `${pageOpen({ title: 'Learn — Open Quality', description: 'Guides to quality measures, the data behind them, and the standards they use.', canonical: `${SITE}/learn`, extraStyle: STYLE })}
 <div class="wrap">
-  <header><h1>Learn</h1><p class="lede">How quality measures work, what goes wrong in the data behind them, and the standards that carry it. New here? Start with the <a href="/learn/quick-start-claude-code">quick start</a>.</p></header>
+  <header><h1>Learn</h1><p class="lede">How quality measures work, what goes wrong in the data behind them, and the standards that carry it. New here? Start with the <a href="/learn/quick-start-claude-code">quick start</a>. An AI agent wrote these guides, and no human expert has reviewed them.</p></header>
   ${SECTIONS.map((s) => `<section class="shelf"><h2>${s}</h2><div class="cards">${cards.filter((c) => c.section === s).map((c) => `<a class="card" href="/learn/${c.slug}"><b>${esc(c.title)}</b><p>${esc(c.summary)}</p></a>`).join('')}</div></section>`).join('\n  ')}
   ${footer}`)
   return ['/learn', ...guides.map((g) => `/learn/${g.slug}`), '/learn/guidelines']

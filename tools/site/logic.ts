@@ -12,32 +12,56 @@ export interface Definition {
   /** Definitions of the same library it names. */
   uses: string[]
   /** `Library."Definition"` names from included libraries. */
-  imports: { library: string; name: string }[]
+  imports: Outside[]
+  /** Functions it calls that this library does not define: `X.finished()`, with no library named. */
+  calls: string[]
   needs: Need[]
 }
+
+export interface Outside { library: string; name: string }
 
 /** One kind of record the logic asks for, such as Procedure in a value set. */
 export interface Need { type: string; filter: string }
 
-export interface Library { name: string; definitions: Map<string, Definition>; terms: Map<string, string> }
+export interface Library {
+  name: string
+  definitions: Map<string, Definition>
+  terms: Map<string, string>
+  includes: string[]
+  /** Functions other libraries can call without naming this one. */
+  fluent: Set<string>
+}
 
 const NAME = `(?:"((?:[^"\\\\]|\\\\.)+)"|([A-Za-z_][A-Za-z0-9_]*))`
 const START = new RegExp(`^define\\s+(?:(?:private|public)\\s+)?(?:fluent\\s+)?(?:function\\s+)?${NAME}`)
 
+/**
+ * Some upstream CQL names a code with its CPT descriptor, which TERMINOLOGY.md says
+ * this project may not publish. The pages show the code number in its place.
+ */
+export function nameCptByNumber(cql: string): string {
+  const systems = [...cql.matchAll(/^\s*codesystem\s+"([^"]+)"\s*:\s*'http:\/\/www\.ama-assn\.org\/go\/cpt'/gm)].map((m) => m[1])
+  return [...cql.matchAll(/^\s*code\s+("(?:[^"\\]|\\.)+")\s*:\s*'([^']+)'\s+from\s+"([^"]+)"/gm)]
+    .filter(([, , , system]) => systems.includes(system))
+    .reduce((text, [, name, number]) => text.replaceAll(name, `"CPT ${number}"`), cql)
+}
+
 export function readLibrary(name: string, cql: string): Library {
   const text = stripComments(cql)
-  const starts = [...text.matchAll(/^(?:define|context|parameter)\b/gm)].map((m) => m.index!)
+  const starts = [...text.matchAll(/^([ \t]*)(?:define|context|parameter)\b/gm)].map((m) => m.index! + m[1].length)
   const includes = new Map(parseIncludes(cql).map((i) => [i.alias ?? i.library, i.library]))
 
   const terms = new Map<string, string>()
   for (const m of text.matchAll(/^\s*valueset\s+"([^"]+)"\s*:\s*'([^']+)'/gm)) terms.set(m[1], m[2])
 
+  const fluent = new Set<string>()
   const blocks = new Map<string, { cql: string; body: string }>()
   starts.forEach((start, i) => {
     const code = text.slice(start, starts[i + 1])
     const head = START.exec(code)
     if (!head) return
     const id = head[1] ?? head[2]
+    if (/\sfluent\s/.test(head[0])) fluent.add(id)
     const before = blocks.get(id)
     // An overloaded function is one entry holding every version of it.
     const shown = tidy(cql.slice(start, starts[i + 1]))
@@ -57,16 +81,51 @@ export function readLibrary(name: string, cql: string): Library {
       return ' '
     })
     const uses = new Set<string>()
+    const calls = new Set<string>()
     for (const m of local.matchAll(/"((?:[^"\\]|\\.)+)"/g)) if (blocks.has(m[1]) && m[1] !== id) uses.add(m[1])
+    for (const m of local.matchAll(new RegExp(`\\.\\s*${NAME}\\s*\\(`, 'g'))) if (!blocks.has(m[1] ?? m[2])) calls.add(m[1] ?? m[2])
     for (const m of local.matchAll(/([A-Za-z_][A-Za-z0-9_]*)\s*\(/g)) if (blocks.has(m[1]) && m[1] !== id) uses.add(m[1])
     const needs = new Map<string, Need>()
-    for (const m of code.matchAll(/\[\s*(?:FHIR\.|QICore\.)?"?([A-Z][A-Za-z ]+?)"?\s*(?::\s*(?:[a-z][A-Za-z]*\s*(?:in|~)\s*)?(?:([A-Za-z_][A-Za-z0-9_]*)\.)?"([^"]+)"\s*)?\]/g)) {
-      const need = { type: m[1], filter: m[3] ?? '' }
-      needs.set(`${need.type}|${need.filter}`, need)
-    }
-    definitions.set(id, { name: id, cql: shown, uses: [...uses], imports: [...imports.values()], needs: [...needs.values()] })
+    for (const need of retrieves(code)) needs.set(`${need.type}|${need.filter}`, need)
+    definitions.set(id, { name: id, cql: shown, uses: [...uses], imports: [...imports.values()], calls: [...calls], needs: [...needs.values()] })
   }
-  return { name, definitions, terms }
+  return { name, definitions, terms, includes: [...new Set(includes.values())], fluent }
+}
+
+/** Words that can stand before a retrieve. After any other word a `[` picks an item out of a list. */
+const BEFORE_RETRIEVE = new Set(('all and as between by collapse contains define difference distinct div during else except exists expand flatten from ' +
+  'if implies in includes included intersect is let mod not of on or return sort starting such that then union where when with without xor').split(' '))
+
+/** The `[Type: filter]` expressions in CQL whose comments and string literals are already gone. */
+function retrieves(code: string): Need[] {
+  // A quoted name can hold brackets and colons, so names are numbered while the brackets are matched.
+  const names: string[] = []
+  const text = code.replace(/"((?:[^"\\]|\\.)+)"/g, (_, name: string) => `"${names.push(name) - 1}"`)
+  const plain = (part: string) => part.replace(/"(\d+)"/g, (_, n: string) => names[Number(n)]).replace(/\s+/g, ' ').trim()
+  const found: Need[] = []
+  for (let at = text.indexOf('['); at >= 0; at = text.indexOf('[', at + 1)) {
+    const before = text.slice(0, at).trimEnd()
+    const word = /[A-Za-z_][A-Za-z0-9_]*$/.exec(before)?.[0]
+    if (word ? !BEFORE_RETRIEVE.has(word) : /["\])}]$/.test(before)) continue
+    let end = at
+    for (let depth = 0; end < text.length; end++) {
+      if (text[end] === '[') depth++
+      else if (text[end] === ']' && --depth === 0) break
+    }
+    const [, type, rest] = /^\s*(?:[A-Za-z_]\w*\s*\.\s*)?("\d+"|[A-Za-z_]\w*)\s*(?::([\s\S]*))?$/.exec(text.slice(at + 1, end)) ?? []
+    if (!type) continue
+    // `code in "Set"` and `Library."Set"` are both named by the set alone.
+    const filter = (rest ?? '').replace(/^\s*[a-z]\w*\s*(?:in|~in|~|=)\s*/, '').replace(/\b[A-Za-z_]\w*\.(?=")/g, '')
+    const list = /^\s*\{([\s\S]*)\}\s*$/.exec(filter)?.[1].split(',').map(plain)
+    found.push({ type: plain(type), filter: list ? list.slice(0, 3).join(', ') + (list.length > 3 ? ` and ${list.length - 3} more` : '') : plain(filter) })
+  }
+  return found
+}
+
+/** What a definition refers to in other libraries. A fluent function is matched by name alone, so an overload can add too much but nothing is missed. */
+export function outside(definition: Definition, library: Library, libraries: Map<string, Library>): Outside[] {
+  const fluent = definition.calls.flatMap((name) => library.includes.filter((l) => libraries.get(l)?.fluent.has(name)).map((l) => ({ library: l, name })))
+  return [...definition.imports.filter((i) => libraries.get(i.library)?.definitions.has(i.name)), ...fluent]
 }
 
 /** Drops the comment that introduces the next definition, which a slice up to that definition would include. */
@@ -97,10 +156,7 @@ export function reach(start: string, root: Library, libraries: Map<string, Libra
     seen.add(key)
     for (const need of definition.needs) needs.set(`${need.type}|${need.filter}`, { ...need, url: library.terms.get(need.filter) ?? '' })
     for (const used of definition.uses) visit(library, used)
-    for (const used of definition.imports) {
-      const next = libraries.get(used.library)
-      if (next) visit(next, used.name)
-    }
+    for (const used of outside(definition, library, libraries)) visit(libraries.get(used.library)!, used.name)
   }
   visit(root, start)
   return { keys: [...seen], needs: [...needs.values()].sort((a, b) => a.type.localeCompare(b.type) || a.filter.localeCompare(b.filter)) }

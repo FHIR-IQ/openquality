@@ -44,7 +44,7 @@
     <div class="facts"><span class="fact mono">CMS816FHIR</span><span class="fact">Centers for Medicare &amp; Medicaid Services (CMS)</span><span class="fact">Hospital Inpatient Quality Reporting Program</span><span class="fact">Medicare Promoting Interoperability Program</span></div>
     <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=pay-for-reporting">Pay for reporting</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a></div>
     
-    
+    <p class="warn">Draft. Open Quality has not validated it clinically. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/README.md">README</a> lists known limits.</p>
     
   </div>
   <section class="part" id="flow"><h2>Who lands where</h2>
@@ -64,13 +64,14 @@ Only one qualifying severe hypoglycemic event is counted in the numerator, and o
 The 24-hour and 5-minute timeframes are based on the time the glucose was drawn, as this reflects the time the patient was experiencing that specific glucose level.</small></li></ul></section>
   <section class="part" id="logic"><h2>How the logic fits together</h2>
     <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
     <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d5" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d6" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
     <div class="map" id="map" hidden></div>
     <h3>Definitions</h3>
-    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/cql/CMS816FHIRHHHypo.cql">cql/CMS816FHIRHHHypo.cql</a>, without a CQL translator. The file is what runs.</p>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/cql/CMS816FHIRHHHypo.cql">cql/CMS816FHIRHHHypo.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
     <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
   &quot;Encounter With Hypoglycemic Medication Administration&quot;</pre></details>
-<details class="def" id="d2" data-name="Encounter With Hypoglycemic Medication Administration" data-to="d3 d4"><summary>Encounter With Hypoglycemic Medication Administration</summary><pre>define &quot;Encounter With Hypoglycemic Medication Administration&quot;:
+<details class="def" id="d2" data-name="Encounter With Hypoglycemic Medication Administration" data-to="d3 d4 x1"><summary>Encounter With Hypoglycemic Medication Administration</summary><pre>define &quot;Encounter With Hypoglycemic Medication Administration&quot;:
   &quot;Qualifying Encounter&quot; InpatientHospitalization
     with &quot;Hypoglycemic Medication Administration&quot; HypoglycemicMedication
       such that HypoglycemicMedication.effective.toInterval ( ) starts during InpatientHospitalization.hospitalizationWithObservation ( )</pre></details>
@@ -86,7 +87,7 @@ The 24-hour and 5-minute timeframes are based on the time the glucose was drawn,
   &quot;Initial Population&quot;</pre></details>
 <details class="def" id="d6" data-name="Numerator" data-to="d7"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
   &quot;Encounter With Severe Hypoglycemic Harm Event&quot;</pre></details>
-<details class="def" id="d7" data-name="Encounter With Severe Hypoglycemic Harm Event" data-to="d5 d8"><summary>Encounter With Severe Hypoglycemic Harm Event</summary><pre>define &quot;Encounter With Severe Hypoglycemic Harm Event&quot;:
+<details class="def" id="d7" data-name="Encounter With Severe Hypoglycemic Harm Event" data-to="d5 d8 x1"><summary>Encounter With Severe Hypoglycemic Harm Event</summary><pre>define &quot;Encounter With Severe Hypoglycemic Harm Event&quot;:
   from
     &quot;Denominator&quot; InpatientHospitalization,
     &quot;Severe Hypoglycemic Harm Event&quot; HypoglycemicEvent
@@ -97,7 +98,7 @@ The 24-hour and 5-minute timeframes are based on the time the glucose was drawn,
 <details class="def" id="d8" data-name="Severe Hypoglycemic Harm Event" data-to="d9 d10"><summary>Severe Hypoglycemic Harm Event</summary><pre>define &quot;Severe Hypoglycemic Harm Event&quot;:
   &quot;Glucose Test With Result Less Than 40&quot; LowGlucoseTest
     where not ( LowGlucoseTest.id in &quot;Low Glucose Test Followed By Glucose Test Result Greater Than 80&quot;.id )</pre></details>
-<details class="def" id="d9" data-name="Glucose Test With Result Less Than 40" data-to="d5 d4 n3"><summary>Glucose Test With Result Less Than 40</summary><pre>define &quot;Glucose Test With Result Less Than 40&quot;:
+<details class="def" id="d9" data-name="Glucose Test With Result Less Than 40" data-to="d5 d4 x1 n3"><summary>Glucose Test With Result Less Than 40</summary><pre>define &quot;Glucose Test With Result Less Than 40&quot;:
   from
     &quot;Denominator&quot; InpatientHospitalization,
     &quot;Hypoglycemic Medication Administration&quot; HypoglycemicMedication,
@@ -110,7 +111,7 @@ The 24-hour and 5-minute timeframes are based on the time the glucose was drawn,
       and GlucoseTest.value &lt; 40 'mg/dL'
       and HypoglycemicMedicationStart starts 24 hours or less before or on GlucoseTestTime
     return GlucoseTest</pre></details>
-<details class="def" id="d10" data-name="Low Glucose Test Followed By Glucose Test Result Greater Than 80" data-to="d5 d9 n3"><summary>Low Glucose Test Followed By Glucose Test Result Greater Than 80</summary><pre>define &quot;Low Glucose Test Followed By Glucose Test Result Greater Than 80&quot;:
+<details class="def" id="d10" data-name="Low Glucose Test Followed By Glucose Test Result Greater Than 80" data-to="d5 d9 x1 n3"><summary>Low Glucose Test Followed By Glucose Test Result Greater Than 80</summary><pre>define &quot;Low Glucose Test Followed By Glucose Test Result Greater Than 80&quot;:
   from
     &quot;Denominator&quot; InpatientHospitalization,
     &quot;Glucose Test With Result Less Than 40&quot; LowGlucoseTest,
@@ -124,11 +125,11 @@ The 24-hour and 5-minute timeframes are based on the time the glucose was drawn,
       and FollowupGlucoseTest.status in { 'final', 'amended', 'corrected' }
       and FollowupGlucoseTest.value &gt; 80 'mg/dL'
     return LowGlucoseTest</pre></details>
-    
-    <ul hidden><li id="n1" data-name="Encounter Inpatient" data-sub="Encounter"></li><li id="n2" data-name="Hypoglycemics Severe Hypoglycemia" data-sub="MedicationAdministration"></li><li id="n3" data-name="Glucose Lab Test Mass Per Volume" data-sub="LaboratoryResultObservation"></li></ul></section>
+    <details class="more"><summary>1 definition from shared libraries</summary><ul><li id="x1" data-name="hospitalizationWithObservation" data-sub="CQMCommon" data-to="n4 n5"><code>CQMCommon</code> hospitalizationWithObservation</li></ul></details>
+    <ul hidden><li id="n1" data-name="Encounter Inpatient" data-sub="Encounter"></li><li id="n2" data-name="Hypoglycemics Severe Hypoglycemia" data-sub="MedicationAdministration"></li><li id="n3" data-name="Glucose Lab Test Mass Per Volume" data-sub="LaboratoryResultObservation"></li><li id="n4" data-name="Emergency Department Visit" data-sub="Encounter"></li><li id="n5" data-name="Observation Services" data-sub="Encounter"></li></ul></section>
   <section class="part" id="data"><h2>Data it needs</h2>
-    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
-    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Encounter</td><td>Encounter Inpatient</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.666.5.307/expansion" rel="noopener">2.16.840.1.113883.3.666.5.307</a></td></tr><tr><td>LaboratoryResultObservation</td><td>Glucose Lab Test Mass Per Volume</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1248.34/expansion" rel="noopener">2.16.840.1.113762.1.4.1248.34</a></td></tr><tr><td>MedicationAdministration</td><td>Hypoglycemics Severe Hypoglycemia</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1196.393/expansion" rel="noopener">2.16.840.1.113762.1.4.1196.393</a></td></tr></tbody></table></div></section>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Encounter</td><td>Emergency Department Visit</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.117.1.7.1.292/expansion" rel="noopener">2.16.840.1.113883.3.117.1.7.1.292</a></td></tr><tr><td>Encounter</td><td>Encounter Inpatient</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.666.5.307/expansion" rel="noopener">2.16.840.1.113883.3.666.5.307</a></td></tr><tr><td>Encounter</td><td>Observation Services</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1111.143/expansion" rel="noopener">2.16.840.1.113762.1.4.1111.143</a></td></tr><tr><td>LaboratoryResultObservation</td><td>Glucose Lab Test Mass Per Volume</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1248.34/expansion" rel="noopener">2.16.840.1.113762.1.4.1248.34</a></td></tr><tr><td>MedicationAdministration</td><td>Hypoglycemics Severe Hypoglycemia</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1196.393/expansion" rel="noopener">2.16.840.1.113762.1.4.1196.393</a></td></tr></tbody></table></div></section>
   <section class="part" id="known"><h2>What implementers found</h2>
     <p class="note">Nothing recorded yet.</p>
     <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=cms%2Fhospital-harm-severe-hypoglycemia&amp;version=0.3.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=cms%2Fhospital-harm-severe-hypoglycemia">Report a defect</a></div></section>

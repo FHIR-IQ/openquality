@@ -44,7 +44,7 @@
     <div class="facts"><span class="fact mono">CMIT 00728</span><span class="fact mono">CMS ID S043.02</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">Skilled Nursing Facility Quality Reporting Program</span></div>
     <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=pay-for-reporting">Pay for reporting</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a><a class="fact" href="/explore?runs=sql">SQL on FHIR</a></div>
     <p class="note" style="margin-top:14px">Other versions of this measure, with their own rules, are used in: Home Health Quality Reporting Program, Inpatient Rehabilitation Facility Quality Reporting Program, Long-Term Care Hospital Quality Reporting Program.</p>
-    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
+    <p class="warn">Draft. AI agents wrote it from the public specification, and no clinician has reviewed it. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/README.md">README</a> lists known limits.</p>
     
   </div>
   <section class="part" id="flow"><h2>Who lands where</h2>
@@ -52,10 +52,11 @@
     <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:70%"></i></span><span class="n">42 of 60</span><small>Medicare Part A stays that ended in the period, with a 5-day assessment and a Part A discharge record, and without a death in the facility.</small></li><li><b>Denominator</b><span class="bar"><i style="width:60%"></i></span><span class="n">36 of 60</span><small>Stays that ended with a move to a hospital, another facility, home health care or hospice (A2105 answers 02 to 12).</small></li><li><b>Numerator</b><span class="bar"><i style="width:53.3%"></i></span><span class="n">32 of 60</span><small>Stays in the denominator in which the next provider was given a current reconciled medication list (A2121 = 1).</small></li></ul></section>
   <section class="part" id="logic"><h2>How the logic fits together</h2>
     <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
     <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d16" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d18" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
     <div class="map" id="map" hidden></div>
     <h3>Definitions</h3>
-    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/cql/SNFTransferOfHealthInformationProvider.cql">cql/SNFTransferOfHealthInformationProvider.cql</a>, without a CQL translator. The file is what runs.</p>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/cql/SNFTransferOfHealthInformationProvider.cql">cql/SNFTransferOfHealthInformationProvider.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
     <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
   &quot;Type 1 Stays&quot; Stay
     return all Stay.dischargeRecord</pre></details>
@@ -70,10 +71,10 @@
       startDate: Record.stayStart,
       endDate: Record.stayEnd
     }</pre></details>
-<details class="def" id="d3" data-name="Newest Records" data-to="d4 d6 n1"><summary>Newest Records</summary><pre>define &quot;Newest Records&quot;:
+<details class="def" id="d3" data-name="Newest Records" data-to="d4 d6"><summary>Newest Records</summary><pre>define &quot;Newest Records&quot;:
   ( &quot;Newest Record Positions&quot; ) Position
     return all &quot;PPS Records&quot;[Position]</pre></details>
-<details class="def" id="d4" data-name="Newest Record Positions" data-to="d5 d6 n2 n1"><summary>Newest Record Positions</summary><pre>define &quot;Newest Record Positions&quot;:
+<details class="def" id="d4" data-name="Newest Record Positions" data-to="d5 d6"><summary>Newest Record Positions</summary><pre>define &quot;Newest Record Positions&quot;:
   ( &quot;Positions&quot;(Count(&quot;PPS Records&quot;)) ) Position
     aggregate all Selected starting ( List&lt;Integer&gt;{ } ):
       if exists ( ( Selected ) Newer
@@ -140,7 +141,7 @@
       issuedSecond: Coalesce(difference in seconds between @2000-01-01T00:00:00.0Z and Observation.issued, minimum Integer),
       recordId: Observation.id
     }</pre></details>
-<details class="def" id="d8" data-name="MDS Observations" data-to="d9 n3"><summary>MDS Observations</summary><pre>define &quot;MDS Observations&quot;:
+<details class="def" id="d8" data-name="MDS Observations" data-to="d9 n1"><summary>MDS Observations</summary><pre>define &quot;MDS Observations&quot;:
   [ObservationScreeningAssessment: &quot;MDS Record Codes&quot;] Record
     where Record.status in { 'final', 'amended', 'corrected' }</pre></details>
 <details class="def" id="d9" data-name="MDS Record Codes" data-to=""><summary>MDS Record Codes</summary><pre>define &quot;MDS Record Codes&quot;:
@@ -211,10 +212,10 @@
   &quot;Denominator&quot; DischargeRecord
     where &quot;Coded Answer&quot;(DischargeRecord, &quot;A2121 Medication list given to provider&quot;) ~ &quot;List provided&quot;</pre></details>
     
-    <ul hidden><li id="n1" data-name="Any code" data-sub="Position"></li><li id="n2" data-name="Any code" data-sub="Newer"></li><li id="n3" data-name="MDS Record Codes" data-sub="ObservationScreeningAssessment"></li></ul></section>
+    <ul hidden><li id="n1" data-name="MDS Record Codes" data-sub="ObservationScreeningAssessment"></li></ul></section>
   <section class="part" id="data"><h2>Data it needs</h2>
-    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
-    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Newer</td><td>No code filter</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>MDS Record Codes</td><td class="mono"></td></tr><tr><td>Position</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>ObservationScreeningAssessment</td><td>MDS Record Codes</td><td class="mono"></td></tr></tbody></table></div></section>
   <section class="part" id="known"><h2>What implementers found</h2>
     <p class="note">Nothing recorded yet.</p>
     <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=community%2Fsnf-transfer-of-health-information-provider&amp;version=0.1.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=community%2Fsnf-transfer-of-health-information-provider">Report a defect</a></div></section>

@@ -44,8 +44,8 @@
     <div class="facts"><span class="fact mono">CMIT 00965</span><span class="fact mono">CBE 3312</span><span class="fact">Substance Abuse and Mental Health Services Administration</span><span class="fact">Medicaid Innovation Accelerator Program</span></div>
     <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicaid">Medicaid</a><a class="fact" href="/explore?timing=prospective">Prospective</a><a class="fact" href="/explore?enrollment=continuous">Continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a></div>
     
-    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
-    <p class="note" style="margin-top:14px">Timing: Follow-up can still happen in the days after discharge. Enrollment: Enrolled in the month of discharge and the next.</p>
+    <p class="warn">Draft. AI agents wrote it from the public specification, and no clinician has reviewed it. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/continuity-after-medically-managed-withdrawal/README.md">README</a> lists known limits.</p>
+    <p class="note" style="margin-top:14px">Timing: Follow-up can still happen in the days after discharge. Enrollment: Enrolled in the month of discharge and the next. (This project's own reading.)</p>
   </div>
   <section class="part" id="flow"><h2>Who lands where</h2>
     <p class="note">Each bar is the share of this package's 90 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
@@ -55,10 +55,11 @@
 <h3>Rate 4</h3><p class="note">Follow-up within 14 days, without outpatient and ambulatory episodes</p><ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:81.1%"></i></span><span class="n">73 of 90</span><small>The same episodes, without those whose first claim is for outpatient or ambulatory withdrawal management.</small></li><li><b>Denominator</b><span class="bar"><i style="width:81.1%"></i></span><span class="n">73 of 90</span><small>The initial population.</small></li><li><b>Numerator</b><span class="bar"><i style="width:47.8%"></i></span><span class="n">43 of 90</span><small>Episodes followed by treatment for substance use disorder from the day after discharge through day 14, or by a medication filled from the day of discharge through day 14.</small></li></ul></section>
   <section class="part" id="logic"><h2>How the logic fits together</h2>
     <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
     <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population 1, Initial population 2</button><button class="pick" type="button" data-start="d25" aria-pressed="false">Denominator 1, Denominator 2</button><button class="pick" type="button" data-start="d26" aria-pressed="false">Numerator 1</button><button class="pick" type="button" data-start="d46" aria-pressed="false">Numerator 2</button><button class="pick" type="button" data-start="d47" aria-pressed="false">Initial population 3, Initial population 4</button><button class="pick" type="button" data-start="d49" aria-pressed="false">Denominator 3, Denominator 4</button><button class="pick" type="button" data-start="d50" aria-pressed="false">Numerator 3</button><button class="pick" type="button" data-start="d51" aria-pressed="false">Numerator 4</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
     <div class="map" id="map" hidden></div>
     <h3>Definitions</h3>
-    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/continuity-after-medically-managed-withdrawal/cql/ContinuityAfterMedicallyManagedWithdrawal.cql">cql/ContinuityAfterMedicallyManagedWithdrawal.cql</a>, without a CQL translator. The file is what runs.</p>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/continuity-after-medically-managed-withdrawal/cql/ContinuityAfterMedicallyManagedWithdrawal.cql">cql/ContinuityAfterMedicallyManagedWithdrawal.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
     <details class="def" id="d1" data-name="Initial Population" data-to="d2 d4"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
   &quot;First Claims&quot;(&quot;Qualifying Episodes&quot;)</pre></details>
 <details class="def" id="d2" data-name="First Claims" data-to="d3"><summary>First Claims</summary><pre>define function &quot;First Claims&quot;(episodes List&lt;Tuple { span Interval&lt;Date&gt;, firstClaimId String, withoutStay Boolean }&gt;):
@@ -272,7 +273,7 @@
     
     <ul hidden><li id="n1" data-name="Any code" data-sub="ExplanationOfBenefit"></li><li id="n2" data-name="Any code" data-sub="Coverage"></li></ul></section>
   <section class="part" id="data"><h2>Data it needs</h2>
-    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
     <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Coverage</td><td>No code filter</td><td class="mono"></td></tr><tr><td>ExplanationOfBenefit</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
   <section class="part" id="known"><h2>What implementers found</h2>
     <p class="note">Nothing recorded yet.</p>

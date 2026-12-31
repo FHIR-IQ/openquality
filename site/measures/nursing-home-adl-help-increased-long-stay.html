@@ -44,18 +44,19 @@
     <div class="facts"><span class="fact mono">CMIT 00531</span><span class="fact mono">CMS N028.04</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">Nursing Home Quality Initiative</span></div>
     <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=patients">Patients</a><a class="fact" href="/explore?runs=cql">CQL</a><a class="fact" href="/explore?runs=sql">SQL on FHIR</a></div>
     
-    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
-    <p class="note" style="margin-top:14px">Timing: It reads assessments already made.</p>
+    <p class="warn">Draft. AI agents wrote it from the public specification, and no clinician has reviewed it. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-adl-help-increased-long-stay/README.md">README</a> lists known limits.</p>
+    <p class="note" style="margin-top:14px">Timing: It reads assessments already made. (This project's own reading.)</p>
   </div>
   <section class="part" id="flow"><h2>Who lands where</h2>
     <p class="note">Each bar is the share of this package's 96 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
     <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:91.7%"></i></span><span class="n">88 of 96</span><small>Residents whose latest episode ends in the target period, or is ongoing at its end, with 101 or more days in the facility.</small></li><li><b>Denominator</b><span class="bar"><i style="width:82.3%"></i></span><span class="n">79 of 96</span><small>Long-stay residents with a target assessment and a prior assessment.</small></li><li><b>Denominator exclusion</b><span class="bar"><i style="width:27.1%"></i></span><span class="n">26 of 96</span><small>Residents already dependent in at least three of the four activities, with the fourth no better than substantial help, on the prior assessment; residents who are comatose, near the end of life or in hospice care on the target assessment, or whose answers to those items are missing; and residents outside the numerator with an activity unanswered on either assessment.</small></li><li><b>Numerator</b><span class="bar"><i style="width:39.6%"></i></span><span class="n">38 of 96</span><small>Residents at least two levels lower in one activity, or at least one level lower in two or more, on the target assessment than on the prior assessment.</small></li></ul></section>
   <section class="part" id="logic"><h2>How the logic fits together</h2>
     <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
     <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d23" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d28" aria-pressed="false">Denominator exclusion</button><button class="pick" type="button" data-start="d42" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
     <div class="map" id="map" hidden></div>
     <h3>Definitions</h3>
-    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-adl-help-increased-long-stay/cql/NursingHomeADLHelpIncreasedLongStay.cql">cql/NursingHomeADLHelpIncreasedLongStay.cql</a>, without a CQL translator. The file is what runs.</p>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-adl-help-increased-long-stay/cql/NursingHomeADLHelpIncreasedLongStay.cql">cql/NursingHomeADLHelpIncreasedLongStay.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
     <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
   &quot;Is Long Stay Resident&quot;</pre></details>
 <details class="def" id="d2" data-name="Is Long Stay Resident" data-to="d3 d21"><summary>Is Long Stay Resident</summary><pre>define &quot;Is Long Stay Resident&quot;:
@@ -81,7 +82,7 @@
         then (difference in days between Stay.startDate and Stay.endDate) + 1
         else Max({ 1, difference in days between Stay.startDate and Stay.endDate })
     }</pre></details>
-<details class="def" id="d5" data-name="Stay Bounds" data-to="d6 d8 d19 d20 d17 n1"><summary>Stay Bounds</summary><pre>define &quot;Stay Bounds&quot;:
+<details class="def" id="d5" data-name="Stay Bounds" data-to="d6 d8 d19 d20 d17"><summary>Stay Bounds</summary><pre>define &quot;Stay Bounds&quot;:
   &quot;Stay Starts&quot; Position
     let first: &quot;Data Stream&quot;[Position],
       previous: if Position = 0 then null else &quot;Data Stream&quot;[Position - 1],
@@ -102,7 +103,7 @@
       isOngoing: nextStart is null and last.kind != 'discharge',
       endDate: if nextStart is null and last.kind != 'discharge' then &quot;Target Period End&quot; else last.targetDate
     }</pre></details>
-<details class="def" id="d6" data-name="Stay Starts" data-to="d7 d8 n1"><summary>Stay Starts</summary><pre>define &quot;Stay Starts&quot;:
+<details class="def" id="d6" data-name="Stay Starts" data-to="d7 d8"><summary>Stay Starts</summary><pre>define &quot;Stay Starts&quot;:
   ( &quot;Positions&quot;(Count(&quot;Data Stream&quot;)) ) Position
     where Position = 0
       or &quot;Data Stream&quot;[Position].kind = 'entry'
@@ -111,7 +112,7 @@
   if size &lt; 1 then List&lt;Integer&gt;{ }
     else ( expand { Interval[0, size - 1] } ) Unit
       return all start of Unit</pre></details>
-<details class="def" id="d8" data-name="Data Stream" data-to="d7 d9 n1"><summary>Data Stream</summary><pre>define &quot;Data Stream&quot;:
+<details class="def" id="d8" data-name="Data Stream" data-to="d7 d9"><summary>Data Stream</summary><pre>define &quot;Data Stream&quot;:
   ( &quot;Positions&quot;(Count(&quot;Facility Records&quot;)) ) Position
     let record: &quot;Facility Records&quot;[Position],
       next: &quot;Facility Records&quot;[Position + 1]
@@ -171,7 +172,7 @@
       issuedSecond: Coalesce(difference in seconds between @2000-01-01T00:00:00.0Z and Observation.issued, minimum Integer),
       recordId: Observation.id
     }</pre></details>
-<details class="def" id="d12" data-name="MDS Observations" data-to="d13 n2"><summary>MDS Observations</summary><pre>define &quot;MDS Observations&quot;:
+<details class="def" id="d12" data-name="MDS Observations" data-to="d13 n1"><summary>MDS Observations</summary><pre>define &quot;MDS Observations&quot;:
   [ObservationScreeningAssessment: &quot;MDS Record Codes&quot;] Record
     where Record.status in { 'final', 'amended', 'corrected' }</pre></details>
 <details class="def" id="d13" data-name="MDS Record Codes" data-to=""><summary>MDS Record Codes</summary><pre>define &quot;MDS Record Codes&quot;:
@@ -282,7 +283,7 @@
   &quot;Initial Population&quot;
     and &quot;Target Assessment&quot; is not null
     and &quot;Prior Assessment&quot; is not null</pre></details>
-<details class="def" id="d24" data-name="Target Assessment" data-to="d7 d8 d22 d3 n1"><summary>Target Assessment</summary><pre>define &quot;Target Assessment&quot;:
+<details class="def" id="d24" data-name="Target Assessment" data-to="d7 d8 d22 d3"><summary>Target Assessment</summary><pre>define &quot;Target Assessment&quot;:
   Last(( &quot;Positions&quot;(Count(&quot;Data Stream&quot;)) ) Position
       let record: &quot;Data Stream&quot;[Position]
       where Position &gt;= &quot;Episode Start Position&quot;
@@ -292,7 +293,7 @@
   ).observation</pre></details>
 <details class="def" id="d25" data-name="Prior Assessment" data-to="d26"><summary>Prior Assessment</summary><pre>define &quot;Prior Assessment&quot;:
   &quot;Prior Record&quot;.observation</pre></details>
-<details class="def" id="d26" data-name="Prior Record" data-to="d7 d8 d22 d27 n1"><summary>Prior Record</summary><pre>define &quot;Prior Record&quot;:
+<details class="def" id="d26" data-name="Prior Record" data-to="d7 d8 d22 d27"><summary>Prior Record</summary><pre>define &quot;Prior Record&quot;:
   Last(( &quot;Positions&quot;(Count(&quot;Data Stream&quot;)) ) Position
       let record: &quot;Data Stream&quot;[Position]
       where Position &gt;= &quot;Episode Start Position&quot;
@@ -386,10 +387,10 @@
     and not &quot;Denominator Exclusions&quot;
     and &quot;Need For Help Has Increased&quot;</pre></details>
     
-    <ul hidden><li id="n1" data-name="Any code" data-sub="Position"></li><li id="n2" data-name="MDS Record Codes" data-sub="ObservationScreeningAssessment"></li></ul></section>
+    <ul hidden><li id="n1" data-name="MDS Record Codes" data-sub="ObservationScreeningAssessment"></li></ul></section>
   <section class="part" id="data"><h2>Data it needs</h2>
-    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
-    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>ObservationScreeningAssessment</td><td>MDS Record Codes</td><td class="mono"></td></tr><tr><td>Position</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>ObservationScreeningAssessment</td><td>MDS Record Codes</td><td class="mono"></td></tr></tbody></table></div></section>
   <section class="part" id="known"><h2>What implementers found</h2>
     <p class="note">Nothing recorded yet.</p>
     <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=community%2Fnursing-home-adl-help-increased-long-stay&amp;version=0.1.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=community%2Fnursing-home-adl-help-increased-long-stay">Report a defect</a></div></section>
