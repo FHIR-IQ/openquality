@@ -1,0 +1,562 @@
+{
+  "resourceType": "Measure",
+  "id": "DiabetesExcessDays",
+  "url": "http://openquality.us/Measure/DiabetesExcessDays",
+  "version": "0.1.0",
+  "name": "DiabetesExcessDays",
+  "title": "Days in Acute Care Within 30 Days of a Diabetes Hospitalization",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The number of days that people aged 65 and over with Medicare spend in acute care within 30 days of leaving the hospital after a stay for diabetes with complications. Unplanned readmissions, observation stays and emergency department visits all count.",
+  "effectivePeriod": {
+    "start": "2022-01-01",
+    "end": "2023-12-31"
+  },
+  "library": [
+    "http://openquality.us/Library/DiabetesExcessDays"
+  ],
+  "rationale": "A readmission rate misses patients who come back to the emergency department or are kept under observation, and it treats a short return like a long one. Days in acute care show more of what happens to people after a stay for diabetes, and much of it can be influenced by discharge planning, clear instructions and early follow-up.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "Excess Days in Acute Care After Hospitalization for Diabetes, measure methodology report, March 2026",
+      "url": "https://qualitynet.cms.gov/files/6afdc68e1f79dd380514e01e?filename=EDAC_After_Hospitalization_Diabetes.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "2026 CCS to ICD-10 map for the EDAC measures, 2026",
+      "url": "https://qualitynet.cms.gov/files/69fdfce9cc117044f745860b?filename=2026_CCS_ICD10_Map.xlsx"
+    },
+    {
+      "type": "derived-from",
+      "display": "2025 Condition-Specific Excess Days in Acute Care Measures Updates and Specifications Report (AMI, HF, Pneumonia), 2025",
+      "url": "https://qualitynet.cms.gov/files/6826495a662c6b68b52c49ba?filename=2025_EDAC_AUS_Report_.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "2026 EDAC R Pack, 2026",
+      "url": "https://qualitynet.cms.gov/files/6a835e21019f38352002f5bf?filename=2026-EDAC-RPack.zip"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "continuous-variable"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Days in acute care after each index stay.",
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Diabetes stays in an acute care hospital with discharge in the period, aged 65 or over, discharged alive, not transferred out, and enrolled in Medicare for the 12 months before admission.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "MeasurePopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-population",
+                "display": "Measure Population"
+              }
+            ]
+          },
+          "description": "The same stays.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Measure Population"
+          }
+        },
+        {
+          "id": "MeasurePopulationExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-population-exclusion",
+                "display": "Measure Population Exclusion"
+              }
+            ]
+          },
+          "description": "No 30 days of enrollment after discharge, left against medical advice, or admitted within 30 days of an earlier index stay.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Measure Population Exclusions"
+          }
+        },
+        {
+          "id": "MeasureObservation_1",
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-aggregateMethod",
+              "valueString": "Average"
+            },
+            {
+              "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-criteriaReference",
+              "valueString": "MeasurePopulation_1"
+            }
+          ],
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-observation",
+                "display": "Measure Observation"
+              }
+            ]
+          },
+          "description": "Whole days in acute care from the day of discharge through day 30: unplanned readmissions, observation stays and emergency visits.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Days In Acute Care"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_2",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "continuous-variable"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Index stays with any day in acute care.",
+      "population": [
+        {
+          "id": "InitialPopulation_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Index stays: the stays of the first group that are not excluded.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Index Stays"
+          }
+        },
+        {
+          "id": "MeasurePopulation_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-population",
+                "display": "Measure Population"
+              }
+            ]
+          },
+          "description": "Index stays with at least 1 day in acute care through day 30.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Stays With Any Day In Acute Care"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_3",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "continuous-variable"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Index stays with seven or more days in acute care.",
+      "population": [
+        {
+          "id": "InitialPopulation_3",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Index stays: the stays of the first group that are not excluded.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Index Stays"
+          }
+        },
+        {
+          "id": "MeasurePopulation_3",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-population",
+                "display": "Measure Population"
+              }
+            ]
+          },
+          "description": "Index stays with at least 7 days in acute care through day 30.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Stays With Seven Or More Days In Acute Care"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_4",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "continuous-variable"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Index stays with an unplanned readmission.",
+      "population": [
+        {
+          "id": "InitialPopulation_4",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Index stays: the stays of the first group that are not excluded.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Index Stays"
+          }
+        },
+        {
+          "id": "MeasurePopulation_4",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-population",
+                "display": "Measure Population"
+              }
+            ]
+          },
+          "description": "Index stays with at least 1 day of unplanned readmission counted.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Stays With An Unplanned Readmission"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_5",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "continuous-variable"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Index stays with an observation stay.",
+      "population": [
+        {
+          "id": "InitialPopulation_5",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Index stays: the stays of the first group that are not excluded.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Index Stays"
+          }
+        },
+        {
+          "id": "MeasurePopulation_5",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-population",
+                "display": "Measure Population"
+              }
+            ]
+          },
+          "description": "Index stays with at least 1 day of observation counted.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Stays With An Observation Stay"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_6",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "continuous-variable"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Index stays with an emergency visit.",
+      "population": [
+        {
+          "id": "InitialPopulation_6",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Index stays: the stays of the first group that are not excluded.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Index Stays"
+          }
+        },
+        {
+          "id": "MeasurePopulation_6",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-population",
+                "display": "Measure Population"
+              }
+            ]
+          },
+          "description": "Index stays with at least 1 emergency visit counted.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Stays With An Emergency Visit"
+          }
+        }
+      ]
+    }
+  ]
+}
