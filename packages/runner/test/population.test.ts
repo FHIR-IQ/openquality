@@ -1,5 +1,6 @@
+import { readFile, readdir } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
-import { directionOf, profilesFor, readPatient, retrievedTypes, scoreGroup, sexFromBirthSex, statesSex, withProfiles } from '../src/index.js'
+import { PUBLISHED_DIRECTION, directionOf, profilesFor, readPatient, retrievedTypes, scoreGroup, sexFromBirthSex, statesSex, withProfiles } from '../src/index.js'
 
 const names = (r: object) => profilesFor(r).map((p) => p.split('/').pop())
 const coding = (code: string) => ({ coding: [{ code }] })
@@ -91,6 +92,14 @@ describe('sex', () => {
 })
 
 describe('direction', () => {
+  it('corrects only packages that are here and do code the opposite', async () => {
+    for (const id of Object.keys(PUBLISHED_DIRECTION)) {
+      const dir = new URL(`../../../measures/cms-fhir-2026/${id.replace('cms/', '')}/fhir/`, import.meta.url)
+      const [file] = await readdir(dir)
+      expect(directionOf(id, JSON.parse(await readFile(new URL(file, dir), 'utf8'))).corrected, id).toBe(true)
+    }
+  })
+
   const measure = (code: string) => ({ group: [{ extension: [{ url: 'x', valueCodeableConcept: coding(code) }] }] })
   it('reads the code, and prefers what CMS published where the code is known to be backwards', () => {
     expect(directionOf('example/measure', measure('decrease'))).toEqual({ direction: 'decrease', corrected: false })

@@ -89,7 +89,7 @@ export async function runTestAll(
 /** Every result worth a line, the totals, and the exit code: 0 only when nothing failed in any package. */
 export function summarise(results: PackageResult[], write: Writer): number {
   const measures = results.filter((r) => r.cases > 0)
-  for (const result of results) if (result.cases > 0 || result.blocked || result.compileErrors.length > 0) describeResult(result, write)
+  for (const result of results) if (result.cases > 0 || !passed(result)) describeResult(result, write)
 
   const sum = (pick: (r: PackageResult) => number) => measures.reduce((n, r) => n + pick(r), 0)
   const ran = measures.filter((r) => !r.blocked)

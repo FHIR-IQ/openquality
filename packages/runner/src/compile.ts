@@ -138,7 +138,7 @@ export function compile(
   root: string,
   sources: LibrarySources,
   models: Map<string, string>,
-  options: { rebind?: boolean; cacheDir?: string } = {},
+  options: { cacheDir?: string } = {},
 ): CompileResult {
   const { names, missing } = closureOf(root, sources)
   const errors = missing.map((name) => `${root}: includes ${name}, which is not in the corpus`)
@@ -146,10 +146,6 @@ export function compile(
   const prepared: LibrarySources = new Map()
   for (const name of names) {
     const source = sources.get(name) as string
-    if (options.rebind === false) {
-      prepared.set(name, source)
-      continue
-    }
     const result = rebindIncludes(name, source, sources)
     prepared.set(name, result.cql)
     rebound.push(...result.rebound)
