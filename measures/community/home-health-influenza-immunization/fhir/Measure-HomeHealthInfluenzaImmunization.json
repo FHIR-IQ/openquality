@@ -1,0 +1,151 @@
+{
+  "resourceType": "Measure",
+  "id": "HomeHealthInfluenzaImmunization",
+  "url": "http://openquality.us/Measure/HomeHealthInfluenzaImmunization",
+  "version": "0.1.0",
+  "name": "HomeHealthInfluenzaImmunization",
+  "title": "Influenza Immunization Received for Current Flu Season",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of home health quality episodes, with some care between October 1 and March 31, in which the patient had the influenza vaccine for the season, from the agency or from another provider. A higher rate is better.",
+  "effectivePeriod": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "library": [
+    "http://openquality.us/Library/HomeHealthInfluenzaImmunization"
+  ],
+  "rationale": "CDC estimates that in recent years people aged 65 and over had 70 to 85 percent of influenza-related deaths and 50 to 70 percent of influenza-related hospital stays (https://www.cdc.gov/flu/highrisk/65over.htm). Many home health patients are in that age group, and a home visit is a chance to vaccinate. The user's manual gives no rationale.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "Home Health Quality Reporting Program Measure Calculations and Reporting User's Manual, Version 3.1, effective January 2026",
+      "url": "https://www.cms.gov/files/document/hh-qrp-qm-manual-v3-1.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "Home Health Process Measures Table, Updated April 1, 2026",
+      "url": "https://www.cms.gov/files/document/home-health-process-measures-table-2026-pdf.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "OASIS-E2 Guidance Manual, OASIS-E2, effective April 1, 2026",
+      "url": "https://www.cms.gov/files/document/final-oasis-e2-manual-04-01-2026.pdf"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "Observation"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Home health quality episodes that ended in the period, with a Medicare or Medicaid payer and a patient aged 18 or over at the start.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "Episodes that ended in a transfer to an inpatient facility or a discharge.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Episodes with no care between October 1 and March 31, or with a patient outside the age or condition guidelines for the vaccine.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Episodes with care in the season whose end record says the patient had the vaccine from the agency, now or earlier, or from another provider.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}

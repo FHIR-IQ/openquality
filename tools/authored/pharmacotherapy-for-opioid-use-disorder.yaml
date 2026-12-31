@@ -1,0 +1,757 @@
+title: Use of Pharmacotherapy for Opioid Use Disorder
+cmitId: "00750"
+identifiers: ["CBE 3400", "OUD-HH"]
+programs: ["Medicaid: Health Home Core Set"]
+steward: Substance Abuse and Mental Health Services Administration
+type: process
+improvementNotation: increase
+domain: [behavioral-health, substance-use]
+setting: [ambulatory, inpatient, emergency-department]
+scoring: proportion
+basis: boolean
+period: { start: "2026-01-01", end: "2026-12-31" }
+description: >-
+  Among adults in Medicaid with opioid abuse or dependence, including in remission, the share who received at
+  least one medication for it in the year. One rate covers any medication. Four more cover buprenorphine, oral naltrexone,
+  injectable naltrexone and methadone.
+rationale: >-
+  Medication for opioid use disorder lowers opioid use, the risk of overdose, and the spread of HIV and
+  hepatitis C. Many people with the disorder do not get it.
+specification:
+  - title: "Use of Pharmacotherapy for Opioid Use Disorder, CBE 3400: measure submission to the Partnership for Quality Measurement"
+    url: https://p4qm.org/measures/3400
+    version: Spring 2024 maintenance cycle
+    retrieved: "2026-12-31"
+    access: "The page is written by the steward and gives the rules used here."
+  - title: "CBE 3400 Value Sets"
+    url: https://p4qm.org/sites/default/files/2024-05/CBE%203400%20Value%20Sets_2024.04.17.xlsx
+    version: dated April 17, 2024
+    retrieved: "2026-12-31"
+  - title: "Use of Pharmacotherapy for Opioid Use Disorder (OUD) (NQF 3400): Technical Specifications and Resource Manual"
+    url: https://www.medicaid.gov/sites/default/files/state-resource-center/innovation-accelerator-program/iap-downloads/functional-areas/techspecsmanual-nqf-3400.pdf
+    version: April 2019
+    retrieved: "2026-12-31"
+    access: "Used only for what the newer submission does not say: the date on which age is taken and the enrollment rule."
+  - title: "Summary of Updates to the 2026 1945 Health Home Core Set"
+    url: https://www.medicaid.gov/state-resource-center/medicaid-state-technical-assistance/downloads/1945-hh-change-summary-2026.pdf
+    version: "2026"
+    retrieved: "2026-12-31"
+    access: "Used for one change to this measure: no care setting is left out when looking for the diagnosis."
+references:
+  - citation: "Leshner AI, Mancher M, editors. Medications for Opioid Use Disorder Save Lives. National Academies Press; 2019."
+    url: https://doi.org/10.17226/25310
+coverage: >-
+  Computes the denominator and the five numerators for one patient from claims and enrollment records. It
+  follows the steward's public specification. It was not compared with the 2026 Health Home Core Set manual,
+  which CMS offers only after a license is accepted. It does not check enrollment in a health home and does
+  not combine patients into a state or program rate. The measure has no risk adjustment.
+decisions:
+  - "Claims are read as ExplanationOfBenefit resources in the shape of the CARIN Blue Button profiles, because the measure is calculated from claims and QI-Core has no profile for that type."
+  - "The rules come from the steward's submission for the Spring 2024 cycle, the newest version that could be read without accepting a license. It covers ages 18 and over. The April 2019 manual stopped at 64."
+  - "Age is taken on January 1 of the measurement year, as the 2019 manual says. The newer submission does not give a date."
+  - "Enrollment must cover every day of the year with no gap, as the 2019 manual says. The newer submission does not mention enrollment, but names the CMS page that holds that manual as the measure's web page."
+  - "The diagnosis can be in any position on any claim except a pharmacy claim, because the specification asks for an encounter. No setting is left out."
+  - "A diagnosis counts if any day of the claim is in the year, so a hospital stay that began in December of the year before counts. A medication counts on the first day of its claim line, or of the claim if the line has no date."
+  - "The steward lists F11.189, which ICD-10-CM does not have. The description beside it is that of F11.188, so F11.188 is used."
+  - "The steward's drug table gives each code a group: buprenorphine, oral naltrexone, injectable naltrexone or methadone. Some rows have no group. Those are placed by the drug named in the row."
+  - "The steward's table puts G2215 and G2216, take-home naloxone, in the buprenorphine group. Naloxone reverses an overdose and does not treat the disorder, and the steward's text names only the four medications. The package follows the published code list so that its result matches others who use that list."
+  - "The steward's table puts G2073, a weekly bundle with naltrexone, in the oral group, and it is counted there."
+  - "The total counts a patient once. It is not the sum of the four medication rates."
+limitations:
+  - "Patients whose only diagnosis is opioid abuse or dependence in remission are in the denominator, as the steward defines it. A stable patient in remission who takes no medication lowers the rate."
+  - "The 2026 Health Home Core Set manual and its code lists were not read. Check this package against them before any use with that program."
+  - "Naloxone given to take home (G2215 or G2216) meets the buprenorphine rate and the total, as the steward's code list has it. Remove those two codes from the Buprenorphine concept to count treatment only."
+  - "The code list dates from April 2024. It has no codes for the injectable buprenorphine products billed as J0576, J0577 and J0578, or for G0533, a weekly bundle with injectable buprenorphine. Patients whose only medication is billed with those codes are missed."
+  - "The steward lists 462 drug codes and says users must keep them current. Of these, 124 are not in the current FDA directory on the public terminology server and could not be checked, so they are left out. They are listed at the end of the CQL. The package has no drug codes sold after the steward's list was made."
+  - "Drug codes must have 11 digits without hyphens, and diagnosis codes must have the decimal point."
+  - "The test cases use one revenue code, one CARIN Blue Button claim subtype and the https form of the HCPCS address. The public terminology server does not hold those code systems. They were checked against the steward's code lists and the CARIN Blue Button guide. The logic itself uses no revenue code or subtype."
+  - "Methadone counts only when a program bills for it with a HCPCS code. The steward lists no drug codes for methadone, so a methadone prescription filled at a pharmacy does not count."
+  - "Any Coverage record is taken as Medicaid enrollment. Load only Medicaid enrollment records. Enrollment in a health home is not checked."
+  - "Claims are counted whether or not they were paid. The specification does not say how to treat denied claims."
+dataNeeded:
+  - "Patient: birthDate"
+  - "Coverage: status, period"
+  - "ExplanationOfBenefit: status, use, type, billablePeriod"
+  - "ExplanationOfBenefit.diagnosis: diagnosis code"
+  - "ExplanationOfBenefit.item: productOrService, serviced date or period, detail.productOrService"
+groups:
+  - description: "Any medication"
+    populations:
+      initial-population: { expression: Initial Population, description: "Patients aged 18 or over on January 1, enrolled for the whole year, with a claim in the year that shows opioid abuse or dependence, including in remission." }
+      denominator: { expression: Denominator, description: "The initial population." }
+      numerator: { expression: Numerator, description: "Patients who filled, or were given, at least one of the four medications in the year." }
+  - description: "Buprenorphine"
+    populations:
+      initial-population: { expression: Initial Population, description: "Patients aged 18 or over on January 1, enrolled for the whole year, with a claim in the year that shows opioid abuse or dependence, including in remission." }
+      denominator: { expression: Denominator, description: "The initial population." }
+      numerator: { expression: Received Buprenorphine, description: "Patients who filled, or were given, buprenorphine, alone or with naloxone in the year." }
+  - description: "Oral naltrexone"
+    populations:
+      initial-population: { expression: Initial Population, description: "Patients aged 18 or over on January 1, enrolled for the whole year, with a claim in the year that shows opioid abuse or dependence, including in remission." }
+      denominator: { expression: Denominator, description: "The initial population." }
+      numerator: { expression: Received Oral Naltrexone, description: "Patients who filled, or were given, oral naltrexone in the year." }
+  - description: "Injectable naltrexone"
+    populations:
+      initial-population: { expression: Initial Population, description: "Patients aged 18 or over on January 1, enrolled for the whole year, with a claim in the year that shows opioid abuse or dependence, including in remission." }
+      denominator: { expression: Denominator, description: "The initial population." }
+      numerator: { expression: Received Injectable Naltrexone, description: "Patients who filled, or were given, long-acting injectable naltrexone in the year." }
+  - description: "Methadone"
+    populations:
+      initial-population: { expression: Initial Population, description: "Patients aged 18 or over on January 1, enrolled for the whole year, with a claim in the year that shows opioid abuse or dependence, including in remission." }
+      denominator: { expression: Denominator, description: "The initial population." }
+      numerator: { expression: Received Methadone, description: "Patients who filled, or were given, methadone from a treatment program in the year." }
+cases:
+  - name: buprenorphine-fill
+    description: "Opioid dependence at a visit in March and buprenorphine filled the same day. Meets the total and the buprenorphine rate."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: oral-naltrexone-fill
+    description: "Oral naltrexone filled. Meets the total and the oral naltrexone rate."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-04-02", "end": "2026-04-02"}, "created": "2026-04-02", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "51285027501"}]}, "servicedDate": "2026-04-02"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: injectable-naltrexone-fill
+    description: "The long-acting injection bought at a pharmacy. Meets the total and the injectable naltrexone rate."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-04-02", "end": "2026-04-02"}, "created": "2026-04-02", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "65757030001"}]}, "servicedDate": "2026-04-02"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: injectable-naltrexone-in-clinic
+    description: "The long-acting injection billed by the clinic as J2315."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-05-04", "end": "2026-05-04"}, "created": "2026-05-04", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "J2315"}]}, "servicedDate": "2026-05-04"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: methadone-program
+    description: "A dose of methadone at a licensed program, H0020. No pharmacy claim is needed."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-05-04", "end": "2026-05-04"}, "created": "2026-05-04", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "H0020"}]}, "servicedDate": "2026-05-04"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: two-medications-counted-once
+    description: "Buprenorphine and later methadone. Meets both medication rates and counts once in the total."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-08-04", "end": "2026-08-04"}, "created": "2026-08-04", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "H0020"}]}, "servicedDate": "2026-08-04"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: carin-https-hcpcs
+    description: "The clinic bills buprenorphine J0571 with the https form of the HCPCS address, as CARIN Blue Button writes it."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-05-04", "end": "2026-05-04"}, "created": "2026-05-04", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "https://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "J0571"}]}, "servicedDate": "2026-05-04"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: drug-code-on-line-detail
+    description: "The drug code is on a detail under the line, as for a compound."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-05-04", "end": "2026-05-04"}, "created": "2026-05-04", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"text": "Not given"}, "servicedDate": "2026-05-04", "detail": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}}]}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: no-medication
+    description: "Opioid dependence and no medication. In the denominator only."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: other-drug-only
+    description: "Naloxone filled at a pharmacy. It reverses an overdose and is not on the drug code list, so the numerator is not met."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-05-04", "end": "2026-05-04"}, "created": "2026-05-04", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "69547035302"}]}, "servicedDate": "2026-05-04"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: naloxone-take-home-g2215
+    description: "Take-home nasal naloxone from a treatment program, G2215. The steward lists this code in its buprenorphine group, so it counts there."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-05-04", "end": "2026-05-04"}, "created": "2026-05-04", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G2215"}]}, "servicedDate": "2026-05-04"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: fill-on-first-day
+    description: "Buprenorphine filled on January 1, the first day of the year."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-01-01", "end": "2026-01-01"}, "created": "2026-01-01", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2026-01-01"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: fill-day-before-year
+    description: "Buprenorphine filled on December 31 of the year before. Too early."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2025-12-31", "end": "2025-12-31"}, "created": "2025-12-31", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2025-12-31"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: fill-on-last-day
+    description: "Buprenorphine filled on December 31 of the measurement year."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-12-31", "end": "2026-12-31"}, "created": "2026-12-31", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2026-12-31"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: fill-day-after-year
+    description: "Buprenorphine filled on January 1 of the next year. Too late."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2027-01-01", "end": "2027-01-01"}, "created": "2027-01-01", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2027-01-01"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: fill-without-line-date
+    description: "A pharmacy claim whose line has no date of its own. The date of the claim is used."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-05-04", "end": "2026-05-04"}, "created": "2026-05-04", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: fill-reversed
+    description: "The only fill was cancelled. It does not count."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "cancelled", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: fill-preauthorization
+    description: "A preauthorization is a request and not a fill."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "preauthorization", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: age-18-on-january-1
+    description: "Turns 18 on January 1. Old enough."
+    patient: { gender: female, birthDate: "2008-01-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: age-17-on-january-1
+    description: "Turns 18 on January 2. Too young for the whole year."
+    patient: { gender: female, birthDate: "2008-01-02" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: age-70
+    description: "Aged 70. The current specification has no upper age limit."
+    patient: { gender: female, birthDate: "1955-06-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: no-opioid-diagnosis
+    description: "Alcohol dependence treated with oral naltrexone. No opioid diagnosis, so outside the measure."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F10.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "51285027501"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: opioid-use-unspecified
+    description: "F11.90, opioid use that is neither abuse nor dependence, is not on the list."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.90"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: remission-counts
+    description: "Opioid dependence in remission is on the list."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.21"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: secondary-diagnosis-counts
+    description: "Opioid abuse as the second diagnosis on the claim."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "I10"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}, {"sequence": 2, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.10"}]}, "type": [{"text": "secondary"}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: diagnosis-f11-188
+    description: "F11.188, the ICD-10-CM code used here in place of the listed F11.189."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.188"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: emergency-diagnosis-counts
+    description: "The diagnosis comes only from an emergency department visit. No setting is left out."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "use": "claim", "billablePeriod": {"start": "2026-06-01", "end": "2026-06-01"}, "created": "2026-06-01", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.23"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99283"}]}, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0450"}]}, "servicedDate": "2026-06-01"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: diagnosis-only-on-pharmacy-claim
+    description: "The only claim with the diagnosis is a pharmacy claim, which is not an encounter."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: diagnosis-day-before-year
+    description: "The only visit with the diagnosis was on December 31 of the year before."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2025-12-31", "end": "2025-12-31"}, "created": "2025-12-31", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2025-12-31"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: diagnosis-on-first-day
+    description: "The visit was on January 1."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-01-01", "end": "2026-01-01"}, "created": "2026-01-01", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-01-01"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: diagnosis-on-last-day
+    description: "The visit was on December 31."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-12-31", "end": "2026-12-31"}, "created": "2026-12-31", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-12-31"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: diagnosis-day-after-year
+    description: "The visit was on January 1 of the next year."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2027-01-01", "end": "2027-01-01"}, "created": "2027-01-01", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2027-01-01"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: stay-crosses-new-year
+    description: "A hospital stay from December 29 to January 3 has days in the measurement year."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}, "use": "claim", "billablePeriod": {"start": "2025-12-29", "end": "2026-01-03"}, "created": "2026-01-03", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: enrolled-exact-year
+    description: "Enrolled from January 1 through December 31."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2026-01-01", "end": "2026-12-31"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: enrolled-one-day-late
+    description: "Enrollment starts on January 2. The full year is required."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2026-01-02"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: enrollment-ends-early
+    description: "Enrollment ends on December 30."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01", "end": "2026-12-30"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: two-spans-that-touch
+    description: "A change of plan on July 1 with no day missed."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "cancelled", "period": {"start": "2025-01-01", "end": "2026-06-30"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2026-07-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: one-day-gap
+    description: "One day without coverage, June 30. No gap is allowed."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01", "end": "2026-06-29"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2026-07-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: no-coverage
+    description: "No coverage record at all."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: coverage-entered-in-error
+    description: "The coverage record was entered in error."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "entered-in-error", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: remission-with-medication
+    description: "Opioid abuse in remission, F11.11, and buprenorphine filled. In the denominator and meets the total and the buprenorphine rate."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.11"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: stay-ends-day-before-year
+    description: "A hospital stay from December 27 to 31 of the year before has no day in the measurement year."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}, "use": "claim", "billablePeriod": {"start": "2025-12-27", "end": "2025-12-31"}, "created": "2025-12-31", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: stay-ends-on-first-day
+    description: "A hospital stay that ends on January 1 has one day in the measurement year."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}, "use": "claim", "billablePeriod": {"start": "2025-12-27", "end": "2026-01-01"}, "created": "2026-01-01", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: stay-starts-on-last-day
+    description: "A hospital stay from December 31 to January 4 of the next year has one day in the measurement year."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}, "use": "claim", "billablePeriod": {"start": "2026-12-31", "end": "2027-01-04"}, "created": "2027-01-04", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: diagnosis-claim-cancelled
+    description: "The only visit with the diagnosis was cancelled."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "cancelled", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: diagnosis-claim-entered-in-error
+    description: "The only visit with the diagnosis was entered in error."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "entered-in-error", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: diagnosis-preauthorization
+    description: "The diagnosis is only on a preauthorization for a visit, which is not an encounter."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "preauthorization", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2026-03-10"}]}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: clinic-injection-cancelled
+    description: "The only injection of naltrexone, J2315, is on a cancelled claim."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "cancelled", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-05-04", "end": "2026-05-04"}, "created": "2026-05-04", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "J2315"}]}, "servicedDate": "2026-05-04"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: all-four-medications
+    description: "Buprenorphine, oral naltrexone, injectable naltrexone and methadone in one year. Meets every rate and counts once in the total."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "00054017613"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-04-10", "end": "2026-04-10"}, "created": "2026-04-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "51285027501"}]}, "servicedDate": "2026-04-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}, "use": "claim", "billablePeriod": {"start": "2026-06-10", "end": "2026-06-10"}, "created": "2026-06-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "65757030001"}]}, "servicedDate": "2026-06-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-08-04", "end": "2026-08-04"}, "created": "2026-08-04", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "H0020"}]}, "servicedDate": "2026-08-04"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: line-date-decides
+    description: "A clinic claim covers December 28 to January 5. The line for naltrexone, J2315, is dated January 2, so it is in the year."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2025-12-28", "end": "2026-01-05"}, "created": "2026-01-05", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "J2315"}]}, "servicedDate": "2026-01-02"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: line-date-before-year
+    description: "The same claim with the line dated December 30 of the year before. Too early, though the claim reaches into the year."
+    patient: { gender: female, birthDate: "1985-05-01" }
+    resources:
+      - {"resourceType": "Coverage", "status": "active", "period": {"start": "2025-01-01"}, "payor": [{"display": "State Medicaid agency"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2026-03-10", "end": "2026-03-10"}, "created": "2026-03-10", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-03-10"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "use": "claim", "billablePeriod": {"start": "2025-12-28", "end": "2026-01-05"}, "created": "2026-01-05", "insurer": {"display": "State Medicaid agency"}, "provider": {"display": "Example provider"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicaid"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "F11.20"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "J2315"}]}, "servicedDate": "2025-12-30"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}

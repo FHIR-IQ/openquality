@@ -1,0 +1,139 @@
+{
+  "resourceType": "Measure",
+  "id": "SNFTransferOfHealthInformationProvider",
+  "url": "http://openquality.us/Measure/SNFTransferOfHealthInformationProvider",
+  "version": "0.1.0",
+  "name": "SNFTransferOfHealthInformationProvider",
+  "title": "Transfer of Health Information to the Provider (SNF)",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of Medicare Part A stays in a skilled nursing facility, ended by a move to another provider, in which the facility gave that provider a current reconciled medication list. A higher rate is better.",
+  "effectivePeriod": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "library": [
+    "http://openquality.us/Library/SNFTransferOfHealthInformationProvider"
+  ],
+  "rationale": "CMS adopted the measure because medication information that is missing or incomplete when a patient changes setting raises the risk of harm. Many patients in post-acute care take several medicines and have several chronic conditions, which makes a complete list matter more (84 FR 38755-38762).",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "SNF QRP Measure Calculations and Reporting User's Manual, Version 8.0, effective October 1, 2026",
+      "url": "https://www.cms.gov/files/zip/snf-qm-calculationsandreporting-usersmanual-v8-0-zip.zip-1"
+    },
+    {
+      "type": "derived-from",
+      "display": "SNF QRP Measure Calculations and Reporting User's Manual, Version 7.0, effective October 1, 2025",
+      "url": "https://www.cms.gov/files/document/snf-qm-calculations-and-reporting-users-manual-v70.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "LOINC panel definition, MDS version 1.20.1, As published by the National Library of Medicine",
+      "url": "https://clinicaltables.nlm.nih.gov/loinc_form_definitions?loinc_num=108256-9"
+    },
+    {
+      "type": "citation",
+      "citation": "Medicare Program; SNF PPS Final Rule for FY 2020. 84 FR 38728, August 7, 2019",
+      "url": "https://www.federalregister.gov/documents/2019/08/07/2019-16485/medicare-program-prospective-payment-system-and-consolidated-billing-for-skilled-nursing-facilities"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "Observation"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Medicare Part A stays that ended in the period, with a 5-day assessment and a Part A discharge record, and without a death in the facility.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "Stays that ended with a move to a hospital, another facility, home health care or hospice (A2105 answers 02 to 12).",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Stays in the denominator in which the next provider was given a current reconciled medication list (A2121 = 1).",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}

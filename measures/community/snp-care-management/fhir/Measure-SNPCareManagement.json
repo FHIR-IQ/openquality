@@ -1,0 +1,236 @@
+{
+  "resourceType": "Measure",
+  "id": "SNPCareManagement",
+  "url": "http://openquality.us/Measure/SNPCareManagement",
+  "version": "0.1.0",
+  "name": "SNPCareManagement",
+  "title": "Special Needs Plan (SNP) Care Management",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "Whether a member of a Medicare Advantage Special Needs Plan had the health risk assessment that was due in the year: an initial one within 90 days of joining, and a new one within 365 days of the last. A higher rate is better.",
+  "effectivePeriod": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "library": [
+    "http://openquality.us/Library/SNPCareManagement"
+  ],
+  "rationale": "Federal rules require these plans to assess the physical, psychosocial and functional needs of every member, first around the time of enrollment and then every year (42 CFR 422.101(f)). A plan uses the answers to build the member's care plan. The measure shows how often the assessment took place on time. The specification itself gives no rationale.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "Medicare Part C Technical Specifications, Contract Year 2026, December 1, 2025",
+      "url": "https://www.cms.gov/files/document/cy2026-part-c-technical-specifications-12-01-2025.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "Medicare Part C Reporting Requirements, Contract Year 2026, December 1, 2025",
+      "url": "https://www.cms.gov/files/document/cy2026-part-c-reporting-requirements-12-01-2025.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "Medicare 2027 Part C and D Star Ratings Technical Notes, updated November 4, 2026",
+      "url": "https://www.cms.gov/files/document/2027-star-ratings-technical-notes.pdf"
+    },
+    {
+      "type": "citation",
+      "citation": "42 CFR 422.101(f), Special needs plan model of care",
+      "url": "https://www.ecfr.gov/current/title-42/section-422.101"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "boolean"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Initial health risk assessment of new enrollees (data elements A and C).",
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Enrolled in the contract on at least one day of the year.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "New enrollee whose initial assessment was due in the year, or who had it in the year.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Initial"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Initial assessment completed within 90 days before or after the effective date, or carried over from an earlier enrollment.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator Initial"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_2",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "boolean"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Annual reassessment (data elements B and F).",
+      "population": [
+        {
+          "id": "InitialPopulation_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Enrolled in the contract on at least one day of the year.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "Reassessed on time in the year, or enrolled for 365 days without one since the last assessment, the effective date or the return.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Reassessment"
+          }
+        },
+        {
+          "id": "Numerator_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Reassessed in the year, no more than 365 days after the last assessment or, for a first assessment, the effective date.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator Reassessment"
+          }
+        }
+      ]
+    }
+  ]
+}

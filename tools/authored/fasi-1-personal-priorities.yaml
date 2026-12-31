@@ -1,0 +1,1178 @@
+title: Identifying Personal Priorities for Functional Needs (FASI-1)
+cmitId: "00969"
+identifiers: [FASI-1, CBE 3593]
+programs: [Medicaid]
+steward: Centers for Medicare & Medicaid Services
+type: process
+improvementNotation: increase
+domain: [functional-status, person-centered-care]
+setting: [home, community]
+scoring: proportion
+basis: boolean
+period: { start: "2026-01-01", end: "2026-12-31" }
+description: >-
+  Among adults in Medicaid home and community-based services whose latest functional assessment (FASI) shows a
+  need for help, the share who named at least as many personal priorities as they have needs. Three priorities are always
+  enough, and they need not be about the same activities as the needs.
+rationale: >-
+  A service plan should start from what matters to the person, not only from what the person cannot do. Asking for
+  personal priorities in the same assessment that finds the needs is a first step. When CMS tested the measure in 2018,
+  44 percent of 675 people with a need had named enough priorities.
+specification:
+  - title: "CBE 3593 measure submission by CMS, with the FASI form, item list and testing form"
+    url: https://p4qm.org/sites/default/files/nqf-files/3593.zip
+    version: "Last updated November 23, 2020; FASI form version 1.1 (June 1, 2020)"
+    retrieved: "2026-12-31"
+  - title: "CBE 3593 measure record, Partnership for Quality Measurement"
+    url: https://p4qm.org/measures/3593
+    version: "Endorsed July 2021, next maintenance review Fall 2026"
+    retrieved: "2026-12-31"
+references:
+  - citation: "Kim KM, Fox MH, White GW. Comparing outcomes of persons choosing consumer-directed or agency-directed personal assistance services. Journal of Rehabilitation. 2006;72(2):32-43. Cited by the submission."
+  - citation: "Ratti V, et al. The effectiveness of person-centered planning for people with intellectual disabilities: A systematic review. Research in Developmental Disabilities. 2016;57:63-84. Cited by the submission."
+coverage: >-
+  The whole measure for one person and one reporting period: age, latest assessment, number of needs and number of
+  priorities. The specification has no risk adjustment. Left out are the check that the person receives Medicaid home and
+  community-based services, the drawing of a sample, and the grouping of results by type of program.
+decisions:
+  - >-
+    Assessment. One Observation (QI-Core Screening Assessment) holds one FASI. Its code is the LOINC panel code for version
+    1.0, 1.1 or 1.2 of the form, and each form item is a component with the item's LOINC code. A QuestionnaireResponse was
+    not used because in FHIR R4 its items carry a linkId and no code, so the logic would depend on one vendor's form.
+  - >-
+    Finished assessments. Only final, amended and corrected Observations are read. The specification leaves out people
+    with an incomplete assessment.
+  - >-
+    Reporting period. The specification lets the state choose it and expects at least one calculation a year, so the
+    package uses the calendar year. Change the measurement period to match the report you compare with.
+  - >-
+    Latest assessment. The needs and the priorities both come from the latest assessment in the period, by
+    Observation.effective. Earlier assessments are ignored, even when the latest one shows no need.
+  - >-
+    Age. The specification says 18 or older without a date. Age is taken on the day of the assessment.
+  - >-
+    Need. An activity is a need when the answer is 05, 04, 03, 02, 01 or 88. The testing form says that either the usual or
+    the most dependent answer is enough. The two answers are about one activity, so together they are one need. The testing
+    form supports this: it reports a highest total of 43 needs, and the form has 43 activities for a person who uses
+    one kind of wheelchair.
+  - >-
+    Answer 88. Version 1.1 of the form prints 90 where the specification's text has 88, for an activity not attempted
+    because of a medical condition or safety. Both are read as LOINC answer LA26735-3, which has that meaning. The answers for refused,
+    not applicable and environmental limits are not needs.
+  - >-
+    Walking and wheelchair items. The specification counts them only when the form says that the person walks, or
+    uses that kind of chair. The logic ignores walking answers when the person does not walk, and wheelchair answers when the
+    person uses neither kind of chair. It cannot do so for the other chair when the person uses one kind; see the limitations.
+  - >-
+    Two kinds of wheelchair. The form has separate items for a manual and a motorized chair, but LOINC gives both the same
+    codes. For a person who uses both, the same component appears once for each chair, and each one that shows a need is counted.
+  - >-
+    Priorities. Each text entry under self-care, mobility or household activities (GG0135, GG0180, GG0190) is one priority, and the three
+    areas are added together. They need not be about the same activities as the needs. Priorities
+    about living arrangements and caregiving are not counted.
+  - >-
+    Exclusions. The specification calls its exclusions part of the denominator definition: under 18, no assessment in the period, or no
+    need found. They are applied in the initial population and the denominator, and there is no separate exclusion.
+limitations:
+  - >-
+    The logic does not check that the person receives Medicaid home and community-based services. Run it only on people
+    in the program being measured.
+  - >-
+    Medicaid.gov refused automated requests, so CMS's own FASI pages were not read. The submission is from 2020. The CMS inventory
+    record dated September 23, 2026 gives the same numerator, denominator and exclusions, but a later
+    CMS manual, if there is one, was not compared.
+  - >-
+    The form tells the assessor to write a note when the person has no priority in an area. The logic cannot tell such a note
+    from a priority. Send it as a dataAbsentReason or leave the component out, not as text.
+  - >-
+    Two priorities typed into one box count as one. Send one component for each priority.
+  - >-
+    For a person who uses one kind of wheelchair, an answer left in the part for the other kind is counted as if it were about the
+    chair in use, because LOINC gives both parts the same codes. This can add a need that the specification does not count, and so
+    put a person in the denominator or raise the number of priorities required. Do not send components for a part that the form skips.
+  - >-
+    For a person who uses both kinds of wheelchair, the count is exact when both the usual and the most dependent answers are
+    recorded, as the form asks. If one chair has only the usual answer and the other only the most dependent one, a need can be missed.
+  - >-
+    Observation.effective must be a date or date and time, not a period. If two assessments have the same effective value,
+    either one may be used, so send the time as well when there are two on one day.
+  - >-
+    Answers must carry LOINC answer codes. The two-digit codes printed on the form are not read.
+dataNeeded:
+  - "Patient: birth date"
+  - "Observation: one for each FASI, with code, status, effective date and one component for each form item"
+  - "Observation components: the usual and most dependent answers for self-care, mobility and household activities; whether the person walks and which wheelchair is used; each personal priority as text"
+groups:
+  - populations:
+      initial-population:
+        expression: Initial Population
+        description: People with a finished FASI in the period who were 18 or older on the day of the latest one.
+      denominator:
+        expression: Denominator
+        description: People in the initial population whose latest FASI shows at least one need in self-care, mobility or household activities.
+      numerator:
+        expression: Numerator
+        description: People in the denominator who named at least as many personal priorities as they have needs, or at least three, on the same FASI.
+cases:
+  - name: three-needs-three-priorities
+    description: "Needs help with three self-care activities and names three priorities. Meets the numerator."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95015-4" }], text: GG0130EE7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94936-2" }], text: GG0130EE8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95012-1" }], text: GG0130H7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94939-6" }], text: GG0130H8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Get dressed without help" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94877-8" }], text: GG0180 }, valueString: "Walk to the mailbox" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: three-needs-two-priorities
+    description: "Three needs and only two priorities. In the denominator, not in the numerator."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95015-4" }], text: GG0130EE7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94936-2" }], text: GG0130EE8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95012-1" }], text: GG0130H7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94939-6" }], text: GG0130H8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94877-8" }], text: GG0180 }, valueString: "Walk to the mailbox" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: four-needs-three-priorities
+    description: "Four needs and three priorities. No more than three priorities are ever required."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95015-4" }], text: GG0130EE7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94936-2" }], text: GG0130EE8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95012-1" }], text: GG0130H7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94939-6" }], text: GG0130H8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95017-0" }], text: GG0130CC7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95043-6" }], text: GG0130CC8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94877-8" }], text: GG0180 }, valueString: "Walk to the mailbox" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94878-6" }], text: GG0190 }, valueString: "Cook dinner on Sundays" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: four-needs-two-priorities
+    description: "Four needs and two priorities. Three are required, so the numerator is not met."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95015-4" }], text: GG0130EE7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94936-2" }], text: GG0130EE8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95012-1" }], text: GG0130H7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94939-6" }], text: GG0130H8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95017-0" }], text: GG0130CC7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95043-6" }], text: GG0130CC8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94877-8" }], text: GG0180 }, valueString: "Walk to the mailbox" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: two-needs-two-priorities
+    description: "Two needs and two priorities. With fewer than three needs, as many priorities as needs are enough."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95015-4" }], text: GG0130EE7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94936-2" }], text: GG0130EE8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Get dressed without help" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: two-needs-one-priority
+    description: "Two needs and one priority. Numerator not met."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95015-4" }], text: GG0130EE7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94936-2" }], text: GG0130EE8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: one-need-one-priority
+    description: "One need and one priority. The usual and most dependent answers are about the same activity, so they are one need."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95015-4" }], text: GG0130EE7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94936-2" }], text: GG0130EE8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA11759-0" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: one-need-no-priority
+    description: "One need and no priority. Numerator not met."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: priority-in-another-area
+    description: "The only need is in self-care and the only priority is in household activities. The three areas are added together, so the numerator is met."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94878-6" }], text: GG0190 }, valueString: "Cook dinner on Sundays" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: no-needs
+    description: "Independent in every activity asked. Outside the denominator, although a priority was named."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95018-8" }], text: GG0130B7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94934-7" }], text: GG0130B8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: answer-05-is-a-need
+    description: "The only answer other than independent is 05, which counts as a need."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95018-8" }], text: GG0130B7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94934-7" }], text: GG0130B8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95007-1" }], text: GG0170E7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10073-7" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94944-6" }], text: GG0170E8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10073-7" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: answer-04-is-a-need
+    description: "The only answer other than independent is 04, which counts as a need."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95018-8" }], text: GG0130B7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94934-7" }], text: GG0130B8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95007-1" }], text: GG0170E7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA28225-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94944-6" }], text: GG0170E8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA28225-3" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: answer-02-is-a-need
+    description: "The only answer other than independent is 02, which counts as a need."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95018-8" }], text: GG0130B7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94934-7" }], text: GG0130B8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95007-1" }], text: GG0170E7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA11759-0" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94944-6" }], text: GG0170E8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA11759-0" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: answer-01-is-a-need
+    description: "The only answer other than independent is 01, which counts as a need."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95018-8" }], text: GG0130B7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94934-7" }], text: GG0130B8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95007-1" }], text: GG0170E7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27665-1" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94944-6" }], text: GG0170E8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27665-1" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: answer-88-is-a-need
+    description: "The only answer other than independent is 88, which counts as a need."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95018-8" }], text: GG0130B7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94934-7" }], text: GG0130B8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95007-1" }], text: GG0170E7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA26735-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94944-6" }], text: GG0170E8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA26735-3" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: answer-07-is-not-a-need
+    description: "The only answer other than independent is 07, which is not a need."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95018-8" }], text: GG0130B7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94934-7" }], text: GG0130B8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95007-1" }], text: GG0170E7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10058-8" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94944-6" }], text: GG0170E8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10058-8" }] } }
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: answer-09-is-not-a-need
+    description: "The only answer other than independent is 09, which is not a need."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95018-8" }], text: GG0130B7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94934-7" }], text: GG0130B8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95007-1" }], text: GG0170E7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA28226-1" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94944-6" }], text: GG0170E8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA28226-1" }] } }
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: answer-10-is-not-a-need
+    description: "The only answer other than independent is 10, which is not a need."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95018-8" }], text: GG0130B7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94934-7" }], text: GG0130B8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95007-1" }], text: GG0170E7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA28227-9" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94944-6" }], text: GG0170E8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA28227-9" }] } }
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: usual-need-only
+    description: "Needs help as usual performance; the most dependent answer is missing. Either answer is enough."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA28225-3" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: most-dependent-need-only
+    description: "Usually independent, but needed help at the worst point of the past month. Either answer is enough."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA28225-3" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: household-need-only
+    description: "The only need is help with injectable medication."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95018-8" }], text: GG0130B7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94934-7" }], text: GG0130B8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94985-9" }], text: GG0185J7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA11759-0" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94972-7" }], text: GG0185J8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA11759-0" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: walks-with-need
+    description: "The person walks and needs help with four steps."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95018-8" }], text: GG0130B7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94934-7" }], text: GG0130B8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94932-1" }], text: GG0170HH }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94999-0" }], text: GG0170N7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94952-9" }], text: GG0170N8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: does-not-walk
+    description: "The form says that the person does not walk. A walking answer left on it is not counted, so there is no need."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95018-8" }], text: GG0130B7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94934-7" }], text: GG0130B8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94932-1" }], text: GG0170HH }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA26845-0" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94999-0" }], text: GG0170N7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94952-9" }], text: GG0170N8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: manual-chair-need
+    description: "Uses a manual wheelchair and needs help over 150 feet."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95018-8" }], text: GG0130B7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94934-7" }], text: GG0130B8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95021-2" }], text: GG0175A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95022-0" }], text: GG0175F }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94991-7" }], text: GG0175C7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94960-2" }], text: GG0175C8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: motorized-chair-need
+    description: "Uses a motorized chair and needs help crossing a street; names one priority."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95018-8" }], text: GG0130B7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94934-7" }], text: GG0130B8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95021-2" }], text: GG0175A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95022-0" }], text: GG0175F }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94989-1" }], text: GG0175J7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA28225-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94962-8" }], text: GG0175J8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA28225-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94877-8" }], text: GG0180 }, valueString: "Get in and out of the car" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: no-wheelchair
+    description: "The form says that the person uses neither kind of chair. A chair answer left on it is not counted."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95018-8" }], text: GG0130B7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94934-7" }], text: GG0130B8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95021-2" }], text: GG0175A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95022-0" }], text: GG0175F }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94991-7" }], text: GG0175C7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94960-2" }], text: GG0175C8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: both-chairs-two-needs
+    description: "Needs help over 150 feet in a manual and in a motorized chair. These are two items of the form, so two needs, and one priority is not enough."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95018-8" }], text: GG0130B7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94934-7" }], text: GG0130B8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95021-2" }], text: GG0175A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95022-0" }], text: GG0175F }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94991-7" }], text: GG0175C7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94960-2" }], text: GG0175C8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94991-7" }], text: GG0175H7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94960-2" }], text: GG0175H8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94877-8" }], text: GG0180 }, valueString: "Get in and out of the car" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: both-chairs-one-need
+    description: "Uses both kinds of chair and needs help over 150 feet only in the manual one. One need, one priority."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95018-8" }], text: GG0130B7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94934-7" }], text: GG0130B8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95021-2" }], text: GG0175A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95022-0" }], text: GG0175F }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94991-7" }], text: GG0175C7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94960-2" }], text: GG0175C8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94991-7" }], text: GG0175H7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94960-2" }], text: GG0175H8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94877-8" }], text: GG0180 }, valueString: "Get in and out of the car" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: empty-priority-boxes
+    description: "One need. The priority boxes hold a reason for no answer and a blank, so no priority is counted."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, dataAbsentReason: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: not-asked }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94877-8" }], text: GG0180 }, valueString: "   " }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: priority-outside-the-areas
+    description: "One need. The only priority is about living arrangements, which is not one of the three areas."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94911-5" }], text: F0905 }, valueString: "Live nearer to my sister" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: turns-18-on-assessment-day
+    description: "The assessment is on the 18th birthday."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "2008-05-12" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: one-day-under-18
+    description: "The assessment is the day before the 18th birthday. Outside the initial population."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "2008-05-13" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+  - name: first-day-of-period
+    description: "The assessment is on January 1."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-01-01"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: day-before-period
+    description: "The only assessment is on December 31 of the year before."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2025-12-31"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+  - name: last-day-of-period
+    description: "The assessment is on December 31."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-12-31"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: day-after-period
+    description: "The only assessment is on January 1 of the next year."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2027-01-01"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+  - name: no-assessment
+    description: "No FASI. The only Observation is another CMS assessment, the nursing home MDS."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "108256-9" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+  - name: assessment-not-finished
+    description: "The only FASI is still preliminary."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: preliminary
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+  - name: assessment-entered-in-error
+    description: "The only FASI was entered in error."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: entered-in-error
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+  - name: amended-older-versions
+    description: "An amended assessment on version 1.1 of the form."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: amended
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "105175-4" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: version-1-0-corrected
+    description: "A corrected assessment on version 1.0 of the form."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: corrected
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "94848-9" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: latest-meets
+    description: "In March one need and no priority; in October one need and one priority. The latest assessment counts."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-10-02"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-03-02"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: latest-does-not-meet
+    description: "In March one need and one priority; in October one need and no priority. Priorities on the older form do not count."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-10-02"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-03-02"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: latest-has-no-needs
+    description: "A need in March and none in October. The latest assessment counts, so the person leaves the denominator."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-03-02"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-10-02"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95018-8" }], text: GG0130B7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94934-7" }], text: GG0130B8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: one-need-three-priorities
+    description: "One need and three priorities. Naming more priorities than needs still meets the numerator."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94877-8" }], text: GG0180 }, valueString: "Walk to the mailbox" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94878-6" }], text: GG0190 }, valueString: "Cook dinner on Sundays" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: needs-in-three-areas-two-priorities
+    description: "One need each in self-care, bed mobility and household activities. The needs are added together, so three priorities are required and two are not enough."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95011-3" }], text: GG0170A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94940-4" }], text: GG0170A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94980-0" }], text: GG0185E7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94967-7" }], text: GG0185E8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94877-8" }], text: GG0180 }, valueString: "Walk to the mailbox" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: needs-in-three-areas-three-priorities
+    description: "One need each in self-care, bed mobility and household activities, and three priorities. Meets the numerator."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95011-3" }], text: GG0170A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94940-4" }], text: GG0170A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94980-0" }], text: GG0185E7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94967-7" }], text: GG0185E8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94877-8" }], text: GG0180 }, valueString: "Walk to the mailbox" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94878-6" }], text: GG0190 }, valueString: "Cook dinner on Sundays" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: bed-mobility-need-only
+    description: "The only need is help with rolling in bed."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95011-3" }], text: GG0170A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94940-4" }], text: GG0170A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: one-chair-item-sent-twice
+    description: "Uses only a manual chair and needs help over 150 feet. The skipped motorized part was sent too, with the same answer. The specification counts only the manual item, so one need and one priority."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9983-3" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95021-2" }], text: GG0175A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "95022-0" }], text: GG0175F }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94991-7" }], text: GG0175C7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94960-2" }], text: GG0175C8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94991-7" }], text: GG0175H7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94960-2" }], text: GG0175H8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94877-8" }], text: GG0180 }, valueString: "Walk to the mailbox" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: assessment-cancelled
+    description: "The only FASI was cancelled."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: cancelled
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+  - name: assessment-status-unknown
+    description: "The status of the only FASI is unknown, so it is not known to be finished."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: unknown
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+  - name: later-assessment-not-finished
+    description: "A finished FASI in March with one need and one priority, and a preliminary one in October without a priority. The latest finished one counts."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: preliminary
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-10-02"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-03-02"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: later-assessment-after-period
+    description: "One need and one priority in October, and a FASI without a priority in January of the next year. Only the one in the period counts."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2027-01-04"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-10-02"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: two-assessments-on-one-day
+    description: "Two assessments on one day. The morning one has no priority and the afternoon one has one. The later time counts."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1950-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T19:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-05-12T14:00:00Z"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: turns-18-between-assessments
+    description: "Aged 17 at the March assessment and 18 at the October one. The latest assessment decides the age."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "2008-06-15" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-10-02"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94876-0" }], text: GG0135 }, valueString: "Wash my own hair" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106517-6" }] }
+        effectiveDateTime: "2026-03-02"
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "95019-6" }], text: GG0130A7 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "94933-9" }], text: GG0130A8 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10055-4" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }

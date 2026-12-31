@@ -1,0 +1,982 @@
+title: Drug Regimen Review Conducted with Follow-Up for Identified Issues (IRF)
+cmitId: "00225"
+identifiers: [CMS ID I021.01]
+programs: [Inpatient Rehabilitation Facility Quality Reporting Program]
+steward: Centers for Medicare & Medicaid Services
+type: process
+improvementNotation: increase
+domain: [patient-safety]
+setting: [inpatient-rehabilitation-facility]
+scoring: proportion
+basis: Observation
+period: { start: "2026-01-01", end: "2026-12-31" }
+description: >-
+  The share of Medicare stays in an inpatient rehabilitation facility in which the patient's medicines were reviewed at admission and each clinically significant issue, then and later in the stay, was taken to a physician and dealt with by midnight of the next day. A higher rate is better.
+rationale: >-
+  CMS adopted the measure for the medication reconciliation domain of the IMPACT Act. Conflicting medication records can lead to adverse drug events, and reviewing the full list is a recognized way to reduce them (81 FR 52056).
+specification:
+  - title: "IRF QRP Measure Calculations and Reporting User's Manual"
+    url: https://www.cms.gov/files/zip/irf-qm-calculationsandreporting-usersmanual-v8-0-zip.zip-0
+    version: "Version 8.0, effective October 1, 2026"
+    retrieved: "2026-12-31"
+    access: >-
+      Table 7-5 and section 6.5 define the measure. Section 1.2 defines the stay and section 4.1 selects the stays
+  - title: "IRF QRP Measure Calculations and Reporting User's Manual"
+    url: https://www.cms.gov/files/document/irf-qm-calculations-reporting-users-manual-v7-0.pdf
+    version: "Version 7.0, effective October 1, 2025"
+    retrieved: "2026-12-31"
+    access: >-
+      Read for discharges before October 1, 2026. Its Table 7-5 is the same
+  - title: "IRF-PAI Version 4.4"
+    url: https://www.cms.gov/files/document/irf-pai-version-4-4-effective-10-01-26.pdf
+    version: "Version 4.4, effective October 1, 2026"
+    retrieved: "2026-12-31"
+    access: >-
+      The assessment form. Used for the payer item, which allows several answers
+  - title: "LOINC panel definition, IRF-PAI version 4.4"
+    url: https://clinicaltables.nlm.nih.gov/loinc_form_definitions?loinc_num=113114-3
+    version: "As published by the National Library of Medicine"
+    retrieved: "2026-12-31"
+    access: >-
+      Used for the item and answer codes and for the items in each record type
+  - title: "LOINC panel definition, IRF-PAI version 4.2"
+    url: https://clinicaltables.nlm.nih.gov/loinc_form_definitions?loinc_num=103991-6
+    version: "As published by the National Library of Medicine"
+    retrieved: "2026-12-31"
+    access: >-
+      Used for the item and answer codes and for the items in each record type
+references:
+  - { citation: "Medicare Program; IRF PPS Final Rule for FY 2017. 81 FR 52056, August 5, 2016", url: "https://www.federalregister.gov/documents/2016/08/05/2016-18196/medicare-program-inpatient-rehabilitation-facility-prospective-payment-system-for-federal-fiscal" }
+coverage: >-
+  The whole measure for one patient: selection of stays, denominator and numerator. The specification has no exclusions and no risk adjustment. A facility's percentage over 12 months is left out.
+decisions:
+  - >-
+    IRF-PAI record. One Observation (QI-Core Screening Assessment) holds one IRF-PAI record, which covers a whole stay with admission and discharge data. Its code is the LOINC panel code for the IRF-PAI version, and each item is a component with the item's LOINC code. This is the shape used for MDS records by the nursing-home-physical-restraints-long-stay package. A QuestionnaireResponse was not used because its items carry no code in FHIR R4.
+  - >-
+    IRF-PAI answers. A coded answer is the LOINC answer code, not the IRF-PAI digit. An item that allows several answers, such as A1400, is one component per answer. A dash is a component with dataAbsentReason and no value. A date item is a valueDateTime with a date only.
+  - >-
+    Versions. A discharge in 2026 is recorded on IRF-PAI version 4.2 before October 1 and on version 4.4 from that date. Only the codes for the whole instrument are accepted, because one record holds both the admission and the discharge items.
+  - >-
+    Unit counted. The measure counts stays, and one patient can have several in a year. Each stay is counted by its IRF-PAI record.
+  - >-
+    Initial population. The specification names none. Here it is the same as the denominator.
+  - >-
+    Payer. Facilities send the IRF-PAI for all patients, but the manual counts only stays paid by original Medicare or Medicare Advantage (A1400 A or B). One of these among several payers is enough. The payer is checked before duplicates and overlaps are, because the manual makes it part of what a stay is.
+  - >-
+    Duplicates. Of several records with the same facility and admission date, the one with the latest discharge date counts. The manual then uses the correction number and the assessment ID. Observation.issued replaces both.
+  - >-
+    Overlapping stays. The manual removes both stays when they overlap by more than one day, and explains this as an admission before the earlier discharge. That explanation is followed, so a stay that starts on the day the other ends is kept. Any two stays are compared, not only neighbors, and only stays discharged in the period are, because the manual selects those first.
+  - >-
+    Facility. The first performer of the Observation is the facility.
+  - >-
+    Missing answers. A dash or a missing N2001, N2003 or N2005 does not meet the numerator, and there is no exclusion for it. N2003 is read only when N2001 found an issue, as the specification says.
+  - >-
+    Interrupted stays. An absence of up to three days is part of the same IRF-PAI record, so items 42 and 43 are not read.
+  - >-
+    Observation status. Only final, amended and corrected Observations are read. An inactivated record is entered-in-error, and a corrected record replaces the one it corrects.
+limitations:
+  - >-
+    No published FHIR profile for IRF-PAI records was used, and the shape of the data described above is this package's own. IRF-PAI submissions have to be converted to it first.
+  - >-
+    The engine used for the test cases finds a resource only if its meta.profile names the QI-Core profile, so every test resource carries one. Data without it returns no stays on an engine configured that way.
+  - >-
+    The admission date and the discharge date use general LOINC codes (52455-3 and 52525-3), as the LOINC panels do.
+  - >-
+    A record coded with a panel that is not listed in the logic, such as that of a later IRF-PAI version, is ignored without a warning.
+  - >-
+    The measure reads what the facility recorded. It does not check the review, the call to the physician or the time of either against the chart.
+  - >-
+    CMIT 00225 covers the same measure in several post-acute programs. This package is the one for inpatient rehabilitation facilities; the others find their stays in other ways.
+dataNeeded:
+  - "Patient"
+  - "Observation, one per IRF-PAI record: status, category (survey), code (IRF-PAI panel), performer (facility), issued"
+  - "Observation.component: item 12 admission date (52455-3), item 40 discharge date (52525-3), A1400 payer (52556-8)"
+  - "Observation.component: N2001 drug regimen review (57255-2), N2003 medication follow-up (57281-8), N2005 medication intervention (57256-0)"
+groups:
+  - populations:
+      initial-population: { expression: Initial Population, description: "Medicare stays with a discharge date in the period, without duplicates and overlapping stays." }
+      denominator: { expression: Denominator, description: "All stays in the initial population." }
+      numerator: { expression: Numerator, description: "Stays with a review at admission that found no issue, found no medicines in use, or found issues that were handled in time, and with every later issue handled in time or none found." }
+cases:
+  - name: no-issues
+    description: "Stay from April 6 to April 20, 2026. No issues at admission (N2001 = 0) and none during the stay (N2005 = 9). Numerator."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: male, birthDate: "1943-09-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: issues-followed-up
+    description: "Issues at admission (N2001 = 1) handled by midnight of the next day (N2003 = 1), and every later issue followed up (N2005 = 1). Numerator."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1944-10-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27635-4", display: "Yes - Issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57281-8" }], text: "N2003" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: no-medications
+    description: "The patient takes no medications (N2001 = 9, N2005 = 9). Numerator."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: male, birthDate: "1945-11-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30361-2", display: "Not applicable - Patient is not taking any medications" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: no-issue-then-issue-handled
+    description: "No issues at admission. One came up later and was followed up in time (N2005 = 1). Numerator."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1946-12-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: no-medications-then-issue-handled
+    description: "No medications at admission. An issue came up later and was followed up in time. Numerator."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: male, birthDate: "1947-01-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30361-2", display: "Not applicable - Patient is not taking any medications" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: admission-issue-not-followed-up
+    description: "Issues at admission were not handled in time (N2003 = 0). Denominator only."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1948-02-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27635-4", display: "Yes - Issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57281-8" }], text: "N2003" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8", display: "No" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: follow-up-item-dash
+    description: "Issues at admission and a dash for N2003. Denominator only."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: male, birthDate: "1935-03-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27635-4", display: "Yes - Issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57281-8" }], text: "N2003" }, dataAbsentReason: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: unknown, display: Unknown }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: follow-up-item-absent
+    description: "Issues at admission and no N2003 on the record. Denominator only."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1936-04-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27635-4", display: "Yes - Issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: later-issue-not-followed-up
+    description: "No issues at admission, but not every later issue was followed up in time (N2005 = 0). Denominator only."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: male, birthDate: "1937-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8", display: "No" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: stay-item-dash
+    description: "A dash for N2005. Denominator only."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1938-06-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, dataAbsentReason: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: unknown, display: Unknown }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: stay-item-absent
+    description: "N2005 is absent. Denominator only."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: male, birthDate: "1939-07-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: review-item-dash
+    description: "A dash for N2001: the review was not assessed. Denominator only."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1940-08-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, dataAbsentReason: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: unknown, display: Unknown }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: review-item-absent
+    description: "N2001 is absent. A Yes for N2003 does not replace it. Denominator only."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: male, birthDate: "1941-09-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57281-8" }], text: "N2003" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: medicare-advantage
+    description: "The payer is Medicare Advantage. Numerator."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1942-10-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27554-7", display: "Medicare (managed care/Part C/Medicare Advantage)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: medicare-with-other-payer
+    description: "Two payers, private insurance and original Medicare. One Medicare payer is enough. Numerator."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: male, birthDate: "1943-11-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10061-2", display: "Private insurance/Medigap" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: medicaid-only
+    description: "The only payer is Medicaid. The measure counts Medicare stays. Not counted."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1944-12-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6257-5", display: "Medicaid (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+  - name: payer-absent
+    description: "No payer is recorded. Not counted."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: male, birthDate: "1945-01-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+  - name: no-admission-date
+    description: "The record has no admission date. It cannot be placed. Not counted."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1946-02-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+  - name: no-discharge-date
+    description: "The record has no discharge date. Not counted."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: male, birthDate: "1947-03-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-06"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+  - name: discharged-first-day
+    description: "Admitted December 20, 2025 and discharged January 1, 2026, the first day of the year. Numerator."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1948-04-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-01-01"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2025-12-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-01-01" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: discharged-day-before
+    description: "Discharged December 31, 2025. Not counted."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: male, birthDate: "1935-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2025-12-31"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2025-12-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2025-12-31" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+  - name: discharged-last-day
+    description: "Discharged December 31, 2026, the last day of the year, on IRF-PAI version 4.4. Numerator."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1936-06-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113114-3" }] }
+        effectiveDateTime: "2026-12-31"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-12-15" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-12-31" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: discharged-day-after
+    description: "Discharged January 1, 2027. Not counted."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: male, birthDate: "1937-07-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113114-3" }] }
+        effectiveDateTime: "2027-01-01"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-12-15" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2027-01-01" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+  - name: two-stays
+    description: "Two stays in the same facility. The first meets both criteria, the second does not. Each counts."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1938-08-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-08-14"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-08-03" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-08-14" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8", display: "No" }] } }
+    expect:
+      - { initial-population: 2, denominator: 2, numerator: 1 }
+  - name: same-day-return
+    description: "The second stay starts on the day the first ends. The stays do not overlap. Both count."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: male, birthDate: "1939-09-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-30"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-30" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+    expect:
+      - { initial-population: 2, denominator: 2, numerator: 2 }
+  - name: overlapping-stays
+    description: "The second stay starts the day before the first ends. The manual removes both."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1940-10-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-30"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-19" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-30" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+  - name: nested-stays-and-a-later-one
+    description: "A stay inside another one is removed with it. A third stay in September counts. Numerator."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: male, birthDate: "1941-11-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-05-06"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-05-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-09-12"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-09-01" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-09-12" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: overlap-in-two-facilities
+    description: "The dates overlap, but the stays are in different facilities. Both count."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1942-12-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-30"
+        performer: [{ reference: Organization/facility-b }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-19" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-30" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8", display: "No" }] } }
+    expect:
+      - { initial-population: 2, denominator: 2, numerator: 1 }
+  - name: duplicate-later-discharge
+    description: "Two records with the same admission date. The one with the later discharge date counts, and it is not in the numerator."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: male, birthDate: "1943-01-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        issued: "2026-05-02T10:00:00Z"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-22"
+        issued: "2026-05-01T10:00:00Z"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-22" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8", display: "No" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: duplicate-later-issued
+    description: "Two records with the same admission and discharge dates. The one issued later counts. Numerator."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1944-02-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        issued: "2026-05-01T10:00:00Z"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8", display: "No" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        issued: "2026-05-02T10:00:00Z"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: overlap-with-stay-outside-period
+    description: "A record discharged in January 2027 overlaps the stay. Only stays discharged in the year are compared, so the stay counts. Numerator."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: male, birthDate: "1945-03-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113114-3" }] }
+        effectiveDateTime: "2026-12-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-12-01" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-12-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113114-3" }] }
+        effectiveDateTime: "2027-01-05"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-12-18" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2027-01-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: entered-in-error
+    description: "The record was inactivated. Not counted."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1946-04-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: entered-in-error
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+  - name: corrected-record
+    description: "The record has status corrected. Numerator."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: male, birthDate: "1947-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: corrected
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: amended-record
+    description: "The record has status amended, which is a finished record. Numerator."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1944-06-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: amended
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: preliminary-record
+    description: "The record has status preliminary. It is not finished. Not counted."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: male, birthDate: "1945-07-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: preliminary
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+  - name: inactivated-duplicate
+    description: "Two records with the same admission date. The one with the later discharge date does not meet the numerator, but it was inactivated (entered-in-error), so the other one counts. Numerator."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1946-08-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: entered-in-error
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-22"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-22" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8", display: "No" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: overlap-with-other-payer
+    description: "A record paid by Medicaid only overlaps the Medicare stay. It is not a stay for this measure and does not remove the other one. Numerator."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: male, birthDate: "1947-09-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-30"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-15" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-30" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6257-5", display: "Medicaid (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: overlap-with-inactivated-record
+    description: "An inactivated record (entered-in-error) overlaps the stay. It is not read, so the stay counts. Numerator."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1948-01-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: entered-in-error
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103991-6" }] }
+        effectiveDateTime: "2026-04-30"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: "12" }, valueDateTime: "2026-04-15" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: "40" }, valueDateTime: "2026-04-30" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52556-8" }], text: "A1400" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57255-2" }], text: "N2001" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27634-7", display: "No - No issues found during review" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57256-0" }], text: "N2005" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30352-1", display: "Not applicable - There were no potential clinically significant medication issues identified since admission or patient is not taking any medications" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }

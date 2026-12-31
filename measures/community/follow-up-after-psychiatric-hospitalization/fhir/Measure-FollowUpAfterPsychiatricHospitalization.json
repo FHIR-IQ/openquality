@@ -1,0 +1,270 @@
+{
+  "resourceType": "Measure",
+  "id": "FollowUpAfterPsychiatricHospitalization",
+  "url": "http://openquality.us/Measure/FollowUpAfterPsychiatricHospitalization",
+  "version": "0.1.0",
+  "name": "FollowUpAfterPsychiatricHospitalization",
+  "title": "Follow-Up After Psychiatric Hospitalization",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "Of discharges from an inpatient psychiatric facility after treatment for a mental illness or a substance use disorder, the share followed by an outpatient visit for one of those conditions. There is one rate for visits within 7 days and one for visits within 30 days.",
+  "effectivePeriod": {
+    "start": "2024-07-01",
+    "end": "2025-06-30"
+  },
+  "library": [
+    "http://openquality.us/Library/FollowUpAfterPsychiatricHospitalization"
+  ],
+  "rationale": "The weeks after a psychiatric discharge carry a high risk of relapse and readmission. CMS replaced an older measure with this one because it covers more patients, among them people with dementia or a substance use disorder, and credits visits to any kind of provider. CMS reported that many patients still had no timely visit.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "Inpatient Psychiatric Facility Quality Reporting Program: Claims-Based Measure Specifications (Section 1, FAPH), FAPH Version 4.0, FY 2027 payment determination, June 2026",
+      "url": "https://qualitynet.cms.gov/files/6a60cef0019f383520f11ba0?filename=FY2027-IPFQR-CBM-SpecMan.pdf.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "FY 2027 FAPH codebook, June 20, 2026, for discharges July 1, 2024 to June 30, 2025",
+      "url": "https://qualitynet.cms.gov/files/6a60cf34019f383520f11be0?filename=FY2027_FAPH_CB.xlsx"
+    },
+    {
+      "type": "derived-from",
+      "display": "FY 2022 Inpatient Psychiatric Facilities Prospective Payment System final rule, 86 FR 42608, August 4, 2021",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2021-08-04/html/2021-16336.htm"
+    },
+    {
+      "type": "derived-from",
+      "display": "Follow-Up After Psychiatric Hospitalization, Public Comment Summary, comments received January 25 to February 13, 2019",
+      "url": "https://www.cms.gov/Medicare/Quality-Initiatives-Patient-Assessment-Instruments/MMS/Downloads/IPF_-Follow-Up-After-Psychiatric-Hospitalization_Public-Comment-Summary.pdf"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "intermediate-outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Follow-up within 7 days of discharge",
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Discharges, alive, from an inpatient psychiatric facility during the period, with a listed principal diagnosis, age 6 or older, a stay under 180 days, and fee-for-service Medicare Parts A and B in the month of discharge and the next month",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "Same as the initial population",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Admitted, transferred or died within 30 days, left against medical advice, or used hospice in the period",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "A qualifying outpatient visit within 7 days of discharge",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator Within 7 Days"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_2",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "intermediate-outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Follow-up within 30 days of discharge",
+      "population": [
+        {
+          "id": "InitialPopulation_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Same as for the 7-day rate",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "Same as the initial population",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Same as for the 7-day rate",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "A qualifying outpatient visit within 30 days of discharge",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator Within 30 Days"
+          }
+        }
+      ]
+    }
+  ]
+}

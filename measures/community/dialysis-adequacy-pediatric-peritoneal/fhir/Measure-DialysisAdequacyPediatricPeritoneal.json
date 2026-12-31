@@ -1,0 +1,150 @@
+{
+  "resourceType": "Measure",
+  "id": "DialysisAdequacyPediatricPeritoneal",
+  "url": "http://openquality.us/Measure/DialysisAdequacyPediatricPeritoneal",
+  "version": "0.1.0",
+  "name": "DialysisAdequacyPediatricPeritoneal",
+  "title": "Pediatric Peritoneal Dialysis Adequacy (Kt/V)",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of patient-months, for children under 18 on peritoneal dialysis, in which the last usable Kt/V was at least 1.8. Kt/V measures the dose of dialysis delivered.",
+  "effectivePeriod": {
+    "start": "2026-03-01",
+    "end": "2026-03-31"
+  },
+  "library": [
+    "http://openquality.us/Library/DialysisAdequacyPediatricPeritoneal"
+  ],
+  "rationale": "Children on peritoneal dialysis have greater metabolic needs than adults, so CMS sets their target no lower than the adult one. Small studies link the delivered dose to outcomes, including growth. There are no large trials in children.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "End-Stage Renal Disease Quality Incentive Program (ESRD QIP) Calendar Year 2026 Measure Technical Specifications, last revised April 29, 2026",
+      "url": "https://www.cms.gov/files/document/cy2026-final-rule-tech-specs-revised-04292026.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "CMS ESRD Measures Manual for the 2026 Performance Period, Version 11.0, June 2025",
+      "url": "https://www.cms.gov/files/document/esrd-measures-manual-v110.pdf"
+    },
+    {
+      "type": "citation",
+      "citation": "National Kidney Foundation. K/DOQI Clinical Practice Guidelines and Clinical Practice Recommendations for 2006 Updates: Hemodialysis Adequacy, Peritoneal Dialysis Adequacy and Vascular Access. American Journal of Kidney Diseases. 2006;48:S1-S322."
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "boolean"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "intermediate-outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Patient-months for children under 18 with a prescription for peritoneal dialysis on at least one day of the month.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The initial population.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Patient-months not on peritoneal dialysis all month, with fewer than 91 days of ESRD treatment before the month, or not at one facility for the entire month.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Patient-months whose last in-range Kt/V in the six-month study period was at least 1.8.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}

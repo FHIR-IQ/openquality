@@ -1,0 +1,436 @@
+{
+  "resourceType": "Measure",
+  "id": "ContinuityAfterMedicallyManagedWithdrawal",
+  "url": "http://openquality.us/Measure/ContinuityAfterMedicallyManagedWithdrawal",
+  "version": "0.1.0",
+  "name": "ContinuityAfterMedicallyManagedWithdrawal",
+  "title": "Continuity of Care After Medically Managed Withdrawal from Alcohol and/or Drugs",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "Among episodes of medically managed withdrawal from alcohol or drugs in adults with Medicaid, the share followed by treatment for substance use disorder within 7 days and within 14 days. Both rates are also given without the episodes managed as outpatient or ambulatory care.",
+  "effectivePeriod": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "library": [
+    "http://openquality.us/Library/ContinuityAfterMedicallyManagedWithdrawal"
+  ],
+  "rationale": "Managing withdrawal is a first step and does not treat the disorder. People who go on to treatment soon afterwards return for withdrawal management less often and are less likely to die.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "Rate of Receipt of Continuity of Care After Medically Managed Withdrawal from Alcohol and/or Drugs, CBE 3312: measure submission to the Partnership for Quality Measurement, Fall 2026 maintenance cycle, under review",
+      "url": "https://p4qm.org/measures/3312"
+    },
+    {
+      "type": "derived-from",
+      "display": "CBE 3312 Data Dictionary (item 1.13a), Fall 2026, drug codes updated July 2026",
+      "url": "https://p4qm.org/sites/default/files/2026-10/3312-1.13a-DataDictionary.xlsx"
+    },
+    {
+      "type": "derived-from",
+      "display": "CBE 3312 Measure Score Calculation Diagram (item 1.18a), Fall 2026, revised",
+      "url": "https://p4qm.org/sites/default/files/2026-11/3312-1.18a-MeasureCalculation-Fall2026_rev.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "Continuity of Care After Medically Managed Withdrawal from Alcohol and/or Drugs (NQF 3312): Technical Specifications and Resource Manual, April 2019",
+      "url": "https://www.medicaid.gov/sites/default/files/state-resource-center/innovation-accelerator-program/iap-downloads/functional-areas/techspecsmanual-nqf-3312.pdf"
+    },
+    {
+      "type": "citation",
+      "citation": "Lee MT, et al. A performance measure for continuity of care after detoxification: relationship with outcomes. Journal of Substance Abuse Treatment. 2014;47(2):130-139."
+    },
+    {
+      "type": "citation",
+      "citation": "Walley AY, et al. Association between mortality rates and medication and residential treatment after in-patient medically managed opioid withdrawal: a cohort analysis. Addiction. 2020;115(8):1496-1508."
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Follow-up within 7 days, all episodes",
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Episodes of withdrawal management that ended from January 1 through December 16, in patients aged 18 or over on January 1 who were enrolled for the month of discharge and the next month.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The initial population.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Episodes followed by treatment for substance use disorder from the day after discharge through day 7, or by a medication filled from the day of discharge through day 7.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator 7 Days"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_2",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Follow-up within 14 days, all episodes",
+      "population": [
+        {
+          "id": "InitialPopulation_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Episodes of withdrawal management that ended from January 1 through December 16, in patients aged 18 or over on January 1 who were enrolled for the month of discharge and the next month.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The initial population.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "Numerator_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Episodes followed by treatment for substance use disorder from the day after discharge through day 14, or by a medication filled from the day of discharge through day 14.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator 14 Days"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_3",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Follow-up within 7 days, without outpatient and ambulatory episodes",
+      "population": [
+        {
+          "id": "InitialPopulation_3",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "The same episodes, without those whose first claim is for outpatient or ambulatory withdrawal management.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population With Stay"
+          }
+        },
+        {
+          "id": "Denominator_3",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The initial population.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator With Stay"
+          }
+        },
+        {
+          "id": "Numerator_3",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Episodes followed by treatment for substance use disorder from the day after discharge through day 7, or by a medication filled from the day of discharge through day 7.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator 7 Days With Stay"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_4",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Follow-up within 14 days, without outpatient and ambulatory episodes",
+      "population": [
+        {
+          "id": "InitialPopulation_4",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "The same episodes, without those whose first claim is for outpatient or ambulatory withdrawal management.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population With Stay"
+          }
+        },
+        {
+          "id": "Denominator_4",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The initial population.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator With Stay"
+          }
+        },
+        {
+          "id": "Numerator_4",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Episodes followed by treatment for substance use disorder from the day after discharge through day 14, or by a medication filled from the day of discharge through day 14.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator 14 Days With Stay"
+          }
+        }
+      ]
+    }
+  ]
+}

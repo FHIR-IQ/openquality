@@ -1,0 +1,618 @@
+title: "Maternity Care: Elective Delivery (Without Medical Indication) at < 39 Weeks (Overuse)"
+cmitId: "00419"
+identifiers: [MIPS 335]
+programs: [MIPS]
+steward: Centers for Medicare & Medicaid Services
+type: outcome
+improvementNotation: decrease
+domain: [maternal-health]
+setting: [hospital]
+scoring: proportion
+basis: Procedure
+period: { start: "2026-01-01", end: "2026-12-31" }
+description: >-
+  Of deliveries of one live baby before 39 weeks of pregnancy, the share that were cesareans or inductions
+  chosen without a medical reason. A lower share is better.
+rationale: >-
+  The specification says that babies born before 39 weeks have more breathing and other problems, and more
+  intensive care stays, than babies born later (Clark 2009), and that early elective cesareans have been more
+  common among Black women than White women (Kozhimannil 2018). The cited papers were not read for this package.
+specification:
+  - title: "2026 MIPS Clinical Quality Measure, Quality ID #335: Maternity Care: Elective Delivery (Without Medical Indication) at < 39 Weeks (Overuse)"
+    url: https://qpp.cms.gov/docs/QPP_quality_measure_specifications/CQM-Measures/2026_Measure_335_MIPSCQM.pdf
+    version: Version 10.0, December 2025
+    retrieved: "2026-12-31"
+references:
+  - { citation: "Clark SL, Miller DD, Belfort MA, et al. Neonatal and maternal outcomes associated with elective term delivery. Am J Obstet Gynecol. 2009;200(2):156.e1-156.e4.", url: "https://doi.org/10.1016/j.ajog.2008.08.068" }
+  - { citation: "Kozhimannil KB, Muoto I, Darney BG, et al. Early elective delivery disparities between non-Hispanic Black and White women after statewide policy implementation. Womens Health Issues. 2018;28(3):224-231.", url: "https://doi.org/10.1016/j.whi.2017.11.008" }
+coverage: >-
+  Computes the initial population, denominator, denominator exception and numerator for each delivery procedure.
+  Gestational age, whether the delivery was elective, and the medical reason are read only from the quality data
+  codes a clinician reports. The package does not work them out from the clinical record.
+decisions:
+  - "The unit counted is the delivery procedure, because the specification says the measure is submitted each time a procedure is performed."
+  - "Delivery before 39 weeks is read from M1444, the only code the specification gives for it."
+  - "The specification does not say how the birth diagnosis and the quality data codes are tied to a delivery. The package accepts one that names the same encounter as the delivery procedure, or that is dated the same day."
+  - "The birth diagnosis Z37.0 is read as a Condition, either an encounter diagnosis or a problem list entry, dated by recordedDate or onset. It counts if its verification status is confirmed or absent."
+  - "The specification's flow checks the performance codes in the order G9355, G9361, G9356. When more than one is reported for a delivery, the first in that order decides, so a delivery is never in both the exception and the numerator."
+  - "The quality data codes are read as Procedure resources with status completed."
+  - "A delivery is dated by the day its procedure started and must have status completed."
+limitations:
+  - "An early elective delivery with no G9356 counts as not meeting the numerator, which makes the result look better than it is. An organization without quality data codes must first map its own evidence to them."
+  - "The specification leaves a delivery with none of the three performance codes out of the rate and counts it against data completeness. Here it stays in the denominator. The CQL definition Deliveries With Performance Reported tells the two apart."
+  - "Two procedure records for one birth, for example from two clinicians, are counted twice. Filter to one clinician or group before running."
+  - "Some of the CPT codes cover care before and after the birth as well. The procedure must be dated with the delivery date, not the span of that care."
+  - "The public terminology server used to check codes holds the January 2025 HCPCS release, which is older than M1444, and reports that code as unknown. M1444 was checked instead in the CMS January 2026 HCPCS file, which lists it as added on 2026-01-01."
+  - "Quality data codes and diagnoses usually arrive on claims. A Claim or ExplanationOfBenefit resource is not read."
+  - "The specification removes deliveries done by telehealth. The package does not test for this, because the specification gives no code for it and a delivery is done in person."
+  - "The package does not attribute deliveries to a clinician or group."
+dataNeeded:
+  - "Procedure: status, code, performed, encounter (deliveries and quality data codes)"
+  - "Condition: code, verificationStatus, recordedDate or onset, encounter (birth outcome diagnosis)"
+groups:
+  - populations:
+      initial-population: { expression: Initial Population, description: "Delivery procedures in the measurement period with one live baby and a report that the delivery was before 39 weeks." }
+      denominator: { expression: Denominator, description: "The initial population." }
+      denominator-exception: { expression: Denominator Exceptions, description: "Deliveries with a medical reason reported for the early cesarean or induction." }
+      numerator: { expression: Numerator, description: "Deliveries reported as an elective cesarean or induction without a medical reason." }
+cases:
+  - name: numerator-met
+    description: "Cesarean before 39 weeks, one live baby, reported as elective without a medical reason."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59510"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 1}
+  - name: numerator-not-met
+    description: "Delivery before 39 weeks reported as not elective."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9355"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 0}
+  - name: exception-medical-indication
+    description: "Early delivery with a medical reason reported."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59510"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9361"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 1, "numerator": 0}
+  - name: nothing-reported
+    description: "Eligible delivery with no performance code. It stays in the denominator and out of the numerator."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59409"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 0}
+  - name: not-elective-and-exception-reported
+    description: "G9355 and G9361 are both reported. The flow checks G9355 first, so there is no exception."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9355"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9361"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 0}
+  - name: not-elective-and-elective-reported
+    description: "G9355 and G9356 are both reported. The flow checks G9355 first, so the numerator is not met."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9355"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 0}
+  - name: exception-and-elective-reported
+    description: "G9361 and G9356 are both reported. The flow checks G9361 first, so this is an exception."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9361"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 1, "numerator": 0}
+  - name: no-39-week-code
+    description: "No M1444, so the delivery is not known to be before 39 weeks."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exception": 0, "numerator": 0}
+  - name: no-single-live-birth
+    description: "No Z37.0 diagnosis."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exception": 0, "numerator": 0}
+  - name: no-delivery-procedure
+    description: "The diagnosis and quality codes are present without a delivery procedure."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exception": 0, "numerator": 0}
+  - name: cpt-59430-only
+    description: "CPT 59430 is not one of the delivery codes for this measure."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59430"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exception": 0, "numerator": 0}
+  - name: delivery-not-completed
+    description: "The delivery procedure was entered in error."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "entered-in-error", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exception": 0, "numerator": 0}
+  - name: delivery-without-date
+    description: "The delivery procedure has no date and shares no encounter."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exception": 0, "numerator": 0}
+  - name: birth-diagnosis-refuted
+    description: "The Z37.0 diagnosis is refuted."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "refuted"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exception": 0, "numerator": 0}
+  - name: birth-diagnosis-no-verification
+    description: "Z37.0 without a verification status counts."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 1}
+  - name: birth-diagnosis-problem-list
+    description: "Z37.0 as a problem list item dated by onset only."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-problems-health-concerns"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "problem-list-item"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "onsetDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 1}
+  - name: 39-week-code-entered-in-error
+    description: "M1444 was entered in error."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "entered-in-error", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exception": 0, "numerator": 0}
+  - name: elective-code-entered-in-error
+    description: "G9356 was entered in error."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "entered-in-error", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 0}
+  - name: exception-code-entered-in-error
+    description: "G9361 was entered in error, so G9356 decides."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "entered-in-error", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9361"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 1}
+  - name: codes-next-day-same-encounter
+    description: "The diagnosis and codes are dated the day after delivery and name the same encounter."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Encounter", "id": "stay-a", "status": "finished", "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "IMP"}, "type": [{"coding": [{"system": "http://snomed.info/sct", "code": "308335008"}]}], "period": {"start": "2026-06-14T20:00:00Z", "end": "2026-06-17T12:00:00Z"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59510"}]}, "performedDateTime": "2026-06-15", "encounter": {"reference": "Encounter/stay-a"}}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-16", "encounter": {"reference": "Encounter/stay-a"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-16", "encounter": {"reference": "Encounter/stay-a"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-16", "encounter": {"reference": "Encounter/stay-a"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 1}
+  - name: codes-next-day-no-encounter
+    description: "The codes are dated the day after delivery and nothing ties them to it."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59510"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-16"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-16"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-16"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exception": 0, "numerator": 0}
+  - name: codes-next-day-other-encounter
+    description: "The codes are dated the day after delivery and name a different encounter."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Encounter", "id": "stay-b", "status": "finished", "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "IMP"}, "type": [{"coding": [{"system": "http://snomed.info/sct", "code": "308335008"}]}], "period": {"start": "2026-06-14T20:00:00Z", "end": "2026-06-15T23:00:00Z"}}
+      - {"resourceType": "Encounter", "id": "stay-c", "status": "finished", "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB"}, "type": [{"coding": [{"system": "http://snomed.info/sct", "code": "308335008"}]}], "period": {"start": "2026-06-16T09:00:00Z", "end": "2026-06-16T10:00:00Z"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59510"}]}, "performedDateTime": "2026-06-15", "encounter": {"reference": "Encounter/stay-b"}}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-16", "encounter": {"reference": "Encounter/stay-c"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-16", "encounter": {"reference": "Encounter/stay-c"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-16", "encounter": {"reference": "Encounter/stay-c"}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exception": 0, "numerator": 0}
+  - name: period-first-day
+    description: "Delivery on the first day of the period."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-01-01"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-01-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-01-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-01-01"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 1}
+  - name: period-last-day
+    description: "Delivery on the last day of the period."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-12-31"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-12-31"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-12-31"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-12-31"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 1}
+  - name: before-period
+    description: "Delivery the day before the period."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2025-12-31"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2025-12-31"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2025-12-31"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2025-12-31"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exception": 0, "numerator": 0}
+  - name: after-period
+    description: "Delivery the day after the period."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2027-01-01"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2027-01-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2027-01-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2027-01-01"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exception": 0, "numerator": 0}
+  - name: two-deliveries
+    description: "Two eligible deliveries in the period, one elective and one not. Each counts."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-01-10"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-01-10"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-01-10"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-01-10"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59510"}]}, "performedDateTime": "2026-12-01"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-12-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-12-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9355"}]}, "performedDateTime": "2026-12-01"}
+    expect:
+      - {"initial-population": 2, "denominator": 2, "denominator-exception": 0, "numerator": 1}
+  - name: two-deliveries-one-early
+    description: "Two deliveries in the period, and M1444 is reported only for the first."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-01-10"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-01-10"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-01-10"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-01-10"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59510"}]}, "performedDateTime": "2026-12-01"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-12-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9355"}]}, "performedDateTime": "2026-12-01"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 1}
+  - name: two-procedures-one-birth
+    description: "Two clinicians each record a delivery procedure for one birth. The unit is the procedure, so both count."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59510"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59514"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 2, "denominator": 2, "denominator-exception": 0, "numerator": 2}
+  - name: age-14
+    description: "The measure has no age limit."
+    patient: { gender: female, birthDate: "2012-01-05" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 1}
+  - name: delivery-cpt-59409
+    description: "Delivery recorded with CPT 59409 and reported as elective."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59409"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 1}
+  - name: delivery-cpt-59410
+    description: "Delivery recorded with CPT 59410 and reported as elective."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59410"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 1}
+  - name: delivery-cpt-59514
+    description: "Delivery recorded with CPT 59514 and reported as elective."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59514"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 1}
+  - name: delivery-cpt-59515
+    description: "Delivery recorded with CPT 59515 and reported as elective."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59515"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 1}
+  - name: delivery-cpt-59610
+    description: "Delivery recorded with CPT 59610 and reported as elective."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59610"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 1}
+  - name: delivery-cpt-59612
+    description: "Delivery recorded with CPT 59612 and reported as elective."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59612"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 1}
+  - name: delivery-cpt-59614
+    description: "Delivery recorded with CPT 59614 and reported as elective."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59614"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 1}
+  - name: delivery-cpt-59618
+    description: "Delivery recorded with CPT 59618 and reported as elective."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59618"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 1}
+  - name: delivery-cpt-59620
+    description: "Delivery recorded with CPT 59620 and reported as elective."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59620"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 1}
+  - name: delivery-cpt-59622
+    description: "Delivery recorded with CPT 59622 and reported as elective."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59622"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 1}
+  - name: not-elective-code-entered-in-error
+    description: "G9355 was entered in error, so G9356 decides."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "entered-in-error", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9355"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 1}
+  - name: not-elective-error-with-exception
+    description: "G9355 was entered in error, so G9361 decides."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "entered-in-error", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9355"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9361"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 1, "numerator": 0}
+  - name: all-three-codes-reported
+    description: "G9355, G9361 and G9356 are all reported. The flow checks G9355 first."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9355"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9361"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 0}
+  - name: delivery-not-done
+    description: "The delivery procedure has status not-done."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "not-done", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59510"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exception": 0, "numerator": 0}
+  - name: birth-diagnosis-unconfirmed
+    description: "The Z37.0 diagnosis is unconfirmed."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "unconfirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exception": 0, "numerator": 0}
+  - name: birth-diagnosis-entered-in-error
+    description: "The Z37.0 diagnosis was entered in error."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "entered-in-error"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exception": 0, "numerator": 0}
+  - name: birth-diagnosis-next-day
+    description: "Only the diagnosis is dated the day after delivery, and nothing ties it to the delivery."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-16"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exception": 0, "numerator": 0}
+  - name: birth-diagnosis-day-before
+    description: "Only the diagnosis is dated the day before delivery, and nothing ties it to the delivery."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-14"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exception": 0, "numerator": 0}
+  - name: 39-week-code-next-day
+    description: "Only M1444 is dated the day after delivery, and nothing ties it to the delivery."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-16"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-15"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exception": 0, "numerator": 0}
+  - name: elective-code-next-day
+    description: "Only G9356 is dated the day after delivery, and nothing ties it to the delivery."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-06-15"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-06-16"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 0}
+  - name: codes-without-date-same-encounter
+    description: "The diagnosis and codes have no date and name the same encounter as the delivery."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Encounter", "id": "stay-d", "status": "finished", "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "IMP"}, "type": [{"coding": [{"system": "http://snomed.info/sct", "code": "308335008"}]}], "period": {"start": "2026-06-15T09:00:00Z", "end": "2026-06-15T09:30:00Z"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59510"}]}, "performedDateTime": "2026-06-15", "encounter": {"reference": "Encounter/stay-d"}}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "encounter": {"reference": "Encounter/stay-d"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "encounter": {"reference": "Encounter/stay-d"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "encounter": {"reference": "Encounter/stay-d"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 1}
+  - name: two-deliveries-second-exception
+    description: "Two early deliveries in the period. The first is elective and the second has a medical reason. Each code applies to its own delivery."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-01-10"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-01-10"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-01-10"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-01-10"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59510"}]}, "performedDateTime": "2026-12-01"}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-12-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-12-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9361"}]}, "performedDateTime": "2026-12-01"}
+    expect:
+      - {"initial-population": 2, "denominator": 2, "denominator-exception": 1, "numerator": 1}
+  - name: delivery-spans-period-start
+    description: "The delivery procedure started the day before the period and ended on its first day. It is dated by its start."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedPeriod": {"start": "2025-12-31T22:00:00Z", "end": "2026-01-01T03:00:00Z"}}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2025-12-31"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2025-12-31"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2025-12-31"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exception": 0, "numerator": 0}
+  - name: delivery-spans-period-end
+    description: "The delivery procedure started on the last day of the period and ended the next day. It is dated by its start."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedPeriod": {"start": "2026-12-31T22:00:00Z", "end": "2027-01-01T03:00:00Z"}}
+      - {"resourceType": "Condition", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-condition-encounter-diagnosis"]}, "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}], "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "recordedDate": "2026-12-31"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1444"}]}, "performedDateTime": "2026-12-31"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9356"}]}, "performedDateTime": "2026-12-31"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exception": 0, "numerator": 1}
