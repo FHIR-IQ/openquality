@@ -67,7 +67,7 @@ const [corpus, models] = await Promise.all([readCorpus(['measures/cms-fhir-2026'
 
 const deck = await testPackage(PACKAGE, corpus, models, [dir])
 console.log(`\nCMS125 published test cases: ${deck.matched} of ${deck.cases} match`)
-let ok = !deck.blocked && deck.compileErrors.length === 0 && deck.cases === CASES && deck.matched === CASES
+let ok = !deck.blocked && deck.compileErrors.length === 0 && deck.unresolvedCriteria.length === 0 && deck.cases === CASES && deck.matched === CASES
 if (!ok) describeResult(deck, console.log)
 
 const score = await scorePopulation(PACKAGE, corpus, models, [dir], PATIENTS, ['2026-01-01', '2026-12-31'])

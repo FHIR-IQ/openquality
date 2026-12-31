@@ -49,15 +49,15 @@ describe('readTestDeck', () => {
 
   it('removes CPT and CDT wording, keeps other names, and puts no name near a CPT system', async () => {
     const coding = [
-      { system: 'http://www.ama-assn.org/go/cpt', code: '99386', display: 'licensed' },
-      { system: 'http://www.ada.org/cdt', code: 'D0120', display: 'licensed' },
+      { system: 'http://www.ama-assn.org/go/cpt', code: '99386', display: 'licensed wording' },
+      { system: 'http://www.ada.org/cdt', code: 'D0120', display: 'licensed dental wording' },
       { system: 'http://loinc.org', code: '1-1', display: 'kept' },
     ]
-    const root = await deck({ 'p/M-v0.1.000-IPPass-One.json': { resourceType: 'Bundle', entry: [{ resource: { ...patient('p'), coding, note: 'Visit is Licensed' } }] } })
+    const root = await deck({ 'p/M-v0.1.000-IPPass-One.json': { resourceType: 'Bundle', entry: [{ resource: { ...patient('p'), coding, note: 'Visit is Licensed wording' } }] } })
     const { cases, removed } = await readTestDeck(root, 'M')
     expect(removed).toEqual(['CDT D0120', 'CPT 99386'])
     expect(cases[0]!.json).not.toMatch(/licensed/i)
-    expect(cases[0]!.json).toMatch(/Visit is (CPT 99386|CDT D0120)/)
+    expect(cases[0]!.json).toMatch(/Visit is CPT 99386/)
     expect(cases[0]!.json).toContain('kept')
     // What the "No licensed display text" step in ci.yml searches for.
     const lines = cases[0]!.json.split('\n')

@@ -167,7 +167,7 @@ export function emitReadme(plan: PackagePlan): string {
       'is a FHIR Bundle with one patient and the result upstream expects, as a MeasureReport.',
       ...(plan.tests.removed.length > 0
         ? [
-            `Licensed display text was removed from: ${plan.tests.removed.join(', ')}. The files that held it`,
+            `Licensed display text was removed, or replaced by the code, for: ${plan.tests.removed.join(', ')}. The files that held it`,
             'were rewritten, so a number such as `1.0` reads `1` in them. The others are as published.',
           ]
         : ['They are as published.']),

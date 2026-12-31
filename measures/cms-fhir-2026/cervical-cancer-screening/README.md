@@ -8,7 +8,7 @@ Percentage of women 21-64 years of age who were screened for cervical cancer usi
 
 `tests/` holds the 33 synthetic test cases upstream publishes for this measure. Each file
 is a FHIR Bundle with one patient and the result upstream expects, as a MeasureReport.
-Licensed display text was removed from: CPT 98970, CPT 99385, CPT 99395. The files that held it
+Licensed display text was removed, or replaced by the code, for: CPT 98970, CPT 99385, CPT 99395. The files that held it
 were rewritten, so a number such as `1.0` reads `1` in them. The others are as published.
 
 Run them with `pnpm oq test <this directory>`. Value set expansions are not in this
@@ -31,7 +31,7 @@ Redistributed from [https://github.com/cqframework/ecqm-content-qicore-2025](htt
 
 Modified from the upstream content:
 
-- removed licensed display text from the test cases: CPT 98970, CPT 99385, CPT 99395
+- removed licensed display text from the test cases, or put the code in its place: CPT 98970, CPT 99385, CPT 99395
 - rewrote each test case that held such text, so a number such as 1.0 is written 1
 
 Measure steward: National Committee for Quality Assurance. The steward is not the publisher of this

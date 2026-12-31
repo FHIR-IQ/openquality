@@ -40,7 +40,7 @@ value sets from more than one source. With only the expansions `cqframework/dqm-
 worked out are in [CMS157](../knowledge/cms157/2026-001-test-deck-dated-one-year-early.md),
 [CMS1017](../knowledge/cms1017/2026-001-test-cases-that-contradict-the-measure.md) and
 [CMS1028](../knowledge/cms1028/2026-001-exclusion-criterion-names-no-definition.md). Four other CMS1028 cases
-also differ, and we have not worked out why. The value sets you load can change
+and one case in each of four other measures also differ or cannot be scored; those have no entry yet. The value sets you load can change
 the result: see [corpus-2026-013](../knowledge/corpus/2026-013-value-sets-published-with-one-page-of-codes.md).
 
 A matching test case shows that the logic gives the expected answer for that synthetic patient. It does

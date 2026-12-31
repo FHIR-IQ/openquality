@@ -8,7 +8,7 @@ Percentage of patients 18-75 years of age with diabetes who had a glycemic statu
 
 `tests/` holds the 56 synthetic test cases upstream publishes for this measure. Each file
 is a FHIR Bundle with one patient and the result upstream expects, as a MeasureReport.
-Licensed display text was removed from: CPT 97802, CPT 97803, CPT 97804, CPT 99386, CPT 99395, CPT 99509. The files that held it
+Licensed display text was removed, or replaced by the code, for: CPT 97802, CPT 97803, CPT 97804, CPT 99386, CPT 99395, CPT 99509. The files that held it
 were rewritten, so a number such as `1.0` reads `1` in them. The others are as published.
 
 Run them with `pnpm oq test <this directory>`. Value set expansions are not in this
@@ -33,7 +33,7 @@ Modified from the upstream content:
 
 - removed licensed display text from 3 code declarations in the CQL: CPT 97804, CPT 97802, CPT 97803
 - removed licensed display text from 3 codings in the Measure resource: CPT 97802, CPT 97803, CPT 97804
-- removed licensed display text from the test cases: CPT 97802, CPT 97803, CPT 97804, CPT 99386, CPT 99395, CPT 99509
+- removed licensed display text from the test cases, or put the code in its place: CPT 97802, CPT 97803, CPT 97804, CPT 99386, CPT 99395, CPT 99509
 - rewrote each test case that held such text, so a number such as 1.0 is written 1
 
 Measure steward: National Committee for Quality Assurance. The steward is not the publisher of this

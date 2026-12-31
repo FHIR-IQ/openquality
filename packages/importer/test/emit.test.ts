@@ -184,7 +184,7 @@ describe('emitReadme', () => {
     expect(emitReadme({ ...PLAN, tests: { cases: 3, removed: [] } })).toContain('They are as published.')
     const readme = emitReadme({ ...PLAN, tests: { cases: 3, removed: ['CPT 99386'] } })
     expect(readme).toContain('holds the 3 synthetic test cases')
-    expect(readme).toContain('was removed from: CPT 99386.')
+    expect(readme).toContain('for: CPT 99386.')
   })
 
   it('says the steward is not CMS where that is the case', () => {

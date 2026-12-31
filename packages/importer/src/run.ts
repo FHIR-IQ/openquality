@@ -212,7 +212,7 @@ export async function runImport(retrieved: string, ref: string = UPSTREAM.ref): 
       provenance.relationship = 'derived'
       provenance.modifications = [
         ...(provenance.modifications ?? []),
-        `removed licensed display text from the test cases: ${deck.removed.join(', ')}`,
+        `removed licensed display text from the test cases, or put the code in its place: ${deck.removed.join(', ')}`,
         'rewrote each test case that held such text, so a number such as 1.0 is written 1',
       ]
     }

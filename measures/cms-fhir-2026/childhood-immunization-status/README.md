@@ -8,7 +8,7 @@ Percentage of children 2 years of age who had four diphtheria, tetanus and acell
 
 `tests/` holds the 10 synthetic test cases upstream publishes for this measure. Each file
 is a FHIR Bundle with one patient and the result upstream expects, as a MeasureReport.
-Licensed display text was removed from: CPT 90633, CPT 90648, CPT 90670, CPT 90672, CPT 90680, CPT 90681, CPT 90689, CPT 90697, CPT 90700, CPT 90710, CPT 90713, CPT 90740. The files that held it
+Licensed display text was removed, or replaced by the code, for: CPT 90633, CPT 90648, CPT 90670, CPT 90672, CPT 90680, CPT 90681, CPT 90689, CPT 90697, CPT 90700, CPT 90710, CPT 90713, CPT 90740. The files that held it
 were rewritten, so a number such as `1.0` reads `1` in them. The others are as published.
 
 Run them with `pnpm oq test <this directory>`. Value set expansions are not in this
@@ -33,7 +33,7 @@ Modified from the upstream content:
 
 - removed licensed display text from 1 code declaration in the CQL: CPT 99211
 - removed licensed display text from 1 coding in the Measure resource: CPT 99211
-- removed licensed display text from the test cases: CPT 90633, CPT 90648, CPT 90670, CPT 90672, CPT 90680, CPT 90681, CPT 90689, CPT 90697, CPT 90700, CPT 90710, CPT 90713, CPT 90740
+- removed licensed display text from the test cases, or put the code in its place: CPT 90633, CPT 90648, CPT 90670, CPT 90672, CPT 90680, CPT 90681, CPT 90689, CPT 90697, CPT 90700, CPT 90710, CPT 90713, CPT 90740
 - rewrote each test case that held such text, so a number such as 1.0 is written 1
 
 Measure steward: National Committee for Quality Assurance. The steward is not the publisher of this

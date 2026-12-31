@@ -23,6 +23,8 @@ const CDT = { name: 'CDT', match: /ada\.org\/cdt/i, displayAllowed: false }
 /** Upstream also copies the wording into some case descriptions. Each becomes the code, such as "CPT 97804". */
 function replaceWording(json: string, wording: Map<string, string>): string {
   for (const [text, label] of wording) {
+    // A short text could match something unrelated. The shortest upstream wording has 15 characters.
+    if (text.length < 10) throw new Error(`${label}: its display text is too short to replace safely`)
     const inJson = JSON.stringify(text).slice(1, -1).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
     json = json.replace(new RegExp(inJson, 'gi'), label)
   }
