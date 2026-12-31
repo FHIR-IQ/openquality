@@ -12,15 +12,17 @@ context Patient
 // ---- Index stays ----
 
 // A stay cannot be an index stay within 30 days of the discharge from the index stay before it.
-// The 30 days run from the last stay that was kept, so a stay that is dropped does not extend them.
-define function "Without Stays Within 30 Days Of An Index Stay"(stays List<FHIR.ExplanationOfBenefit>):
+// The 30 days run from the last stay that was kept, so a stay that is dropped does not extend them,
+// and end at the first day of the admission. `condition` holds the principal diagnosis codes of the
+// measure, which show where one admission was billed as two stays.
+define function "Without Stays Within 30 Days Of An Index Admission"(stays List<FHIR.ExplanationOfBenefit>, condition List<String>):
   stays Stay
-    where "Day Number"(Claims."Discharge Date"(Stay)) in "Index Discharge Days"(stays)
+    where "Day Number"(Claims."Discharge Date"(Stay)) in "Index Admission Discharge Days"(stays, condition)
 
-define function "Index Discharge Days"(stays List<FHIR.ExplanationOfBenefit>):
+define function "Index Admission Discharge Days"(stays List<FHIR.ExplanationOfBenefit>, condition List<String>):
   ( stays Stay
       return all Tuple {
-        entered: "Day Number"(Claims."Admission Date"(Stay)),
+        entered: "Day Number"("First Admission Date"(Stay, condition)),
         left: "Day Number"(Claims."Discharge Date"(Stay))
       }
       sort by left
@@ -28,21 +30,52 @@ define function "Index Discharge Days"(stays List<FHIR.ExplanationOfBenefit>):
     aggregate Kept starting (List<Integer>{ }):
       if not exists Kept or Next.entered - Max(Kept) > 30 then Kept union { Next.left } else Kept
 
+// These two take each stay as an admission of its own. Where "Continues In A Second Claim" is used,
+// call "Without Stays Within 30 Days Of An Index Admission" instead.
+define function "Without Stays Within 30 Days Of An Index Stay"(stays List<FHIR.ExplanationOfBenefit>):
+  "Without Stays Within 30 Days Of An Index Admission"(stays, List<String>{ })
+
+define function "Index Discharge Days"(stays List<FHIR.ExplanationOfBenefit>):
+  "Index Admission Discharge Days"(stays, List<String>{ })
+
 define function "Day Number"(onDate Date):
   difference in days between @1900-01-01 and onDate
 
+// ---- One admission billed as two stays ----
+
 // The same hospital billed a second stay for the same condition from the day the first one ended.
-// CMS counts the two as one admission, and the last claim stands for it.
+// CMS counts the two as one admission. The last claim stands for it here, because the discharge and
+// the follow-up are read from it, and "First Admission Date" gives the day it began.
 define function "Continues In A Second Claim"(stay FHIR.ExplanationOfBenefit, condition List<String>):
   exists (
     Claims."Acute Care Stays" Next
       where Next.id != stay.id
         and Claims."Same Facility"(Next, stay)
         and Claims."Admission Date"(Next) = Claims."Discharge Date"(stay)
-        and Claims."Admission Date"(Next) after Claims."Admission Date"(stay)
+        and Claims."Is Later Stay"(Next, stay)
         and exists (Claims."Principal Diagnosis Codes"(stay) intersect condition)
         and exists (Claims."Principal Diagnosis Codes"(Next) intersect condition)
   )
+
+// Goes back stay by stay, from the latest to the earliest, for as long as each one ended on the day
+// the next one began. Of two that ended on one day, the shorter came last.
+define function "First Admission Date"(stay FHIR.ExplanationOfBenefit, condition List<String>):
+  ( Claims."Acute Care Stays" Earlier
+      where Earlier.id != stay.id
+        and Claims."Same Facility"(Earlier, stay)
+        and Claims."Is Later Stay"(stay, Earlier)
+        and exists (Claims."Principal Diagnosis Codes"(stay) intersect condition)
+        and exists (Claims."Principal Diagnosis Codes"(Earlier) intersect condition)
+      return all Tuple {
+        entered: Claims."Admission Date"(Earlier),
+        left: Claims."Discharge Date"(Earlier),
+        position: "Day Number"(Claims."Discharge Date"(Earlier)) * 1000
+          - (difference in days between Claims."Admission Date"(Earlier) and Claims."Discharge Date"(Earlier))
+      }
+      sort by position desc
+  ) Part
+    aggregate Start starting (Claims."Admission Date"(stay)):
+      if Part.left = Start then Part.entered else Start
 
 // ---- Outcome ----
 
@@ -65,27 +98,23 @@ define function "First Admission Within 30 Days"(stay FHIR.ExplanationOfBenefit)
       sort by id.value
   )
 
+// By the first day of care, then by the discharge date.
 define function "Admission Order"(stay FHIR.ExplanationOfBenefit, next FHIR.ExplanationOfBenefit):
   "Days To Admission"(stay, next) * 1000
-    + (difference in days between Claims."Admission Date"(next) and Claims."Discharge Date"(next))
+    + (difference in days between Claims."Discharge Date"(stay) and Claims."Discharge Date"(next))
 
 define function "Admissions Within 30 Days"(stay FHIR.ExplanationOfBenefit):
   Claims."Acute Care Stays" Next
     where Next.id != stay.id
-      and Claims."Admission Date"(Next) on or after Claims."Discharge Date"(stay)
-      and Claims."Admission Date"(Next) after Claims."Admission Date"(stay)
+      and Claims."Is Later Stay"(Next, stay)
       and "Days To Admission"(stay, Next) <= 30
       and not "Is Move To Rehabilitation"(stay, Next)
       and not "Is Move To Psychiatric Care"(stay, Next)
 
-// Counted to the first day on the claim, which includes emergency or observation care in the same
-// hospital in the three days before the admission.
+// Counted to the first day of care, which includes emergency or observation care in the same hospital
+// in the three days before the admission.
 define function "Days To Admission"(stay FHIR.ExplanationOfBenefit, next FHIR.ExplanationOfBenefit):
-  Max({
-    0,
-    difference in days between Claims."Discharge Date"(stay)
-      and Coalesce(Claims."Statement From Date"(next), Claims."Admission Date"(next))
-  })
+  Max({ 0, difference in days between Claims."Discharge Date"(stay) and Claims."First Day Of Care"(next) })
 
 // Discharge status 62 is to a rehabilitation hospital or unit.
 define function "Is Move To Rehabilitation"(stay FHIR.ExplanationOfBenefit, next FHIR.ExplanationOfBenefit):
@@ -102,10 +131,11 @@ define function "Is Move To Psychiatric Care"(stay FHIR.ExplanationOfBenefit, ne
 
 // `edition` names the code lists: 'standard', 'bypass-surgery' or 'hip-or-knee-replacement'. The last
 // two measures use shorter lists of potentially planned procedures, and the last has more acute diagnoses.
+// Procedures are read from every claim of the stay, and the principal diagnosis from the one that ends it.
 define function "Is Planned"(admission FHIR.ExplanationOfBenefit, edition String):
-  exists ((Claims."Procedure Codes"(admission)) Entry where "Is Listed"(Entry, "Always Planned Procedures"))
+  exists ((Claims."Procedure Codes Of Stay"(admission)) Entry where "Is Listed"(Entry, "Always Planned Procedures"))
     or exists ((Claims."Principal Diagnosis Codes"(admission)) Entry where "Is Listed"(Entry, "Always Planned Diagnoses"))
-    or ( exists ((Claims."Procedure Codes"(admission)) Entry where "Is Potentially Planned"(Entry, edition))
+    or ( exists ((Claims."Procedure Codes Of Stay"(admission)) Entry where "Is Potentially Planned"(Entry, edition))
       and not exists ((Claims."Principal Diagnosis Codes"(admission)) Entry where "Is Acute"(Entry, edition)) )
 
 define function "Is Potentially Planned"(procedureCode String, edition String):

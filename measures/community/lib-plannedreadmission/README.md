@@ -22,7 +22,18 @@ An admission is planned when any of these is true:
 COPD, heart failure and pneumonia readmission measures share one set of lists. The bypass surgery measure has fewer
 potentially planned procedures. The hip and knee replacement measure has fewer of those and more acute diagnoses.
 
-Only the first admission within 30 days counts. If it was planned, a later unplanned one does not count.
+Procedures are read from every claim of the admission, and the principal diagnosis from the claim that ends it.
+
+Only the first admission within 30 days counts. If it was planned, a later unplanned one does not count. Days run from
+the discharge to the first day of care at the next hospital. Of two admissions with the same first day, the one that
+ended first counts.
+
+When a hospital bills a second stay for the same condition from the day the first one ended, the two are one admission.
+`Continues In A Second Claim` finds the first of the two, so that the last one stands for the admission.
+`First Admission Date` gives the day it began. Use that date for age and for enrollment before admission, and use
+`Without Stays Within 30 Days Of An Index Admission` for the 30 days since an earlier index stay.
+`Without Stays Within 30 Days Of An Index Stay` does not know the condition and takes each stay as an admission of its
+own.
 
 ## The code lists
 

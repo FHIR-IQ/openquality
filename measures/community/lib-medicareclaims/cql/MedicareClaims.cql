@@ -58,7 +58,9 @@ define "Professional Claims":
 // ---- Stays in a short-term acute care hospital ----
 
 // One claim for each stay. When a hospital bills one stay in parts, the claims share an admission
-// date, and the one with the latest discharge date stands for the stay.
+// date, and the one with the latest discharge date stands for the stay. "Claims Of Stay" has them all.
+// A claim that admits and discharges the patient on one day is a stay of its own, so a longer claim
+// from the same day is a new admission.
 define "Acute Care Stays":
   "Acute Care Claims" Claim
     where not exists (
@@ -66,9 +68,14 @@ define "Acute Care Stays":
         where Other.id != Claim.id
           and "Same Facility"(Other, Claim)
           and "Admission Date"(Other) = "Admission Date"(Claim)
-          and ( "Discharge Date"(Other) > "Discharge Date"(Claim)
+          and ( ( "Discharge Date"(Other) > "Discharge Date"(Claim) and not "Is Complete One-Day Stay"(Claim) )
             or ( "Discharge Date"(Other) = "Discharge Date"(Claim) and Other.id.value > Claim.id.value ) )
     )
+
+// Discharge status 30 is still a patient, so such a claim is only the first part of a stay.
+define function "Is Complete One-Day Stay"(claim FHIR.ExplanationOfBenefit):
+  "Admission Date"(claim) = "Discharge Date"(claim)
+    and not ('30' in "Discharge Status Codes"(claim))
 
 define "Acute Care Claims":
   "Inpatient Claims" Claim
@@ -78,6 +85,43 @@ define "Acute Care Claims":
       and "Discharge Date"(Claim) on or after "Admission Date"(Claim)
       and difference in days between "Admission Date"(Claim) and "Discharge Date"(Claim) <= 365
     return all Claim
+
+// Every claim that bills part of the stay, the one that stands for it included.
+define function "Claims Of Stay"(stay FHIR.ExplanationOfBenefit):
+  "Acute Care Claims" Claim
+    where Claim.id = stay.id
+      or ( "Admission Date"(Claim) = "Admission Date"(stay)
+        and "Same Facility"(Claim, stay)
+        and ( "Discharge Date"(Claim) = "Discharge Date"(stay)
+          or ( "Discharge Date"(Claim) < "Discharge Date"(stay) and not "Is Complete One-Day Stay"(Claim) ) ) )
+    return all Claim
+
+// The first day the hospital cared for the patient. It can be up to three days before the admission,
+// when emergency or observation care is on the same claim. On a later claim of a stay that was billed
+// in parts, the first day is only the start of that bill.
+define function "First Day Of Care"(stay FHIR.ExplanationOfBenefit):
+  Min(
+    flatten {
+      { "Statement From Date"(stay), "Admission Date"(stay) },
+      ("Claims Of Stay"(stay)) Claim return all "Statement From Date"(Claim)
+    }
+  )
+
+// A later claim need not repeat the procedures of an earlier one. A claim without procedures gives
+// null, which is left out.
+define function "Procedure Codes Of Stay"(stay FHIR.ExplanationOfBenefit):
+  distinct flatten (
+    (flatten { { stay }, "Claims Of Stay"(stay) }) Claim
+      where exists "Procedure Codes"(Claim)
+      return all "Procedure Codes"(Claim)
+  )
+
+// The next stay began on the day this one ended or later. After a stay of one day, both can have the
+// same admission date, and then the longer one came second.
+define function "Is Later Stay"(next FHIR.ExplanationOfBenefit, stay FHIR.ExplanationOfBenefit):
+  "Admission Date"(next) on or after "Discharge Date"(stay)
+    and ( "Admission Date"(next) after "Admission Date"(stay)
+      or "Discharge Date"(next) after "Discharge Date"(stay) )
 
 // The last four digits of the CMS certification number name the kind of facility: 0001 to 0879 is
 // a short-term hospital and 1300 to 1399 is a critical access hospital. A letter in the third
@@ -288,9 +332,13 @@ define function "Twelve Months Before"(onDate Date):
 // Part A and Part B, or Medicare Advantage, for the 12 months before admission. During the stay
 // Part A or Medicare Advantage is enough.
 define function "Was Enrolled Before And During"(stay FHIR.ExplanationOfBenefit):
-  "Covers"("Fee-For-Service A And B Or Medicare Advantage Periods", "Twelve Months Before"("Admission Date"(stay)))
-    and "Covers"("Fee-For-Service Part A Or Medicare Advantage Periods",
-      Interval["Admission Date"(stay), "Discharge Date"(stay)])
+  "Was Enrolled Before And Between"("Admission Date"(stay), "Discharge Date"(stay))
+
+// The same for an admission that was billed as two stays: from the first admission date to the last
+// discharge date.
+define function "Was Enrolled Before And Between"(admitted Date, discharged Date):
+  "Covers"("Fee-For-Service A And B Or Medicare Advantage Periods", "Twelve Months Before"(admitted))
+    and "Covers"("Fee-For-Service Part A Or Medicare Advantage Periods", Interval[admitted, discharged])
 
 // Enrolled for this many days after discharge, or died in that time.
 define function "Was Enrolled Or Died After Discharge"(stay FHIR.ExplanationOfBenefit, followUpDays Integer):

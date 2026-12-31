@@ -247,7 +247,7 @@ define function "Continues In A Second Claim"(stay FHIR.ExplanationOfBenefit, co
       where Next.id != stay.id
         and Claims."Same Facility"(Next, stay)
         and Claims."Admission Date"(Next) = Claims."Discharge Date"(stay)
-        and Claims."Admission Date"(Next) after Claims."Admission Date"(stay)
+        and Claims."Is Later Stay"(Next, stay)
   )
 
 // Goes back claim by claim, from the latest to the earliest, for as long as each one ended on the

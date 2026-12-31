@@ -18,11 +18,11 @@ define "Initial Population":
   Claims."Acute Care Stays" Stay
     where Claims."Discharge Date"(Stay) in day of "Performance Period"
       and exists (Claims."Principal Diagnosis Codes"(Stay) intersect "Heart Failure")
-      and CalculateAgeInYearsAt(Patient.birthDate.value, Claims."Admission Date"(Stay)) >= 65
+      and CalculateAgeInYearsAt(Patient.birthDate.value, "First Admission Date"(Stay)) >= 65
       and Claims."Was Discharged Alive"(Stay)
       and not Claims."Is Transferred Out"(Stay)
       and not Readmission."Continues In A Second Claim"(Stay, "Heart Failure")
-      and Claims."Was Enrolled Before And During"(Stay)
+      and Claims."Was Enrolled Before And Between"("First Admission Date"(Stay), Claims."Discharge Date"(Stay))
 
 define "Denominator":
   "Initial Population"
@@ -41,7 +41,7 @@ define "Performance Period":
 // ---- Index stays ----
 
 define "Index Stays":
-  Readmission."Without Stays Within 30 Days Of An Index Stay"("Stays Without Another Exclusion")
+  Readmission."Without Stays Within 30 Days Of An Index Admission"("Stays Without Another Exclusion", "Heart Failure")
 
 define "Stays Without Another Exclusion":
   "Initial Population" Stay
@@ -49,18 +49,39 @@ define "Stays Without Another Exclusion":
       and not Claims."Left Against Medical Advice"(Stay)
       and not "Had Heart Transplant Or Assist Device"(Stay)
 
-// On the index stay, a transplant complication counts only as a secondary diagnosis.
+// When one admission was billed as two heart failure stays, the first day of the first one.
+define function "First Admission Date"(stay FHIR.ExplanationOfBenefit):
+  Readmission."First Admission Date"(stay, "Heart Failure")
+
+// On any claim that ended in the 12 months before the admission, on any claim for the admission itself,
+// or on a hospital stay that ended on the day of admission. That last one came before: a transfer on the
+// same day, or a stay in the same hospital for another condition.
 define function "Had Heart Transplant Or Assist Device"(stay FHIR.ExplanationOfBenefit):
-  exists (Claims."Procedure Codes"(stay) intersect "Heart Transplants And Assist Devices")
-    or exists (Claims."Secondary Diagnosis Codes"(stay) intersect "Heart Transplant Complications")
+  "Had Heart Transplant Or Assist Device Since"(stay, "First Admission Date"(stay))
+
+define function "Had Heart Transplant Or Assist Device Since"(stay FHIR.ExplanationOfBenefit, admitted Date):
+  exists (
+    Claims."Active Claims" Earlier
+      where Claims."Claim End Date"(Earlier) in day of Claims."Twelve Months Before"(admitted)
+        and "Shows Heart Transplant Or Assist Device"(Earlier)
+  )
     or exists (
-      Claims."Active Claims" Earlier
-        where Earlier.id != stay.id
-          and Claims."Claim End Date"(Earlier) in day of Claims."Twelve Months Before"(Claims."Admission Date"(stay))
-          and ( exists (Claims."Procedure Codes"(Earlier) intersect "Heart Transplants And Assist Devices")
-            or exists (Claims."Principal Diagnosis Codes"(Earlier) intersect "Heart Transplant Complications")
-            or exists (Claims."Secondary Diagnosis Codes"(Earlier) intersect "Heart Transplant Complications") )
+      Claims."Acute Care Claims" Claim
+        where ( Claims."Discharge Date"(Claim) = admitted or "Bills Part Of Admission"(Claim, stay, admitted) )
+          and "Shows Heart Transplant Or Assist Device"(Claim)
     )
+
+// The claims of an admission that the hospital billed in parts, `stay` included. A stay that began on
+// the day of discharge is a new one.
+define function "Bills Part Of Admission"(claim FHIR.ExplanationOfBenefit, stay FHIR.ExplanationOfBenefit, admitted Date):
+  Claims."Same Facility"(claim, stay)
+    and Claims."Admission Date"(claim) on or after admitted
+    and not Claims."Is Later Stay"(claim, stay)
+
+define function "Shows Heart Transplant Or Assist Device"(claim FHIR.ExplanationOfBenefit):
+  exists (Claims."Procedure Codes"(claim) intersect "Heart Transplants And Assist Devices")
+    or exists (Claims."Principal Diagnosis Codes"(claim) intersect "Heart Transplant Complications")
+    or exists (Claims."Secondary Diagnosis Codes"(claim) intersect "Heart Transplant Complications")
 
 // ---- Code lists: the 2026 code specifications, tables 1 and 2, written without the decimal point ----
 

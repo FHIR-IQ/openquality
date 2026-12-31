@@ -61,7 +61,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/PneumoniaExcessDays.cql` and runs the 125 synthetic
+`pnpm oq test` on this directory translates `cql/PneumoniaExcessDays.cql` and runs the 126 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 ## Known Limitations

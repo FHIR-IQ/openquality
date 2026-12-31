@@ -1244,6 +1244,20 @@ cases:
       - { initial-population: 1, measure-population: 0 }
       - { initial-population: 1, measure-population: 0 }
       - { initial-population: 1, measure-population: 0 }
+  - name: one-day-stay-then-same-condition
+    description: "The same hospital bills a second AMI stay on the day of a stay that began and ended that day. The two are one admission, and nothing follows it."
+    patient: { gender: female, birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-03-05", discharge: "2024-03-05", principal: I21.4 } }
+      - { hospitalStay: { facility: "010001", admit: "2024-03-05", discharge: "2024-03-09", principal: I21.4 } }
+    expect:
+      - { initial-population: 1, measure-population: 1, measure-population-exclusion: 0 }
+      - { initial-population: 1, measure-population: 0 }
+      - { initial-population: 1, measure-population: 0 }
+      - { initial-population: 1, measure-population: 0 }
+      - { initial-population: 1, measure-population: 0 }
+      - { initial-population: 1, measure-population: 0 }
   - name: joined-stay-day-30
     description: "The same, with an emergency visit 30 days after the second claim ends. The 30 days start at the end of the joined admission: 1 day."
     patient: { gender: female, birthDate: "1945-06-15" }

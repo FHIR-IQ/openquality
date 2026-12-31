@@ -19,7 +19,15 @@ It reads `ExplanationOfBenefit` and `Coverage` in FHIR R4, in the shape of the
   or on the Organization the claim points to, with system `http://terminology.hl7.org/NamingSystem/CCN`. A claim
   without the number is not an acute care stay here.
 - **One stay, several claims.** Claims from one hospital with the same admission date are one stay. The one with the
-  latest discharge date stands for it.
+  latest discharge date stands for it. `Claims Of Stay` returns all of them, `Procedure Codes Of Stay` the procedures
+  on any of them, and `First Day Of Care` the earliest first day. Functions that take one claim, such as
+  `Statement From Date` and `Procedure Codes`, read that claim only.
+- **A stay of one day.** A claim that begins and ends on the admission date, with a discharge status other than 30
+  (still a patient), is a stay of its own. A longer claim from the same hospital and day is then a new admission.
+- **One admission, two stays.** A second stay for the same condition that starts on the day of discharge is still a stay
+  of its own here. The condition decides whether the two are one admission, so
+  [PlannedReadmission](../lib-plannedreadmission/README.md) joins them. `Was Enrolled Before And Between` takes the
+  dates of such an admission.
 - **Transfer.** The patient enters a different acute care hospital on the day of discharge or the day after. The
   discharge status and the diagnosis do not matter.
 - **Codes.** ICD-10 codes are returned without the decimal point, because claims are written both ways.
@@ -28,6 +36,8 @@ It reads `ExplanationOfBenefit` and `Coverage` in FHIR R4, in the shape of the
 
 ## Known Limitations
 
+- Two claims from one hospital that both begin and end on the same day count as one stay, even for different
+  conditions, because the claims do not say which came first.
 - Stays longer than 365 days are left out. Overlapping stays, which CMS removes, are not removed.
 - Hospitals outside Medicare, including Veterans Affairs hospitals, have no Medicare claims.
 - The discharge status, type of bill and revenue code systems belong to the National Uniform Billing Committee.
