@@ -73,6 +73,13 @@ What the command does to the data before it runs the logic:
   check.
 - It ignores resource types the logic never retrieves.
 
+Some measures, such as breast and cervical cancer screening, read sex from the
+`us-core-sex` extension and from nothing else. An export with only `gender` or
+`us-core-birthsex` leaves every patient out of them, with no error. The command
+warns when that happens. `--sex-from-birthsex` copies birth sex across where the
+extension is missing. Decide whether that is right for your data first
+([corpus-2026-012](../knowledge/corpus/2026-012-sex-read-from-one-extension-only.md)).
+
 Fifteen Measure resources code their improvement direction backwards. For those
 the command uses the direction CMS publishes, and says so
 ([corpus-2026-011](../knowledge/corpus/2026-011-improvement-direction-coded-backwards.md)).

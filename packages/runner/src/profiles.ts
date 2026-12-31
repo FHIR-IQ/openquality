@@ -97,3 +97,22 @@ export function withProfiles<T extends Json>(r: T): T {
   if (stated.some((p) => String(p).startsWith(QICORE))) return r
   return { ...r, meta: { ...r.meta, profile: [...new Set([...stated, ...profilesFor(r)])] } }
 }
+
+const SEX = `${USCORE}sex`
+const BIRTH_SEX = `${USCORE}birthsex`
+const SNOMED_SEX: Record<string, string> = { F: '248152002', M: '248153007' }
+
+const extension = (r: Json, url: string) => (Array.isArray(r.extension) ? r.extension : []).find((e: Json) => e?.url === url)
+
+/** Whether the patient carries the extension that QI-Core logic reads as `Patient.sex`. */
+export const statesSex = (patient: Json): boolean => Boolean(extension(patient, SEX)?.valueCode)
+
+/**
+ * Copies birth sex into `us-core-sex` where that is missing. Only on request:
+ * the two are different statements about a person. Administrative gender is never used.
+ */
+export function sexFromBirthSex<T extends Json>(patient: T): T {
+  const code = SNOMED_SEX[extension(patient, BIRTH_SEX)?.valueCode]
+  if (statesSex(patient) || !code) return patient
+  return { ...patient, extension: [...patient.extension, { url: SEX, valueCode: code }] }
+}

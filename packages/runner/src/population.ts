@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { parseHeader, parseManifest, type CorpusPackage } from '@openquality/core'
 import { directionOf, type Direction } from './direction.js'
 import { sourcesFor } from './package.js'
-import { withProfiles } from './profiles.js'
+import { sexFromBirthSex, statesSex, withProfiles } from './profiles.js'
 import { countOf, evaluatePatients, prepareMeasure, type MeasureResource, type Preparation, type TestBundle } from './score.js'
 
 /**
@@ -27,6 +27,8 @@ export interface PopulationScore extends Preparation {
   direction?: Direction
   /** The Measure resource codes the opposite of what CMS publishes (see direction.ts). */
   directionCorrected: boolean
+  /** Patients who do not state the sex this logic reads, so any test of it fails for them. */
+  sexNotStated: number
   /** Files that do not hold exactly one patient. */
   skipped: string[]
   patients: number
@@ -101,6 +103,7 @@ export async function scorePopulation(
   valueSetDirs: string[],
   patientsDir: string,
   period: [string, string],
+  options: { sexFromBirthSex?: boolean } = {},
 ): Promise<PopulationScore> {
   const parsed = parseManifest(await readFile(join(dir, 'openquality.yaml'), 'utf8'))
   if (!parsed.ok) throw new Error(`${dir}: openquality.yaml does not parse`)
@@ -115,10 +118,12 @@ export async function scorePopulation(
   const sources = await sourcesFor(dir, manifest, corpus)
   const { state, bundle } = await prepareMeasure(measure, root, sources, models, valueSetDirs)
   const { direction, corrected } = directionOf(manifest.id, measure)
-  const score: PopulationScore = { id: manifest.id, title: manifest.measure?.title ?? manifest.id, ...(direction ? { direction } : {}), directionCorrected: corrected, patients: 0, groups: [], failed: [], skipped: [], ...state }
+  const score: PopulationScore = { id: manifest.id, title: manifest.measure?.title ?? manifest.id, ...(direction ? { direction } : {}), directionCorrected: corrected, patients: 0, groups: [], failed: [], skipped: [], sexNotStated: 0, ...state }
   if (!bundle) return score
 
   const types = retrievedTypes(bundle)
+  // The measure's own library only: supplemental data reads sex too, but in no population.
+  const readsSex = /\bPatient\.sex\b/.test(sources.get(root) ?? '')
   const populations: string[][] = (measure.group ?? []).map((g: Json) => (g.population ?? []).map((p: Json) => p.code?.coding?.[0]?.code).filter((c: string) => c && !c.endsWith('-observation')))
   const perGroup: { patient: string; counts: Record<string, number> }[][] = populations.map(() => [])
 
@@ -129,8 +134,18 @@ export async function scorePopulation(
     for (const file of files.slice(i, i + 10)) {
       const raw = JSON.parse(await readFile(join(patientsDir, file), 'utf8')) as Json
       const read = readPatient(raw, types)
-      if (read) batch.push(read)
-      else score.skipped.push(file)
+      if (!read) {
+        score.skipped.push(file)
+        continue
+      }
+      if (readsSex) {
+        for (const e of (read.bundle as Json).entry as { resource: Json }[]) {
+          if (e.resource.resourceType !== 'Patient') continue
+          if (options.sexFromBirthSex) e.resource = sexFromBirthSex(e.resource)
+          if (!statesSex(e.resource)) score.sexNotStated++
+        }
+      }
+      batch.push(read)
     }
     if (batch.length === 0) continue
     const { results, failed } = await evaluatePatients(bundle, period, batch)

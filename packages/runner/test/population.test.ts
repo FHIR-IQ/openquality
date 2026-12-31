@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { directionOf, profilesFor, readPatient, retrievedTypes, scoreGroup, withProfiles } from '../src/index.js'
+import { directionOf, profilesFor, readPatient, retrievedTypes, scoreGroup, sexFromBirthSex, statesSex, withProfiles } from '../src/index.js'
 
 const names = (r: object) => profilesFor(r).map((p) => p.split('/').pop())
 const coding = (code: string) => ({ coding: [{ code }] })
@@ -69,6 +69,16 @@ describe('scoring a group', () => {
   })
   it('gives no rate when nobody is left to count', () => {
     expect(scoreGroup([patients[2]], 'increase').rate).toBeUndefined()
+  })
+})
+
+describe('sex', () => {
+  const birthsex = (valueCode: string) => ({ resourceType: 'Patient', gender: 'female', extension: [{ url: 'http://hl7.org/fhir/us/core/StructureDefinition/us-core-birthsex', valueCode }] })
+  it('is filled from birth sex, never from gender', () => {
+    expect(statesSex(birthsex('F'))).toBe(false)
+    expect(sexFromBirthSex(birthsex('F')).extension[1]).toEqual({ url: 'http://hl7.org/fhir/us/core/StructureDefinition/us-core-sex', valueCode: '248152002' })
+    expect(statesSex(sexFromBirthSex(birthsex('UNK')))).toBe(false)
+    expect(statesSex(sexFromBirthSex({ resourceType: 'Patient', gender: 'female' }))).toBe(false)
   })
 })
 

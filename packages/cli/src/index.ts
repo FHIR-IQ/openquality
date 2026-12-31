@@ -104,8 +104,9 @@ program
   .option('--corpus <roots...>', 'collection directories to resolve libraries from', COLLECTIONS)
   .option('--valuesets <dirs...>', 'directories of expanded ValueSet resources, first match wins (default: .cache/valuesets)')
   .option('--jobs <n>', 'measures to run at once', Number)
+  .option('--sex-from-birthsex', 'where a patient has no us-core-sex extension, use us-core-birthsex')
   .option('--json <path>', 'also write every score, with the patients in each gap, to a file')
-  .action(async (dirs: string[], opts: { patients: string; period: string; corpus: string[]; valuesets?: string[]; jobs?: number; json?: string }) => {
+  .action(async (dirs: string[], opts: { patients: string; period: string; corpus: string[]; valuesets?: string[]; jobs?: number; json?: string; sexFromBirthsex?: boolean }) => {
     process.exitCode = await runScore(dirs, opts, write)
   })
 

@@ -10,6 +10,7 @@ export interface ScoreTask {
   valuesets: string[]
   patients: string
   period: [string, string]
+  sexFromBirthSex?: boolean
 }
 
 const WORKER = fileURLToPath(new URL('./score-worker.ts', import.meta.url))
@@ -26,13 +27,16 @@ export function describeScore(score: PopulationScore, write: Writer): void {
     write(`  ${name}${rate}; ${counts}${score.direction && group.rate !== undefined ? `; ${group.gaps.length} patients with a gap` : ''}`)
   })
   if (score.directionCorrected) write("  direction taken from CMS's published measure, because the Measure resource codes the opposite")
+  if (score.sexNotStated > 0) {
+    write(`  WARNING: this logic reads the us-core-sex extension, and ${score.sexNotStated} of ${score.patients + score.failed.length} patients do not carry it, so its tests of sex fail for them`)
+  }
   for (const { patient, reason } of score.failed) write(`  patient ${patient} not scored: ${reason}`)
 }
 
 /** Exit code 0 only when every measure ran and every patient was evaluated in it. */
 export async function runScore(
   dirs: string[],
-  options: { corpus: string[]; valuesets?: string[]; patients: string; period: string; jobs?: number; json?: string },
+  options: { corpus: string[]; valuesets?: string[]; patients: string; period: string; jobs?: number; json?: string; sexFromBirthsex?: boolean },
   write: Writer,
 ): Promise<number> {
   const dates = /^\d{4}$/.test(options.period) ? [`${options.period}-01-01`, `${options.period}-12-31`] : options.period.split('/')
@@ -43,9 +47,10 @@ export async function runScore(
   await loadModelInfo()
   const tasks: ScoreTask[] = dirs.map((dir) => ({
     dir, corpus: options.corpus, valuesets: options.valuesets ?? [VALUESET_DIR], patients: options.patients, period: dates as [string, string],
+    sexFromBirthSex: options.sexFromBirthsex,
   }))
   const scores = await runWorkers<ScoreTask, PopulationScore>(WORKER, tasks, options.jobs ?? defaultJobs(), ({ dir }, blocked) => ({
-    id: dir, title: dir, directionCorrected: false, skipped: [], patients: 0, groups: [], failed: [], missingValueSets: [], fallbackValueSets: [], compileErrors: [], rebound: [], blocked,
+    id: dir, title: dir, directionCorrected: false, skipped: [], sexNotStated: 0, patients: 0, groups: [], failed: [], missingValueSets: [], fallbackValueSets: [], compileErrors: [], rebound: [], blocked,
   }))
   for (const score of scores) describeScore(score, write)
   const skipped = new Set(scores.flatMap((s) => s.skipped))
