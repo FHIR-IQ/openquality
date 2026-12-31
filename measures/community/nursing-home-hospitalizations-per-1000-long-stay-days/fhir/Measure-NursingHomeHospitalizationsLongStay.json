@@ -1,0 +1,522 @@
+{
+  "resourceType": "Measure",
+  "id": "NursingHomeHospitalizationsLongStay",
+  "url": "http://openquality.us/Measure/NursingHomeHospitalizationsLongStay",
+  "version": "0.1.0",
+  "name": "NursingHomeHospitalizationsLongStay",
+  "title": "Number of Hospitalizations per 1,000 Long-Stay Resident Days",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "Unplanned hospital admissions and observation stays of long-stay nursing home residents, for every 1,000 days that they were in the nursing home after their 100th day there. It covers people with fee-for-service Medicare. A lower rate is better.",
+  "effectivePeriod": {
+    "start": "2025-01-01",
+    "end": "2025-12-31"
+  },
+  "library": [
+    "http://openquality.us/Library/NursingHomeHospitalizationsLongStay"
+  ],
+  "rationale": "A nursing home that sends long-term residents to the hospital more often than expected may not be assessing or caring for them well enough. CMS reports the measure to the public and uses it in the star ratings.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "Nursing Home Care Compare Claims-Based Quality Measure Technical Specifications, July 2025",
+      "url": "https://www.cms.gov/files/zip/mds-qm-users-manual-v19-1-effective-1-1-2027-associated-user-manuals.zip"
+    },
+    {
+      "type": "derived-from",
+      "display": "2024 Hospital-Wide Readmission files, code specifications and map from AHRQ categories to ICD-10 codes, 13.0, 2024",
+      "url": "https://qualitynet.cms.gov/inpatient/measures/readmission/resources"
+    },
+    {
+      "type": "derived-from",
+      "display": "CMS State Operations Manual, chapter 2, as retrieved",
+      "url": "https://www.cms.gov/regulations-and-guidance/guidance/manuals/downloads/som107c02.pdf"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "continuous-variable"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "Observation"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Long-stay days, the denominator of the rate.",
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Nursing home stays with a day in the period that is after the 100th cumulative day in the facility, and stays of long-stay residents who were discharged on the first day of the period.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "MeasurePopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-population",
+                "display": "Measure Population"
+              }
+            ]
+          },
+          "description": "The same stays.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Measure Population"
+          }
+        },
+        {
+          "id": "MeasurePopulationExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-population-exclusion",
+                "display": "Measure Population Exclusion"
+              }
+            ]
+          },
+          "description": "Not in fee-for-service Part A and Part B for the whole stay, no quarterly or comprehensive MDS assessment in the 120 days before becoming a long-stay resident, or a missing discharge record in the episode.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Measure Population Exclusions"
+          }
+        },
+        {
+          "id": "MeasureObservation_1",
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-aggregateMethod",
+              "valueString": "Sum"
+            },
+            {
+              "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-criteriaReference",
+              "valueString": "MeasurePopulation_1"
+            }
+          ],
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-observation",
+                "display": "Measure Observation"
+              }
+            ]
+          },
+          "description": "Long-stay days of the stay in the period, less days in hospice care and in a hospital.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Long-Stay Days"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_2",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "continuous-variable"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "Observation"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Events, the numerator of the rate.",
+      "population": [
+        {
+          "id": "InitialPopulation_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "The stays of the first group.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "MeasurePopulation_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-population",
+                "display": "Measure Population"
+              }
+            ]
+          },
+          "description": "The same stays.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Measure Population"
+          }
+        },
+        {
+          "id": "MeasurePopulationExclusion_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-population-exclusion",
+                "display": "Measure Population Exclusion"
+              }
+            ]
+          },
+          "description": "The exclusions of the first group.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Measure Population Exclusions"
+          }
+        },
+        {
+          "id": "MeasureObservation_2",
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-aggregateMethod",
+              "valueString": "Sum"
+            },
+            {
+              "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-criteriaReference",
+              "valueString": "MeasurePopulation_2"
+            }
+          ],
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-observation",
+                "display": "Measure Observation"
+              }
+            ]
+          },
+          "description": "Unplanned admissions to acute care and critical access hospitals and observation stays that began during the stay.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Hospitalizations"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_3",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "continuous-variable"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "Observation"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Stays with 30 or more long-stay days.",
+      "population": [
+        {
+          "id": "InitialPopulation_3",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays of the first group that are not excluded.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Eligible Records"
+          }
+        },
+        {
+          "id": "MeasurePopulation_3",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-population",
+                "display": "Measure Population"
+              }
+            ]
+          },
+          "description": "Those with at least 30 long-stay days in the period.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Stays With 30 Or More Long-Stay Days"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_4",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "continuous-variable"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "Observation"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Stays with a hospitalization.",
+      "population": [
+        {
+          "id": "InitialPopulation_4",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays of the first group that are not excluded.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Eligible Records"
+          }
+        },
+        {
+          "id": "MeasurePopulation_4",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-population",
+                "display": "Measure Population"
+              }
+            ]
+          },
+          "description": "Those with at least one event.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Stays With A Hospitalization"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_5",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "continuous-variable"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "Observation"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Stays with two or more hospitalizations.",
+      "population": [
+        {
+          "id": "InitialPopulation_5",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays of the first group that are not excluded.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Eligible Records"
+          }
+        },
+        {
+          "id": "MeasurePopulation_5",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-population",
+                "display": "Measure Population"
+              }
+            ]
+          },
+          "description": "Those with at least two events.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Stays With Two Or More Hospitalizations"
+          }
+        }
+      ]
+    }
+  ]
+}

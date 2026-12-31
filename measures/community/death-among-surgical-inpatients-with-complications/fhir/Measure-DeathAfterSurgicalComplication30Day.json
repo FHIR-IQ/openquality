@@ -1,0 +1,161 @@
+{
+  "resourceType": "Measure",
+  "id": "DeathAfterSurgicalComplication30Day",
+  "url": "http://openquality.us/Measure/DeathAfterSurgicalComplication30Day",
+  "version": "0.1.0",
+  "name": "DeathAfterSurgicalComplication30Day",
+  "title": "Death Within 30 Days Among Surgical Inpatients With Complications",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "Among hospital stays of people aged 18 to 89 with Medicare who had an operation and then a complication, the share in which the patient died within 30 days of the first operation.",
+  "effectivePeriod": {
+    "start": "2023-07-01",
+    "end": "2025-06-30"
+  },
+  "library": [
+    "http://openquality.us/Library/DeathAfterSurgicalComplication30Day"
+  ],
+  "rationale": "Complications after surgery cannot all be avoided. Whether the patient survives one depends on how soon the hospital sees it and how well it responds. This measure is often called failure to rescue.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "Thirty-day Risk-Standardized Death Rate Among Surgical Inpatients With Complications, v16 Specifications, v16, September 2025",
+      "url": "https://qualitynet.cms.gov/files/6a83520810de309ba0bc8772?filename=CMS_ISCMR_v16_Specs.zip"
+    },
+    {
+      "type": "derived-from",
+      "display": "CMS PSI 90 and ISCMR Frequently Asked Questions, v16",
+      "url": "https://qualitynet.cms.gov/files/6a7a2612019f383520fe4652?filename=CMS-PSI-90-ISCMR-FAQ-v16.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "ICD-10 MS-DRG Definitions Manual, Appendix B, v42, compared with v41 and v40.1",
+      "url": "https://www.cms.gov/files/zip/icd-10-ms-drg-definitions-manual-files-v42.zip"
+    },
+    {
+      "type": "derived-from",
+      "display": "Present on Admission Exempt List, Fiscal Year 2025, FY 2025, compared with FY 2024 and FY 2023 (updated March 2023)",
+      "url": "https://www.cms.gov/files/zip/fy-2025-present-admission-poa-exempt-list.zip"
+    },
+    {
+      "type": "derived-from",
+      "display": "AHRQ Quality Indicator Empirical Methods, v2025, v2025, August 2025",
+      "url": "https://qualityindicators.ahrq.gov/Downloads/Resources/Publications/2025/Empirical_Methods_2025.pdf"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays in a short-term acute care hospital with discharge in the period, for patients aged 18 to 89 with Part A or Medicare Advantage.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "Stays in an eligible surgical group with an operation in the qualifying days and a complication that arose in the hospital.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Admitted from hospice, a do not resuscitate order present on admission, contradictory information about death, left against medical advice, or no discharge status, principal diagnosis or sex on record.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Stays in which the patient died within 30 days of the first operation.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}

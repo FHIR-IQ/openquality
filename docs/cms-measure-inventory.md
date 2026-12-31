@@ -9,15 +9,15 @@ A measure can have several versions with their own rules, and a package follows 
 below are those of every active version.
 
 A package is not an endorsement by CMS or by the measure's steward. Each package's README says how it was
-made and what it leaves out.
+made and what it leaves out. Where CMS fits a national statistical model to adjust the result, a package from
+`community` leaves that step out, so its result is not the CMS rate.
 
 | Status | Measures |
 |---|---|
-| [Has a package](#has-a-package) | 128 |
-| [Needs a national statistical model](#needs-a-national-statistical-model) | 64 |
-| [Specification behind a license agreement](#specification-behind-a-license-agreement) | 9 |
-| [No single published specification](#no-single-published-specification) | 2 |
-| [Rights in the logic are unclear](#rights-in-the-logic-are-unclear) | 3 |
+| [Has a package](#has-a-package) | 179 |
+| [Specification behind a license agreement](#specification-behind-a-license-agreement) | 17 |
+| [No single published specification](#no-single-published-specification) | 5 |
+| [Rights in the logic are unclear](#rights-in-the-logic-are-unclear) | 5 |
 | [Needs a reviewer's judgment](#needs-a-reviewers-judgment) | 5 |
 | [Reported about an organization](#reported-about-an-organization) | 31 |
 | [Comes from a survey](#comes-from-a-survey) | 30 |
@@ -31,6 +31,8 @@ made and what it leaves out.
 | CMIT | Measure | Steward | Package |
 |---|---|---|---|
 | 00005 | Abdomen Computed Tomography (CT) - Use of Contrast Material | Centers for Medicare & Medicaid Services (CMS) | [community/abdomen-ct-contrast](../measures/community/abdomen-ct-contrast/) |
+| 00015 | Hospital 30-Day, All-Cause, Risk-Standardized Readmission Rate Following Acute Myocardial Infarction (AMI) Hospitalization | Centers for Medicare & Medicaid Services (CMS) | [community/readmission-30-day-ami](../measures/community/readmission-30-day-ami/) |
+| 00021 | Admissions and Emergency Department (ED) Visits for Patients Receiving Outpatient Chemotherapy | Centers for Medicare & Medicaid Services (CMS) | [community/admissions-ed-visits-after-outpatient-chemotherapy](../measures/community/admissions-ed-visits-after-outpatient-chemotherapy/) |
 | 00062 | Anticoagulation Therapy for Atrial Fibrillation/Flutter | The Joint Commission | [cms-fhir-2026/anticoagulation-therapy-for-atrial-fibrillation-flutter](../measures/cms-fhir-2026/anticoagulation-therapy-for-atrial-fibrillation-flutter/) |
 | 00063 | Antidepressant Medication Management | National Committee for Quality Assurance (NCQA) | [cms-fhir-2026/antidepressant-medication-management](../measures/cms-fhir-2026/antidepressant-medication-management/) |
 | 00064 | Antithrombotic Therapy by the End of Hospital Day Two | The Joint Commission | [cms-fhir-2026/antithrombotic-therapy-by-end-of-hospital-day-2](../measures/cms-fhir-2026/antithrombotic-therapy-by-end-of-hospital-day-2/) |
@@ -47,6 +49,8 @@ made and what it leaves out.
 | 00126 | Children Who Have Dental Decay or Cavities | Centers for Medicare & Medicaid Services (CMS) | [cms-fhir-2026/children-who-have-dental-decay-or-cavities](../measures/cms-fhir-2026/children-who-have-dental-decay-or-cavities/) |
 | 00128 | Chlamydia Screening in Women | National Committee for Quality Assurance (NCQA) | [cms-dqm-2026/chlamydia-screening-in-women](../measures/cms-dqm-2026/chlamydia-screening-in-women/) |
 | 00133 | Closing the Referral Loop: Receipt of Specialist Report | Centers for Medicare & Medicaid Services (CMS) | [cms-fhir-2026/closing-the-referral-loop-receipt-of-specialist-report](../measures/cms-fhir-2026/closing-the-referral-loop-receipt-of-specialist-report/) |
+| 00134 | Thirty-day Risk-Standardized Death Rate among Surgical Inpatients with Complications (Failure-to-Rescue) | Centers for Medicare & Medicaid Services (CMS) | [community/death-among-surgical-inpatients-with-complications](../measures/community/death-among-surgical-inpatients-with-complications/) |
+| 00135 | CMS Patient Safety and Adverse Events Composite (CMS PSI 90) | Centers for Medicare & Medicaid Services (CMS) | [community/cms-psi-90-components](../measures/community/cms-psi-90-components/) |
 | 00139 | Colorectal Cancer Screening | National Committee for Quality Assurance (NCQA) | [cms-fhir-2026/colorectal-cancer-screening](../measures/cms-fhir-2026/colorectal-cancer-screening/) |
 | 00143 | Compliance with Spontaneous Breathing Trial (SBT) by Day 2 of the LTCH Stay | Centers for Medicare & Medicaid Services (CMS) | [community/ltch-spontaneous-breathing-trial-day-2](../measures/community/ltch-spontaneous-breathing-trial-day-2/) |
 | 00166 | Contraceptive Care - Postpartum Women Ages 21-44 (CCP-AD) | US Office of Population Affairs | [community/contraceptive-care-postpartum](../measures/community/contraceptive-care-postpartum/) |
@@ -57,17 +61,25 @@ made and what it leaves out.
 | 00203 | Diabetes: Eye Exam | National Committee for Quality Assurance (NCQA) | [cms-dqm-2026/diabetes-eye-exam](../measures/cms-dqm-2026/diabetes-eye-exam/) |
 | 00204 | Diabetes: Glycemic Status Assessment Greater Than 9% | National Committee for Quality Assurance (NCQA) | [cms-fhir-2026/diabetes-glycemic-status-assessment-greater-than-9](../measures/cms-fhir-2026/diabetes-glycemic-status-assessment-greater-than-9/) |
 | 00208 | Diabetic Retinopathy: Communication with the Physician Managing Ongoing Diabetes Care | American Academy of Ophthalmology | [cms-fhir-2026/diabetic-retinopathy-communication-with-the-physician-managing-ongoing-diabetes-care](../measures/cms-fhir-2026/diabetic-retinopathy-communication-with-the-physician-managing-ongoing-diabetes-care/) |
+| 00210 | Discharge to Community (DTC) - Post Acute Care (PAC) Skilled Nursing Facility (SNF) Quality Reporting Program (QRP) | Centers for Medicare & Medicaid Services (CMS) | [community/snf-discharge-to-community](../measures/community/snf-discharge-to-community/) |
 | 00211 | Discharged on Antithrombotic Therapy | The Joint Commission | [cms-fhir-2026/discharged-on-antithrombotic-therapy](../measures/cms-fhir-2026/discharged-on-antithrombotic-therapy/) |
 | 00219 | Documentation of Current Medications in the Medical Record | Centers for Medicare & Medicaid Services (CMS) | [cms-fhir-2026/documentation-of-current-medications-in-the-medical-record](../measures/cms-fhir-2026/documentation-of-current-medications-in-the-medical-record/) |
 | 00225 | Drug Regimen Review Conducted with Follow-Up for Identified Issues-Post Acute Care (PAC) Inpatient Rehabilitation Facility (IRF) Quality Reporting Program (QRP) | Centers for Medicare & Medicaid Services (CMS) | [community/irf-drug-regimen-review](../measures/community/irf-drug-regimen-review/) |
 | 00228 | Elder Maltreatment Screen and Follow-Up Plan | Centers for Medicare & Medicaid Services (CMS) | [community/elder-maltreatment-screen-follow-up](../measures/community/elder-maltreatment-screen-follow-up/) |
+| 00247 | Excess Days in Acute Care (EDAC) after Hospitalization for Acute Myocardial Infarction (AMI) | Centers for Medicare & Medicaid Services (CMS) | [community/excess-days-in-acute-care-ami](../measures/community/excess-days-in-acute-care-ami/) |
+| 00248 | Excess Days in Acute Care after Hospitalization for Heart Failure | Centers for Medicare & Medicaid Services (CMS) | [community/excess-days-in-acute-care-heart-failure](../measures/community/excess-days-in-acute-care-heart-failure/) |
+| 00249 | Excess Days in Acute Care after Hospitalization for Pneumonia | Centers for Medicare & Medicaid Services (CMS) | [community/excess-days-in-acute-care-pneumonia](../measures/community/excess-days-in-acute-care-pneumonia/) |
 | 00250 | Excessive Radiation Dose or Inadequate Image Quality for Diagnostic Computed Tomography (CT) in Adults for use in Hospital Quality Programs | Alara Imaging, Inc. | [cms-dqm-2026/excessive-radiation-dose-or-inadequate-image-quality-for-diagnostic-computed-tomography-ct-in-adults-clinician-level](../measures/cms-dqm-2026/excessive-radiation-dose-or-inadequate-image-quality-for-diagnostic-computed-tomography-ct-in-adults-clinician-level/)<br>[cms-fhir-2026/excessive-radiation-dose-or-inadequate-image-quality-for-diagnostic-computed-tomography-in-adults-clinician](../measures/cms-fhir-2026/excessive-radiation-dose-or-inadequate-image-quality-for-diagnostic-computed-tomography-in-adults-clinician/)<br>[cms-fhir-2026/excessive-radiation-dose-or-inadequate-image-quality-for-diagnostic-computed-tomography-in-adults-facility-iqr](../measures/cms-fhir-2026/excessive-radiation-dose-or-inadequate-image-quality-for-diagnostic-computed-tomography-in-adults-facility-iqr/)<br>[cms-fhir-2026/excessive-radiation-dose-or-inadequate-image-quality-for-diagnostic-computed-tomography-in-adults-facility-oqr](../measures/cms-fhir-2026/excessive-radiation-dose-or-inadequate-image-quality-for-diagnostic-computed-tomography-in-adults-facility-oqr/) |
+| 00253 | Facility 7-Day Risk-Standardized Hospital Visit Rate after Outpatient Colonoscopy | Centers for Medicare & Medicaid Services (CMS) | [community/hospital-visits-after-outpatient-colonoscopy](../measures/community/hospital-visits-after-outpatient-colonoscopy/) |
+| 00254 | Facility-Level 7-Day Hospital Visits After General Surgery Procedures Performed at Ambulatory Surgical Centers | Centers for Medicare & Medicaid Services (CMS) | [community/hospital-visits-after-asc-general-surgery](../measures/community/hospital-visits-after-asc-general-surgery/) |
 | 00257 | Falls: Screening for Future Fall Risk | National Committee for Quality Assurance (NCQA) | [cms-dqm-2026/falls-screening-for-future-fall-risk](../measures/cms-dqm-2026/falls-screening-for-future-fall-risk/) |
 | 00269 | Follow-Up After Psychiatric Hospitalization | Centers for Medicare & Medicaid Services (CMS) | [community/follow-up-after-psychiatric-hospitalization](../measures/community/follow-up-after-psychiatric-hospitalization/) |
 | 00271 | Follow-Up Care for Children Prescribed ADHD Medication | National Committee for Quality Assurance (NCQA) | [cms-dqm-2026/follow-up-care-for-children-prescribed-adhd-medication](../measures/cms-dqm-2026/follow-up-care-for-children-prescribed-adhd-medication/) |
 | 00274 | Functional Outcome Assessment | Centers for Medicare & Medicaid Services (CMS) | [community/functional-outcome-assessment](../measures/community/functional-outcome-assessment/) |
+| 00275 | Functional Outcome Measure: Change in Mobility Among Long-Term Care Hospital (LTCH) Patients Requiring Ventilator Support | Centers for Medicare & Medicaid Services (CMS) | [community/ltch-change-in-mobility-ventilator-support](../measures/community/ltch-change-in-mobility-ventilator-support/) |
 | 00278 | Functional Status Assessment for Total Hip Replacement | Centers for Medicare & Medicaid Services (CMS) | [cms-fhir-2026/functional-status-assessment-for-total-hip-replacement](../measures/cms-fhir-2026/functional-status-assessment-for-total-hip-replacement/) |
 | 00282 | Functional Status Assessments for Heart Failure | Centers for Medicare & Medicaid Services (CMS) | [cms-dqm-2026/functional-status-assessments-for-heart-failure](../measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/) |
+| 00304 | Hospital 30-Day, All-Cause, Risk-Standardized Readmission Rate Following Heart Failure (HF) Hospitalization | Centers for Medicare & Medicaid Services (CMS) | [community/readmission-30-day-heart-failure](../measures/community/readmission-30-day-heart-failure/) |
 | 00305 | Heart Failure (HF): Angiotensin-Converting Enzyme (ACE) Inhibitor or Angiotensin Receptor Blocker (ARB) or Angiotensin Receptor-Neprilysin Inhibitor (ARNI) Therapy for Left Ventricular Systolic Dysfunction (LVSD) | American Heart Association | [cms-dqm-2026/heart-failure-hf-angiotensin-converting-enzyme-ace-inhibitor-or-angiotensin-receptor-blocker-arb-or-angiotensin-receptor-neprilysin-inhibitor-arni-therapy-for-left-ventricular-systolic-dysfunction-lvsd](../measures/cms-dqm-2026/heart-failure-hf-angiotensin-converting-enzyme-ace-inhibitor-or-angiotensin-receptor-blocker-arb-or-angiotensin-receptor-neprilysin-inhibitor-arni-therapy-for-left-ventricular-systolic-dysfunction-lvsd/)<br>[cms-fhir-2026/heart-failure-hf-angiotensin-converting-enzyme-ace-inhibitor-or-angiotensin-receptor-blocker-arb-or-angiotensin-receptor-neprilysin-inhibitor-arni-therapy-for-left-ventricular-systolic-dysfunction-lvsd](../measures/cms-fhir-2026/heart-failure-hf-angiotensin-converting-enzyme-ace-inhibitor-or-angiotensin-receptor-blocker-arb-or-angiotensin-receptor-neprilysin-inhibitor-arni-therapy-for-left-ventricular-systolic-dysfunction-lvsd/) |
 | 00306 | Heart Failure (HF): Beta-Blocker Therapy for Left Ventricular Systolic Dysfunction (LVSD) | American Heart Association | [cms-dqm-2026/heart-failure-hf-beta-blocker-therapy-for-left-ventricular-systolic-dysfunction-lvsd](../measures/cms-dqm-2026/heart-failure-hf-beta-blocker-therapy-for-left-ventricular-systolic-dysfunction-lvsd/)<br>[cms-fhir-2026/heart-failure-hf-beta-blocker-therapy-for-left-ventricular-systolic-dysfunction-lvsd](../measures/cms-fhir-2026/heart-failure-hf-beta-blocker-therapy-for-left-ventricular-systolic-dysfunction-lvsd/) |
 | 00322 | Hospice and Palliative Care Composite Process Measure - HIS Comprehensive Assessment Measure at Admission | Centers for Medicare & Medicaid Services (CMS) | [community/hospice-comprehensive-assessment-at-admission](../measures/community/hospice-comprehensive-assessment-at-admission/) |
@@ -77,10 +89,24 @@ made and what it leaves out.
 | 00327 | Sexually Transmitted Infection (STI) Testing for People with HIV | Health Resources and Services Administration (HRSA) | [cms-dqm-2026/sexually-transmitted-infection-sti-testing-for-people-with-hiv](../measures/cms-dqm-2026/sexually-transmitted-infection-sti-testing-for-people-with-hiv/) |
 | 00328 | Hospice Care Index (HCI) | Centers for Medicare & Medicaid Services (CMS) | [community/hospice-care-index](../measures/community/hospice-care-index/) |
 | 00329 | Hospice Visits in the Last Days of Life (HVLDL) | Centers for Medicare & Medicaid Services (CMS) | [community/hospice-visits-last-days-of-life](../measures/community/hospice-visits-last-days-of-life/) |
+| 00331 | Hospital 30-Day, All-Cause, Risk-Standardized Mortality Rate (RSMR) Following Chronic Obstructive Pulmonary Disease (COPD) Hospitalization | Centers for Medicare & Medicaid Services (CMS) | [community/mortality-30-day-copd](../measures/community/mortality-30-day-copd/) |
+| 00332 | Hospital 30-Day, All-Cause, Risk-Standardized Mortality Rate (RSMR) Following Acute Myocardial Infarction (AMI) Hospitalization | Centers for Medicare & Medicaid Services (CMS) | [community/mortality-30-day-ami](../measures/community/mortality-30-day-ami/) |
+| 00333 | Hospital 30-Day, All-Cause, Risk-Standardized Mortality - Rate Following Acute Ischemic Stroke | Centers for Medicare & Medicaid Services (CMS) | [community/mortality-30-day-ischemic-stroke](../measures/community/mortality-30-day-ischemic-stroke/) |
+| 00334 | Hospital 30-Day, All-Cause, Risk-Standardized Mortality Rate (RSMR) Following Coronary Artery Bypass Graft (CABG) Surgery | Centers for Medicare & Medicaid Services (CMS) | [community/mortality-30-day-cabg](../measures/community/mortality-30-day-cabg/) |
+| 00335 | Hospital 30-Day, All-Cause, Risk-Standardized Mortality Rate (RSMR) Following Heart Failure (HF) Hospitalization | Centers for Medicare & Medicaid Services (CMS) | [community/mortality-30-day-heart-failure](../measures/community/mortality-30-day-heart-failure/) |
+| 00336 | Hospital 30-Day, All-Cause, Risk-Standardized Mortality Rate (RSMR) Following Pneumonia (PN) Hospitalization | Centers for Medicare & Medicaid Services (CMS) | [community/mortality-30-day-pneumonia](../measures/community/mortality-30-day-pneumonia/) |
+| 00337 | Hospital 30-Day, All-Cause, Risk-Standardized Readmission Rate Following Coronary Artery Bypass Graft (CABG) Surgery | Centers for Medicare & Medicaid Services (CMS) | [community/readmission-30-day-cabg](../measures/community/readmission-30-day-cabg/) |
 | 00339 | Hospital Harm - Acute Kidney Injury | Centers for Medicare & Medicaid Services (CMS) | [cms-fhir-2026/hospital-harm-acute-kidney-injury](../measures/cms-fhir-2026/hospital-harm-acute-kidney-injury/) |
 | 00341 | Hospital Harm - Pressure Injury | Centers for Medicare & Medicaid Services (CMS) | [cms-fhir-2026/hospital-harm-pressure-injury](../measures/cms-fhir-2026/hospital-harm-pressure-injury/) |
 | 00342 | Hospital Harm - Severe Hypoglycemia | Centers for Medicare & Medicaid Services (CMS) | [cms-fhir-2026/hospital-harm-severe-hypoglycemia](../measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/) |
 | 00343 | Hospital Harm -Severe Hyperglycemia | Centers for Medicare & Medicaid Services (CMS) | [cms-fhir-2026/hospital-harm-severe-hyperglycemia](../measures/cms-fhir-2026/hospital-harm-severe-hyperglycemia/) |
+| 00344 | Hospital Visits After Hospital Outpatient Surgery | Centers for Medicare & Medicaid Services (CMS) | [community/hospital-visits-after-hospital-outpatient-surgery](../measures/community/hospital-visits-after-hospital-outpatient-surgery/) |
+| 00345 | Hospital Visits After Orthopedic Ambulatory Surgical Center Procedures | Centers for Medicare & Medicaid Services (CMS) | [community/hospital-visits-after-asc-orthopedic](../measures/community/hospital-visits-after-asc-orthopedic/) |
+| 00346 | Hospital Visits After Urology Ambulatory Surgical Center Procedures | Centers for Medicare & Medicaid Services (CMS) | [community/hospital-visits-after-asc-urology](../measures/community/hospital-visits-after-asc-urology/) |
+| 00349 | Hospital 30-Day, All-Cause, Risk-Standardized Readmission Rate Following Total Hip Arthroplasty (THA) and/or Total Knee Arthroplasty (TKA) Hospitalization | Centers for Medicare & Medicaid Services (CMS) | [community/readmission-30-day-tha-tka](../measures/community/readmission-30-day-tha-tka/) |
+| 00350 | Hospital-Level Risk-Standardized Complication Rate (RSCR) Following Elective Primary Total Hip Arthroplasty (THA) and/or Total Knee Arthroplasty (TKA) | Centers for Medicare & Medicaid Services (CMS) | [community/complications-after-tha-tka](../measures/community/complications-after-tha-tka/) |
+| 00351 | Hospital-Level, 30-Day, All-Cause, Risk-Standardized Readmission Rate (RSRR) following Chronic Obstructive Pulmonary Disease (COPD) Hospitalization | Centers for Medicare & Medicaid Services (CMS) | [community/readmission-30-day-copd](../measures/community/readmission-30-day-copd/) |
+| 00356 | Hybrid Hospital-Wide All-Cause Readmission Measure (HWR) | Centers for Medicare & Medicaid Services (CMS) | [community/hospital-wide-30-day-readmission](../measures/community/hospital-wide-30-day-readmission/) |
 | 00360 | Proportion of Patients with Hypercalcemia Reporting Measure | Centers for Medicare & Medicaid Services (CMS) | [community/dialysis-hypercalcemia](../measures/community/dialysis-hypercalcemia/) |
 | 00364 | Improvement in Ambulation/Locomotion | Centers for Medicare & Medicaid Services (CMS) | [community/home-health-improvement-ambulation](../measures/community/home-health-improvement-ambulation/) |
 | 00365 | Improvement in Bathing | Centers for Medicare & Medicaid Services (CMS) | [community/home-health-improvement-bathing](../measures/community/home-health-improvement-bathing/) |
@@ -92,12 +118,16 @@ made and what it leaves out.
 | 00389 | Influenza Immunization Received for Current Flu Season | Centers for Medicare & Medicaid Services (CMS) | [community/home-health-influenza-immunization](../measures/community/home-health-influenza-immunization/) |
 | 00394 | Initiation and Engagement of Substance Use Disorder Treatment | National Committee for Quality Assurance (NCQA) | [cms-dqm-2026/initiation-and-engagement-of-substance-use-disorder-treatment](../measures/cms-dqm-2026/initiation-and-engagement-of-substance-use-disorder-treatment/) |
 | 00399 | Intensive Care Unit Venous Thromboembolism Prophylaxis | The Joint Commission | [cms-fhir-2026/intensive-care-unit-venous-thromboembolism-prophylaxis](../measures/cms-fhir-2026/intensive-care-unit-venous-thromboembolism-prophylaxis/) |
+| 00403 | IRF Functional Outcome Measure: Discharge Mobility Score for Medical Rehabilitation Patients | Centers for Medicare & Medicaid Services (CMS) | [community/irf-discharge-mobility-score](../measures/community/irf-discharge-mobility-score/) |
+| 00404 | IRF Functional Outcome Measure: Discharge Self-Care Score for Medical Rehabilitation Patients | Centers for Medicare & Medicaid Services (CMS) | [community/irf-discharge-self-care-score](../measures/community/irf-discharge-self-care-score/) |
 | 00419 | Maternity Care: Elective Delivery (Without Medical Indication) at < 39 Weeks (Overuse) | Centers for Medicare & Medicaid Services (CMS) | [community/elective-delivery-before-39-weeks](../measures/community/elective-delivery-before-39-weeks/) |
 | 00420 | Maternity Care: Postpartum Follow-up and Care Coordination | Centers for Medicare & Medicaid Services (CMS) | [community/postpartum-follow-up-care-coordination](../measures/community/postpartum-follow-up-care-coordination/) |
 | 00427 | Median Time from ED Arrival to ED Departure for Discharged ED Patients | Centers for Medicare & Medicaid Services (CMS) | [community/median-time-ed-arrival-to-departure](../measures/community/median-time-ed-arrival-to-departure/) |
 | 00438 | Medication Continuation Following Inpatient Psychiatric Discharge | Centers for Medicare & Medicaid Services (CMS) | [community/medication-continuation-after-psychiatric-discharge](../measures/community/medication-continuation-after-psychiatric-discharge/) |
 | 00462 | CDC NHSN Facility-wide Inpatient Hospital-onset Clostridium difficile Infection (CDI) Outcome Measure | Centers for Disease Control and Prevention (CDC) | [community/nhsn-hospital-onset-c-difficile-labid](../measures/community/nhsn-hospital-onset-c-difficile-labid/) |
 | 00463 | CDC NHSN Facility-Wide Inpatient Hospital-onset Methicillin-resistant Staphylococcus aureus (MRSA) Bacteremia Outcome Measure | Centers for Disease Control and Prevention (CDC) | [community/nhsn-hospital-onset-mrsa-bacteremia-labid](../measures/community/nhsn-hospital-onset-mrsa-bacteremia-labid/) |
+| 00471 | Number of Hospitalizations per 1,000 Long-Stay Resident Days | Centers for Medicare & Medicaid Services (CMS) | [community/nursing-home-hospitalizations-per-1000-long-stay-days](../measures/community/nursing-home-hospitalizations-per-1000-long-stay-days/) |
+| 00472 | Number of Outpatient Emergency Department (ED) Visits per 1,000 Long-Stay Resident Days | Centers for Medicare & Medicaid Services (CMS) | [community/nursing-home-ed-visits-per-1000-long-stay-days](../measures/community/nursing-home-ed-visits-per-1000-long-stay-days/) |
 | 00474 | Oncology: Medical and Radiation - Pain Intensity Quantified | American Society of Clinical Oncology (ASCO) | [cms-fhir-2026/oncology-medical-and-radiation-pain-intensity-quantified](../measures/cms-fhir-2026/oncology-medical-and-radiation-pain-intensity-quantified/) |
 | 00508 | Cesarean Birth (eCQM) | The Joint Commission | [cms-fhir-2026/cesarean-birth](../measures/cms-fhir-2026/cesarean-birth/) |
 | 00512 | Percent of Residents with Pressure Ulcers (LS) | Centers for Medicare & Medicaid Services (CMS) | [community/nursing-home-pressure-ulcers-long-stay](../measures/community/nursing-home-pressure-ulcers-long-stay/) |
@@ -117,6 +147,12 @@ made and what it leaves out.
 | 00533 | Kt/V Dialysis Adequacy Topic - Adult Hemodialysis Adequacy | Centers for Medicare & Medicaid Services (CMS) | [community/dialysis-adequacy-adult-hemodialysis](../measures/community/dialysis-adequacy-adult-hemodialysis/) |
 | 00534 | Kt/V Dialysis Adequacy Topic - Adult Peritoneal Dialysis Adequacy | Centers for Medicare & Medicaid Services (CMS) | [community/dialysis-adequacy-adult-peritoneal](../measures/community/dialysis-adequacy-adult-peritoneal/) |
 | 00544 | Kt/V Dialysis Adequacy Topic - Pediatric Hemodialysis Adequacy | Centers for Medicare & Medicaid Services (CMS) | [community/dialysis-adequacy-pediatric-hemodialysis](../measures/community/dialysis-adequacy-pediatric-hemodialysis/) |
+| 00546 | Percentage of Prevalent Patients Waitlisted for Kidney Transplant | Centers for Medicare & Medicaid Services (CMS) | [community/dialysis-kidney-transplant-waitlist](../measures/community/dialysis-kidney-transplant-waitlist/) |
+| 00547 | Percentage of Short-Stay Residents Who Have had an Outpatient Emergency Department (ED) Visit | Centers for Medicare & Medicaid Services (CMS) | [community/nursing-home-outpatient-ed-visit-short-stay](../measures/community/nursing-home-outpatient-ed-visit-short-stay/) |
+| 00548 | Percentage of Short-Stay Residents Who Were Re-Hospitalized after a Nursing Home Admission | Centers for Medicare & Medicaid Services (CMS) | [community/nursing-home-rehospitalization-short-stay](../measures/community/nursing-home-rehospitalization-short-stay/) |
+| 00568 | Hospital 30-Day, All-Cause, Risk-Standardized Readmission Rate Following Pneumonia Hospitalization | Centers for Medicare & Medicaid Services (CMS) | [community/readmission-30-day-pneumonia](../measures/community/readmission-30-day-pneumonia/) |
+| 00575 | Potentially Preventable 30-Day Post-Discharge Readmission Measure for IRF QRP | Centers for Medicare & Medicaid Services (CMS) | [community/irf-preventable-readmission-post-discharge](../measures/community/irf-preventable-readmission-post-discharge/) |
+| 00576 | Potentially Preventable Within Stay Readmission Measure for IRFs | Centers for Medicare & Medicaid Services (CMS) | [community/irf-preventable-readmission-within-stay](../measures/community/irf-preventable-readmission-within-stay/) |
 | 00577 | PQI 01: Diabetes Short-Term Complications Admission Rate (PQI01-AD) | Agency for Healthcare Research and Quality (AHRQ) | [community/pqi-01-diabetes-short-term-complications](../measures/community/pqi-01-diabetes-short-term-complications/) |
 | 00578 | PQI 05: Chronic Obstructive Pulmonary Disease (COPD) or Asthma in Older Adults Admission Rate (PQI05-AD) | Agency for Healthcare Research and Quality (AHRQ) | [community/pqi-05-copd-asthma-older-adults](../measures/community/pqi-05-copd-asthma-older-adults/) |
 | 00579 | PQI 08: Heart Failure Admission Rate (PQI08-AD) | Agency for Healthcare Research and Quality (AHRQ) | [community/pqi-08-heart-failure](../measures/community/pqi-08-heart-failure/) |
@@ -127,10 +163,18 @@ made and what it leaves out.
 | 00598 | Primary Caries Prevention Intervention as Offered by Dentists | Centers for Medicare & Medicaid Services (CMS) | [cms-fhir-2026/primary-caries-prevention-intervention-as-offered-by-dentists](../measures/cms-fhir-2026/primary-caries-prevention-intervention-as-offered-by-dentists/) |
 | 00599 | Primary Open-Angle Glaucoma (POAG): Optic Nerve Evaluation | American Academy of Ophthalmology | [cms-fhir-2026/primary-open-angle-glaucoma-poag-optic-nerve-evaluation](../measures/cms-fhir-2026/primary-open-angle-glaucoma-poag-optic-nerve-evaluation/) |
 | 00614 | Prostate Cancer: Avoidance of Overuse of Bone Scan for Staging Low Risk Prostate Cancer Patients | Centers for Medicare & Medicaid Services (CMS) | [cms-dqm-2026/prostate-cancer-avoidance-of-overuse-of-bone-scan-for-staging-low-risk-prostate-cancer-patients](../measures/cms-dqm-2026/prostate-cancer-avoidance-of-overuse-of-bone-scan-for-staging-low-risk-prostate-cancer-patients/) |
+| 00665 | Risk-Standardized Complication Rate (RSCR) Following Elective Primary Total Hip Arthroplasty (THA) and/or Total Knee Arthroplasty (TKA) for Merit-based Incentive Payment System (MIPS) | Centers for Medicare & Medicaid Services (CMS) | [community/complications-after-tha-tka-mips](../measures/community/complications-after-tha-tka-mips/) |
+| 00668 | Clinician and Clinician Group Risk-standardized Hospital Admission Rates for Patients with Multiple Chronic Conditions | Centers for Medicare & Medicaid Services (CMS) | [community/unplanned-admissions-multiple-chronic-conditions](../measures/community/unplanned-admissions-multiple-chronic-conditions/) |
 | 00669 | Safe Use of Opioids - Concurrent Prescribing | Centers for Medicare & Medicaid Services (CMS) | [cms-fhir-2026/safe-use-of-opioids-concurrent-prescribing](../measures/cms-fhir-2026/safe-use-of-opioids-concurrent-prescribing/) |
 | 00672 | Preventive Care and Screening: Screening for Depression and Follow-Up Plan | Centers for Medicare & Medicaid Services (CMS) | [cms-fhir-2026/preventive-care-and-screening-screening-for-depression-and-follow-up-plan](../measures/cms-fhir-2026/preventive-care-and-screening-screening-for-depression-and-follow-up-plan/) |
 | 00673 | Screening for Metabolic Disorders | Centers for Medicare & Medicaid Services (CMS) | [community/screening-for-metabolic-disorders-ipf](../measures/community/screening-for-metabolic-disorders-ipf/) |
+| 00679 | Skilled Nursing Facility 30-Day All-Cause Readmission Measure | Centers for Medicare & Medicaid Services (CMS) | [community/snf-30-day-all-cause-readmission](../measures/community/snf-30-day-all-cause-readmission/) |
+| 00680 | Skilled Nursing Facility Healthcare-Associated Infections Requiring Hospitalization | Centers for Medicare & Medicaid Services (CMS) | [community/snf-hai-requiring-hospitalization](../measures/community/snf-hai-requiring-hospitalization/) |
 | 00685 | Special Needs Plan (SNP) Care Management | Centers for Medicare & Medicaid Services (CMS) | [community/snp-care-management](../measures/community/snp-care-management/) |
+| 00695 | Standardized Hospitalization Ratio for Dialysis Facilities | Centers for Medicare & Medicaid Services (CMS) | [community/dialysis-hospitalizations](../measures/community/dialysis-hospitalizations/) |
+| 00696 | Hybrid Hospital-Wide All-Cause Risk Standardized Mortality Measure (HWM) | Centers for Medicare & Medicaid Services (CMS) | [community/hospital-wide-30-day-mortality](../measures/community/hospital-wide-30-day-mortality/) |
+| 00697 | Standardized Readmission Ratio for Dialysis Facilities | Centers for Medicare & Medicaid Services (CMS) | [community/dialysis-30-day-unplanned-readmission](../measures/community/dialysis-30-day-unplanned-readmission/) |
+| 00698 | Standardized Transfusion Ratio (STrR) for Dialysis Facilities | Centers for Medicare & Medicaid Services (CMS) | [community/dialysis-transfusion-events](../measures/community/dialysis-transfusion-events/) |
 | 00701 | Statin Therapy for the Prevention and Treatment of Cardiovascular Disease | Centers for Medicare & Medicaid Services (CMS) | [cms-dqm-2026/statin-therapy-for-the-prevention-and-treatment-of-cardiovascular-disease](../measures/cms-dqm-2026/statin-therapy-for-the-prevention-and-treatment-of-cardiovascular-disease/) |
 | 00719 | Timely Initiation Of Care | Centers for Medicare & Medicaid Services (CMS) | [community/home-health-timely-initiation-of-care](../measures/community/home-health-timely-initiation-of-care/) |
 | 00728 | Transfer of Health (TOH) Information to the Provider Post-Acute Care (PAC) | Centers for Medicare & Medicaid Services (CMS) | [community/snf-transfer-of-health-information-provider](../measures/community/snf-transfer-of-health-information-provider/) |
@@ -140,96 +184,31 @@ made and what it leaves out.
 | 00758 | Venous Thromboembolism Prophylaxis | The Joint Commission | [cms-fhir-2026/venous-thromboembolism-prophylaxis](../measures/cms-fhir-2026/venous-thromboembolism-prophylaxis/) |
 | 00759 | Ventilator Liberation Rate | Centers for Medicare & Medicaid Services (CMS) | [community/ltch-ventilator-liberation](../measures/community/ltch-ventilator-liberation/) |
 | 00760 | Weight Assessment and Counseling for Nutrition and Physical Activity for Children/Adolescents | National Committee for Quality Assurance (NCQA) | [cms-fhir-2026/weight-assessment-and-counseling-for-nutrition-and-physical-activity-for-children-adolescents](../measures/cms-fhir-2026/weight-assessment-and-counseling-for-nutrition-and-physical-activity-for-children-adolescents/) |
+| 00873 | Clinician and Clinician Group Risk-standardized Hospital Admission Rates for Patients with Multiple Chronic Conditions | Centers for Medicare & Medicaid Services (CMS) | [community/unplanned-admissions-multiple-chronic-conditions](../measures/community/unplanned-admissions-multiple-chronic-conditions/) |
 | 00965 | Continuity of Care After Medically Managed Withdrawal from Alcohol and/or Drugs | Substance Abuse and Mental Health Services Administration (SAMHSA) | [community/continuity-after-medically-managed-withdrawal](../measures/community/continuity-after-medically-managed-withdrawal/) |
 | 00969 | FASI-1: Identifying Personal Priorities for Functional Assessment Standardized Items (FASI) Needs | Centers for Medicare & Medicaid Services (CMS) | [community/fasi-1-personal-priorities](../measures/community/fasi-1-personal-priorities/) |
 | 00981 | Screening for Abnormal Glucose Metabolism in Patients at Risk of Developing Diabetes | American Medical Association (AMA) | [cms-dqm-2026/screening-for-abnormal-glucose-metabolism-in-patients-at-risk-of-developing-diabetes](../measures/cms-dqm-2026/screening-for-abnormal-glucose-metabolism-in-patients-at-risk-of-developing-diabetes/) |
 | 00989 | Kidney Health Evaluation | National Kidney Foundation | [cms-dqm-2026/kidney-health-evaluation](../measures/cms-dqm-2026/kidney-health-evaluation/) |
 | 01002 | Contraceptive Care - All Women Ages 21-44 (CCW-AD) | HHS Office of Population Affairs | [community/contraceptive-care-all-women](../measures/community/contraceptive-care-all-women/) |
+| 01016 | Risk-standardized Acute Cardiovascular-related Hospital Admission Rates for Patients with Heart Failure under the Merit-based Incentive Payment System | Centers for Medicare & Medicaid Services (CMS) | [community/cardiovascular-admissions-heart-failure](../measures/community/cardiovascular-admissions-heart-failure/) |
 | 01125 | Percent of Residents Assessed and Appropriately Given the Pneumococcal Vaccine (SS) | Centers for Medicare & Medicaid Services (CMS) | [community/nursing-home-pneumococcal-vaccine-short-stay](../measures/community/nursing-home-pneumococcal-vaccine-short-stay/) |
 | 01183 | Percent of Residents Who Newly Received an Antipsychotic Medication (SS) | Centers for Medicare & Medicaid Services (CMS) | [community/nursing-home-new-antipsychotic-short-stay](../measures/community/nursing-home-new-antipsychotic-short-stay/) |
 | 01189 | Percent of Residents Who Were Assessed and Appropriately Given the Seasonal Influenza Vaccine (SS) | Centers for Medicare & Medicaid Services (CMS) | [community/nursing-home-influenza-vaccine-short-stay](../measures/community/nursing-home-influenza-vaccine-short-stay/) |
 | 01193 | Intravesical Bacillus-Calmette Guerin for Non-Muscle Invasive Bladder Cancer | Oregon Urology Institute | [cms-fhir-2026/intravesical-bacillus-calmette-guerin-for-non-muscle-invasive-bladder-cancer](../measures/cms-fhir-2026/intravesical-bacillus-calmette-guerin-for-non-muscle-invasive-bladder-cancer/) |
+| 01222 | Home Health Within Stay Potentially Preventable Hospitalization | Centers for Medicare & Medicaid Services (CMS) | [community/home-health-within-stay-preventable-hospitalization](../measures/community/home-health-within-stay-preventable-hospitalization/) |
 | 01308 | Hospital Harm - Opioid-Related Adverse Events (eCQM) | Centers for Medicare & Medicaid Services (CMS) | [cms-fhir-2026/hospital-harm-opioid-related-adverse-events](../measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events/) |
 | 01327 | Kt/V Dialysis Adequacy Topic - Pediatric Peritoneal Dialysis Adequacy | Centers for Medicare & Medicaid Services (CMS) | [community/dialysis-adequacy-pediatric-peritoneal](../measures/community/dialysis-adequacy-pediatric-peritoneal/) |
 | 01518 | Hospital Harm-Falls with Injury eCQM | Centers for Medicare & Medicaid Services (CMS) | [cms-fhir-2026/hospital-harm-falls-with-injury](../measures/cms-fhir-2026/hospital-harm-falls-with-injury/) |
 | 01611 | Malnutrition Care Score | Academy of Nutrition and Dietetics | [cms-fhir-2026/malnutrition-care-score](../measures/cms-fhir-2026/malnutrition-care-score/) |
 | 01625 | ST-Segment Elevation Myocardial Infarction (STEMI) Electronic Clinical Quality Measure (eCQM) | Centers for Medicare & Medicaid Services (CMS) | [cms-fhir-2026/appropriate-treatment-for-st-segment-elevation-myocardial-infarction-stemi-patients-in-the-emergency-department](../measures/cms-fhir-2026/appropriate-treatment-for-st-segment-elevation-myocardial-infarction-stemi-patients-in-the-emergency-department/) |
 | 01633 | Severe Obstetric Complications (eCQM) | The Joint Commission | [cms-fhir-2026/severe-obstetric-complications](../measures/cms-fhir-2026/severe-obstetric-complications/) |
+| 01698 | Discharge Function Score | Centers for Medicare & Medicaid Services (CMS) | [community/irf-discharge-function-score](../measures/community/irf-discharge-function-score/) |
 | 01699 | COVID-19 Vaccine: Percent of Patients/Residents Who Are Up to Date | Centers for Medicare & Medicaid Services (CMS) | [community/snf-covid-19-vaccine-up-to-date](../measures/community/snf-covid-19-vaccine-up-to-date/) |
 | 01788 | Hospital Harm - Postoperative Respiratory Failure | Centers for Medicare & Medicaid Services (CMS) | [cms-fhir-2026/hospital-harm-postoperative-respiratory-failure](../measures/cms-fhir-2026/hospital-harm-postoperative-respiratory-failure/) |
+| 01811 | Prevalent Standardized Kidney Transplant Waitlist Ratio (PSWR) | Centers for Medicare & Medicaid Services (CMS) | [community/clinician-prevalent-dialysis-waitlist](../measures/community/clinician-prevalent-dialysis-waitlist/) |
 | 01812 | Diagnostic Delay of Venous Thromboembolism in Primary Care | Brigham and Womens Health | [cms-dqm-2026/diagnostic-delay-of-venous-thromboembolism-in-primary-care](../measures/cms-dqm-2026/diagnostic-delay-of-venous-thromboembolism-in-primary-care/) |
-
-## Needs a national statistical model
-
-The reported result compares observed with expected outcomes, using a model fitted on national data. A query
-over one organization's patients cannot produce that result.
-
-| CMIT | Measure | Steward | Programs | Note |
-|---|---|---|---|---|
-| 00003 | Thirty-Day All-Cause Unplanned Readmission Following Psychiatric Hospitalization in an Inpatient Psychiatric Facility | Centers for Medicare & Medicaid Services (CMS) | IPFQR |  |
-| 00015 | Hospital 30-Day, All-Cause, Risk-Standardized Readmission Rate Following Acute Myocardial Infarction (AMI) Hospitalization | Centers for Medicare & Medicaid Services (CMS) | HRRP |  |
-| 00021 | Admissions and Emergency Department (ED) Visits for Patients Receiving Outpatient Chemotherapy | Centers for Medicare & Medicaid Services (CMS) | HOQR, MODEL/EOM, PCHQR |  |
-| 00134 | Thirty-day Risk-Standardized Death Rate among Surgical Inpatients with Complications (Failure-to-Rescue) | Centers for Medicare & Medicaid Services (CMS) | HIQR |  |
-| 00135 | CMS Patient Safety and Adverse Events Composite (CMS PSI 90) | Centers for Medicare & Medicaid Services (CMS) | HACRP |  |
-| 00210 | Discharge to Community (DTC) - Post Acute Care (PAC) Skilled Nursing Facility (SNF) Quality Reporting Program (QRP) | Centers for Medicare & Medicaid Services (CMS) | HHQR, HHVBP, IRFQR, LTCHQR, SNFQRP, SNFVBP |  |
-| 00247 | Excess Days in Acute Care (EDAC) after Hospitalization for Acute Myocardial Infarction (AMI) | Centers for Medicare & Medicaid Services (CMS) | HIQR |  |
-| 00248 | Excess Days in Acute Care after Hospitalization for Heart Failure | Centers for Medicare & Medicaid Services (CMS) | HIQR |  |
-| 00249 | Excess Days in Acute Care after Hospitalization for Pneumonia | Centers for Medicare & Medicaid Services (CMS) | HIQR |  |
-| 00253 | Facility 7-Day Risk-Standardized Hospital Visit Rate after Outpatient Colonoscopy | Centers for Medicare & Medicaid Services (CMS) | ASCQR, HOQR, REHQRP |  |
-| 00254 | Facility-Level 7-Day Hospital Visits After General Surgery Procedures Performed at Ambulatory Surgical Centers | Centers for Medicare & Medicaid Services (CMS) | ASCQR |  |
-| 00275 | Functional Outcome Measure: Change in Mobility Among Long-Term Care Hospital (LTCH) Patients Requiring Ventilator Support | Centers for Medicare & Medicaid Services (CMS) | LTCHQR |  |
-| 00304 | Hospital 30-Day, All-Cause, Risk-Standardized Readmission Rate Following Heart Failure (HF) Hospitalization | Centers for Medicare & Medicaid Services (CMS) | HRRP |  |
-| 00331 | Hospital 30-Day, All-Cause, Risk-Standardized Mortality Rate (RSMR) Following Chronic Obstructive Pulmonary Disease (COPD) Hospitalization | Centers for Medicare & Medicaid Services (CMS) | HIQR, HVBP |  |
-| 00332 | Hospital 30-Day, All-Cause, Risk-Standardized Mortality Rate (RSMR) Following Acute Myocardial Infarction (AMI) Hospitalization | Centers for Medicare & Medicaid Services (CMS) | HIQR, HVBP |  |
-| 00333 | Hospital 30-Day, All-Cause, Risk-Standardized Mortality - Rate Following Acute Ischemic Stroke | Centers for Medicare & Medicaid Services (CMS) | HIQR |  |
-| 00334 | Hospital 30-Day, All-Cause, Risk-Standardized Mortality Rate (RSMR) Following Coronary Artery Bypass Graft (CABG) Surgery | Centers for Medicare & Medicaid Services (CMS) | HIQR, HVBP |  |
-| 00335 | Hospital 30-Day, All-Cause, Risk-Standardized Mortality Rate (RSMR) Following Heart Failure (HF) Hospitalization | Centers for Medicare & Medicaid Services (CMS) | HIQR, HVBP |  |
-| 00336 | Hospital 30-Day, All-Cause, Risk-Standardized Mortality Rate (RSMR) Following Pneumonia (PN) Hospitalization | Centers for Medicare & Medicaid Services (CMS) | HIQR, HVBP |  |
-| 00337 | Hospital 30-Day, All-Cause, Risk-Standardized Readmission Rate Following Coronary Artery Bypass Graft (CABG) Surgery | Centers for Medicare & Medicaid Services (CMS) | HRRP |  |
-| 00344 | Hospital Visits After Hospital Outpatient Surgery | Centers for Medicare & Medicaid Services (CMS) | HOQR, REHQRP |  |
-| 00345 | Hospital Visits After Orthopedic Ambulatory Surgical Center Procedures | Centers for Medicare & Medicaid Services (CMS) | ASCQR |  |
-| 00346 | Hospital Visits After Urology Ambulatory Surgical Center Procedures | Centers for Medicare & Medicaid Services (CMS) | ASCQR |  |
-| 00349 | Hospital 30-Day, All-Cause, Risk-Standardized Readmission Rate Following Total Hip Arthroplasty (THA) and/or Total Knee Arthroplasty (TKA) Hospitalization | Centers for Medicare & Medicaid Services (CMS) | HRRP |  |
-| 00350 | Hospital-Level Risk-Standardized Complication Rate (RSCR) Following Elective Primary Total Hip Arthroplasty (THA) and/or Total Knee Arthroplasty (TKA) | Centers for Medicare & Medicaid Services (CMS) | HIQR, HVBP |  |
-| 00351 | Hospital-Level, 30-Day, All-Cause, Risk-Standardized Readmission Rate (RSRR) following Chronic Obstructive Pulmonary Disease (COPD) Hospitalization | Centers for Medicare & Medicaid Services (CMS) | HRRP |  |
-| 00356 | Hybrid Hospital-Wide All-Cause Readmission Measure (HWR) | Centers for Medicare & Medicaid Services (CMS) | HIQR, MIPS, MODEL/ACOREACH, MSSP |  |
-| 00403 | IRF Functional Outcome Measure: Discharge Mobility Score for Medical Rehabilitation Patients | Centers for Medicare & Medicaid Services (CMS) | IRFQR, SNFQRP |  |
-| 00404 | IRF Functional Outcome Measure: Discharge Self-Care Score for Medical Rehabilitation Patients | Centers for Medicare & Medicaid Services (CMS) | IRFQR, SNFQRP |  |
-| 00458 | National Healthcare Safety Network (NHSN) Bloodstream Infection in Hemodialysis Patients | Centers for Disease Control and Prevention (CDC) | ESRDQIP |  |
-| 00459 | Catheter-Associated Urinary Tract Infection (CAUTI) (Stratified for oncology locations) | Centers for Disease Control and Prevention (CDC) | HACRP, HIQR, HVBP, IRFQR, LTCHQR, PCHQR |  |
-| 00460 | Central Line-Associated Bloodstream Infection (CLABSI) (Stratified for oncology locations) | Centers for Disease Control and Prevention (CDC) | HACRP, HIQR, HVBP, LTCHQR, PCHQR |  |
-| 00471 | Number of Hospitalizations per 1,000 Long-Stay Resident Days | Centers for Medicare & Medicaid Services (CMS) | NHQI, SNFVBP |  |
-| 00472 | Number of Outpatient Emergency Department (ED) Visits per 1,000 Long-Stay Resident Days | Centers for Medicare & Medicaid Services (CMS) | NHQI |  |
-| 00546 | Percentage of Prevalent Patients Waitlisted for Kidney Transplant | Centers for Medicare & Medicaid Services (CMS) | ESRDQIP |  |
-| 00547 | Percentage of Short-Stay Residents Who Have had an Outpatient Emergency Department (ED) Visit | Centers for Medicare & Medicaid Services (CMS) | NHQI |  |
-| 00548 | Percentage of Short-Stay Residents Who Were Re-Hospitalized after a Nursing Home Admission | Centers for Medicare & Medicaid Services (CMS) | NHQI |  |
-| 00568 | Hospital 30-Day, All-Cause, Risk-Standardized Readmission Rate Following Pneumonia Hospitalization | Centers for Medicare & Medicaid Services (CMS) | HRRP |  |
-| 00575 | Potentially Preventable 30-Day Post-Discharge Readmission Measure for IRF QRP | Centers for Medicare & Medicaid Services (CMS) | HHQR, IRFQR, LTCHQR, SNFQRP |  |
-| 00576 | Potentially Preventable Within Stay Readmission Measure for IRFs | Centers for Medicare & Medicaid Services (CMS) | IRFQR |  |
-| 00665 | Risk-Standardized Complication Rate (RSCR) Following Elective Primary Total Hip Arthroplasty (THA) and/or Total Knee Arthroplasty (TKA) for Merit-based Incentive Payment System (MIPS) | Centers for Medicare & Medicaid Services (CMS) | MIPS |  |
-| 00668 | Clinician and Clinician Group Risk-standardized Hospital Admission Rates for Patients with Multiple Chronic Conditions | Centers for Medicare & Medicaid Services (CMS) | MODEL/ACOREACH, MSSP |  |
-| 00679 | Skilled Nursing Facility 30-Day All-Cause Readmission Measure | Centers for Medicare & Medicaid Services (CMS) | SNFVBP |  |
-| 00680 | Skilled Nursing Facility Healthcare-Associated Infections Requiring Hospitalization | Centers for Medicare & Medicaid Services (CMS) | SNFQRP, SNFVBP |  |
-| 00695 | Standardized Hospitalization Ratio for Dialysis Facilities | Centers for Medicare & Medicaid Services (CMS) | ESRDQIP |  |
-| 00696 | Hybrid Hospital-Wide All-Cause Risk Standardized Mortality Measure (HWM) | Centers for Medicare & Medicaid Services (CMS) | HIQR |  |
-| 00697 | Standardized Readmission Ratio for Dialysis Facilities | Centers for Medicare & Medicaid Services (CMS) | ESRDQIP |  |
-| 00698 | Standardized Transfusion Ratio (STrR) for Dialysis Facilities | Centers for Medicare & Medicaid Services (CMS) | ESRDQIP |  |
-| 00784 | All-Cause Emergency Department Utilization Rate for Medicaid Beneficiaries with Complex Care Needs and High Costs (BCN-1) | Centers for Medicare & Medicaid Services (CMS) | IAP |  |
-| 00873 | Clinician and Clinician Group Risk-standardized Hospital Admission Rates for Patients with Multiple Chronic Conditions | Centers for Medicare & Medicaid Services (CMS) | MIPS |  |
-| 00964 | All-Cause Inpatient Admission Rate for Medicaid Beneficiaries with Complex Care Needs and High Costs (BCN-2) | Centers for Medicare & Medicaid Services (CMS) | IAP |  |
-| 00967 | All-Cause Emergency Department Utilization Rate for Medicaid Beneficiaries Who May Benefit from Integrated Physical and Behavioral Health Care | Centers for Medicare & Medicaid Services (CMS) | IAP |  |
-| 01016 | Risk-standardized Acute Cardiovascular-related Hospital Admission Rates for Patients with Heart Failure under the Merit-based Incentive Payment System | Centers for Medicare & Medicaid Services (CMS) | MIPS |  |
-| 01222 | Home Health Within Stay Potentially Preventable Hospitalization | Centers for Medicare & Medicaid Services (CMS) | HHQR, HHVBP |  |
-| 01698 | Discharge Function Score | Centers for Medicare & Medicaid Services (CMS) | HHQR, HHVBP, IRFQR, LTCHQR, NHQI, SNFQRP, SNFVBP |  |
-| 01701 | First Year Standardized Kidney Transplant Waitlist Ratio (FYSWR) | Centers for Medicare & Medicaid Services (CMS) | MIPS |  |
-| 01702 | Percentage of Prevalent Patients Waitlisted for Kidney Transplant (PPPW) and Percentage of Prevalent Patients Waitlisted for Kidney Transplant in Active Status (aPPPW) | Centers for Medicare & Medicaid Services (CMS) | MIPS |  |
-| 01728 | Days at Home for Patients with Complex, Chronic Conditions (DAH) | Centers for Medicare & Medicaid Services (CMS) | MODEL/ACOREACH |  |
-| 01799 | 30-Day Risk-Standardized All-Cause Emergency Department Visit Following an Inpatient Psychiatric Facility Discharge Measure | Centers for Medicare & Medicaid Services (CMS) | IPFQR |  |
-| 01811 | Prevalent Standardized Kidney Transplant Waitlist Ratio (PSWR) | Centers for Medicare & Medicaid Services (CMS) | MIPS |  |
-| 01858 | Hospital 30-Day, All-Cause, Risk-Standardized Readmission Rate (RSRR) Following Sepsis Hospitalization | Centers for Medicare & Medicaid Services (CMS) | HRRP |  |
-| 01864 | Excess Days in Acute Care (EDAC) After Hospitalization for Diabetes | Centers for Medicare & Medicaid Services (CMS) | HIQR |  |
-| 01873 | Delay in Progression of CKD | Centers for Medicare & Medicaid Services (CMS) | MODEL/KCC |  |
-| 01874 | Standardized Mortality Ratio for Late-stage CKD and ESRD | Centers for Medicare & Medicaid Services (CMS) | MODEL/KCC |  |
+| 01858 | Hospital 30-Day, All-Cause, Risk-Standardized Readmission Rate (RSRR) Following Sepsis Hospitalization | Centers for Medicare & Medicaid Services (CMS) | [community/readmission-30-day-sepsis](../measures/community/readmission-30-day-sepsis/) |
+| 01864 | Excess Days in Acute Care (EDAC) After Hospitalization for Diabetes | Centers for Medicare & Medicaid Services (CMS) | [community/excess-days-in-acute-care-diabetes](../measures/community/excess-days-in-acute-care-diabetes/) |
 
 ## Specification behind a license agreement
 
@@ -238,15 +217,23 @@ Nothing was written from summaries or older editions.
 
 | CMIT | Measure | Steward | Programs | Note |
 |---|---|---|---|---|
+| 00003 | Thirty-Day All-Cause Unplanned Readmission Following Psychiatric Hospitalization in an Inpatient Psychiatric Facility | Centers for Medicare & Medicaid Services (CMS) | IPFQR | The 2016 report is open; the current code list is not. |
 | 00020 | AIF-HH: Admission to a Facility from the Community | Centers for Medicare & Medicaid Services (CMS) | LTSS, MHHCS | In the Medicaid Health Home Core Set manual. |
 | 00270 | Follow-Up Care for Adult Medicaid Beneficiaries Who Are Newly Prescribed an Antipsychotic Medication | Centers for Medicare & Medicaid Services (CMS) | IAP | The download asks for acceptance of a HEDIS license agreement. |
 | 00299 | Head CT or MRI Scan Results for Acute Ischemic Stroke or Hemorrhagic Stroke Patients who Received Head CT or MRI Scan Interpretation Within 45 Minutes of ED Arrival | Centers for Medicare & Medicaid Services (CMS) | HOQR | In the Hospital Outpatient Quality Reporting manual. |
 | 00397 | Inpatient Utilization (IU-HH) | Centers for Medicare & Medicaid Services (CMS) | MHHCS | In the Medicaid Health Home Core Set manual. |
 | 00413 | Live Births Weighing Less Than 2,500 Grams (LBW-CH) | Centers for Disease Control and Prevention (CDC) | MCCS | In the Medicaid Child Core Set manual. |
 | 00414 | LTSS-8: Managed Long-Term Services and Supports Successful Transition after Long-Term Facility Stay | Centers for Medicare & Medicaid Services (CMS) | LTSS | LTSS-8. The manual is open. The code list that identifies facility stays is behind a license form. |
+| 00458 | National Healthcare Safety Network (NHSN) Bloodstream Infection in Hemodialysis Patients | Centers for Disease Control and Prevention (CDC) | ESRDQIP | The CDC protocol refused automated reading. |
+| 00459 | Catheter-Associated Urinary Tract Infection (CAUTI) (Stratified for oncology locations) | Centers for Disease Control and Prevention (CDC) | HACRP, HIQR, HVBP, IRFQR, LTCHQR, PCHQR | The CDC protocol refused automated reading. |
+| 00460 | Central Line-Associated Bloodstream Infection (CLABSI) (Stratified for oncology locations) | Centers for Disease Control and Prevention (CDC) | HACRP, HIQR, HVBP, LTCHQR, PCHQR | The CDC protocol refused automated reading. |
+| 00784 | All-Cause Emergency Department Utilization Rate for Medicaid Beneficiaries with Complex Care Needs and High Costs (BCN-1) | Centers for Medicare & Medicaid Services (CMS) | IAP | medicaid.gov refused automated reading. Only a 2016 draft was found elsewhere. |
+| 00964 | All-Cause Inpatient Admission Rate for Medicaid Beneficiaries with Complex Care Needs and High Costs (BCN-2) | Centers for Medicare & Medicaid Services (CMS) | IAP | medicaid.gov refused automated reading. |
 | 00966 | Continuity of Care After Inpatient or Residential Treatment for Substance Use Disorder (SUD) | Substance Abuse and Mental Health Services Administration (SAMHSA) | IAP | The specification depends on HEDIS value sets. |
+| 00967 | All-Cause Emergency Department Utilization Rate for Medicaid Beneficiaries Who May Benefit from Integrated Physical and Behavioral Health Care | Centers for Medicare & Medicaid Services (CMS) | IAP | medicaid.gov refused automated reading. |
 | 00968 | LTSS-7: Managed Long-Term Services and Supports Minimizing Facility Length of Stay | Centers for Medicare & Medicaid Services (CMS) | LTSS | LTSS-7. The manual is open. The code list that identifies facility stays is behind a license form. |
 | 01648 | Breast Cancer Screening Recall Rates | Centers for Medicare & Medicaid Services (CMS) | HOQR | In the Hospital Outpatient Quality Reporting manual. |
+| 01799 | 30-Day Risk-Standardized All-Cause Emergency Department Visit Following an Inpatient Psychiatric Facility Discharge Measure | Centers for Medicare & Medicaid Services (CMS) | IPFQR | No report or code list was found outside the licensed page. |
 
 ## No single published specification
 
@@ -254,8 +241,11 @@ No one specification says how to compute it, so writing it here would mean inven
 
 | CMIT | Measure | Steward | Programs | Note |
 |---|---|---|---|---|
+| 01728 | Days at Home for Patients with Complex, Chronic Conditions (DAH) | Centers for Medicare & Medicaid Services (CMS) | MODEL/ACOREACH | The reports give no code list for one exception, and the cohort needs a risk score from CMS. |
 | 01773 | Food Security Assessment | Not Specified | MODEL/InCK | Integrated Care for Kids: each awardee chooses its own screening tool. |
 | 01774 | Housing Stability Assessment | Not Specified | MODEL/InCK | Integrated Care for Kids: each awardee chooses its own screening tool. |
+| 01873 | Delay in Progression of CKD | Centers for Medicare & Medicaid Services (CMS) | MODEL/KCC | Only a 2022 expert panel summary was found. |
+| 01874 | Standardized Mortality Ratio for Late-stage CKD and ESRD | Centers for Medicare & Medicaid Services (CMS) | MODEL/KCC | The dialysis manual has a mortality ratio for a different population. |
 
 ## Rights in the logic are unclear
 
@@ -266,6 +256,8 @@ The specification reserves rights for an organization other than the federal ste
 | 00313 | Hemodialysis Vascular Access: Practitioner Level Long-term Catheter Rate | Centers for Medicare & Medicaid Services (CMS) | ESRDQIP, MIPS | The 2026 specification reserves rights in a measure developed by the University of Michigan. |
 | 00454 | MTM Program Completion Rate for CMR | Centers for Medicare & Medicaid Services (CMS) | PARTD | The specification follows a Pharmacy Quality Alliance measure. |
 | 01146 | Preventive Care and Wellness (Composite) | Centers for Medicare & Medicaid Services (CMS) | MIPS | The 2026 specification says NCQA owns the logic of component measures, such as influenza immunization and pneumococcal vaccination. |
+| 01701 | First Year Standardized Kidney Transplant Waitlist Ratio (FYSWR) | Centers for Medicare & Medicaid Services (CMS) | MIPS | The MIPS specification reserves rights for the University of Michigan. |
+| 01702 | Percentage of Prevalent Patients Waitlisted for Kidney Transplant (PPPW) and Percentage of Prevalent Patients Waitlisted for Kidney Transplant in Active Status (aPPPW) | Centers for Medicare & Medicaid Services (CMS) | MIPS | The MIPS specification reserves rights for the University of Michigan. |
 
 ## Needs a reviewer's judgment
 

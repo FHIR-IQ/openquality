@@ -1,0 +1,731 @@
+{
+  "resourceType": "Measure",
+  "id": "HospitalWideReadmission30Day",
+  "url": "http://openquality.us/Measure/HospitalWideReadmission30Day",
+  "version": "0.1.0",
+  "name": "HospitalWideReadmission30Day",
+  "title": "Unplanned Readmission Within 30 Days of a Stay in an Acute Care Hospital",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of acute care hospital stays, for people aged 65 and over with Medicare, that are followed by an unplanned admission to an acute care hospital for any reason within 30 days of discharge. It covers nearly all conditions and procedures, and reports five specialty cohorts beside the total.",
+  "effectivePeriod": {
+    "start": "2024-07-01",
+    "end": "2025-06-30"
+  },
+  "library": [
+    "http://openquality.us/Library/HospitalWideReadmission30Day"
+  ],
+  "rationale": "A return to the hospital soon after discharge can follow from problems that hospitals can influence, such as planning for discharge and care after it. Measures for one condition show only part of a hospital. This one shows nearly all of its older patients.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "2025 Hybrid Hospital-Wide Readmission Measure Updates and Specifications Report, 2025, v2.0",
+      "url": "https://qualitynet.cms.gov/files/683f38a2416b533f04e50fec?filename=2025_Hybrid_HWR_AUSReport_v2.0.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "2026 Hybrid HWR Measure Code Specifications Supplemental File, 2026",
+      "url": "https://qualitynet.cms.gov/files/69f8ed1ed96ed8d8d2bf9a89?filename=2026_HWR_MeasCodeSpecs.xlsx"
+    },
+    {
+      "type": "derived-from",
+      "display": "2026 Hybrid Measures Frequently Asked Questions, 2026",
+      "url": "https://qualitynet.cms.gov/files/69f8f38fd96ed8d8d2bfae35?filename=Hybrid_FAQs_2026.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "2026 CCS to ICD-10 Mappings, YNHHSC/CORE-modified v6.0, 2026, v6.0",
+      "url": "https://qualitynet.cms.gov/files/69fa491dcc117044f742c45c?filename=2026_CCS_ICD10_Mappings.xlsx"
+    },
+    {
+      "type": "derived-from",
+      "display": "PPS-Exempt Cancer Hospitals, 2026-03-17",
+      "url": "https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/pps-exempt-cancer-hospitals-pchs"
+    },
+    {
+      "type": "derived-from",
+      "display": "Hybrid Hospital-Wide Readmission Measure with Electronic Health Record Extracted Risk Factors, 1.3, April 2024",
+      "url": "https://qualitynet.cms.gov/files/6667421aafe5ab12add59729?filename=2024_Hybrid_HWRdmsn_Msr_Mthd.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "2026 Readmission R Pack, 2026",
+      "url": "https://qualitynet.cms.gov/files/6aa1756b8f3395fafef8bd80?filename=2026-Readmission-RPack.zip"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays in an acute care hospital with discharge in the period, aged 65 or over, discharged alive, not transferred out, and enrolled in Medicare Part A or Medicare Advantage for the 12 months before admission and during the stay.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The same stays.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Cancer hospital exempt from prospective payment, no 30 days of enrollment after discharge, left against medical advice, psychiatric diagnosis, rehabilitation, cancer diagnosis without surgery, or a diagnosis in no specialty cohort.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Index stays whose first admission within 30 days of discharge was unplanned.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_2",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays of the first group with a procedure on the surgery and gynecology list, whatever the diagnosis.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Surgery And Gynecology Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The same stays.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Surgery And Gynecology Initial Population"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "The exclusions of the first group.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Surgery And Gynecology Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Index stays of this cohort whose first admission within 30 days of discharge was unplanned.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Surgery And Gynecology Numerator"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_3",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_3",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays of the first group without surgery and with a heart failure or lung diagnosis on the cardiorespiratory list.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Cardiorespiratory Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_3",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The same stays.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Cardiorespiratory Initial Population"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_3",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "The exclusions of the first group.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Cardiorespiratory Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_3",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Index stays of this cohort whose first admission within 30 days of discharge was unplanned.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Cardiorespiratory Numerator"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_4",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_4",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays of the first group without surgery and with a diagnosis on the cardiovascular list.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Cardiovascular Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_4",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The same stays.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Cardiovascular Initial Population"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_4",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "The exclusions of the first group.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Cardiovascular Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_4",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Index stays of this cohort whose first admission within 30 days of discharge was unplanned.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Cardiovascular Numerator"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_5",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_5",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays of the first group without surgery and with a diagnosis on the neurology list.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Neurology Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_5",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The same stays.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Neurology Initial Population"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_5",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "The exclusions of the first group.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Neurology Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_5",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Index stays of this cohort whose first admission within 30 days of discharge was unplanned.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Neurology Numerator"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_6",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_6",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays of the first group without surgery and with a diagnosis on the medicine list.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Medicine Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_6",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The same stays.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Medicine Initial Population"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_6",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "The exclusions of the first group.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Medicine Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_6",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Index stays of this cohort whose first admission within 30 days of discharge was unplanned.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Medicine Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}

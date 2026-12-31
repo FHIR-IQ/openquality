@@ -1,0 +1,156 @@
+{
+  "resourceType": "Measure",
+  "id": "SkilledNursingInfectionHospitalization",
+  "url": "http://openquality.us/Measure/SkilledNursingInfectionHospitalization",
+  "version": "0.1.0",
+  "name": "SkilledNursingInfectionHospitalization",
+  "title": "Skilled Nursing Facility (SNF) Healthcare-Associated Infections (HAI) Requiring Hospitalization",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of skilled nursing stays, for people on Medicare who had been in a hospital, that led to a hospital admission for an infection acquired during skilled nursing.",
+  "effectivePeriod": {
+    "start": "2024-10-01",
+    "end": "2025-09-30"
+  },
+  "library": [
+    "http://openquality.us/Library/SkilledNursingInfectionHospitalization"
+  ],
+  "rationale": "Infections acquired in care lengthen illness, raise costs and can be fatal. Most can be prevented with good infection control. CMS found that about 6 in 100 skilled nursing stays led to a hospital admission for such an infection, most often sepsis.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "Skilled Nursing Facility (SNF) Healthcare-Associated Infections (HAI) Requiring Hospitalization Measure Technical Specification Report, with supplemental codes, September 2026, codes for fiscal year 2025",
+      "url": "https://www.cms.gov/files/zip/snfhai-technical-specification-report-zip.zip"
+    },
+    {
+      "type": "derived-from",
+      "display": "Skilled Nursing Facility Healthcare-Associated Infections Requiring Hospitalization: Technical Report, February 2021",
+      "url": "https://www.cms.gov/files/document/snf-hai-technical-report.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "Skilled Nursing Facility Quality Reporting Program: Claims-Based Measures Specifications Manual, December 2023",
+      "url": "https://www.cms.gov/files/document/snf-qrp-claims-based-measures-specifications-manual.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "State Operations Manual, chapter 2, section 2779, Sections revised 2020 and 2024",
+      "url": "https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/som107c02.pdf"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Skilled nursing stays that end in the period.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The same stays.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Age under 18, a stay shorter than 4 days, not enrolled throughout, no acute hospital stay of at least one night in the 30 days before, a discharge to a federal hospital, a facility abroad, or a critical access hospital swing bed.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Index stays followed by an acute care admission, from day 4 to 3 days after discharge, for an infection that was present on admission and is not a repeat.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}

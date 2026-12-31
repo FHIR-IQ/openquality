@@ -1,0 +1,400 @@
+{
+  "resourceType": "Measure",
+  "id": "HospitalWideMortality30Day",
+  "url": "http://openquality.us/Measure/HospitalWideMortality30Day",
+  "version": "0.1.0",
+  "name": "HospitalWideMortality30Day",
+  "title": "Death Within 30 Days of a Stay in an Acute Care Hospital",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of acute care hospital stays, for people aged 65 to 94 with Medicare, that are followed by death from any cause within 30 days of the start of the stay. It covers most conditions and procedures, and reports surgical and non-surgical stays beside the total.",
+  "effectivePeriod": {
+    "start": "2024-07-01",
+    "end": "2025-06-30"
+  },
+  "library": [
+    "http://openquality.us/Library/HospitalWideMortality30Day"
+  ],
+  "rationale": "Measures of death after one condition or procedure show only part of a hospital, and small hospitals often have too few such stays to measure. This one shows most of the older patients of a hospital. It leaves out those for whom survival is unlikely to be the aim of care.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "2025 Hybrid Hospital-Wide Mortality Measure Updates and Specifications Report, 2025, v1.0",
+      "url": "https://qualitynet.cms.gov/files/683f3887416b533f04e50fe5?filename=2025%20Hybrid%20HWM%20AUS%20Report_v1.0.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "2026 Hybrid HWM Measure Code Specifications Supplemental File, 2026",
+      "url": "https://qualitynet.cms.gov/files/69f8ed0cd96ed8d8d2bf9a74?filename=2026_HWM_MeasCodeSpecs.xlsx"
+    },
+    {
+      "type": "derived-from",
+      "display": "2026 Hybrid Measures Frequently Asked Questions, 2026",
+      "url": "https://qualitynet.cms.gov/files/69f8f38fd96ed8d8d2bfae35?filename=Hybrid_FAQs_2026.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "2026 CCS to ICD-10 Mappings, YNHHSC/CORE-modified v6.0, 2026, v6.0",
+      "url": "https://qualitynet.cms.gov/files/69fa491dcc117044f742c45c?filename=2026_CCS_ICD10_Mappings.xlsx"
+    },
+    {
+      "type": "derived-from",
+      "display": "PPS-Exempt Cancer Hospitals, 2026-03-17",
+      "url": "https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/pps-exempt-cancer-hospitals-pchs"
+    },
+    {
+      "type": "derived-from",
+      "display": "Hybrid Hospital-Wide Mortality Measure methodology report, 2.2, April 2024",
+      "url": "https://qualitynet.cms.gov/files/66674233afe5ab12add5972c?filename=2024_Hybrid_HWMort_Msr_Mthd.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "Supporting Specifications for the POA Algorithm, 2026",
+      "url": "https://qualitynet.cms.gov/files/69f8f513d96ed8d8d2bfb129?filename=POA_Alg_Supp_2026.xlsx"
+    },
+    {
+      "type": "derived-from",
+      "display": "2026 Mortality and Complication R Pack, 2026",
+      "url": "https://qualitynet.cms.gov/files/6a836358019f38352002faf9?filename=2026-Mortality-Complication-IQR.zip"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays in an acute care hospital with discharge in the period, aged 65 to 94, not transferred in, and enrolled in Medicare Part A or Medicare Advantage for the 12 months before admission and during the stay.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The same stays.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Unknown or inconsistent death date, cancer hospital exempt from prospective payment, left against medical advice, hospice care, metastatic cancer, a diagnosis with limited survival, an injury, a psychiatric diagnosis, rehabilitation, neither major surgery nor a listed diagnosis, or not the first eligible stay of the patient.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Index stays followed by death within 30 days of the first day of care.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_2",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays of the first group with a major surgical procedure.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Surgical Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The same stays.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Surgical Initial Population"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "The exclusions of the first group.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Surgical Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Index stays of this kind followed by death within 30 days of the first day of care.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Surgical Numerator"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_3",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_3",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays of the first group without a major surgical procedure.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Non-Surgical Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_3",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The same stays.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Non-Surgical Initial Population"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_3",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "The exclusions of the first group.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Non-Surgical Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_3",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Index stays of this kind followed by death within 30 days of the first day of care.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Non-Surgical Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}

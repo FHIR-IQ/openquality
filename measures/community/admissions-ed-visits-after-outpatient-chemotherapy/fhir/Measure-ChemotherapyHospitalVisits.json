@@ -1,0 +1,290 @@
+{
+  "resourceType": "Measure",
+  "id": "ChemotherapyHospitalVisits",
+  "url": "http://openquality.us/Measure/ChemotherapyHospitalVisits",
+  "version": "0.1.0",
+  "name": "ChemotherapyHospitalVisits",
+  "title": "Hospital Admissions and Emergency Visits After Outpatient Chemotherapy",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of adults with cancer and Medicare who had chemotherapy in a hospital outpatient department and, within 30 days of a treatment, were admitted to a hospital for one of ten conditions such as pain, fever or dehydration. A second rate counts those who were not admitted but had an emergency visit or observation stay for one of them.",
+  "effectivePeriod": {
+    "start": "2024-07-01",
+    "end": "2025-06-30"
+  },
+  "library": [
+    "http://openquality.us/Library/ChemotherapyHospitalVisits"
+  ],
+  "rationale": "Side effects of chemotherapy are common and expected. Many can be prevented or treated in the clinic, so a hospital visit for one of them can show a gap in outpatient care. CMS keeps the two rates apart because an admission is more serious and costs more than an emergency visit.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "2023 Measure Updates and Specifications Report: Admissions and Emergency Department Visits for Patients Receiving Outpatient Chemotherapy, Version 7.0 (in the FY 2025 program year archive), Version 7.0, October 2023",
+      "url": "https://qualitynet.cms.gov/files/687a954583f2a2e0af20db7f?filename=FY25-Materials-PCH-30-31.zip"
+    },
+    {
+      "type": "derived-from",
+      "display": "Chemotherapy Measure Data Dictionary, PCH-30 and PCH-31, fiscal year 2027 program year, August 14, 2026, for treatments from July 2024 to June 2025",
+      "url": "https://qualitynet.cms.gov/files/6a7e243510de309ba0ba69b2?filename=FY27_PCH_30_31_Chemotherapy_DD.xlsx"
+    },
+    {
+      "type": "derived-from",
+      "display": "Admissions (PCH-30) and Emergency Department Visits (PCH-31) for Patients Receiving Outpatient Chemotherapy, release notes for program year 2026, September 2025",
+      "url": "https://qualitynet.cms.gov/files/6a7e276610de309ba0ba6c89?filename=FY26-Materials-PCH-30-31.zip"
+    },
+    {
+      "type": "derived-from",
+      "display": "Frequently Asked Questions, PCH-30, PCH-31 and PCH-37, fiscal year 2025, Spring 2024",
+      "url": "https://qualitynet.cms.gov/files/662a50c333598ce52ca73f68?filename=FY25_PCH_30-31-37_FAQs.pdf"
+    },
+    {
+      "type": "citation",
+      "citation": "Admissions and Emergency Department Visits for Patients Receiving Outpatient Chemotherapy, Measure Technical Report. March 2016. The first specification.",
+      "url": "https://qualitynet.cms.gov/files/5ec6dd586c4799002344a0b1?filename=Chemo_Measure_Tech_Report%202016.pdf"
+    },
+    {
+      "type": "citation",
+      "citation": "2018 Measure Updates report for the chemotherapy measure (in the FY 2020 program year archive). It introduced the exclusion for autoimmune conditions and says how it works.",
+      "url": "https://qualitynet.cms.gov/files/5eb499418c08a600235b3f97?filename=FY_2020_Materials_PCH_30_31.zip"
+    },
+    {
+      "type": "citation",
+      "citation": "Frequently Asked Questions on OP-32, OP-35 and OP-36, calendar year 2025 payment determination. Question 18 is about same-day visits.",
+      "url": "https://qualitynet.cms.gov/files/651705b070a30f001c387f69?filename=CY23_OP_32_35_36_FAQ.pdf"
+    },
+    {
+      "type": "citation",
+      "citation": "CMS State Operations Manual, chapter 2, section 2779. The certification number ranges and unit letters for each kind of hospital.",
+      "url": "https://www.cms.gov/regulations-and-guidance/guidance/manuals/downloads/som107c02.pdf"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "boolean"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Admission within 30 days of outpatient chemotherapy",
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Patients aged 18 or over at the start of the period with a cancer diagnosis and at least one chemotherapy treatment in a hospital outpatient department in the period.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The same patients.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Leukemia in the period, chemotherapy only for an autoimmune condition, no 12 months of fee-for-service Medicare before the first treatment, or no treatment followed by 30 days of it.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "An unplanned admission 1 to 30 days after a treatment, for one of the ten conditions, or for cancer with one of them as a secondary diagnosis.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator Inpatient Admission"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_2",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "boolean"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Emergency visit without a qualifying admission within 30 days of outpatient chemotherapy",
+      "population": [
+        {
+          "id": "InitialPopulation_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Same as for the admission rate.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The same patients.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Same as for the admission rate.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "No qualifying admission, and an emergency visit or observation stay 1 to 30 days after a treatment with the same diagnoses.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator Emergency Visit"
+          }
+        }
+      ]
+    }
+  ]
+}

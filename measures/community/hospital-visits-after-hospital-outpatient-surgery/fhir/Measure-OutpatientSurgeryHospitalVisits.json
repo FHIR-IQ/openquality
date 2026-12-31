@@ -1,0 +1,171 @@
+{
+  "resourceType": "Measure",
+  "id": "OutpatientSurgeryHospitalVisits",
+  "url": "http://openquality.us/Measure/OutpatientSurgeryHospitalVisits",
+  "version": "0.1.0",
+  "name": "OutpatientSurgeryHospitalVisits",
+  "title": "Hospital Visits After Hospital Outpatient Surgery",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of same-day surgeries in hospital outpatient departments, for people aged 65 and over with fee-for-service Medicare, that are followed by an unplanned hospital visit within 7 days. A hospital visit is an emergency visit, an observation stay or an unplanned admission.",
+  "effectivePeriod": {
+    "start": "2025-01-01",
+    "end": "2025-12-31"
+  },
+  "library": [
+    "http://openquality.us/Library/OutpatientSurgeryHospitalVisits"
+  ],
+  "rationale": "Pain, bleeding, infection and other problems after same-day surgery can bring a patient back to a hospital or keep the patient there. CMS reports the measure so that hospitals can see these visits, some at other hospitals, and prevent more of them.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "Outpatient Surgery Measure Data Dictionary, Payment year 2027, September 2025",
+      "url": "https://qualitynet.cms.gov/files/69b583ba27a46d77890cf6b8?filename=OQR_Surgery_PY2027_202509.xlsx"
+    },
+    {
+      "type": "derived-from",
+      "display": "2023 Measure Updates and Specifications Report: Surgery, Chemotherapy and Colonoscopy (in the zip file), 2023",
+      "url": "https://qualitynet.cms.gov/files/69b4473c60cb3bcc37b4aa2b?filename=2025_op-36_PaymentDtrmn.zip"
+    },
+    {
+      "type": "derived-from",
+      "display": "2024 Surgery Measure Release Notes, 2024",
+      "url": "https://qualitynet.cms.gov/files/6721252bb30d8edd389ff4ff?filename=2024_OQR_Surgery_ReleaseNotes.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "Frequently Asked Questions on OP-32, OP-35 and OP-36, 2023",
+      "url": "https://qualitynet.cms.gov/files/651705b070a30f001c387f69?filename=CY23_OP_32_35_36_FAQ.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "Fall 2025 Claims Detail Report User Guide, Hospital Outpatient Quality Reporting, Fall 2025",
+      "url": "https://qualitynet.cms.gov/files/69b33930072b2f15e7e7cb0c?filename=Fall-2025-Hospital-OQR-CDR-User-Guide.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "2026 CCS to ICD-10 Mappings (YNHHSC/CORE-modified AHRQ categories), 6.0",
+      "url": "https://qualitynet.cms.gov/files/6a0dd165b58870567d26e47e?filename=2026_CCStoICD10_Mappings.xlsx"
+    },
+    {
+      "type": "derived-from",
+      "display": "Hospital Visits after Hospital Outpatient Surgery Measure Technical Report, 2016",
+      "url": "https://www.cms.gov/medicare/quality-initiatives-patient-assessment-instruments/hospitalqualityinits/downloads/hospital-visits-after-hospital-outpatient-surgery-measure.pdf"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Surgeries from the cohort list in a hospital outpatient department in the period, for a patient aged 65 or over with 12 months of fee-for-service Medicare before, without a high-risk procedure on the same date.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The same procedures.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "No fee-for-service Part A and Part B through day 7, an emergency visit the same day at the same hospital without a complication of care, or an earlier emergency visit or an observation stay on the hospital claim for the surgery.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Surgeries followed by an emergency visit, an observation stay or an unplanned admission within 7 days, or by the day of the next counted surgery.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}

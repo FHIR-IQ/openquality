@@ -1,0 +1,1179 @@
+{
+  "resourceType": "Measure",
+  "id": "PatientSafetyIndicators90",
+  "url": "http://openquality.us/Measure/PatientSafetyIndicators90",
+  "version": "0.1.0",
+  "name": "PatientSafetyIndicators90",
+  "title": "Ten Hospital Patient Safety Indicators (Components of CMS PSI 90)",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "Ten complications of hospital care that good care can often prevent, such as pressure ulcers, falls with a fracture, and bleeding, clots, or sepsis after surgery. Each is counted by itself, as the share of the hospital stays at risk in which it happened.",
+  "effectivePeriod": {
+    "start": "2023-07-01",
+    "end": "2025-06-30"
+  },
+  "library": [
+    "http://openquality.us/Library/PatientSafetyIndicators90"
+  ],
+  "rationale": "These ten indicators make up CMS PSI 90, one of the measures that decide which hospitals lose part of their Medicare payment in the Hospital-Acquired Condition Reduction Program. Counting each one separately shows a hospital where the harm happens.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "CMS PSI 90 v16 Specifications (one workbook for each indicator, and Appendices A to F), v16, August 2025",
+      "url": "https://qualitynet.cms.gov/files/6a834f92019f38352002df6a?filename=CMS_PSI_90_v16_Specs.zip"
+    },
+    {
+      "type": "derived-from",
+      "display": "CMS PSI 90 and ISCMR Frequently Asked Questions, v16",
+      "url": "https://qualitynet.cms.gov/files/6a7a2612019f383520fe4652?filename=CMS-PSI-90-ISCMR-FAQ-v16.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "ICD-10 MS-DRG Definitions Manual, Appendix B, v42, compared with v41 and v40.1",
+      "url": "https://www.cms.gov/files/zip/icd-10-ms-drg-definitions-manual-files-v42.zip"
+    },
+    {
+      "type": "derived-from",
+      "display": "Present on Admission Exempt List, Fiscal Year 2025, FY 2025, compared with FY 2024 and FY 2023 (updated March 2023)",
+      "url": "https://www.cms.gov/files/zip/fy-2025-present-admission-poa-exempt-list.zip"
+    },
+    {
+      "type": "derived-from",
+      "display": "AHRQ Quality Indicator Empirical Methods, v2025, v2025, August 2025",
+      "url": "https://qualityindicators.ahrq.gov/Downloads/Resources/Publications/2025/Empirical_Methods_2025.pdf"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "PSI 03. Pressure ulcer that arose in the hospital.",
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays in a short-term acute care hospital with discharge in the period, aged 18 or over, paid by traditional Medicare.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "Medical and surgical stays.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 03 Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Under 3 days in the hospital, severe burns, exfoliative skin disorder, or admitted for an ulcer at the same site. Every indicator also leaves out childbirth, newborn conditions, contradictory information about death, and stays with no principal diagnosis or sex on record.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 03 Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Stays with a new stage 3, stage 4 or unstageable pressure ulcer.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 03 Numerator"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_2",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "PSI 06. Collapsed lung caused by care.",
+      "population": [
+        {
+          "id": "InitialPopulation_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays in a short-term acute care hospital with discharge in the period, aged 18 or over, paid by traditional Medicare.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "Medical and surgical stays.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 06 Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Another kind of collapsed lung on admission, chest injury, fluid around the lung, or chest or heart surgery that opens the space around the lung. Every indicator also leaves out childbirth, newborn conditions, contradictory information about death, and stays with no principal diagnosis or sex on record.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 06 Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Stays with a collapsed lung caused by care.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 06 Numerator"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_3",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "PSI 08. Fracture from a fall in the hospital.",
+      "population": [
+        {
+          "id": "InitialPopulation_3",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays in a short-term acute care hospital with discharge in the period, aged 18 or over, paid by traditional Medicare.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_3",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "Medical and surgical stays.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 08 Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_3",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "A fracture on admission, or a fracture around a joint prosthesis. Every indicator also leaves out childbirth, newborn conditions, contradictory information about death, and stays with no principal diagnosis or sex on record.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 08 Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_3",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Stays with a fracture that arose in the hospital.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 08 Numerator"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_4",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "PSI 09. Bleeding or hematoma after surgery.",
+      "population": [
+        {
+          "id": "InitialPopulation_4",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays in a short-term acute care hospital with discharge in the period, aged 18 or over, paid by traditional Medicare.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_4",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "Surgical stays with an operating room procedure.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 09 Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_4",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Bleeding after a procedure on admission, treatment of bleeding as the only or the earliest procedure, a clotting disorder, or a clot-dissolving drug by the day of the treatment. Every indicator also leaves out childbirth, newborn conditions, contradictory information about death, and stays with no principal diagnosis or sex on record.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 09 Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_4",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Stays with bleeding or a hematoma after surgery and a procedure to treat it.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 09 Numerator"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_5",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "PSI 10. Kidney injury with dialysis after surgery.",
+      "population": [
+        {
+          "id": "InitialPopulation_5",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays in a short-term acute care hospital with discharge in the period, aged 18 or over, paid by traditional Medicare.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_5",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "Planned surgical stays with an operating room procedure.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 10 Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_5",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Kidney failure, cardiac arrest, severe rhythm disorder, shock or stage 5 kidney disease on admission, dialysis or dialysis access by the day of the operation, admission for a urinary obstruction, or surgery on an only kidney. Every indicator also leaves out childbirth, newborn conditions, contradictory information about death, and stays with no principal diagnosis or sex on record.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 10 Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_5",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Stays with acute kidney failure and dialysis.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 10 Numerator"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_6",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "PSI 11. Respiratory failure after surgery.",
+      "population": [
+        {
+          "id": "InitialPopulation_6",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays in a short-term acute care hospital with discharge in the period, aged 18 or over, paid by traditional Medicare.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_6",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "Planned surgical stays with an operating room procedure.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 11 Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_6",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Respiratory failure, end stage heart failure, tracheostomy, or a neuromuscular or degenerative neurological disorder on admission, malignant hyperthermia, surgery on the airway, face, esophagus or lung, a transplant, a tracheostomy as the only or the first operation, or a stay of the respiratory category. Every indicator also leaves out childbirth, newborn conditions, contradictory information about death, and stays with no principal diagnosis or sex on record.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 11 Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_6",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Stays with respiratory failure after surgery, long ventilation, or a breathing tube placed after the day of the operation.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 11 Numerator"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_7",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "PSI 12. Blood clot in the lung or a deep vein around surgery.",
+      "population": [
+        {
+          "id": "InitialPopulation_7",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays in a short-term acute care hospital with discharge in the period, aged 18 or over, paid by traditional Medicare.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_7",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "Surgical stays with an operating room procedure.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 12 Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_7",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "A clot on admission, a reaction to heparin, a vena cava filter or clot removal by the day of the operation or as the only operation, a first operation 10 or more days into the stay, a brain or spinal injury on admission, or extracorporeal membrane oxygenation. Every indicator also leaves out childbirth, newborn conditions, contradictory information about death, and stays with no principal diagnosis or sex on record.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 12 Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_7",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Stays with a clot in the lung or in a deep vein of the thigh or pelvis.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 12 Numerator"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_8",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "PSI 13. Sepsis after surgery.",
+      "population": [
+        {
+          "id": "InitialPopulation_8",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays in a short-term acute care hospital with discharge in the period, aged 18 or over, paid by traditional Medicare.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_8",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "Planned surgical stays with an operating room procedure.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 13 Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_8",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Sepsis or another infection on admission, or a first operation 10 or more days into the stay. Every indicator also leaves out childbirth, newborn conditions, contradictory information about death, and stays with no principal diagnosis or sex on record.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 13 Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_8",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Stays with sepsis that arose in the hospital.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 13 Numerator"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_9",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "PSI 14. Surgical wound of the abdomen that opened again.",
+      "population": [
+        {
+          "id": "InitialPopulation_9",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays in a short-term acute care hospital with discharge in the period, aged 18 or over, paid by traditional Medicare.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_9",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "Stays with abdominal or pelvic surgery.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 14 Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_9",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Under 2 days in the hospital, an open wound on admission, or a last repair on or before the day of the first operation. Every indicator also leaves out childbirth, newborn conditions, contradictory information about death, and stays with no principal diagnosis or sex on record.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 14 Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_9",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Stays with an internal surgical wound that opened and a repair of the abdominal wall.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 14 Numerator"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_10",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "PSI 15. Accidental cut or puncture in abdominal surgery.",
+      "population": [
+        {
+          "id": "InitialPopulation_10",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays in a short-term acute care hospital with discharge in the period, aged 18 or over, paid by traditional Medicare.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_10",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "Medical and surgical stays with an abdominal or pelvic procedure.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 15 Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_10",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Missing procedure dates, or injuries of all six organs on admission. Every indicator also leaves out childbirth, newborn conditions, contradictory information about death, and stays with no principal diagnosis or sex on record.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 15 Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_10",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Stays with an accidental injury of an organ and a procedure on that organ 1 to 30 days after the first one.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "PSI 15 Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}

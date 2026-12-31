@@ -1,0 +1,166 @@
+{
+  "resourceType": "Measure",
+  "id": "IRFDischargeSelfCareScore",
+  "url": "http://openquality.us/Measure/IRFDischargeSelfCareScore",
+  "version": "0.1.0",
+  "name": "IRFDischargeSelfCareScore",
+  "title": "IRF Functional Outcome Measure: Discharge Self-Care Score for Medical Rehabilitation Patients",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of Medicare stays in an inpatient rehabilitation facility in which the patient's self-care score at discharge is at least the score expected for a patient with the same characteristics at admission. A higher share is better.",
+  "effectivePeriod": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "library": [
+    "http://openquality.us/Library/IRFDischargeSelfCareScore"
+  ],
+  "rationale": "Patients come to inpatient rehabilitation to regain independence in everyday activities such as eating, washing and dressing. Comparing the score at discharge with an expected score shows whether a patient got as far as similar patients do, whatever the level at the start.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "IRF QRP Measure Calculations and Reporting User's Manual, Version 8.0, effective October 1, 2026",
+      "url": "https://www.cms.gov/files/zip/irf-qm-calculationsandreporting-usersmanual-v8-0-zip.zip-0"
+    },
+    {
+      "type": "derived-from",
+      "display": "IRF QRP Measure Calculations and Reporting User's Manual, Version 7.0, effective October 1, 2025",
+      "url": "https://www.cms.gov/files/document/irf-qm-calculations-reporting-users-manual-v7-0.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "IRF-PAI Version 4.4, Version 4.4, effective October 1, 2026",
+      "url": "https://www.cms.gov/files/document/irf-pai-version-4-4-effective-10-01-26.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "LOINC panel definition, IRF-PAI version 4.4, As published by the National Library of Medicine",
+      "url": "https://clinicaltables.nlm.nih.gov/loinc_form_definitions?loinc_num=113114-3"
+    },
+    {
+      "type": "derived-from",
+      "display": "LOINC panel definition, IRF-PAI version 4.2, As published by the National Library of Medicine",
+      "url": "https://clinicaltables.nlm.nih.gov/loinc_form_definitions?loinc_num=103991-6"
+    },
+    {
+      "type": "citation",
+      "citation": "Medicare Program; Inpatient Rehabilitation Facility Prospective Payment System for Federal Fiscal Year 2016 final rule. 80 FR 47036, at 47111 to 47120. August 6, 2015.",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2015-08-06/html/2015-18973.htm"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "Observation"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Medicare stays with a discharge date in the period, without duplicates and overlapping stays.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "All stays in the initial population.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Incomplete stays, patients younger than 18, discharge to hospice, and coma, complete tetraplegia, locked-in state or severe brain damage.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Stays that are not excluded and whose self-care score at discharge is at least the expected score.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,805 @@
+title: "Dialysis Patients: Unplanned Readmission 4 to 30 Days After a Hospital Stay"
+cmitId: "00697"
+identifiers: [CBE 5110]
+programs: [End-Stage Renal Disease Quality Incentive Program]
+steward: Centers for Medicare & Medicaid Services
+type: outcome
+improvementNotation: decrease
+domain: [kidney-care, readmissions]
+setting: [dialysis-facility]
+scoring: proportion
+basis: ExplanationOfBenefit
+period: { start: "2026-01-01", end: "2026-12-31" }
+description: >-
+  The share of hospital discharges of dialysis patients that are followed by an unplanned admission to an acute care
+  hospital 4 to 30 days later. A lower share is better.
+rationale: >-
+  The manual reports that more than 30 percent of hospital stays of dialysis patients were followed by an unplanned
+  readmission within 30 days in 2010. The measure asks dialysis facilities to work with hospitals on what happens
+  after discharge.
+specification:
+  - title: CMS ESRD Measures Manual for the 2026 Performance Period
+    url: https://www.cms.gov/files/document/esrd-measures-manual-v11-2.pdf
+    version: "Version 11.2, April 2026"
+    retrieved: "2026-12-31"
+    access: "Section 2.11 defines the measure for the Quality Incentive Program, with its flowchart in figure 12. Section 2.10, for the public Dialysis Facility Measures, was not used."
+  - title: CMS ESRD Measures Manual for the 2027 Performance Period
+    url: https://www.cms.gov/files/document/esrd-measures-manual-v12-1.pdf
+    version: "Version 12.1, November 2026"
+    retrieved: "2026-12-31"
+    access: "Compared with version 11.2. The rules used here are the same."
+  - title: "Code maps for the ESRD measures, January 30, 2026"
+    url: https://www.cms.gov/files/zip/international-statistical-classification-diseases-related-health-problems-icd-codes-manual-10-2.zip
+    version: "January 30, 2026"
+    retrieved: "2026-12-31"
+    access: "The SRR files for cancer, mental health and rehabilitation diagnoses, always planned diagnoses and procedures, potentially planned procedures, and acute diagnoses. Only their ICD-10 codes were taken."
+  - title: PPS-Exempt Cancer Hospitals (PCHs)
+    url: https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/pps-exempt-cancer-hospitals-pchs
+    version: "as retrieved"
+    retrieved: "2026-12-31"
+    access: "The certification numbers of the 11 hospitals."
+coverage: >-
+  The unadjusted patient-level part of the measure, as the ESRD Quality Incentive Program defines it: which hospital
+  discharges are index discharges, which are excluded, and which are followed by an unplanned readmission. The rate
+  it gives is an observed, unadjusted rate. CMS publishes the Standardized Readmission Ratio, which divides the
+  readmissions by the number expected from a statistical model of every facility and hospital in the country, and this
+  package does not compute it. Never present the result as the CMS measure rate.
+decisions:
+  - "The CBE number 5110 comes from the CMS Measures Inventory entry for CMIT 00697. The two manuals still call the Standardized Readmission Ratio CBE 2496 in other sections, and section 2.11 gives no number."
+  - "The unit counted is the hospital stay, and one ExplanationOfBenefit stands for each stay. A patient can have several, and a readmission can be an index discharge itself."
+  - "The manual has two versions of this measure. This is the one for the Quality Incentive Program."
+  - "The initial population is every discharge in the period from a short-term or critical access hospital while the patient is on dialysis for kidney failure. The conditions that the manual lists as index discharge exclusions are the denominator exclusions."
+  - "CMS takes the treatment history from its ESRD Quality Reporting System (EQRS). Those records have no FHIR profile. As in the other dialysis packages here, a dialysis prescription (ServiceRequest) holds the same facts: the facility as performer, and the start and end dates. It counts if it is active, or completed with an end date. The manual names no codes for dialysis, so the dialysis types are the SNOMED CT codes of those packages."
+  - "On dialysis at discharge means that a prescription covers the day of discharge. One that begins the day after does not count, because the manual takes the facility used on the date of discharge."
+  - "The hospitalization measure waits for 90 days of treatment and 60 days at the facility. This one does not mention such a wait, so none is applied."
+  - "A transplant ends the dialysis before it. A patient whose transplant came on or before the day of discharge is in the population only when a prescription that began after the transplant covers that day."
+  - "The manual covers stays paid by Medicare and the records that hospitals send for Medicare Advantage members. It asks for no enrollment before or after the stay, so Coverage is not read."
+  - "Days to readmission run from the discharge date to the admission date. The manual does not count from emergency care before the admission, as the hospital readmission measures do."
+  - "The first admission within 30 days decides, planned or not. When it is planned, the discharge stays in the denominator without a readmission, even when an unplanned admission follows."
+  - "An unplanned admission on days 1 to 3 removes the index discharge. An unplanned return to the same hospital on the day of discharge does too. The manual speaks of days 1 to 30 and does not mention that day, and its rule for transfers is only for another hospital."
+  - "The flowchart in figure 12 lists any readmission within 3 days as an exclusion and does not limit it to unplanned ones. The text of sections 2.11.8 and 2.11.11 does, and says that a planned first admission on days 1 to 30 means no readmission. The text is more exact, so it was followed."
+  - "A discharge is a transfer when the patient enters another short-term or critical access hospital on that day or the next, for any reason."
+  - "Death on the day of discharge is a discharge that ended in death. Death on days 1 to 30 removes the discharge only when no admission, planned or not, came within 30 days."
+  - "A stay is left out of every step when the recorded date of death is before its discharge date, as the manual says. A stay that ended with death on the last day can be a readmission."
+  - "A stay is excluded when 12 or more admissions came before it in the calendar year of its discharge. All stays in short-term and critical access hospitals count for this, transfers and planned ones included, by admission date."
+  - "The 11 cancer hospitals that are exempt from the prospective payment system cannot have an index discharge. An admission to one can be a readmission, because the manual does not list them where it limits readmissions."
+  - "The excluded cancer, mental health and rehabilitation diagnoses are read from the principal diagnosis only."
+  - "Planned admissions follow the rule of the CMS Planned Readmission Algorithm: an always planned procedure or diagnosis, or a potentially planned procedure without an acute principal diagnosis. The code lists are the ones CMS publishes for this measure. They differ from the lists of the hospital measures in the shared library PlannedReadmission, mostly in procedures, so that library is not used."
+  - "Claims from one hospital with the same admission date are one stay, and the one with the latest discharge date stands for it. A stay that begins and ends on that day is a stay of its own. Procedures are read from all claims of a stay, and the principal diagnosis from the last one."
+  - "When two admissions after discharge have the same date, the one that ended first is taken as the first. The manual does not say which one counts."
+  - "A claim with discharge status 30 (still a patient) and no later claim is not a discharge and is not counted."
+limitations:
+  - "The result is unadjusted. It must not be used to compare facilities, because patients and hospitals differ between them."
+  - "To get a facility's result, group the stays by the CQL function Dialysis Facilities At Discharge, which gives the facility whose prescription covers the day of discharge. CMS reports a facility only with at least 11 index discharges."
+  - "Months in which a facility had an extraordinary circumstances exception are not removed. They need facility data."
+  - "A patient who starts at a dialysis facility a day or more after leaving the hospital, and had no prescription before, is not counted."
+  - "Leave out prescriptions for acute kidney injury and for dialysis during a hospital stay. The package cannot tell them from outpatient treatment for kidney failure."
+  - "CMS also uses dialysis claims to find who is on dialysis. This package reads only prescriptions."
+  - "Transplants are found from a Procedure with SNOMED CT 70536003 or one of six ICD-10-PCS codes, and from hospital claims with those ICD-10-PCS codes. Map other codes first."
+  - "Hospital claims are needed for the whole calendar year and for the 30 days after it. Without them a readmission in January is missed."
+  - "Hospital claims with more than 365 days between admission and discharge are left out of every step, as an index discharge, as a readmission and in the count of 12 admissions. The shared library MedicareClaims does this, and section 2.11 does not ask for it."
+  - "Stays of Medicare Advantage members are counted only when their claims are in the data."
+  - "Acute care hospitals are recognized only when all six characters of the certification number are digits. Newer state codes that contain a letter are missed."
+  - "CMS leaves out stays in hospice, rehabilitation and psychiatric units of a hospital. They are recognized here only by the certification number."
+  - "The code files are dated January 30, 2026. Codes added later need the later file. The five long lists are written as the shortest beginnings of codes, and check-codes does not look those up. When the package was written, a script expanded each list over the ICD-10 codes of 2023 to 2026 and found exactly the codes of the CMS file."
+  - "The terminology server does not hold the discharge status, bill type, revenue or CARIN Blue Button codes, so check-codes could not look them up. Their meaning comes from the shared library and the claim layout."
+dataNeeded:
+  - "ExplanationOfBenefit for inpatient hospital claims, in the CARIN Blue Button shape: type, subType, billablePeriod, diagnosis with principal type, procedure, and supportingInfo for the admission period and discharge status"
+  - "The CMS certification number of the hospital, on ExplanationOfBenefit.provider.identifier or on the Organization it points to, with system http://terminology.hl7.org/NamingSystem/CCN"
+  - "ServiceRequest for each dialysis prescription: status, intent, code, performer (the facility), and occurrencePeriod or occurrenceTiming.repeat.boundsPeriod"
+  - "Procedure for a kidney transplant: status, code, performed"
+  - "Patient.deceasedDateTime"
+groups:
+  - populations:
+      initial-population: { expression: Initial Population, description: "Stays in a short-term or critical access hospital with discharge in the period, for patients on dialysis for kidney failure on the day of discharge and without a working transplant." }
+      denominator: { expression: Denominator, description: "The same stays." }
+      denominator-exclusion: { expression: Denominator Exclusions, description: "Ended in death, or died within 30 days without another admission; left against medical advice; principal diagnosis of cancer, mental illness or rehabilitation; 13th or later admission of the year; PPS-exempt cancer hospital; transferred to another hospital; or an unplanned admission in the first three days." }
+      numerator: { expression: Numerator, description: "Index discharges whose first admission within 30 days was unplanned and came on days 4 to 30." }
+cases:
+  - name: readmitted-day-4
+    description: "On dialysis at discharge on March 5, and an unplanned pneumonia admission 4 days later, the first day that counts. The second stay is an index discharge too, without a readmission."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-09", discharge: "2026-03-12", principal: "J18.9" } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 0, numerator: 1 }
+  - name: readmitted-day-3
+    description: "The unplanned admission is 3 days after discharge, so the first stay is excluded."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-08", discharge: "2026-03-12", principal: "J18.9" } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 1, numerator: 0 }
+  - name: not-readmitted
+    description: "No other admission."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: readmitted-day-30
+    description: "The admission is 30 days after discharge, the last day that counts."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-04-04", discharge: "2026-04-08", principal: "J18.9" } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 0, numerator: 1 }
+  - name: readmitted-day-31
+    description: "The admission is 31 days after discharge."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-04-05", discharge: "2026-04-08", principal: "J18.9" } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 0, numerator: 0 }
+  - name: claim-starts-before-admission
+    description: "Admitted on day 31, with emergency care from day 30 on the same claim. This measure counts from the admission date."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-04-05", discharge: "2026-04-08", principal: "J18.9", from: "2026-04-04" } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 0, numerator: 0 }
+  - name: claim-starts-on-day-3
+    description: "Admitted on day 4, with emergency care from day 3 on the same claim. The admission date decides, so this is a readmission."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-09", discharge: "2026-03-12", principal: "J18.9", from: "2026-03-08" } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 0, numerator: 1 }
+  - name: back-on-the-day-of-discharge
+    description: "An unplanned return to the same hospital on the day of discharge. The first stay is excluded."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-05", discharge: "2026-03-08", principal: "J18.9" } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 1, numerator: 0 }
+  - name: one-day-stay-the-same-day
+    description: "A finished stay of one day, and a new admission to the same hospital that day. They are two stays, and the unplanned return excludes the first."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-05", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-05", discharge: "2026-03-08", principal: "J18.9" } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 1, numerator: 0 }
+  - name: planned-by-procedure
+    description: "The next admission is for a liver transplant, which is always planned."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-15", discharge: "2026-03-25", principal: "K74.60", procedures: ["0FY00Z0"] } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 0, numerator: 0 }
+  - name: planned-by-diagnosis
+    description: "The next admission is for chemotherapy, which is always planned. That stay cannot be an index discharge, because its principal diagnosis is in the cancer list."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-15", discharge: "2026-03-17", principal: "Z51.11" } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 1, numerator: 0 }
+  - name: planned-potentially
+    description: "A coronary bypass with a principal diagnosis that is not acute."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-15", discharge: "2026-03-22", principal: "I25.10", procedures: ["021109W"] } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 0, numerator: 0 }
+  - name: unplanned-acute-diagnosis
+    description: "The same coronary bypass for an acute myocardial infarction is unplanned."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-15", discharge: "2026-03-22", principal: "I21.4", procedures: ["021109W"] } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 0, numerator: 1 }
+  - name: unplanned-procedure-not-listed
+    description: "A blood transfusion is not a potentially planned procedure. The principal diagnosis is not acute, and the admission is still unplanned."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-15", discharge: "2026-03-22", principal: "I25.10", procedures: ["30233N1"] } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 0, numerator: 1 }
+  - name: procedure-planned-only-in-this-list
+    description: "The procedure is potentially planned in the list for this measure and not in the list for the hospital measures."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-15", discharge: "2026-03-22", principal: "I25.10", procedures: ["02B40ZX"] } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 0, numerator: 0 }
+  - name: procedure-on-first-claim-of-the-readmission
+    description: "The readmission was billed in two parts and only the first names the bypass. The two are one stay, and it is planned."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-15", discharge: "2026-03-25", principal: "I25.10", status: "30", procedures: ["021109W"] } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-15", discharge: "2026-03-30", principal: "I25.10", from: "2026-03-26" } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 0, numerator: 0 }
+  - name: planned-then-unplanned
+    description: "A planned admission on day 2 comes first, so the first stay is kept and has no readmission. The unplanned admission is 8 days after the planned stay and is its readmission."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-07", discharge: "2026-03-09", principal: "I25.10", procedures: ["021109W"] } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-17", discharge: "2026-03-20", principal: "J18.9" } }
+    expect:
+      - { initial-population: 3, denominator: 3, denominator-exclusion: 0, numerator: 1 }
+  - name: unplanned-then-planned
+    description: "An unplanned admission on day 10 comes first. The planned one after it does not matter."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-15", discharge: "2026-03-18", principal: "J18.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-25", discharge: "2026-03-28", principal: "I25.10", procedures: ["021109W"] } }
+    expect:
+      - { initial-population: 3, denominator: 3, denominator-exclusion: 0, numerator: 1 }
+  - name: two-admissions-on-one-day
+    description: "Two admissions on March 15 at different hospitals. The planned one ended first and is taken as the first."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-15", discharge: "2026-03-16", principal: "I25.10", procedures: ["021109W"] } }
+      - { hospitalStay: { facility: "010002", admit: "2026-03-15", discharge: "2026-03-18", principal: "J18.9" } }
+    expect:
+      - { initial-population: 3, denominator: 3, denominator-exclusion: 0, numerator: 0 }
+  - name: left-against-medical-advice
+    description: "Discharge status 07."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9", status: "07" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-15", discharge: "2026-03-18", principal: "J18.9" } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 1, numerator: 0 }
+  - name: died-in-hospital
+    description: "The stay ended in death, by its discharge status."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9", status: "20" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: died-on-the-day-of-discharge
+    description: "The Patient has a date of death on the day of discharge, and the claim says discharged home."
+    patient: { gender: female, birthDate: "1950-05-20", deceasedDateTime: "2026-03-05" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: died-day-30
+    description: "Died 30 days after discharge without another admission."
+    patient: { gender: female, birthDate: "1950-05-20", deceasedDateTime: "2026-04-04" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: died-day-31
+    description: "Died 31 days after discharge."
+    patient: { gender: female, birthDate: "1950-05-20", deceasedDateTime: "2026-04-05" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: readmitted-and-died
+    description: "Readmitted on day 10 and died in that stay. The first stay has a readmission, and the second ended in death."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-15", discharge: "2026-03-20", principal: "J18.9", status: "20" } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 1, numerator: 1 }
+  - name: died-after-planned-admission
+    description: "A planned admission on day 10 and death on day 27. The first stay stays in, without a readmission. The second is followed by death within 30 days and no admission."
+    patient: { gender: female, birthDate: "1950-05-20", deceasedDateTime: "2026-04-01" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-15", discharge: "2026-03-20", principal: "I25.10", procedures: ["021109W"] } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 1, numerator: 0 }
+  - name: stay-billed-after-death
+    description: "The date of death is before the discharge date of the second stay, so that stay is left out of every step. The first was followed by death within 30 days and no admission."
+    patient: { gender: female, birthDate: "1950-05-20", deceasedDateTime: "2026-03-18" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-15", discharge: "2026-03-20", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: cancer
+    description: "The principal diagnosis is breast cancer."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "C50.911" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: cancer-as-secondary
+    description: "Cancer is only a secondary diagnosis."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9", secondary: ["C50.911"] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: mental-illness
+    description: "The principal diagnosis is major depression."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "F32.2" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: rehabilitation
+    description: "The principal diagnosis is the fitting of an artificial arm."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "Z44.001" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: thirteen-admissions
+    description: "Thirteen admissions in the year, 26 days after each discharge. The first 12 stays each have a readmission. The 13th is excluded."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-01-02", discharge: "2026-01-04", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-01-30", discharge: "2026-02-01", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-02-27", discharge: "2026-03-01", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-27", discharge: "2026-03-29", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-04-24", discharge: "2026-04-26", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-05-22", discharge: "2026-05-24", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-06-19", discharge: "2026-06-21", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-07-17", discharge: "2026-07-19", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-08-14", discharge: "2026-08-16", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-09-11", discharge: "2026-09-13", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-10-09", discharge: "2026-10-11", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-11-06", discharge: "2026-11-08", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-12-04", discharge: "2026-12-06", principal: "I50.9" } }
+    expect:
+      - { initial-population: 13, denominator: 13, denominator-exclusion: 1, numerator: 12 }
+  - name: thirteen-with-one-from-last-year
+    description: "The first of 13 stays began on December 30, 2025, so it is not an admission of 2026 and the last one is the 12th. It ended on January 2 and was followed by an admission on day 8. All but the last have a readmission."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2025-12-30", discharge: "2026-01-02", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-01-10", discharge: "2026-01-12", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-02-07", discharge: "2026-02-09", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-07", discharge: "2026-03-09", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-04-04", discharge: "2026-04-06", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-05-02", discharge: "2026-05-04", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-05-30", discharge: "2026-06-01", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-06-27", discharge: "2026-06-29", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-07-25", discharge: "2026-07-27", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-08-22", discharge: "2026-08-24", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-09-19", discharge: "2026-09-21", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-10-17", discharge: "2026-10-19", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-11-14", discharge: "2026-11-16", principal: "I50.9" } }
+    expect:
+      - { initial-population: 13, denominator: 13, denominator-exclusion: 0, numerator: 12 }
+  - name: cancer-hospital
+    description: "The stay was in a PPS-exempt cancer hospital."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "330154", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: readmitted-to-cancer-hospital
+    description: "The unplanned readmission is to a PPS-exempt cancer hospital. It counts, and that stay is not an index discharge."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "330154", admit: "2026-03-15", discharge: "2026-03-18", principal: "J18.9" } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 1, numerator: 1 }
+  - name: transferred
+    description: "Entered another hospital on the day after discharge. The first stay is excluded and the second is an index discharge."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9", status: "02" } }
+      - { hospitalStay: { facility: "010002", admit: "2026-03-06", discharge: "2026-03-10", principal: "J18.9" } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 1, numerator: 0 }
+  - name: transferred-for-planned-care
+    description: "Entered another hospital on the day of discharge for a planned procedure. It is still a transfer."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010002", admit: "2026-03-05", discharge: "2026-03-10", principal: "I25.10", procedures: ["021109W"] } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 1, numerator: 0 }
+  - name: other-hospital-two-days-later
+    description: "A planned admission to another hospital two days after discharge is not a transfer, so the first stay is kept."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010002", admit: "2026-03-07", discharge: "2026-03-10", principal: "I25.10", procedures: ["021109W"] } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 0, numerator: 0 }
+  - name: moved-to-rehabilitation-hospital
+    description: "A stay in a rehabilitation hospital on day 10 is neither an index discharge nor a readmission."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "013025", admit: "2026-03-15", discharge: "2026-03-28", principal: "I69.351" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: critical-access-hospital
+    description: "Critical access hospitals are in the measure."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "011301", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: long-term-care-hospital
+    description: "Long-term care hospitals are not."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "012001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: dialysis-starts-on-the-day-of-discharge
+    description: "The first dialysis prescription begins on March 5. No earlier treatment is needed."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2026-03-05" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: dialysis-starts-the-day-after
+    description: "The first prescription begins on March 6, after the discharge."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2026-03-06" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: dialysis-ends-on-the-day-of-discharge
+    description: "The prescription ends on March 5."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: completed, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrenceTiming: { repeat: { boundsPeriod: { start: "2020-01-10", end: "2026-03-05" }, frequency: 3, period: 1, periodUnit: wk } }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: dialysis-ended-before
+    description: "The prescription ended on March 4."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: completed, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10", end: "2026-03-04" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: readmission-after-dialysis-ended
+    description: "Dialysis ended on March 10 and the unplanned admission was on March 15. It is a readmission, because the patient need not be on dialysis then, and it is not an index discharge."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: completed, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10", end: "2026-03-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-15", discharge: "2026-03-18", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: not-on-dialysis
+    description: "No dialysis prescription."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: prescription-that-does-not-count
+    description: "One prescription was revoked, one is completed without an end date, and one is only a proposal."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: revoked, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { resourceType: ServiceRequest, status: completed, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-02-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { resourceType: ServiceRequest, status: active, intent: proposal, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-03-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: transplanted-in-the-stay
+    description: "The stay is for a kidney transplant. The patient leaves with a working one."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "N18.6", procedures: ["0TY00Z0"] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: transplant-on-the-day-of-discharge
+    description: "A transplant recorded on the day of discharge counts as working on that day."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { resourceType: Procedure, status: completed, code: { coding: [{ system: "http://snomed.info/sct", code: "70536003" }] }, performedDateTime: "2026-03-05" }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: transplant-the-day-after
+    description: "A transplant on the day after discharge comes too late to matter."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { resourceType: Procedure, status: completed, code: { coding: [{ system: "http://snomed.info/sct", code: "70536003" }] }, performedDateTime: "2026-03-06" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: transplant-years-before
+    description: "A transplant in 2024 and no prescription after it. The old one was left open."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { resourceType: Procedure, status: completed, code: { coding: [{ system: "http://snomed.info/sct", code: "70536003" }] }, performedDateTime: "2024-05-01" }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: return-after-transplant
+    description: "A transplant in 2024 that failed, and a new prescription from January 5, 2026."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: completed, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10", end: "2024-04-30" }, performer: [{ reference: Organization/facility-a }] }
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2026-01-05" }, performer: [{ reference: Organization/facility-a }] }
+      - { resourceType: Procedure, status: completed, code: { coding: [{ system: "http://snomed.info/sct", code: "70536003" }] }, performedDateTime: "2024-05-01" }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: medicare-advantage
+    description: "In a Medicare Advantage plan. Its hospital claims count like the others."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01", C: "2025-01-01" } }
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-15", discharge: "2026-03-18", principal: "J18.9" } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 0, numerator: 1 }
+  - name: young-patient
+    description: "The measure has no age limit. The patient is 12."
+    patient: { gender: female, birthDate: "2014-02-01" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: discharged-before-the-period
+    description: "Discharged on December 31, 2025."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2025-12-28", discharge: "2025-12-31", principal: "I50.9" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: discharged-on-the-first-day
+    description: "Discharged on January 1, 2026."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2025-12-28", discharge: "2026-01-01", principal: "I50.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: readmitted-after-the-period
+    description: "Discharged on December 31, 2026 and admitted 20 days later. The readmission counts, and that stay is outside the period."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-12-28", discharge: "2026-12-31", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2027-01-20", discharge: "2027-01-23", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: still-a-patient
+    description: "The only claim has discharge status 30, so the stay has not ended."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9", status: "30" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: billed-in-parts
+    description: "One stay on two claims with the same admission date. The 30 days run from the end of the second, March 20, so an admission on April 15 is a readmission."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-10", principal: "I50.9", status: "30" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-20", principal: "I50.9", from: "2026-03-11" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-04-15", discharge: "2026-04-18", principal: "J18.9" } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 0, numerator: 1 }
+  - name: cancelled-claim
+    description: "The claim of the second admission was cancelled."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-15", discharge: "2026-03-18", principal: "J18.9", claimStatus: cancelled } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: died-in-hospice-status
+    description: "The claim has discharge status 41, one of the three codes for a death under hospice care. No date of death is on the Patient."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9", status: "41" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: readmitted-and-died-later
+    description: "Admitted on day 10 without a plan and died on day 20 at home. The first stay has a readmission. The second is followed by death within 30 days and no admission."
+    patient: { gender: female, birthDate: "1950-05-20", deceasedDateTime: "2026-03-25" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-15", discharge: "2026-03-18", principal: "J18.9" } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 1, numerator: 1 }
+  - name: unplanned-the-day-after
+    description: "An unplanned return to the same hospital on the day after discharge. It is not a transfer, and it excludes the first stay as an early readmission."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-06", discharge: "2026-03-10", principal: "J18.9" } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 1, numerator: 0 }
+  - name: planned-return-the-day-after
+    description: "A planned return to the same hospital on the day after discharge. It is neither a transfer nor an unplanned readmission, so the first stay is kept."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-06", discharge: "2026-03-10", principal: "I25.10", procedures: ["021109W"] } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 0, numerator: 0 }
+  - name: two-admissions-on-one-day-other-order
+    description: "The same two admissions on March 15, with the longer, unplanned one first in the data. The planned one ended first and still decides."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010002", admit: "2026-03-15", discharge: "2026-03-18", principal: "J18.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-15", discharge: "2026-03-16", principal: "I25.10", procedures: ["021109W"] } }
+    expect:
+      - { initial-population: 3, denominator: 3, denominator-exclusion: 0, numerator: 0 }
+  - name: thirteenth-on-the-day-of-the-twelfth
+    description: "Eleven stays, then a stay that begins and ends on November 6 and another from that day to November 8. The last is the 13th and is excluded. The 12th is excluded because of the unplanned return on the same day. The first 11 each have a readmission."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-01-02", discharge: "2026-01-04", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-01-30", discharge: "2026-02-01", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-02-27", discharge: "2026-03-01", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-27", discharge: "2026-03-29", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-04-24", discharge: "2026-04-26", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-05-22", discharge: "2026-05-24", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-06-19", discharge: "2026-06-21", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-07-17", discharge: "2026-07-19", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-08-14", discharge: "2026-08-16", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-09-11", discharge: "2026-09-13", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-10-09", discharge: "2026-10-11", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-11-06", discharge: "2026-11-06", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-11-06", discharge: "2026-11-08", principal: "I50.9" } }
+    expect:
+      - { initial-population: 13, denominator: 13, denominator-exclusion: 2, numerator: 11 }
+  - name: thirteen-with-planned-and-transfer
+    description: "Thirteen admissions, of which the 5th is planned and the 9th is a transfer from the 8th. Both count, so the last is the 13th and is excluded, and the 8th is excluded as a transfer. The 4th is followed by a planned admission and has no readmission. The other 10 have one."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-01-02", discharge: "2026-01-04", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-01-30", discharge: "2026-02-01", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-02-27", discharge: "2026-03-01", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-27", discharge: "2026-03-29", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-04-24", discharge: "2026-04-26", principal: "I25.10", procedures: ["021109W"] } }
+      - { hospitalStay: { facility: "010001", admit: "2026-05-22", discharge: "2026-05-24", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-06-19", discharge: "2026-06-21", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-07-17", discharge: "2026-07-19", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010002", admit: "2026-07-20", discharge: "2026-07-22", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-08-14", discharge: "2026-08-16", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-09-11", discharge: "2026-09-13", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-10-09", discharge: "2026-10-11", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-11-06", discharge: "2026-11-08", principal: "I50.9" } }
+    expect:
+      - { initial-population: 13, denominator: 13, denominator-exclusion: 2, numerator: 10 }
+  - name: always-planned-on-first-claim-of-the-readmission
+    description: "The readmission was billed in two parts and only the first names the liver transplant. The stay is planned."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-15", discharge: "2026-03-25", principal: "K74.60", status: "30", procedures: ["0FY00Z0"] } }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-15", discharge: "2026-03-30", principal: "K74.60", from: "2026-03-26" } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 0, numerator: 0 }
+  - name: transplant-on-the-first-day-of-the-prescription
+    description: "A prescription that begins on the day of a transplant does not begin after it, so it does not show a return to dialysis."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2026-01-05" }, performer: [{ reference: Organization/facility-a }] }
+      - { resourceType: Procedure, status: completed, code: { coding: [{ system: "http://snomed.info/sct", code: "70536003" }] }, performedDateTime: "2026-01-05" }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: transplant-not-done
+    description: "The transplant procedure has status not-done, so the patient is still on dialysis."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { resourceType: Procedure, status: not-done, code: { coding: [{ system: "http://snomed.info/sct", code: "70536003" }] }, performedDateTime: "2026-02-01" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: transplant-by-icd-10-pcs
+    description: "The transplant is a Procedure with an ICD-10-PCS code."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { resourceType: Procedure, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/ICD10", code: "0TY10Z0" }] }, performedDateTime: "2026-02-01" }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: transplant-with-a-period
+    description: "The transplant has a start and an end instead of one date."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2020-01-10" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { resourceType: Procedure, status: completed, code: { coding: [{ system: "http://snomed.info/sct", code: "70536003" }] }, performedPeriod: { start: "2026-02-01", end: "2026-02-02" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: transplanted-after-dialysis-began-in-the-stay
+    description: "Admitted on March 1, first dialysis prescription from March 3, and a transplant on March 4 by the date of the procedure on the claim. The transplant came after the prescription, so the patient leaves with a working one."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: active, intent: order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2026-03-03" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "N18.6", procedures: [{ code: "0TY00Z0", date: "2026-03-04" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: kinds-of-order
+    description: "Three prescriptions, one after the other, with the intents original-order, filler-order and instance-order. One stay falls in each."
+    patient: { gender: female, birthDate: "1950-05-20" }
+    resources:
+      - { resourceType: ServiceRequest, status: completed, intent: original-order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2026-01-01", end: "2026-03-31" }, performer: [{ reference: Organization/facility-a }] }
+      - { resourceType: ServiceRequest, status: completed, intent: filler-order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2026-04-01", end: "2026-06-30" }, performer: [{ reference: Organization/facility-a }] }
+      - { resourceType: ServiceRequest, status: active, intent: instance-order, code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }, occurrencePeriod: { start: "2026-07-01" }, performer: [{ reference: Organization/facility-a }] }
+      - { hospitalStay: { facility: "010001", admit: "2026-03-01", discharge: "2026-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-05-01", discharge: "2026-05-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2026-08-01", discharge: "2026-08-05", principal: "I50.9" } }
+    expect:
+      - { initial-population: 3, denominator: 3, denominator-exclusion: 0, numerator: 0 }

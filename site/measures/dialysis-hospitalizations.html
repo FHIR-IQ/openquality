@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dialysis Patients: Hospitalizations and Time at Risk — Open Quality</title>
+<meta name="description" content="Hospital admissions of dialysis patients, and the days on which each dialysis facility answers for them. The first divided by the second is a rate per patient-year. A lower rate is better.">
+<link rel="canonical" href="https://openquality.us/measures/dialysis-hospitalizations">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/measures/dialysis-hospitalizations">
+<meta property="og:title" content="Dialysis Patients: Hospitalizations and Time at Risk — Open Quality">
+<meta property="og:description" content="Hospital admissions of dialysis patients, and the days on which each dialysis facility answers for them. The first divided by the second is a rate per patient-year. A lower rate is better.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/measure.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/explore">Explore</a></div>
+  <div class="entry-head">
+    <h1>Dialysis Patients: Hospitalizations and Time at Risk</h1>
+    <p>Hospital admissions of dialysis patients, and the days on which each dialysis facility answers for them. The first divided by the second is a rate per patient-year. A lower rate is better.</p>
+    <div class="facts"><span class="fact mono">CMIT 00695</span><span class="fact mono">CBE 1463</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">End-Stage Renal Disease Quality Incentive Program</span></div>
+    <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=value-based-care">Value-based care</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=continuous-variable">Continuous variable</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a></div>
+    
+    <p class="warn">Draft. AI agents wrote it from the public specification, and no clinician has reviewed it. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/README.md">README</a> lists known limits.</p>
+    <p class="note" style="margin-top:14px">Enrollment: Coverage only shows the days in a Medicare Advantage plan. Each month counts by itself. (This project's own reading.)</p>
+    <p class="note" style="margin-top:14px">Timing is a guess, made only from the fact that this measure counts stays, visits or records.</p>
+  </div>
+  <section class="part" id="flow"><h2>Who lands where</h2>
+    <p class="note">Each bar is the share of this package's 68 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
+    <h3>Rate 1</h3><p class="note">Days at risk, the denominator of the rate.</p><ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:89.7%"></i></span><span class="n">61 of 68</span><small>Dialysis facilities that answer for the patient on a day of the period: after 90 days of treatment for kidney failure and 60 days at the facility, until 60 days after leaving it, death, or three days before a transplant.</small></li><li><b>Measure population</b><span class="bar"><i style="width:89.7%"></i></span><span class="n">61 of 68</span><small>The same entries.</small></li><li><b>Measure population exclusion</b><span class="bar"><i style="width:5.9%"></i></span><span class="n">4 of 68</span><small>Entries with no day in a month that has enough Medicare claims or Medicare Advantage coverage.</small></li></ul>
+<h3>Rate 2</h3><p class="note">Hospitalizations, the numerator of the rate.</p><ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:89.7%"></i></span><span class="n">61 of 68</span><small>The entries of the first group.</small></li><li><b>Measure population</b><span class="bar"><i style="width:89.7%"></i></span><span class="n">61 of 68</span><small>The same entries.</small></li><li><b>Measure population exclusion</b><span class="bar"><i style="width:5.9%"></i></span><span class="n">4 of 68</span><small>The exclusions of the first group.</small></li></ul>
+<h3>Rate 3</h3><p class="note">Entries with 30 or more days at risk.</p><ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:83.8%"></i></span><span class="n">57 of 68</span><small>Entries of the first group that are not excluded.</small></li><li><b>Measure population</b><span class="bar"><i style="width:82.4%"></i></span><span class="n">56 of 68</span><small>Those with at least 30 days at risk.</small></li></ul>
+<h3>Rate 4</h3><p class="note">Entries with a hospitalization.</p><ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:83.8%"></i></span><span class="n">57 of 68</span><small>Entries of the first group that are not excluded.</small></li><li><b>Measure population</b><span class="bar"><i style="width:42.6%"></i></span><span class="n">29 of 68</span><small>Those with at least one hospitalization.</small></li></ul>
+<h3>Rate 5</h3><p class="note">Entries with two or more hospitalizations.</p><ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:83.8%"></i></span><span class="n">57 of 68</span><small>Entries of the first group that are not excluded.</small></li><li><b>Measure population</b><span class="bar"><i style="width:7.4%"></i></span><span class="n">5 of 68</span><small>Those with at least two.</small></li></ul></section>
+  <section class="part" id="logic"><h2>How the logic fits together</h2>
+    <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
+    <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population 1, Initial population 2</button><button class="pick" type="button" data-start="d19" aria-pressed="false">Measure population 1, Measure population 2</button><button class="pick" type="button" data-start="d20" aria-pressed="false">Measure population exclusion 1, Measure population exclusion 2</button><button class="pick" type="button" data-start="d37" aria-pressed="false">Measure observation 1</button><button class="pick" type="button" data-start="d38" aria-pressed="false">Measure observation 2</button><button class="pick" type="button" data-start="d21" aria-pressed="false">Initial population 3, Initial population 4, Initial population 5</button><button class="pick" type="button" data-start="d39" aria-pressed="false">Measure population 3</button><button class="pick" type="button" data-start="d40" aria-pressed="false">Measure population 4</button><button class="pick" type="button" data-start="d41" aria-pressed="false">Measure population 5</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
+    <div class="map" id="map" hidden></div>
+    <h3>Definitions</h3>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/cql/DialysisHospitalizations.cql">cql/DialysisHospitalizations.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
+    <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
+  &quot;Facility Records&quot; Entry
+    return Entry.record</pre></details>
+<details class="def" id="d2" data-name="Facility Records" data-to="d3 d6"><summary>Facility Records</summary><pre>define &quot;Facility Records&quot;:
+  &quot;Dialysis Orders&quot; Order
+    where exists (&quot;Attributed Periods&quot; Period where Period.facility = Order.facility)
+      and not exists (
+        &quot;Dialysis Orders&quot; Other
+          where Other.facility = Order.facility
+            and ( Other.starts before Order.starts
+              or ( Other.starts = Order.starts and Other.record.id.value &lt; Order.record.id.value ) )
+      )
+    return all Tuple { record: Order.record, facility: Order.facility }</pre></details>
+<details class="def" id="d3" data-name="Dialysis Orders" data-to="d4 d5 n1"><summary>Dialysis Orders</summary><pre>define &quot;Dialysis Orders&quot;:
+  [ServiceRequest] Request
+    let given: &quot;Order Period&quot;(Request)
+    where Request.intent in { 'order', 'original-order', 'filler-order', 'instance-order' }
+      and Request.code ~ &quot;Dialysis Types&quot;
+      and given.start is not null
+      and ( Request.status = 'active'
+        or ( Request.status = 'completed' and given.end is not null ) )
+    return all Tuple {
+      record: Request,
+      facility: &quot;Facility Of&quot;(Request),
+      starts: date from given.start.value,
+      stops: date from given.end.value
+    }</pre></details>
+<details class="def" id="d4" data-name="Order Period" data-to=""><summary>Order Period</summary><pre>define function &quot;Order Period&quot;(request FHIR.ServiceRequest):
+  Coalesce(
+    request.occurrence as FHIR.Period,
+    (request.occurrence as FHIR.Timing).repeat.bounds as FHIR.Period
+  )</pre></details>
+<details class="def" id="d5" data-name="Facility Of" data-to=""><summary>Facility Of</summary><pre>define function &quot;Facility Of&quot;(request FHIR.ServiceRequest):
+  Coalesce(
+    Min(
+      request.performer Performer
+        where Matches(Performer.reference.value, '(.*/)?Organization/.+')
+        return all Performer.reference.value
+    ),
+    Min(
+      request.performer Performer
+        where Performer.reference is null
+        return all Performer.identifier.value.value
+    ),
+    'not named'
+  )</pre></details>
+<details class="def" id="d6" data-name="Attributed Periods" data-to="d7 d18 d15 d12 x1"><summary>Attributed Periods</summary><pre>define &quot;Attributed Periods&quot;:
+  &quot;Facility Treatments&quot; Treatment
+    let first: Max({
+        start of Treatment.treated + 60 days,
+        &quot;First Date Of ESRD Treatment&quot; + 90 days,
+        start of &quot;Performance Period&quot;
+      }),
+      last: Min({
+        end of Treatment.treated + 60 days,
+        Claims.&quot;Date Of Death&quot;,
+        end of &quot;Performance Period&quot;,
+        Min(&quot;Kidney Transplant Dates&quot; Transplant where Transplant after start of Treatment.treated) - 4 days
+      })
+    where difference in days between start of Treatment.treated and end of Treatment.treated &gt;= 59
+      and first on or before last
+    return all Tuple { facility: Treatment.facility, attributed: Interval[first, last] }</pre></details>
+<details class="def" id="d7" data-name="Facility Treatments" data-to="d8 d9"><summary>Facility Treatments</summary><pre>define &quot;Facility Treatments&quot;:
+  flatten (
+    &quot;Facilities&quot; Facility
+      return all (
+        ( collapse (
+            &quot;Stretches Of Treatment&quot; Stretch
+              where Stretch.facility = Facility
+              return all Stretch.treated
+          ) ) Treated
+          return all Tuple { facility: Facility, treated: Treated }
+      )
+  )</pre></details>
+<details class="def" id="d8" data-name="Facilities" data-to="d3"><summary>Facilities</summary><pre>define &quot;Facilities&quot;:
+  distinct (&quot;Dialysis Orders&quot; Order where Order.facility != 'not named' return all Order.facility)</pre></details>
+<details class="def" id="d9" data-name="Stretches Of Treatment" data-to="d10 d16"><summary>Stretches Of Treatment</summary><pre>define &quot;Stretches Of Treatment&quot;:
+  &quot;Change Dates&quot; Change
+    let next: Min(&quot;Change Dates&quot; Later where Later after Change)
+    where next is not null
+    return all Tuple { facility: &quot;Facility On&quot;(Change), treated: Interval[Change, next - 1 day] }</pre></details>
+<details class="def" id="d10" data-name="Change Dates" data-to="d11"><summary>Change Dates</summary><pre>define &quot;Change Dates&quot;:
+  distinct (
+    (&quot;Treatment Orders&quot; Order return all Order.starts)
+      union (&quot;Treatment Orders&quot; Order return all Order.stops + 1 day)
+  )</pre></details>
+<details class="def" id="d11" data-name="Treatment Orders" data-to="d3 d12 d15"><summary>Treatment Orders</summary><pre>define &quot;Treatment Orders&quot;:
+  &quot;Dialysis Orders&quot; Order
+    let transplanted: Min(&quot;Kidney Transplant Dates&quot; Transplant where Transplant on or after Order.starts),
+      stops: Min({ Order.stops, end of &quot;Performance Period&quot;, transplanted - 1 day })
+    where Order.starts on or before stops
+    return all Tuple { facility: Order.facility, starts: Order.starts, stops: stops }</pre></details>
+<details class="def" id="d12" data-name="Kidney Transplant Dates" data-to="d13 d14 x2 x3 n2"><summary>Kidney Transplant Dates</summary><pre>define &quot;Kidney Transplant Dates&quot;:
+  distinct (
+    ( [Procedure] Transplant
+        where Transplant.status = 'completed'
+          and ( Transplant.code ~ &quot;Transplant of kidney&quot;
+            or exists (
+              Transplant.code.coding Coding
+                where Coding.system.value = 'http://www.cms.gov/Medicare/Coding/ICD10'
+                  and Coding.code.value in &quot;Kidney Transplants&quot;
+            ) )
+          and &quot;Date Performed&quot;(Transplant) is not null
+        return all &quot;Date Performed&quot;(Transplant)
+    ) union flatten (
+      Claims.&quot;Inpatient Claims&quot; Claim
+        where exists Claim.procedure
+        return all (
+          Claim.procedure Performed
+            where exists (
+              ((Performed.procedure as FHIR.CodeableConcept).coding) Coding
+                where Coding.system.value = 'http://www.cms.gov/Medicare/Coding/ICD10'
+                  and Coding.code.value in &quot;Kidney Transplants&quot;
+            )
+            return all Coalesce(date from Performed.date.value, Claims.&quot;Admission Date&quot;(Claim))
+        )
+    )
+  )</pre></details>
+<details class="def" id="d13" data-name="Kidney Transplants" data-to=""><summary>Kidney Transplants</summary><pre>define &quot;Kidney Transplants&quot;:
+  {
+    '0TY00Z0', '0TY00Z1', '0TY00Z2', '0TY10Z0', '0TY10Z1', '0TY10Z2'
+  }</pre></details>
+<details class="def" id="d14" data-name="Date Performed" data-to=""><summary>Date Performed</summary><pre>define function &quot;Date Performed&quot;(procedure FHIR.Procedure):
+  date from Coalesce(
+    (procedure.performed as FHIR.dateTime).value,
+    (procedure.performed as FHIR.Period).start.value
+  )</pre></details>
+<details class="def" id="d15" data-name="Performance Period" data-to=""><summary>Performance Period</summary><pre>define &quot;Performance Period&quot;:
+  Interval[date from start of &quot;Measurement Period&quot;, date from end of &quot;Measurement Period&quot;]</pre></details>
+<details class="def" id="d16" data-name="Facility On" data-to="d17"><summary>Facility On</summary><pre>define function &quot;Facility On&quot;(onDate Date):
+  singleton from (
+    ({ &quot;Latest Facilities On&quot;(onDate) }) Names
+      where Count(Names) = 1
+      return First(Names)
+  )</pre></details>
+<details class="def" id="d17" data-name="Latest Facilities On" data-to="d11"><summary>Latest Facilities On</summary><pre>define function &quot;Latest Facilities On&quot;(onDate Date):
+  distinct (
+    &quot;Treatment Orders&quot; Order
+      where onDate in day of Interval[Order.starts, Order.stops]
+        and Order.starts = Max(
+          &quot;Treatment Orders&quot; Each
+            where onDate in day of Interval[Each.starts, Each.stops]
+            return all Each.starts
+        )
+      return all Order.facility
+  )</pre></details>
+<details class="def" id="d18" data-name="First Date Of ESRD Treatment" data-to="d3 d12 n3"><summary>First Date Of ESRD Treatment</summary><pre>define &quot;First Date Of ESRD Treatment&quot;:
+  Min(
+    ( [Observation] Recorded
+        where Recorded.status in { 'final', 'amended', 'corrected' }
+          and Recorded.code ~ &quot;Date chronic dialysis began&quot;
+          and Recorded.value is FHIR.dateTime
+        return all date from (Recorded.value as FHIR.dateTime).value
+    )
+      union (&quot;Dialysis Orders&quot; Order return all Order.starts)
+      union &quot;Kidney Transplant Dates&quot;
+  )</pre></details>
+<details class="def" id="d19" data-name="Measure Population" data-to="d1"><summary>Measure Population</summary><pre>define &quot;Measure Population&quot;:
+  &quot;Initial Population&quot;</pre></details>
+<details class="def" id="d20" data-name="Measure Population Exclusions" data-to="d1 d21"><summary>Measure Population Exclusions</summary><pre>define &quot;Measure Population Exclusions&quot;:
+  &quot;Initial Population&quot; Record
+    where not (Record in &quot;Eligible Records&quot;)</pre></details>
+<details class="def" id="d21" data-name="Eligible Records" data-to="d22"><summary>Eligible Records</summary><pre>define &quot;Eligible Records&quot;:
+  &quot;Eligible Facility Records&quot; Entry
+    return Entry.record</pre></details>
+<details class="def" id="d22" data-name="Eligible Facility Records" data-to="d2 d23 d31"><summary>Eligible Facility Records</summary><pre>define &quot;Eligible Facility Records&quot;:
+  &quot;Facility Records&quot; Entry
+    let atRisk: (&quot;At Risk Periods&quot; Period where Period.facility = Entry.facility return all Period.atRisk)
+    where exists atRisk
+    return all Tuple {
+      record: Entry.record,
+      facility: Entry.facility,
+      dayCount: Sum((collapse atRisk) Period
+          return all (difference in days between start of Period and end of Period) + 1
+      ),
+      eventCount: Count(&quot;Admissions Counted&quot; Happened
+          where exists (atRisk Period where Happened.onDate in day of Period)
+          return all Happened.onDate
+      )
+    }</pre></details>
+<details class="def" id="d23" data-name="At Risk Periods" data-to="d6 d24"><summary>At Risk Periods</summary><pre>define &quot;At Risk Periods&quot;:
+  flatten (
+    &quot;Attributed Periods&quot; Period
+      return all (
+        &quot;Eligible Months&quot; Months
+          where Months overlaps Period.attributed
+          return all Tuple { facility: Period.facility, atRisk: Months intersect Period.attributed }
+      )
+  )</pre></details>
+<details class="def" id="d24" data-name="Eligible Months" data-to="d25 d30"><summary>Eligible Months</summary><pre>define &quot;Eligible Months&quot;:
+  collapse (&quot;Months With Medicare Claims&quot; union &quot;Months In Medicare Advantage&quot;)</pre></details>
+<details class="def" id="d25" data-name="Months With Medicare Claims" data-to="d26 d29 x2 x4 x5"><summary>Months With Medicare Claims</summary><pre>define &quot;Months With Medicare Claims&quot;:
+  collapse (
+    ( &quot;Months With 1,200 Dollars Of Dialysis Claims&quot; Billed
+        return all Interval[Billed, Billed + 3 months - 1 day]
+    ) union (
+      Claims.&quot;Inpatient Claims&quot; Claim
+        where Claims.&quot;Statement From Date&quot;(Claim) on or before Claims.&quot;Claim End Date&quot;(Claim)
+        return all Interval[
+          &quot;First Of Month&quot;(Claims.&quot;Statement From Date&quot;(Claim)),
+          &quot;First Of Month&quot;(Claims.&quot;Claim End Date&quot;(Claim)) + 3 months - 1 day
+        ]
+    )
+  )</pre></details>
+<details class="def" id="d26" data-name="Months With 1,200 Dollars Of Dialysis Claims" data-to="d27 d29 x5"><summary>Months With 1,200 Dollars Of Dialysis Claims</summary><pre>define &quot;Months With 1,200 Dollars Of Dialysis Claims&quot;:
+  ( distinct (&quot;Dialysis Claims&quot; Claim return all &quot;First Of Month&quot;(Claims.&quot;Claim End Date&quot;(Claim))) ) Billed
+    where Sum(
+      &quot;Dialysis Claims&quot; Claim
+        where &quot;First Of Month&quot;(Claims.&quot;Claim End Date&quot;(Claim)) = Billed
+        return all Claim.payment.amount.value.value
+    ) &gt;= 1200</pre></details>
+<details class="def" id="d27" data-name="Dialysis Claims" data-to="d28 x6"><summary>Dialysis Claims</summary><pre>define &quot;Dialysis Claims&quot;:
+  Claims.&quot;Outpatient Institutional Claims&quot; Claim
+    where &quot;Has Type Of Bill&quot;(Claim, '0?72[0-9A-Z]?')
+    return all Claim</pre></details>
+<details class="def" id="d28" data-name="Has Type Of Bill" data-to=""><summary>Has Type Of Bill</summary><pre>define function &quot;Has Type Of Bill&quot;(claim FHIR.ExplanationOfBenefit, pattern String):
+  exists (
+    claim.supportingInfo Info
+      where Info.category ~ &quot;Type of bill&quot;
+        and exists (
+          Info.code.coding Coding
+            where Coding.system.value = 'https://www.nubc.org/CodeSystem/TypeOfBill'
+              and Matches(Coding.code.value, '^' + pattern + '$')
+        )
+  )</pre></details>
+<details class="def" id="d29" data-name="First Of Month" data-to=""><summary>First Of Month</summary><pre>define function &quot;First Of Month&quot;(onDate Date):
+  Date(year from onDate, month from onDate, 1)</pre></details>
+<details class="def" id="d30" data-name="Months In Medicare Advantage" data-to="d15 d29 x7"><summary>Months In Medicare Advantage</summary><pre>define &quot;Months In Medicare Advantage&quot;:
+  (Claims.&quot;Enrolled Periods&quot;('Part C')) PartC
+    where PartC overlaps &quot;Performance Period&quot;
+    return all Interval[
+      &quot;First Of Month&quot;(start of PartC),
+      &quot;First Of Month&quot;(Min({ end of PartC, end of &quot;Performance Period&quot; })) + 1 month - 1 day
+    ]</pre></details>
+<details class="def" id="d31" data-name="Admissions Counted" data-to="d32 d34 x3"><summary>Admissions Counted</summary><pre>define &quot;Admissions Counted&quot;:
+  &quot;Hospital Admissions&quot; Admission
+    where not &quot;Is Index COVID-19 Hospitalization&quot;(Admission)
+    return all Tuple { onDate: Claims.&quot;Admission Date&quot;(Admission) }</pre></details>
+<details class="def" id="d32" data-name="Hospital Admissions" data-to="d33 x8 x3 x9 x10"><summary>Hospital Admissions</summary><pre>define &quot;Hospital Admissions&quot;:
+  &quot;Hospital Claims&quot; Claim
+    where not exists (
+      &quot;Hospital Claims&quot; Other
+        where Other.id != Claim.id
+          and Claims.&quot;Same Facility&quot;(Other, Claim)
+          and Claims.&quot;Admission Date&quot;(Other) = Claims.&quot;Admission Date&quot;(Claim)
+          and ( ( Claims.&quot;Discharge Date&quot;(Other) after Claims.&quot;Discharge Date&quot;(Claim)
+              and not Claims.&quot;Is Complete One-Day Stay&quot;(Claim) )
+            or ( Claims.&quot;Discharge Date&quot;(Other) = Claims.&quot;Discharge Date&quot;(Claim) and Other.id.value &gt; Claim.id.value ) )
+    )
+    return all Claim</pre></details>
+<details class="def" id="d33" data-name="Hospital Claims" data-to="d28 x2 x3"><summary>Hospital Claims</summary><pre>define &quot;Hospital Claims&quot;:
+  Claims.&quot;Inpatient Claims&quot; Claim
+    where &quot;Has Type Of Bill&quot;(Claim, '0?11[0-9A-Z]?')
+      and Claims.&quot;Admission Date&quot;(Claim) is not null
+    return all Claim</pre></details>
+<details class="def" id="d34" data-name="Is Index COVID-19 Hospitalization" data-to="d35 d32 x3 x9"><summary>Is Index COVID-19 Hospitalization</summary><pre>define function &quot;Is Index COVID-19 Hospitalization&quot;(admission FHIR.ExplanationOfBenefit):
+  &quot;Has COVID-19 Diagnosis&quot;(admission)
+    and Claims.&quot;Admission Date&quot;(admission) on or after @2020-02-20
+    and not exists (
+      &quot;Hospital Admissions&quot; Other
+        where Other.id != admission.id
+          and &quot;Has COVID-19 Diagnosis&quot;(Other)
+          and Claims.&quot;Admission Date&quot;(Other) on or after @2020-02-20
+          and ( Claims.&quot;Admission Date&quot;(Other) before Claims.&quot;Admission Date&quot;(admission)
+            or ( Claims.&quot;Admission Date&quot;(Other) = Claims.&quot;Admission Date&quot;(admission)
+              and ( Claims.&quot;Discharge Date&quot;(Other) before Claims.&quot;Discharge Date&quot;(admission)
+                or ( Claims.&quot;Discharge Date&quot;(Other) = Claims.&quot;Discharge Date&quot;(admission)
+                  and Other.id.value &lt; admission.id.value ) ) ) )
+    )</pre></details>
+<details class="def" id="d35" data-name="Has COVID-19 Diagnosis" data-to="d33 d36 x8 x3 x9 x10 x11 x12"><summary>Has COVID-19 Diagnosis</summary><pre>define function &quot;Has COVID-19 Diagnosis&quot;(admission FHIR.ExplanationOfBenefit):
+  exists (
+    &quot;Hospital Claims&quot; Claim
+      where ( Claim.id = admission.id
+          or ( Claims.&quot;Same Facility&quot;(Claim, admission)
+            and Claims.&quot;Admission Date&quot;(Claim) = Claims.&quot;Admission Date&quot;(admission)
+            and Claims.&quot;Discharge Date&quot;(Claim) on or before Claims.&quot;Discharge Date&quot;(admission)
+            and not Claims.&quot;Is Complete One-Day Stay&quot;(Claim) ) )
+        and ( exists (Claims.&quot;Principal Diagnosis Codes&quot;(Claim) intersect &quot;COVID-19&quot;)
+          or exists (Claims.&quot;Secondary Diagnosis Codes&quot;(Claim) intersect &quot;COVID-19&quot;) )
+  )</pre></details>
+<details class="def" id="d36" data-name="COVID-19" data-to=""><summary>COVID-19</summary><pre>define &quot;COVID-19&quot;:
+  {
+    'B9729', 'J1282', 'U071'
+  }</pre></details>
+<details class="def" id="d37" data-name="Days At Risk" data-to="d22"><summary>Days At Risk</summary><pre>define function &quot;Days At Risk&quot;(record FHIR.ServiceRequest):
+  Sum(&quot;Eligible Facility Records&quot; Entry
+      where Entry.record.id.value = record.id.value
+      return all Entry.dayCount
+  )</pre></details>
+<details class="def" id="d38" data-name="Hospitalizations" data-to="d22"><summary>Hospitalizations</summary><pre>define function &quot;Hospitalizations&quot;(record FHIR.ServiceRequest):
+  Sum(&quot;Eligible Facility Records&quot; Entry
+      where Entry.record.id.value = record.id.value
+      return all Entry.eventCount
+  )</pre></details>
+<details class="def" id="d39" data-name="At Risk For 30 Days Or More" data-to="d22"><summary>At Risk For 30 Days Or More</summary><pre>define &quot;At Risk For 30 Days Or More&quot;:
+  &quot;Eligible Facility Records&quot; Entry
+    where Entry.dayCount &gt;= 30
+    return Entry.record</pre></details>
+<details class="def" id="d40" data-name="With A Hospitalization" data-to="d22"><summary>With A Hospitalization</summary><pre>define &quot;With A Hospitalization&quot;:
+  &quot;Eligible Facility Records&quot; Entry
+    where Entry.eventCount &gt;= 1
+    return Entry.record</pre></details>
+<details class="def" id="d41" data-name="With Two Or More Hospitalizations" data-to="d22"><summary>With Two Or More Hospitalizations</summary><pre>define &quot;With Two Or More Hospitalizations&quot;:
+  &quot;Eligible Facility Records&quot; Entry
+    where Entry.eventCount &gt;= 2
+    return Entry.record</pre></details>
+    <details class="more"><summary>12 definitions from shared libraries</summary><ul><li id="x1" data-name="Date Of Death" data-sub="MedicareClaims" data-to="n4"><code>MedicareClaims</code> Date Of Death</li><li id="x2" data-name="Inpatient Claims" data-sub="MedicareClaims" data-to="n4"><code>MedicareClaims</code> Inpatient Claims</li><li id="x3" data-name="Admission Date" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Admission Date</li><li id="x4" data-name="Statement From Date" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Statement From Date</li><li id="x5" data-name="Claim End Date" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Claim End Date</li><li id="x6" data-name="Outpatient Institutional Claims" data-sub="MedicareClaims" data-to="n4"><code>MedicareClaims</code> Outpatient Institutional Claims</li><li id="x7" data-name="Enrolled Periods" data-sub="MedicareClaims" data-to="n5"><code>MedicareClaims</code> Enrolled Periods</li><li id="x8" data-name="Same Facility" data-sub="MedicareClaims" data-to="n6"><code>MedicareClaims</code> Same Facility</li><li id="x9" data-name="Discharge Date" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Discharge Date</li><li id="x10" data-name="Is Complete One-Day Stay" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Is Complete One-Day Stay</li><li id="x11" data-name="Principal Diagnosis Codes" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Principal Diagnosis Codes</li><li id="x12" data-name="Secondary Diagnosis Codes" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Secondary Diagnosis Codes</li></ul></details>
+    <ul hidden><li id="n1" data-name="Any code" data-sub="ServiceRequest"></li><li id="n2" data-name="Any code" data-sub="Procedure"></li><li id="n3" data-name="Any code" data-sub="Observation"></li><li id="n4" data-name="Any code" data-sub="ExplanationOfBenefit"></li><li id="n5" data-name="Any code" data-sub="Coverage"></li><li id="n6" data-name="Any code" data-sub="Organization"></li></ul></section>
+  <section class="part" id="data"><h2>Data it needs</h2>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Coverage</td><td>No code filter</td><td class="mono"></td></tr><tr><td>ExplanationOfBenefit</td><td>No code filter</td><td class="mono"></td></tr><tr><td>Observation</td><td>No code filter</td><td class="mono"></td></tr><tr><td>Organization</td><td>No code filter</td><td class="mono"></td></tr><tr><td>Procedure</td><td>No code filter</td><td class="mono"></td></tr><tr><td>ServiceRequest</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
+  <section class="part" id="known"><h2>What implementers found</h2>
+    <p class="note">Nothing recorded yet.</p>
+    <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=community%2Fdialysis-hospitalizations&amp;version=0.1.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=community%2Fdialysis-hospitalizations">Report a defect</a></div></section>
+  <section class="part" id="run"><h2>Run it</h2>
+    <p class="note">From a clone of the repository, on the test cases it carries. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">Running measures</a> covers your own patients and other engines.</p>
+    <pre class="cmd">pnpm oq test measures/community/dialysis-hospitalizations
+pnpm oq fhir-bundle measures/community/dialysis-hospitalizations</pre>
+    <details class="more"><summary>68 test cases</summary><div class="scroll"><table class="data"><thead><tr><th>Case</th><th>Initial population 1</th><th>Measure population 1</th><th>Measure population exclusion 1</th><th>Initial population 2</th><th>Measure population 2</th><th>Measure population exclusion 2</th><th>Initial population 3</th><th>Measure population 3</th><th>Initial population 4</th><th>Measure population 4</th><th>Initial population 5</th><th>Measure population 5</th></tr></thead><tbody><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/billed-in-parts.json">billed-in-parts</a><br>One stay on two claims with the same admission date counts once.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/cancelled-claim.json">cancelled-claim</a><br>The hospital claim was cancelled.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/claim-in-november-before.json">claim-in-november-before</a><br>The last paid dialysis claims were in November 2025. January is the second month after. 31 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/claim-in-october-before.json">claim-in-october-before</a><br>The last paid dialysis claims were in October 2025. No month of 2026 counts.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/claim-over-two-months.json">claim-over-two-months</a><br>The only claim is for a stay from October 20 to November 3, 2025. November counts too, so January is the second month after. 31 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/claims-add-up-to-1200.json">claims-add-up-to-1200</a><br>Two claims in January paid 700 and 500 dollars. January to March count: 90 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/claims-below-1200.json">claims-below-1200</a><br>The only dialysis claim paid 1,199.99 dollars, so no month counts.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/claims-in-two-months-do-not-add-up.json">claims-in-two-months-do-not-add-up</a><br>700 dollars in January and 500 in February. Neither month reaches 1,200.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/clinician-and-facility.json">clinician-and-facility</a><br>The prescription names a clinician and the facility. The facility is taken.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/coronavirus-in-2019.json">coronavirus-in-2019</a><br>A stay in 2019 with B97.29 came before February 20, 2020, and is not a COVID-19 stay. The one in 2026 is the first, and is left out.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/covid-19-on-february-19-2020.json">covid-19-on-february-19-2020</a><br>The same a day earlier. The stay in 2026 is the first COVID-19 stay and is left out.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/covid-19-on-february-20-2020.json">covid-19-on-february-20-2020</a><br>The first COVID-19 stay began on February 20, 2020, the first day that counts. The one in 2026 is a later one and counts as a hospitalization.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/covid-19-on-first-claim-of-the-stay.json">covid-19-on-first-claim-of-the-stay</a><br>The first COVID-19 stay was billed in two parts and only the first names the diagnosis. It is still left out.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/covid-19-years-before.json">covid-19-years-before</a><br>The first COVID-19 stay was in 2022, so the one in 2026 counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/died-date-on-the-patient.json">died-date-on-the-patient</a><br>The date of death is on the Patient. A stay billed after it does not count.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/died.json">died</a><br>Died in hospital on May 10. Time ends that day. 130 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/esrd-day-90.json">esrd-day-90</a><br>The same patient admitted on May 29, day 90.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/esrd-day-91.json">esrd-day-91</a><br>Dialysis began on March 1, so May 30 is day 91. A stay that begins on May 30 counts. 216 days at risk.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/esrd-from-a-transplant.json">esrd-from-a-transplant</a><br>A transplant in 2024 is the first treatment on record, so the first 90 days are long over when dialysis begins on March 1. Time begins on April 30. 246 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/facility-by-identifier.json">facility-by-identifier</a><br>The prescription names the facility by its certification number.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/facility-day-60.json">facility-day-60</a><br>The same patient admitted on April 29.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/facility-day-61.json">facility-day-61</a><br>On dialysis since 2020 by the recorded date, and at this facility from March 1. The first 60 days there end on April 29, so a stay from April 30 counts. 246 days at risk.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/facility-not-named.json">facility-not-named</a><br>The prescription names only a clinician, so no facility answers for the patient.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/fifty-nine-days-at-second-facility.json">fifty-nine-days-at-second-facility</a><br>The same with 59 days at the second facility, April 1 to May 29. It never answers for the patient. 150 and 156 days.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">2</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/gap-between-prescriptions.json">gap-between-prescriptions</a><br>No prescription from April 1 to April 10. The facility answers through May 30, and again from June 10, 60 days after treatment restarted. 150 and 205 days. A stay on June 1 does not count.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/index-covid-19.json">index-covid-19</a><br>The patient's first COVID-19 stay does not count as an event. 365 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/inpatient-claim-opens-three-months.json">inpatient-claim-opens-three-months</a><br>No dialysis claims. A hospital stay in February makes February, March and April count. 89 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/medicare-advantage-april.json">medicare-advantage-april</a><br>In a plan only in April. 30 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/medicare-advantage-february.json">medicare-advantage-february</a><br>In a plan only in February. 28 days, fewer than 30.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/medicare-advantage-from-mid-month.json">medicare-advantage-from-mid-month</a><br>In a plan from April 10 to April 30. The whole month counts. 30 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/medicare-advantage-to-mid-month.json">medicare-advantage-to-mid-month</a><br>In a plan from April 1 to April 20. The whole month counts. 30 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/medicare-advantage.json">medicare-advantage</a><br>In a Medicare Advantage plan all year, with no dialysis claims in Medicare. Every month counts. 365 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/moved-first-prescription-left-open.json">moved-first-prescription-left-open</a><br>The same move, but the prescription at the first facility was never ended. The one that began later shows where the patient is.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/moved-to-another-facility.json">moved-to-another-facility</a><br>Moved on April 1. The first facility answers through May 30 (150 days) and the second from May 31 (215 days). One stay begins on each of those two days, so each facility has one.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/no-admission.json">no-admission</a><br>The same patient without a hospital stay. 365 days at risk.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/not-on-dialysis.json">not-on-dialysis</a><br>A hospital stay and no dialysis.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/nursing-facility-claim-opens-months.json">nursing-facility-claim-opens-months</a><br>The only inpatient claim is from a skilled nursing facility. It opens the same three months and is not a hospital admission. 89 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/nursing-facility-stay-with-hospital-stay.json">nursing-facility-stay-with-hospital-stay</a><br>Moved from a hospital to a skilled nursing facility. Only the hospital stay is an admission.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/old-prescription-after-transplant.json">old-prescription-after-transplant</a><br>A transplant in 2024 and no prescription after it. The old one was left open and does not show dialysis.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/one-admission.json">one-admission</a><br>On dialysis at one facility since 2020, with enough paid dialysis claims all year and one hospital stay in March. 365 days at risk and 1 hospitalization.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/one-day-stay-the-same-day.json">one-day-stay-the-same-day</a><br>Admitted and discharged on March 10, and admitted again to the same hospital that day. Two admissions.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/other-outpatient-claim.json">other-outpatient-claim</a><br>A hospital outpatient claim paid 5,000 dollars. It is not a dialysis claim.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/other-procedure-in-one-of-two-stays.json">other-procedure-in-one-of-two-stays</a><br>Two stays. Only the second lists a procedure, a coronary bypass, which is not a transplant. Both count and the time at risk is the whole year.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/outpatient-visit.json">outpatient-visit</a><br>An emergency visit without admission is an outpatient claim and does not count.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/period-edges.json">period-edges</a><br>Stays that began on December 31, 2025, January 1, 2026, December 31, 2026 and January 1, 2027. The middle two count.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/prescription-that-does-not-count.json">prescription-that-does-not-count</a><br>One prescription was revoked, one is completed without an end date, and one is only a proposal.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/prescriptions-one-after-the-other.json">prescriptions-one-after-the-other</a><br>A new prescription at the same facility begins the day after the first one ends, and changes the kind of dialysis. Treatment is unbroken.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/psychiatric-hospital.json">psychiatric-hospital</a><br>A stay in a psychiatric hospital is a hospital admission too.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/return-after-transplant.json">return-after-transplant</a><br>A transplant in 2024, and a new prescription at the same facility from February 1, 2026. Dialysis before the transplant does not count, so the 60 days start again and time begins on April 2. A stay on April 1 does not count and one on April 2 does. 274 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/second-covid-19.json">second-covid-19</a><br>Two COVID-19 stays. Only the first is left out.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/sent-twice.json">sent-twice</a><br>The same claim twice under two ids counts once.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/sixty-days-at-second-facility.json">sixty-days-at-second-facility</a><br>The second facility treated the patient for exactly 60 days, April 1 to May 30, and answers from May 31 to July 29. Three facilities with 150, 60 and 155 days. A stay on June 15 belongs to the second.</td><td class="num">3</td><td class="num">3</td><td class="num">0</td><td class="num">3</td><td class="num">3</td><td class="num">0</td><td class="num">3</td><td class="num">3</td><td class="num">3</td><td class="num">1</td><td class="num">3</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/start-date-amended.json">start-date-amended</a><br>The recorded start in 2020 has status amended and counts, so time begins after 60 days at the facility, on April 30. 246 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/start-date-entered-in-error.json">start-date-entered-in-error</a><br>The recorded start in 2020 was entered in error, so dialysis began with the prescription of March 1. A stay on May 10 comes before day 91. 216 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/started-in-december.json">started-in-december</a><br>Dialysis began on December 1, so no facility answers for the patient this year.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/stopped-dialysis.json">stopped-dialysis</a><br>Dialysis ended on March 31. The facility still answers for 60 days, through May 30. A stay on May 30 counts and one on May 31 does not. 150 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/transferred.json">transferred</a><br>Moved to a second hospital on March 12. Each hospital has an admission, so two are counted.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/transplant-not-done.json">transplant-not-done</a><br>The transplant procedure has status not-done, so nothing changes.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/transplant-on-a-hospital-claim.json">transplant-on-a-hospital-claim</a><br>The transplant is known only from the ICD-10-PCS code on the hospital claim, done on June 10 after admission on June 9. That stay does not count. 157 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/transplant-on-the-first-day-of-the-prescription.json">transplant-on-the-first-day-of-the-prescription</a><br>A prescription that begins on the day of a transplant does not begin after it, so it does not show a return to dialysis.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/transplant-while-leaving.json">transplant-while-leaving</a><br>Dialysis at the facility ended on March 31 and a transplant followed on April 20. The 60 days after leaving stop on April 16. 106 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/transplant.json">transplant</a><br>A kidney transplant on June 10. Time ends three days before it, so June 6 is the last day and June 7 is out. A stay begins on each of those two days. 157 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/two-admissions.json">two-admissions</a><br>Two stays in the year.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/two-covid-19-stays-on-one-day.json">two-covid-19-stays-on-one-day</a><br>A COVID-19 stay that began and ended on February 10, and a second from that day to February 16. Only the one that ended first is left out.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/two-facilities-from-the-same-day.json">two-facilities-from-the-same-day</a><br>Open prescriptions at two facilities since the same day. Neither can be chosen.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/two-moves-within-60-days.json">two-moves-within-60-days</a><br>Moved on April 1 and again on May 21, after 50 days. The first facility answers through May 30 and the third from July 20. The second never does, and the stay on June 15 belongs to nobody. 150 and 165 days.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">2</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/two-prescriptions-from-the-same-day.json">two-prescriptions-from-the-same-day</a><br>Two prescriptions at one facility that begin on the same day. The facility is one entry.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/tests/two-weeks-at-another-facility.json">two-weeks-at-another-facility</a><br>Treated elsewhere from March 1 to March 14, then back. Two moves within 60 days, so the facility answers through April 29 and again from May 14. 119 and 232 days, and a stay on May 5 does not count.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr></tbody></table></div></details></section>
+  <section class="part" id="files"><h2>Files and terms</h2>
+    <ul><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/README.md">README.md</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/openquality.yaml">openquality.yaml</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/fhir/Measure-DialysisHospitalizations.json">fhir/Measure-DialysisHospitalizations.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hospitalizations/cql/DialysisHospitalizations.cql">cql/DialysisHospitalizations.cql</a></li></ul>
+    <p class="note">Licence of this package: CC0-1.0.</p>
+    </section>
+  <footer>Generated from the repository by <code>pnpm build-library</code>. How measures are sorted: <a href="/learn/measure-categories">Measure categories</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.</footer>
+</div>
+<script src="/measure.js" defer></script>
+</body>
+</html>

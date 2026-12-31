@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dialysis Patients: Unplanned Readmission 4 to 30 Days After a Hospital Stay — Open Quality</title>
+<meta name="description" content="The share of hospital discharges of dialysis patients that are followed by an unplanned admission to an acute care hospital 4 to 30 days later. A lower share is better.">
+<link rel="canonical" href="https://openquality.us/measures/dialysis-30-day-unplanned-readmission">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/measures/dialysis-30-day-unplanned-readmission">
+<meta property="og:title" content="Dialysis Patients: Unplanned Readmission 4 to 30 Days After a Hospital Stay — Open Quality">
+<meta property="og:description" content="The share of hospital discharges of dialysis patients that are followed by an unplanned admission to an acute care hospital 4 to 30 days later. A lower share is better.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/measure.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/explore">Explore</a></div>
+  <div class="entry-head">
+    <h1>Dialysis Patients: Unplanned Readmission 4 to 30 Days After a Hospital Stay</h1>
+    <p>The share of hospital discharges of dialysis patients that are followed by an unplanned admission to an acute care hospital 4 to 30 days later. A lower share is better.</p>
+    <div class="facts"><span class="fact mono">CMIT 00697</span><span class="fact mono">CBE 5110</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">End-Stage Renal Disease Quality Incentive Program</span></div>
+    <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=value-based-care">Value-based care</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a></div>
+    
+    <p class="warn">Draft. AI agents wrote it from the public specification, and no clinician has reviewed it. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/README.md">README</a> lists known limits.</p>
+    
+    <p class="note" style="margin-top:14px">Timing is a guess, made only from the fact that this measure counts stays, visits or records.</p>
+  </div>
+  <section class="part" id="flow"><h2>Who lands where</h2>
+    <p class="note">Each bar is the share of this package's 75 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
+    <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:81.3%"></i></span><span class="n">61 of 75</span><small>Stays in a short-term or critical access hospital with discharge in the period, for patients on dialysis for kidney failure on the day of discharge and without a working transplant.</small></li><li><b>Denominator</b><span class="bar"><i style="width:81.3%"></i></span><span class="n">61 of 75</span><small>The same stays.</small></li><li><b>Denominator exclusion</b><span class="bar"><i style="width:32%"></i></span><span class="n">24 of 75</span><small>Ended in death, or died within 30 days without another admission; left against medical advice; principal diagnosis of cancer, mental illness or rehabilitation; 13th or later admission of the year; PPS-exempt cancer hospital; transferred to another hospital; or an unplanned admission in the first three days.</small></li><li><b>Numerator</b><span class="bar"><i style="width:24%"></i></span><span class="n">18 of 75</span><small>Index discharges whose first admission within 30 days was unplanned and came on days 4 to 30.</small></li></ul></section>
+  <section class="part" id="logic"><h2>How the logic fits together</h2>
+    <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
+    <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d12" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d13" aria-pressed="false">Denominator exclusion</button><button class="pick" type="button" data-start="d36" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
+    <div class="map" id="map" hidden></div>
+    <h3>Definitions</h3>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/cql/DialysisReadmission30Day.cql">cql/DialysisReadmission30Day.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
+    <details class="def" id="d1" data-name="Initial Population" data-to="d2 d3 d4 x1 x2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
+  &quot;Hospitalizations&quot; Stay
+    where Claims.&quot;Discharge Date&quot;(Stay) in day of &quot;Performance Period&quot;
+      and not ('30' in Claims.&quot;Discharge Status Codes&quot;(Stay))
+      and &quot;Was On Dialysis At Discharge&quot;(Stay)</pre></details>
+<details class="def" id="d2" data-name="Hospitalizations" data-to="x3 x4 x1"><summary>Hospitalizations</summary><pre>define &quot;Hospitalizations&quot;:
+  Claims.&quot;Acute Care Stays&quot; Stay
+    where not Coalesce(Claims.&quot;Date Of Death&quot; before Claims.&quot;Discharge Date&quot;(Stay), false)</pre></details>
+<details class="def" id="d3" data-name="Performance Period" data-to=""><summary>Performance Period</summary><pre>define &quot;Performance Period&quot;:
+  Interval[date from start of &quot;Measurement Period&quot;, date from end of &quot;Measurement Period&quot;]</pre></details>
+<details class="def" id="d4" data-name="Was On Dialysis At Discharge" data-to="d5 x1"><summary>Was On Dialysis At Discharge</summary><pre>define function &quot;Was On Dialysis At Discharge&quot;(stay FHIR.ExplanationOfBenefit):
+  exists &quot;Dialysis Orders On&quot;(Claims.&quot;Discharge Date&quot;(stay))</pre></details>
+<details class="def" id="d5" data-name="Dialysis Orders On" data-to="d6 d9"><summary>Dialysis Orders On</summary><pre>define function &quot;Dialysis Orders On&quot;(onDate Date):
+  &quot;Dialysis Orders&quot; Order
+    where Order.starts on or before onDate
+      and Coalesce(Order.stops on or after onDate, true)
+      and not exists (
+        &quot;Kidney Transplant Dates&quot; Transplant
+          where Transplant on or after Order.starts
+            and Transplant on or before onDate
+      )
+    return all Order</pre></details>
+<details class="def" id="d6" data-name="Dialysis Orders" data-to="d7 d8 n1"><summary>Dialysis Orders</summary><pre>define &quot;Dialysis Orders&quot;:
+  [ServiceRequest] Request
+    let given: &quot;Order Period&quot;(Request)
+    where Request.intent in { 'order', 'original-order', 'filler-order', 'instance-order' }
+      and Request.code ~ &quot;Dialysis Types&quot;
+      and given.start is not null
+      and ( Request.status = 'active'
+        or ( Request.status = 'completed' and given.end is not null ) )
+    return all Tuple {
+      record: Request,
+      facility: &quot;Facility Of&quot;(Request),
+      starts: date from given.start.value,
+      stops: date from given.end.value
+    }</pre></details>
+<details class="def" id="d7" data-name="Order Period" data-to=""><summary>Order Period</summary><pre>define function &quot;Order Period&quot;(request FHIR.ServiceRequest):
+  Coalesce(
+    request.occurrence as FHIR.Period,
+    (request.occurrence as FHIR.Timing).repeat.bounds as FHIR.Period
+  )</pre></details>
+<details class="def" id="d8" data-name="Facility Of" data-to=""><summary>Facility Of</summary><pre>define function &quot;Facility Of&quot;(request FHIR.ServiceRequest):
+  Coalesce(
+    Min(
+      request.performer Performer
+        where Matches(Performer.reference.value, '(.*/)?Organization/.+')
+        return all Performer.reference.value
+    ),
+    Min(
+      request.performer Performer
+        where Performer.reference is null
+        return all Performer.identifier.value.value
+    ),
+    'not named'
+  )</pre></details>
+<details class="def" id="d9" data-name="Kidney Transplant Dates" data-to="d10 d11 x5 x6 n2"><summary>Kidney Transplant Dates</summary><pre>define &quot;Kidney Transplant Dates&quot;:
+  distinct (
+    ( [Procedure] Transplant
+        where Transplant.status = 'completed'
+          and ( Transplant.code ~ &quot;Transplant of kidney&quot;
+            or exists (
+              Transplant.code.coding Coding
+                where Coding.system.value = 'http://www.cms.gov/Medicare/Coding/ICD10'
+                  and Coding.code.value in &quot;Kidney Transplants&quot;
+            ) )
+          and &quot;Date Performed&quot;(Transplant) is not null
+        return all &quot;Date Performed&quot;(Transplant)
+    ) union flatten (
+      Claims.&quot;Inpatient Claims&quot; Claim
+        where exists Claim.procedure
+        return all (
+          Claim.procedure Performed
+            where exists (
+              ((Performed.procedure as FHIR.CodeableConcept).coding) Coding
+                where Coding.system.value = 'http://www.cms.gov/Medicare/Coding/ICD10'
+                  and Coding.code.value in &quot;Kidney Transplants&quot;
+            )
+            return all Coalesce(date from Performed.date.value, Claims.&quot;Admission Date&quot;(Claim))
+        )
+    )
+  )</pre></details>
+<details class="def" id="d10" data-name="Kidney Transplants" data-to=""><summary>Kidney Transplants</summary><pre>define &quot;Kidney Transplants&quot;:
+  {
+    '0TY00Z0', '0TY00Z1', '0TY00Z2', '0TY10Z0', '0TY10Z1', '0TY10Z2'
+  }</pre></details>
+<details class="def" id="d11" data-name="Date Performed" data-to=""><summary>Date Performed</summary><pre>define function &quot;Date Performed&quot;(procedure FHIR.Procedure):
+  date from Coalesce(
+    (procedure.performed as FHIR.dateTime).value,
+    (procedure.performed as FHIR.Period).start.value
+  )</pre></details>
+<details class="def" id="d12" data-name="Denominator" data-to="d1"><summary>Denominator</summary><pre>define &quot;Denominator&quot;:
+  &quot;Initial Population&quot;</pre></details>
+<details class="def" id="d13" data-name="Denominator Exclusions" data-to="d1 d14"><summary>Denominator Exclusions</summary><pre>define &quot;Denominator Exclusions&quot;:
+  &quot;Initial Population&quot; Stay
+    where not (Stay in &quot;Index Discharges&quot;)</pre></details>
+<details class="def" id="d14" data-name="Index Discharges" data-to="d1 d15 d16 d18 d23 d24 d25 d30 d28 d26 x7"><summary>Index Discharges</summary><pre>define &quot;Index Discharges&quot;:
+  &quot;Initial Population&quot; Stay
+    where not &quot;Ended In Death&quot;(Stay)
+      and not Claims.&quot;Left Against Medical Advice&quot;(Stay)
+      and not &quot;Is Cancer Hospital&quot;(Stay)
+      and not &quot;Has Excluded Diagnosis&quot;(Stay)
+      and not &quot;Follows Twelve Admissions In The Year&quot;(Stay)
+      and not &quot;Is Transferred To Another Hospital&quot;(Stay)
+      and not &quot;Died Within 30 Days Without Admission&quot;(Stay)
+      and not ( &quot;Had Unplanned Admission&quot;(Stay)
+        and &quot;Days To Admission&quot;(Stay, &quot;First Admission Within 30 Days&quot;(Stay)) &lt;= 3 )</pre></details>
+<details class="def" id="d15" data-name="Ended In Death" data-to="x2 x4 x1"><summary>Ended In Death</summary><pre>define function &quot;Ended In Death&quot;(stay FHIR.ExplanationOfBenefit):
+  exists ((Claims.&quot;Discharge Status Codes&quot;(stay)) Status where Status in { '20', '40', '41', '42' })
+    or Coalesce(Claims.&quot;Date Of Death&quot; = Claims.&quot;Discharge Date&quot;(stay), false)</pre></details>
+<details class="def" id="d16" data-name="Is Cancer Hospital" data-to="d17 x8"><summary>Is Cancer Hospital</summary><pre>define function &quot;Is Cancer Hospital&quot;(stay FHIR.ExplanationOfBenefit):
+  exists (Claims.&quot;Certification Numbers&quot;(stay) intersect &quot;Cancer Hospitals&quot;)</pre></details>
+<details class="def" id="d17" data-name="Cancer Hospitals" data-to=""><summary>Cancer Hospitals</summary><pre>define &quot;Cancer Hospitals&quot;:
+  {
+    '050146', '050660', '100079', '100271', '220162', '330154', '330354', '360242', '390196', '450076', '500138'
+  }</pre></details>
+<details class="def" id="d18" data-name="Has Excluded Diagnosis" data-to="d19 d20 d21 d22 x9"><summary>Has Excluded Diagnosis</summary><pre>define function &quot;Has Excluded Diagnosis&quot;(stay FHIR.ExplanationOfBenefit):
+  exists (
+    (Claims.&quot;Principal Diagnosis Codes&quot;(stay)) Diagnosis
+      where Diagnosis in &quot;Rehabilitation Diagnoses&quot;
+        or &quot;Is Listed&quot;(Diagnosis, &quot;Cancer Diagnoses&quot;)
+        or &quot;Is Listed&quot;(Diagnosis, &quot;Mental Health Diagnoses&quot;)
+  )</pre></details>
+<details class="def" id="d19" data-name="Rehabilitation Diagnoses" data-to=""><summary>Rehabilitation Diagnoses</summary><pre>define &quot;Rehabilitation Diagnoses&quot;:
+  {
+    'Z44001', 'Z44002', 'Z44009', 'Z44011', 'Z44012', 'Z44019', 'Z44021', 'Z44022', 'Z44029', 'Z44101', 'Z44102',
+    'Z44109', 'Z44111', 'Z44112', 'Z44119', 'Z44121', 'Z44122', 'Z44129', 'Z4430', 'Z4431', 'Z4432', 'Z448', 'Z449',
+    'Z451', 'Z4531', 'Z45320', 'Z45321', 'Z45328', 'Z4541', 'Z4542', 'Z4549', 'Z45811', 'Z45812', 'Z45819', 'Z4682',
+    'Z4689', 'Z469'
+  }</pre></details>
+<details class="def" id="d20" data-name="Is Listed" data-to=""><summary>Is Listed</summary><pre>define function &quot;Is Listed&quot;(value String, listed String):
+  exists (
+    ({ 1, 2, 3, 4, 5, 6, 7 }) Size
+      where Size &lt;= Length(value)
+        and PositionOf(' ' + Substring(value, 0, Size) + ' ', listed) &gt;= 0
+  )</pre></details>
+<details class="def" id="d21" data-name="Cancer Diagnoses" data-to=""><summary>Cancer Diagnoses</summary><pre>define &quot;Cancer Diagnoses&quot;:
+  ' C D0 D37 D38 D39 D4 E3122 E3123 J910 R180 R85610 R85611 R85612 R85613 R85614 R87610 R87611 R87612 R87613 R87614 
+ R87620 R87621 R87622 R87623 R87624 Z510 Z511 Z85 Z8600 Z86012 Z86018 Z8603 '</pre></details>
+<details class="def" id="d22" data-name="Mental Health Diagnoses" data-to=""><summary>Mental Health Diagnoses</summary><pre>define &quot;Mental Health Diagnoses&quot;:
+  ' F06 F2 F3 F40 F41 F42 F43 F44 F45 F481 F488 F489 F50 F51 F52 F53 F54 F59 F6 F7 F8 F9 O906 R37 R4183 R452 R453 
+ R454 R455 R456 R457 R4581 R4582 R4583 R4584 R4585 R4586 R4589 R46 R480 T1491 T360X2 T361X2 T362X2 T363X2 T364X2 
+ T365X2 T366X2 T367X2 T368X2 T3692 T36AX2 T370X2 T371X2 T372X2 T373X2 T374X2 T375X2 T378X2 T3792 T380X2 T381X2 
+ T382X2 T383X2 T384X2 T385X2 T386X2 T387X2 T38802 T38812 T38892 T38902 T38992 T39012 T39092 T391X2 T392X2 T39312 
+ T39392 T394X2 T398X2 T3992 T400X2 T401X2 T402X2 T403X2 T404X T405X2 T40602 T40692 T40712 T40722 T407X T408X2 
+ T40902 T40992 T410X2 T411X2 T41202 T41292 T413X2 T4142 T415X2 T420X2 T421X2 T422X2 T423X2 T424X2 T425X2 T426X2 
+ T4272 T428X2 T43012 T43022 T431X2 T43202 T43212 T43222 T43292 T433X2 T434X2 T43502 T43592 T43602 T43612 T43622 
+ T43632 T43692 T438X2 T4392 T440X2 T441X2 T442X2 T443X2 T444X2 T445X2 T446X2 T447X2 T448X2 T44902 T44992 T450X2 
+ T451X2 T452X2 T453X2 T454X2 T45512 T45522 T45602 T45612 T45622 T45692 T457X2 T458X2 T4592 T460X2 T461X2 T462X2 
+ T463X2 T464X2 T465X2 T466X2 T467X2 T468X2 T46902 T46992 T470X2 T471X2 T472X2 T473X2 T474X2 T475X2 T476X2 T477X2 
+ T478X2 T4792 T480X2 T481X2 T48202 T48292 T483X2 T484X2 T485X2 T486X2 T48902 T48992 T490X2 T491X2 T492X2 T493X2 
+ T494X2 T495X2 T496X2 T497X2 T498X2 T4992 T500X2 T501X2 T502X2 T503X2 T504X2 T505X2 T506X2 T507X2 T508X2 T50902 
+ T50992 T50A12 T50A22 T50A92 T50B12 T50B92 T50Z12 T50Z92 T510X2 T511X2 T512X2 T513X2 T518X2 T5192 T520X2 T521X2 
+ T522X2 T523X2 T524X2 T528X2 T5292 T530X2 T531X2 T532X2 T533X2 T534X2 T535X2 T536X2 T537X2 T5392 T540X2 T541X2 
+ T542X2 T543X2 T5492 T550X2 T551X2 T560X2 T561X2 T562X2 T563X2 T564X2 T565X2 T566X2 T567X2 T56812 T56892 T5692 
+ T570X2 T571X2 T572X2 T573X2 T578X2 T5792 T5802 T5812 T582X2 T588X2 T5892 T590X2 T591X2 T592X2 T593X2 T594X2 
+ T595X2 T596X2 T597X2 T59812 T59892 T5992 T600X2 T601X2 T602X2 T603X2 T604X2 T608X2 T6092 T6102 T6112 T61772 
+ T61782 T618X2 T6192 T620X2 T621X2 T622X2 T628X2 T6292 T63002 T63012 T63022 T63032 T63042 T63062 T63072 T63082 
+ T63092 T63112 T63122 T63192 T632X2 T63302 T63312 T63322 T63332 T63392 T63412 T63422 T63432 T63442 T63452 T63462 
+ T63482 T63512 T63592 T63612 T63622 T63632 T63692 T63712 T63792 T63812 T63822 T63832 T63892 T6392 T6402 T6482 
+ T650X2 T651X2 T65212 T65222 T65292 T653X2 T654X2 T655X2 T656X2 T65812 T65822 T65832 T65892 T6592 T71112 T71122 
+ T71132 T71152 T71162 T71192 T71222 T71232 X7 X8 Z87890 Z915 Z9183 '</pre></details>
+<details class="def" id="d23" data-name="Follows Twelve Admissions In The Year" data-to="d2 x6 x1"><summary>Follows Twelve Admissions In The Year</summary><pre>define function &quot;Follows Twelve Admissions In The Year&quot;(stay FHIR.ExplanationOfBenefit):
+  Count(
+    &quot;Hospitalizations&quot; Earlier
+      where year from Claims.&quot;Admission Date&quot;(Earlier) = year from Claims.&quot;Discharge Date&quot;(stay)
+        and ( Claims.&quot;Admission Date&quot;(Earlier) before Claims.&quot;Admission Date&quot;(stay)
+          or ( Claims.&quot;Admission Date&quot;(Earlier) = Claims.&quot;Admission Date&quot;(stay)
+            and Claims.&quot;Discharge Date&quot;(Earlier) before Claims.&quot;Discharge Date&quot;(stay) ) )
+      return all Earlier.id.value
+  ) &gt;= 12</pre></details>
+<details class="def" id="d24" data-name="Is Transferred To Another Hospital" data-to="d2 x10"><summary>Is Transferred To Another Hospital</summary><pre>define function &quot;Is Transferred To Another Hospital&quot;(stay FHIR.ExplanationOfBenefit):
+  exists (
+    &quot;Hospitalizations&quot; Next
+      where Claims.&quot;Is Transfer Between&quot;(stay, Next)
+  )</pre></details>
+<details class="def" id="d25" data-name="Died Within 30 Days Without Admission" data-to="d26 x1 x4"><summary>Died Within 30 Days Without Admission</summary><pre>define function &quot;Died Within 30 Days Without Admission&quot;(stay FHIR.ExplanationOfBenefit):
+  Coalesce((difference in days between Claims.&quot;Discharge Date&quot;(stay) and Claims.&quot;Date Of Death&quot;) &lt;= 30, false)
+    and &quot;First Admission Within 30 Days&quot;(stay) is null</pre></details>
+<details class="def" id="d26" data-name="First Admission Within 30 Days" data-to="d27 d29"><summary>First Admission Within 30 Days</summary><pre>define function &quot;First Admission Within 30 Days&quot;(stay FHIR.ExplanationOfBenefit):
+  First(
+    (&quot;Admissions Within 30 Days&quot;(stay)) Next
+      where &quot;Admission Order&quot;(stay, Next) = Min((&quot;Admissions Within 30 Days&quot;(stay)) Each return all &quot;Admission Order&quot;(stay, Each))
+      sort by id.value
+  )</pre></details>
+<details class="def" id="d27" data-name="Admissions Within 30 Days" data-to="d2 d28 x11"><summary>Admissions Within 30 Days</summary><pre>define function &quot;Admissions Within 30 Days&quot;(stay FHIR.ExplanationOfBenefit):
+  &quot;Hospitalizations&quot; Next
+    where Next.id != stay.id
+      and Claims.&quot;Is Later Stay&quot;(Next, stay)
+      and &quot;Days To Admission&quot;(stay, Next) &lt;= 30</pre></details>
+<details class="def" id="d28" data-name="Days To Admission" data-to="x1 x6"><summary>Days To Admission</summary><pre>define function &quot;Days To Admission&quot;(stay FHIR.ExplanationOfBenefit, next FHIR.ExplanationOfBenefit):
+  difference in days between Claims.&quot;Discharge Date&quot;(stay) and Claims.&quot;Admission Date&quot;(next)</pre></details>
+<details class="def" id="d29" data-name="Admission Order" data-to="d28 x1"><summary>Admission Order</summary><pre>define function &quot;Admission Order&quot;(stay FHIR.ExplanationOfBenefit, next FHIR.ExplanationOfBenefit):
+  &quot;Days To Admission&quot;(stay, next) * 1000
+    + (difference in days between Claims.&quot;Discharge Date&quot;(stay) and Claims.&quot;Discharge Date&quot;(next))</pre></details>
+<details class="def" id="d30" data-name="Had Unplanned Admission" data-to="d26 d31"><summary>Had Unplanned Admission</summary><pre>define function &quot;Had Unplanned Admission&quot;(stay FHIR.ExplanationOfBenefit):
+  exists (
+    ({ &quot;First Admission Within 30 Days&quot;(stay) }) Next
+      where Next is not null
+        and not &quot;Is Planned&quot;(Next)
+  )</pre></details>
+<details class="def" id="d31" data-name="Is Planned" data-to="d20 d32 d33 d34 d35 x12 x9"><summary>Is Planned</summary><pre>define function &quot;Is Planned&quot;(admission FHIR.ExplanationOfBenefit):
+  exists ((Claims.&quot;Procedure Codes Of Stay&quot;(admission)) Entry where &quot;Is Listed&quot;(Entry, &quot;Always Planned Procedures&quot;))
+    or exists (Claims.&quot;Principal Diagnosis Codes&quot;(admission) intersect &quot;Always Planned Diagnoses&quot;)
+    or ( exists ((Claims.&quot;Procedure Codes Of Stay&quot;(admission)) Entry where &quot;Is Listed&quot;(Entry, &quot;Potentially Planned Procedures&quot;))
+      and not exists ((Claims.&quot;Principal Diagnosis Codes&quot;(admission)) Entry where &quot;Is Listed&quot;(Entry, &quot;Acute Diagnoses&quot;)) )</pre></details>
+<details class="def" id="d32" data-name="Always Planned Procedures" data-to=""><summary>Always Planned Procedures</summary><pre>define &quot;Always Planned Procedures&quot;:
+  ' 02Y 07Y 0BY 0DY 0FY 0TY 0UY 0WY 0XY 30230 30233A 30233C 30233G 30233U 30233X 30233Y 30240 30243A 30243C 30243G 
+ 30243U 30243X 30243Y 3025 3026 3E030U 3E033U 3E0J3U 3E0J7U 3E0J8U '</pre></details>
+<details class="def" id="d33" data-name="Always Planned Diagnoses" data-to=""><summary>Always Planned Diagnoses</summary><pre>define &quot;Always Planned Diagnoses&quot;:
+  {
+    'Z44001', 'Z44002', 'Z44009', 'Z44011', 'Z44012', 'Z44019', 'Z44021', 'Z44022', 'Z44029', 'Z44101', 'Z44102',
+    'Z44109', 'Z44111', 'Z44112', 'Z44119', 'Z44121', 'Z44122', 'Z44129', 'Z4430', 'Z4431', 'Z4432', 'Z448', 'Z449',
+    'Z451', 'Z4531', 'Z45320', 'Z45321', 'Z45328', 'Z4541', 'Z4542', 'Z4549', 'Z45811', 'Z45812', 'Z45819', 'Z4682',
+    'Z4689', 'Z469', 'Z510', 'Z5111', 'Z5112'
+  }</pre></details>
+<details class="def" id="d34" data-name="Potentially Planned Procedures" data-to=""><summary>Potentially Planned Procedures</summary><pre>define &quot;Potentially Planned Procedures&quot;:
+  ' 00500 00503ZZ 00504ZZ 0051 0052 0056 0057 0058 0059 005A 005B 005C 005D 005T 005W0 005W3ZZ 005W4ZZ 005X0 005X3ZZ 
+ 005X4ZZ 005Y0 005Y3ZZ 005Y4ZZ 007 008W 008X 008Y 009T00 009T0ZZ 009T40 009T4ZZ 009U00 009U0ZZ 009W00 009W0ZZ 
+ 009W40 009W4ZZ 009X00 009X0ZZ 009X40 009X4ZZ 009Y00 009Y0ZZ 009Y40 009Y4ZZ 00BW0ZZ 00BW3ZZ 00BW4ZZ 00BX0ZZ 
+ 00BX3ZZ 00BX4ZZ 00BY0ZZ 00BY3ZZ 00BY4ZZ 00C 00F30 00F33 00F34 00F40 00F43 00F44 00F50 00F53 00F54 00F60 00F63 
+ 00F64 00FU0 00FU3 00FU4 00H001 00H003 00H004 00H005 00H00M 00H00Y 00H031 00H033 00H03M 00H03Y 00H041 00H043 
+ 00H04M 00H04Y 00H601 00H603 00H60M 00H60Y 00H631 00H633 00H63M 00H63Y 00H641 00H643 00H64M 00H64Y 00HE01 00HE03 
+ 00HE0M 00HE0Y 00HE31 00HE33 00HE3M 00HE41 00HE43 00HE4M 00HU01 00HU03 00HU0M 00HU0Y 00HU31 00HU33 00HU3M 00HU41 
+ 00HU43 00HU4M 00HV01 00HV03 00HV0M 00HV0Y 00HV31 00HV33 00HV3M 00HV3Y 00HV41 00HV43 00HV4M 00HV4Y 00N 00P00 
+ 00P037 00P03J 00P03K 00P03M 00P040 00P042 00P043 00P047 00P04J 00P04K 00P04M 00P2 00P602 00P603 00P60M 00P60Y 
+ 00P63M 00P642 00P643 00P64M 00PE0 00PE37 00PE3M 00PE40 00PE42 00PE43 00PE47 00PE4M 00PT 00PU0 00PU3J 00PU3M 
+ 00PU40 00PU42 00PU43 00PU4J 00PU4M 00PV0 00PV37 00PV3J 00PV3K 00PV3M 00PV40 00PV42 00PV43 00PV47 00PV4J 00PV4K 
+ 00PV4M 00Q 00R 00S 00U 00W00 00W030 00W032 00W033 00W037 00W03J 00W03K 00W03M 00W040 00W042 00W043 00W047 00W04J 
+ 00W04K 00W04M 00W2 00W602 00W603 00W60M 00W60Y 00W632 00W633 00W63J 00W63M 00W642 00W643 00W64J 00W64M 00WE0 
+ 00WE30 00WE32 00WE33 00WE37 00WE3M 00WE40 00WE42 00WE43 00WE47 00WE4M 00WT 00WU0 00WU30 00WU32 00WU33 00WU3J 
+ 00WU3M 00WU40 00WU42 00WU43 00WU4J 00WU4M 00WV0 00WV30 00WV32 00WV33 00WV37 00WV3J 00WV3K 00WV3M 00WV40 00WV42 
+ 00WV43 00WV47 00WV4J 00WV4K 00WV4M 00X 01510 01514 01580 01584 015B0 015B4 015K 015L 015M 015N 015P 015R0 015R4 
+ 018 019000 01900ZZ 019040 01904ZZ 019100 01910ZZ 019140 01914ZZ 019200 01920ZZ 019240 01924ZZ 019300 01930ZZ 
+ 019340 01934ZZ 019400 01940ZZ 019440 01944ZZ 019500 01950ZZ 019540 01954ZZ 019600 01960ZZ 019640 01964ZZ 019800 
+ 01980ZZ 019840 01984ZZ 019900 01990ZZ 019940 01994ZZ 019A00 019A0ZZ 019A40 019A4ZZ 019B00 019B0ZZ 019B40 019B4ZZ 
+ 019C00 019C0ZZ 019C40 019C4ZZ 019D00 019D0ZZ 019D40 019D4ZZ 019F00 019F0ZZ 019F40 019F4ZZ 019G00 019G0ZZ 019G40 
+ 019G4ZZ 019H00 019H0ZZ 019H40 019H4ZZ 019K00 019K0ZZ 019K40 019K4ZZ 019L00 019L0ZZ 019L40 019L4ZZ 019M00 019M0ZZ 
+ 019M40 019M4ZZ 019N00 019N0ZZ 019N40 019N4ZZ 019P00 019P0ZZ 019P40 019P4ZZ 019Q00 019Q0ZZ 019Q40 019Q4ZZ 019R00 
+ 019R0ZZ 019R40 019R4ZZ 01B00ZZ 01B03ZZ 01B04ZZ 01B10ZZ 01B13ZZ 01B14ZZ 01B20ZZ 01B23ZZ 01B24ZZ 01B30ZZ 01B33ZZ 
+ 01B34ZZ 01B40ZZ 01B43ZZ 01B44ZZ 01B50ZZ 01B53ZZ 01B54ZZ 01B60ZZ 01B63ZZ 01B64ZZ 01B80ZZ 01B83ZZ 01B84ZZ 01B90ZZ 
+ 01B93ZZ 01B94ZZ 01BA0ZZ 01BA3ZZ 01BA4ZZ 01BB0ZZ 01BB3ZZ 01BB4ZZ 01BC0ZZ 01BC3ZZ 01BC4ZZ 01BD0ZZ 01BD3ZZ 01BD4ZZ 
+ 01BF0ZZ 01BF3ZZ 01BF4ZZ 01BG0ZZ 01BG3ZZ 01BG4ZZ 01BH0ZZ 01BH3ZZ 01BH4ZZ 01BK0ZZ 01BK3ZZ 01BK4ZZ 01BL0ZZ 01BL3ZZ 
+ 01BL4ZZ 01BM0ZZ 01BM3ZZ 01BM4ZZ 01BN0ZZ 01BN3ZZ 01BN4ZZ 01BP0ZZ 01BP3ZZ 01BP4ZZ 01BQ0ZZ 01BQ3ZZ 01BQ4ZZ 01BR0ZZ 
+ 01BR3ZZ 01BR4ZZ 01C 01D 01HY01 01HY0M 01HY0Y 01HY31 01HY3M 01HY41 01HY4M 01PY0 01PY37 01PY3M 01PY40 01PY42 
+ 01PY47 01PY4M 01Q 01R 01S 01U 01WY0 01WY30 01WY32 01WY37 01WY3M 01WY40 01WY42 01WY47 01WY4M 01X 021 024 0254 
+ 0255 0256 02570ZZ 02573ZZ 02574ZZ 0258 0259 025D 025F 025G 025H 025J 025K 025L 025M 025N 0270 0271 0272 0273 
+ 027F 027G 027H 027J 027K 027L 027R04T 027R0DT 027R0ZT 027R34T 027R3DT 027R3ZT 027R44T 027R4DT 027R4ZT 0288 0289 
+ 028D 02B4 02B5 02B6 02B70ZX 02B70ZZ 02B73ZX 02B73ZZ 02B74ZX 02B74ZZ 02B8 02B9 02BD 02BF 02BG 02BH 02BJ 02BK 02BL 
+ 02BM 02BN 02BP0ZX 02BP3ZX 02BP4ZX 02BQ0ZX 02BQ3ZX 02BQ4ZX 02BR0ZX 02BR3ZX 02BR4ZX 02BS0ZX 02BS3ZX 02BS4ZX 
+ 02BT0ZX 02BT3ZX 02BT4ZX 02BV0ZX 02BV3ZX 02BV4ZX 02BW 02BX 02C0 02C1 02C2 02C3 02C4 02C5 02C6 02C7 02C8 02C9 02CD 
+ 02CF 02CG 02CH 02CJ 02CK 02CL 02CM 02CN 02FN0 02FN3 02FN4 02FP 02FQ 02FR 02FS 02FT 02H0 02H1 02H2 02H3 02H40 
+ 02H43D 02H43J 02H43K 02H43M 02H43N 02H43Y 02H443 02H44D 02H44J 02H44K 02H44M 02H44N 02H44Y 02H60 02H63D 02H63J 
+ 02H63K 02H63M 02H63N 02H63Y 02H643 02H64D 02H64J 02H64K 02H64M 02H64N 02H64Y 02H70 02H73D 02H73J 02H73K 02H73M 
+ 02H73N 02H73Y 02H743 02H74D 02H74J 02H74K 02H74M 02H74N 02H74Y 02HA 02HK0 02HK3D 02HK3J 02HK3K 02HK3M 02HK3N 
+ 02HK3Y 02HK43 02HK4D 02HK4J 02HK4K 02HK4M 02HK4N 02HK4Y 02HL0 02HL3D 02HL3J 02HL3K 02HL3M 02HL3N 02HL3Y 02HL43 
+ 02HL4D 02HL4J 02HL4K 02HL4M 02HL4N 02HL4Y 02HN0 02HN3J 02HN3K 02HN3M 02HN3Y 02HN4J 02HN4K 02HN4M 02HN4Y 02HS00 
+ 02HS02 02HS30 02HS32 02HS40 02HS42 02HT00 02HT02 02HT30 02HT32 02HT40 02HT42 02HV00 02HV02 02HV30 02HV32 02HV40 
+ 02HV42 02HW00 02HW02 02HW30 02HW32 02HW40 02HW42 02HX00 02HX02 02HX30 02HX32 02HX40 02HX42 02J 02K 02LH 02N0 
+ 02N1 02N2 02N3 02N4 02N5 02N6 02N7 02N8 02N9 02ND 02NF 02NG 02NH 02NJ 02NK 02NL 02NM 02NN 02PA0 02PA37 02PA38 
+ 02PA3C 02PA3J 02PA3K 02PA3M 02PA3N 02PA3Q 02PA3R 02PA42 02PA43 02PA47 02PA48 02PA4C 02PA4D 02PA4J 02PA4K 02PA4M 
+ 02PA4N 02PA4Q 02PA4R 02PAXM 02Q0 02Q1 02Q2 02Q3 02Q4 02Q5 02Q6 02Q7 02Q8 02Q9 02QA 02QB 02QC 02QD 02QF 02QG 02QH 
+ 02QJ 02QK 02QL 02QM 02QN 02R5 02R6 02R7 02R9 02RA 02RD 02RF 02RG 02RH 02RJ 02RK 02RL 02RM 02RN 02T 02U0 02U1 
+ 02U2 02U3 02U5 02U6 02U70 02U737 02U738 02U73K 02U747 02U748 02U74K 02U9 02UA 02UD 02UF 02UG 02UH 02UJ 02UK 02UL 
+ 02UM 02UN 02VA 02VG 02VL 02VR0CT 02VR0DT 02VR0ZT 02VR3CT 02VR3DT 02VR3ZT 02VR4CT 02VR4DT 02VR4ZT 02W5 02WA0 
+ 02WA37 02WA38 02WA3C 02WA3J 02WA3K 02WA3M 02WA3N 02WA3Q 02WA3R 02WA42 02WA43 02WA47 02WA48 02WA4C 02WA4D 02WA4J 
+ 02WA4K 02WA4M 02WA4N 02WA4Q 02WA4R 02WF 02WG 02WH 02WJ 02WM 031 035G 035H 035J 035K 035L 035M 035N 035P 035Q 
+ 035R 035S 035T 035U 035V 037G 037H 037J 037K 037L 037M 037N 037P 037Q 037R 037S 037T 037U 037V 03900ZX 03903ZX 
+ 03904ZX 03910ZX 03913ZX 03914ZX 03920ZX 03923ZX 03924ZX 03930ZX 03933ZX 03934ZX 03940ZX 03943ZX 03944ZX 03950ZX 
+ 03953ZX 03954ZX 03960ZX 03963ZX 03964ZX 03970ZX 03973ZX 03974ZX 03980ZX 03983ZX 03984ZX 03990ZX 03993ZX 03994ZX 
+ 039A0ZX 039A3ZX 039A4ZX 039B0ZX 039B3ZX 039B4ZX 039C0ZX 039C3ZX 039C4ZX 039D0ZX 039D3ZX 039D4ZX 039F0ZX 039F3ZX 
+ 039F4ZX 039G0ZX 039G3ZX 039G4ZX 039H0ZX 039H3ZX 039H4ZX 039J0ZX 039J3ZX 039J4ZX 039K0ZX 039K3ZX 039K4ZX 039L0ZX 
+ 039L3ZX 039L4ZX 039M0ZX 039M3ZX 039M4ZX 039N0ZX 039N3ZX 039N4ZX 039P0ZX 039P3ZX 039P4ZX 039Q0ZX 039Q3ZX 039Q4ZX 
+ 039R0ZX 039R3ZX 039R4ZX 039S0ZX 039S3ZX 039S4ZX 039T0ZX 039T3ZX 039T4ZX 039U0ZX 039U3ZX 039U4ZX 039V0ZX 039V3ZX 
+ 039V4ZX 039Y0ZX 039Y3ZX 039Y4ZX 03B00ZX 03B03ZX 03B04ZX 03B10ZX 03B13ZX 03B14ZX 03B20ZX 03B23ZX 03B24ZX 03B30ZX 
+ 03B33ZX 03B34ZX 03B40ZX 03B43ZX 03B44ZX 03B50ZX 03B53ZX 03B54ZX 03B60ZX 03B63ZX 03B64ZX 03B70ZX 03B73ZX 03B74ZX 
+ 03B80ZX 03B83ZX 03B84ZX 03B90ZX 03B93ZX 03B94ZX 03BA0ZX 03BA3ZX 03BA4ZX 03BB0ZX 03BB3ZX 03BB4ZX 03BC0ZX 03BC3ZX 
+ 03BC4ZX 03BD0ZX 03BD3ZX 03BD4ZX 03BF0ZX 03BF3ZX 03BF4ZX 03BG 03BH 03BJ 03BK 03BL 03BM 03BN 03BP 03BQ 03BR 03BS 
+ 03BT 03BU 03BV 03BY0ZX 03BY3ZX 03BY4ZX 03CG 03CH 03CJ 03CK 03CL 03CM 03CN 03CP 03CQ 03CR 03CS 03CT 03CU 03CV 
+ 03F2 03F3 03F4 03F5 03F6 03F7 03F8 03F9 03FA 03FB 03FC 03FY 03HG0D 03HG3D 03HG4D 03HH0D 03HH3D 03HH4D 03HJ0D 
+ 03HJ3D 03HJ4D 03HK0D 03HK0M 03HK3D 03HK3M 03HK4D 03HK4M 03HL0D 03HL0M 03HL3D 03HL3M 03HL4D 03HL4M 03HM0D 03HM3D 
+ 03HM4D 03HN0D 03HN3D 03HN4D 03HP0D 03HP3D 03HP4D 03HQ0D 03HQ3D 03HQ4D 03HR0D 03HR3D 03HR4D 03HS0D 03HS3D 03HS4D 
+ 03HT0D 03HT3D 03HT4D 03HU0D 03HU3D 03HU4D 03HV0D 03HV3D 03HV4D 03HY02 03HY32 03HY42 03J 03LG 03LH 03LJ 03LK 03LL 
+ 03LM 03LN 03LP 03LQ 03LR 03LS 03LT 03LU 03LV 03NG 03NH 03NJ 03NK 03NL 03NM 03NN 03NP 03NQ 03NR 03NS 03NT 03NU 
+ 03NV 03QG 03QH 03QJ 03QK 03QL 03QM 03QN 03QP 03QQ 03QR 03QS 03QT 03QU 03QV 03RG 03RH 03RJ 03RK 03RL 03RM 03RN 
+ 03RP 03RQ 03RR 03RS 03RT 03RU 03RV 03SG 03SH 03SJ 03SK 03SL 03SM 03SN 03SP 03SQ 03SR 03SS 03ST 03SU 03SV 03UG 
+ 03UH 03UJ 03UK 03UL 03UM 03UN 03UP 03UQ 03UR 03US 03UT 03UU 03UV 03VG 03VH 03VJ 03VK 03VL 03VM 03VN 03VP 03VQ 
+ 03VR 03VS 03VT 03VU 03VV 041 047K342 047K352 047K372 047L342 047L352 047L362 047L372 047M342 047M352 047M362 
+ 047M372 047N342 047N352 047N362 047N372 047P342 047P352 047P362 047P372 047Q342 047Q352 047Q362 047Q372 047R342 
+ 047R352 047R362 047R372 047S342 047S352 047S362 047S372 047T342 047T352 047T362 047T372 047U342 047U352 047U362 
+ 047U372 04900ZX 04903ZX 04904ZX 04910ZX 04913ZX 04914ZX 04920ZX 04923ZX 04924ZX 04930ZX 04933ZX 04934ZX 04940ZX 
+ 04943ZX 04944ZX 04950ZX 04953ZX 04954ZX 04960ZX 04963ZX 04964ZX 04970ZX 04973ZX 04974ZX 04980ZX 04983ZX 04984ZX 
+ 04990ZX 04993ZX 04994ZX 049A0ZX 049A3ZX 049A4ZX 049B0ZX 049B3ZX 049B4ZX 049C0ZX 049C3ZX 049C4ZX 049D0ZX 049D3ZX 
+ 049D4ZX 049E0ZX 049E3ZX 049E4ZX 049F0ZX 049F3ZX 049F4ZX 049H0ZX 049H3ZX 049H4ZX 049J0ZX 049J3ZX 049J4ZX 049K0ZX 
+ 049K3ZX 049K4ZX 049L0ZX 049L3ZX 049L4ZX 049M0ZX 049M3ZX 049M4ZX 049N0ZX 049N3ZX 049N4ZX 049P0ZX 049P3ZX 049P4ZX 
+ 049Q0ZX 049Q3ZX 049Q4ZX 049R0ZX 049R3ZX 049R4ZX 049S0ZX 049S3ZX 049S4ZX 049T0ZX 049T3ZX 049T4ZX 049U0ZX 049U3ZX 
+ 049U4ZX 049V0ZX 049V3ZX 049V4ZX 049W0ZX 049W3ZX 049W4ZX 049Y0ZX 049Y3ZX 049Y4ZX 04B0 04B10ZX 04B13ZX 04B14ZX 
+ 04B20ZX 04B23ZX 04B24ZX 04B30ZX 04B33ZX 04B34ZX 04B40ZX 04B43ZX 04B44ZX 04B50ZX 04B53ZX 04B54ZX 04B60ZX 04B63ZX 
+ 04B64ZX 04B70ZX 04B73ZX 04B74ZX 04B80ZX 04B83ZX 04B84ZX 04B90ZX 04B93ZX 04B94ZX 04BA0ZX 04BA3ZX 04BA4ZX 04BB0ZX 
+ 04BB3ZX 04BB4ZX 04BC0ZX 04BC3ZX 04BC4ZX 04BD0ZX 04BD3ZX 04BD4ZX 04BE0ZX 04BE3ZX 04BE4ZX 04BF0ZX 04BF3ZX 04BF4ZX 
+ 04BH0ZX 04BH3ZX 04BH4ZX 04BJ0ZX 04BJ3ZX 04BJ4ZX 04BK0ZX 04BK3ZX 04BK4ZX 04BL0ZX 04BL3ZX 04BL4ZX 04BM0ZX 04BM3ZX 
+ 04BM4ZX 04BN0ZX 04BN3ZX 04BN4ZX 04BP0ZX 04BP3ZX 04BP4ZX 04BQ0ZX 04BQ3ZX 04BQ4ZX 04BR0ZX 04BR3ZX 04BR4ZX 04BS0ZX 
+ 04BS3ZX 04BS4ZX 04BT0ZX 04BT3ZX 04BT4ZX 04BU0ZX 04BU3ZX 04BU4ZX 04BV0ZX 04BV3ZX 04BV4ZX 04BW0ZX 04BW3ZX 04BW4ZX 
+ 04BY0ZX 04BY3ZX 04BY4ZX 04CK 04CL 04CM 04CN 04CP 04CQ 04CR 04CS 04CT 04CU 04CV 04CW 04CY 04F 04H002 04H032 
+ 04H042 04HY02 04HY32 04HY42 04J 04R0 04U03L 051 055L 055M 055N 055P 055Q 055R 055S 055T 055V 057L 057M 057N 057P 
+ 057Q 057R 057S 057T 057V 05900ZX 05903ZX 05904ZX 05910ZX 05913ZX 05914ZX 05930ZX 05933ZX 05934ZX 05940ZX 05943ZX 
+ 05944ZX 05950ZX 05953ZX 05954ZX 05960ZX 05963ZX 05964ZX 05970ZX 05973ZX 05974ZX 05980ZX 05983ZX 05984ZX 05990ZX 
+ 05993ZX 05994ZX 059A0ZX 059A3ZX 059A4ZX 059B0ZX 059B3ZX 059B4ZX 059C0ZX 059C3ZX 059C4ZX 059D0ZX 059D3ZX 059D4ZX 
+ 059F0ZX 059F3ZX 059F4ZX 059G0ZX 059G3ZX 059G4ZX 059H0ZX 059H3ZX 059H4ZX 059L0ZX 059L3ZX 059L4ZX 059M0ZX 059M3ZX 
+ 059M4ZX 059N0ZX 059N3ZX 059N4ZX 059P0ZX 059P3ZX 059P4ZX 059Q0ZX 059Q3ZX 059Q4ZX 059R0ZX 059R3ZX 059R4ZX 059S0ZX 
+ 059S3ZX 059S4ZX 059T0ZX 059T3ZX 059T4ZX 059V0ZX 059V3ZX 059V4ZX 059Y0ZX 059Y3ZX 059Y4ZX 05B00ZX 05B03ZX 05B04ZX 
+ 05B10ZX 05B13ZX 05B14ZX 05B30ZX 05B33ZX 05B34ZX 05B40ZX 05B43ZX 05B44ZX 05B50ZX 05B53ZX 05B54ZX 05B60ZX 05B63ZX 
+ 05B64ZX 05B70ZX 05B73ZX 05B74ZX 05B80ZX 05B83ZX 05B84ZX 05B90ZX 05B93ZX 05B94ZX 05BA0ZX 05BA3ZX 05BA4ZX 05BB0ZX 
+ 05BB3ZX 05BB4ZX 05BC0ZX 05BC3ZX 05BC4ZX 05BD0ZX 05BD3ZX 05BD4ZX 05BF0ZX 05BF3ZX 05BF4ZX 05BG0ZX 05BG3ZX 05BG4ZX 
+ 05BH0ZX 05BH3ZX 05BH4ZX 05BL 05BM 05BN 05BP 05BQ 05BR 05BS 05BT 05BV 05BY0ZX 05BY3ZX 05BY4ZX 05CL 05CM 05CN 05CP 
+ 05CQ 05CR 05CS 05CT 05CV 05F 05H002 05H032 05H042 05HL0D 05HL3D 05HL4D 05HM0D 05HM3D 05HM4D 05HN0D 05HN3D 05HN4D 
+ 05HP0D 05HP3D 05HP4D 05HQ0D 05HQ3D 05HQ4D 05HR0D 05HR3D 05HR4D 05HS0D 05HS3D 05HS4D 05HT0D 05HT3D 05HT4D 05HV0D 
+ 05HV3D 05HV4D 05HY02 05HY32 05HY42 05J 05LL 05LM 05LN 05LP 05LQ 05LR 05LS 05LT 05LV 05NL 05NM 05NN 05NP 05NQ 
+ 05NR 05NS 05NT 05NV 05QL 05QM 05QN 05QP 05QQ 05QR 05QS 05QT 05QV 05RL 05RM 05RN 05RP 05RQ 05RR 05RS 05RT 05RV 
+ 05SL 05SM 05SN 05SP 05SQ 05SR 05SS 05ST 05SV 05UL 05UM 05UN 05UP 05UQ 05UR 05US 05UT 05UV 05VL 05VM 05VN 05VP 
+ 05VQ 05VR 05VS 05VT 05VV 061 06900ZX 06903ZX 06904ZX 06910ZX 06913ZX 06914ZX 06920ZX 06923ZX 06924ZX 06930ZX 
+ 06933ZX 06934ZX 06940ZX 06943ZX 06944ZX 06950ZX 06953ZX 06954ZX 06960ZX 06963ZX 06964ZX 06970ZX 06973ZX 06974ZX 
+ 06980ZX 06983ZX 06984ZX 06990ZX 06993ZX 06994ZX 069B0ZX 069B3ZX 069B4ZX 069C0ZX 069C3ZX 069C4ZX 069D0ZX 069D3ZX 
+ 069D4ZX 069F0ZX 069F3ZX 069F4ZX 069G0ZX 069G3ZX 069G4ZX 069H0ZX 069H3ZX 069H4ZX 069J0ZX 069J3ZX 069J4ZX 069M0ZX 
+ 069M3ZX 069M4ZX 069N0ZX 069N3ZX 069N4ZX 069P0ZX 069P3ZX 069P4ZX 069Q0ZX 069Q3ZX 069Q4ZX 069R 069S 069T0ZX 
+ 069T3ZX 069T4ZX 069V0ZX 069V3ZX 069V4ZX 069Y0ZX 069Y3ZX 069Y4ZX 06B00ZX 06B03ZX 06B04ZX 06B10ZX 06B13ZX 06B14ZX 
+ 06B20ZX 06B23ZX 06B24ZX 06B30ZX 06B33ZX 06B34ZX 06B40ZX 06B43ZX 06B44ZX 06B50ZX 06B53ZX 06B54ZX 06B60ZX 06B63ZX 
+ 06B64ZX 06B70ZX 06B73ZX 06B74ZX 06B80ZX 06B83ZX 06B84ZX 06B90ZX 06B93ZX 06B94ZX 06BB0ZX 06BB3ZX 06BB4ZX 06BC0ZX 
+ 06BC3ZX 06BC4ZX 06BD0ZX 06BD3ZX 06BD4ZX 06BF0ZX 06BF3ZX 06BF4ZX 06BG0ZX 06BG3ZX 06BG4ZX 06BH0ZX 06BH3ZX 06BH4ZX 
+ 06BJ0ZX 06BJ3ZX 06BJ4ZX 06BM0ZX 06BM3ZX 06BM4ZX 06BN0ZX 06BN3ZX 06BN4ZX 06BP0ZX 06BP3ZX 06BP4ZX 06BQ0ZX 06BQ3ZX 
+ 06BQ4ZX 06BR 06BS 06BT0ZX 06BT3ZX 06BT4ZX 06BV0ZX 06BV3ZX 06BV4ZX 06BY0ZX 06BY3ZX 06BY4ZX 06D 06F 06HY02 06HY32 
+ 06HY42 06J 071 072 075 0790 0791 0792 0793 0794 0795 0796 0797 0798 0799 079B 079C 079D 079F 079G 079H 079J 079K 
+ 079L 079M 079P 079T00 079T0ZZ 079T30 079T3ZZ 079T40 079T4ZZ 07B 07C 07D0 07D1 07D2 07D3 07D4 07D5 07D6 07D7 07D8 
+ 07D9 07DB 07DC 07DD 07DF 07DG 07DH 07DJ 07DK 07DL 07DM 07DP 07DQ0ZZ 07DQ3ZZ 07DR0ZZ 07DR3ZZ 07DS0ZZ 07DS3ZZ 07HK 
+ 07HL 07HM 07HN 07HP 07HT01 07HT31 07HT41 07J 07L 07N0 07N1 07N2 07N3 07N4 07N5 07N6 07N7 07N8 07N9 07NB 07NC 
+ 07ND 07NF 07NG 07NH 07NJ 07NK 07NL 07NM 07P 07Q 07S 07T 07U 07V 07W 08H031 08H0X1 08H131 08H1X1 09HD01 09HD31 
+ 09HD41 09HE01 09HE31 09HE41 09HH01 09HH31 09HH41 09HH71 09HH81 09HJ01 09HJ31 09HJ41 09HJ71 09HJ81 09HK01 09HK31 
+ 09HK41 09HK71 09HK81 09HN71 09HN81 09HY01 09HY31 09HY41 09HY71 09HY81 0B110F 0B110Z 0B113 0B114 0B5N 0B5P 
+ 0B910ZX 0B920ZX 0B930ZX 0B940ZX 0B950ZX 0B960ZX 0B970ZX 0B980ZX 0B990ZX 0B9B0ZX 0B9C0ZX 0B9D0ZX 0B9F0ZX 0B9G0ZX 
+ 0B9H0ZX 0B9J0ZX 0B9K0ZX 0B9L0ZX 0B9M0ZX 0B9N0ZX 0B9N3ZX 0B9N4ZX 0B9P0ZX 0B9P3ZX 0B9P4ZX 0B9R 0B9S 0B9T0ZX 
+ 0B9T3ZX 0B9T4ZX 0BB10ZX 0BB20ZX 0BB30ZX 0BB40 0BB43ZZ 0BB47ZZ 0BB50 0BB53ZZ 0BB57ZZ 0BB60 0BB63ZZ 0BB67ZZ 0BB70 
+ 0BB73ZZ 0BB77ZZ 0BB80 0BB83ZZ 0BB87ZZ 0BB90 0BB93ZZ 0BB97ZZ 0BBB0 0BBB3ZZ 0BBB7ZZ 0BBC0 0BBC3ZZ 0BBC4ZZ 0BBC7ZZ 
+ 0BBD0 0BBD3ZZ 0BBD4ZZ 0BBD7ZZ 0BBF0 0BBF3ZZ 0BBF4ZZ 0BBF7ZZ 0BBG0 0BBG3ZZ 0BBG4ZZ 0BBG7ZZ 0BBH0 0BBH3ZZ 0BBH4ZZ 
+ 0BBH7ZZ 0BBJ0 0BBJ3ZZ 0BBJ4ZZ 0BBJ7ZZ 0BBK0 0BBK3ZZ 0BBK4ZZ 0BBK7ZZ 0BBL0 0BBL3ZZ 0BBL4ZZ 0BBL7ZZ 0BBM0 0BBM3ZZ 
+ 0BBM7ZZ 0BBN0ZX 0BBN3ZX 0BBN4ZX 0BBN8ZX 0BBP0ZX 0BBP3ZX 0BBP4ZX 0BBR 0BBS 0BBT0ZX 0BBT3ZX 0BBT4ZX 0BDN0ZX 
+ 0BDN3ZX 0BDN4ZX 0BDP0ZX 0BDP3ZX 0BDP4ZX 0BH001 0BH002 0BH031 0BH032 0BH041 0BH042 0BH071 0BH072 0BH081 0BH082 
+ 0BH102 0BH172 0BH182 0BHK01 0BHK02 0BHK31 0BHK32 0BHK41 0BHK42 0BHK71 0BHK72 0BHK81 0BHK82 0BHL01 0BHL02 0BHL31 
+ 0BHL32 0BHL41 0BHL42 0BHL71 0BHL72 0BHL81 0BHL82 0BHR 0BHS 0BHT02 0BHT32 0BHT42 0BJ00 0BJ03 0BJ04 0BJ07 0BJ0X 
+ 0BJK0 0BJK3 0BJK4 0BJK7 0BJKX 0BJL0 0BJL3 0BJL4 0BJL7 0BJLX 0BJQ 0BJT 0BTC 0BTD 0BTF 0BTG 0BTH 0BTJ 0BTK 0BTL 
+ 0BTM 0BUR 0BUS 0BUT 0BW10F 0BW13F 0BW14F 0C0 0C1S0F 0C1S0Z 0C1S3 0C50 0C51 0C52 0C53 0C54 0C57 0C58 0C59 0C5B 
+ 0C5C 0C5D 0C5F 0C5G 0C5H 0C5J 0C5M 0C5N 0C5P 0C5Q 0C5R 0C5S 0C5T 0C5V 0C7S 0C9000 0C900ZZ 0C90X0 0C90XZZ 0C9100 
+ 0C910ZZ 0C91X0 0C91XZZ 0C9200 0C920ZZ 0C92X0 0C92XZZ 0C9300 0C930ZZ 0C93X0 0C93XZZ 0C9400 0C940ZZ 0C94X0 0C94XZZ 
+ 0C9700 0C970ZZ 0C97X0 0C97XZZ 0C980ZZ 0C990ZZ 0C9G0ZZ 0C9H0ZZ 0C9M00 0C9M0ZZ 0C9M40 0C9M4ZZ 0C9M70 0C9M7ZZ 
+ 0C9M80 0C9M8ZZ 0C9N00 0C9N0ZZ 0C9NX0 0C9NXZZ 0C9P00 0C9P0ZZ 0C9PX0 0C9PXZZ 0C9Q00 0C9Q0ZZ 0C9QX0 0C9QXZZ 0C9R00 
+ 0C9R0ZZ 0C9S00 0C9S0ZZ 0C9T00 0C9T0ZZ 0C9V00 0C9V0ZZ 0CB00ZZ 0CB03ZZ 0CB0XZZ 0CB10ZZ 0CB13ZZ 0CB1XZZ 0CB20ZZ 
+ 0CB23ZZ 0CB2XZZ 0CB30ZZ 0CB33ZZ 0CB3XZZ 0CB40ZZ 0CB43ZZ 0CB4XZZ 0CB70ZZ 0CB73ZZ 0CB7XZZ 0CB80ZZ 0CB83ZZ 0CB90ZZ 
+ 0CB93ZZ 0CBB0ZZ 0CBB3ZZ 0CBC0ZZ 0CBC3ZZ 0CBD0ZZ 0CBD3ZZ 0CBF0ZZ 0CBF3ZZ 0CBG0ZZ 0CBG3ZZ 0CBH0ZZ 0CBH3ZZ 0CBJ0ZZ 
+ 0CBJ3ZZ 0CBM0ZZ 0CBM3ZZ 0CBM4ZZ 0CBM7ZZ 0CBM8ZZ 0CBN0ZZ 0CBN3ZZ 0CBNXZZ 0CBP0ZZ 0CBP3ZZ 0CBPXZZ 0CBQ0ZZ 0CBQ3ZZ 
+ 0CBQXZZ 0CBR0ZZ 0CBR3ZZ 0CBS0ZZ 0CBS3ZZ 0CBS4ZZ 0CBS7ZZ 0CBS8ZZ 0CBT0ZZ 0CBT3ZZ 0CBV0ZZ 0CBV3ZZ 0CC00 0CC03 
+ 0CC10 0CC13 0CC20 0CC23 0CC30 0CC33 0CC40 0CC43 0CC70 0CC73 0CC80 0CC90 0CCG0 0CCH0 0CCM0 0CCM3 0CCM4 0CCN0 
+ 0CCN3 0CCP0 0CCP3 0CCQ0 0CCQ3 0CCR 0CCS0 0CCS3 0CCS4 0CCT 0CCV 0CDT 0CDV 0CH7 0CHA0 0CHA31 0CHA71 0CHA81 0CHS01 
+ 0CHS31 0CHS71 0CHS81 0CHY01 0CHY31 0CHY71 0CHY81 0CL 0CM0 0CM1 0CM3 0CM7 0CMN 0CN2 0CN3 0CN40 0CN43 0CN8 0CN9 
+ 0CNB 0CNC 0CND 0CNF 0CNG 0CNH 0CNJ 0CNM 0CNN 0CNP 0CNQ 0CNR 0CNS 0CNT 0CNV 0CPS0 0CPS30 0CPS37 0CPS3D 0CPS3J 
+ 0CPS3K 0CPS77 0CPS7J 0CPS7K 0CPS87 0CPS8J 0CPS8K 0CPY0 0CPY30 0CPY31 0CPY37 0CPY3D 0CPY3J 0CPY3K 0CPY71 0CPY77 
+ 0CPY7J 0CPY7K 0CPY81 0CPY87 0CPY8J 0CPY8K 0CQ00 0CQ03 0CQ10 0CQ13 0CQ2 0CQ3 0CQ40 0CQ43 0CQ70 0CQ73 0CQ8 0CQ9 
+ 0CQB 0CQC 0CQD 0CQF 0CQG 0CQH 0CQJ 0CQM 0CQN 0CQP 0CQQ 0CQR 0CQS 0CQT 0CQV 0CR0 0CR1 0CR2 0CR3 0CR4 0CR5 0CR6 
+ 0CR7 0CRB 0CRC 0CRM 0CRN 0CRR 0CRS 0CRT 0CRV 0CS0 0CS1 0CS2 0CS3 0CS7 0CSB 0CSC 0CSN 0CSR 0CSS 0CST 0CSV 0CT0 
+ 0CT1 0CT2 0CT3 0CT7 0CT8 0CT9 0CTB 0CTC 0CTD 0CTF 0CTG 0CTH 0CTJ 0CTM 0CTN 0CTR 0CTS 0CTT 0CTV 0CU0 0CU1 0CU207 
+ 0CU20K 0CU237 0CU23K 0CU2X 0CU3 0CU4 0CU5 0CU6 0CU7 0CUM 0CUN 0CUR 0CUS 0CUT 0CUV 0CV 0CWS0 0CWS30 0CWS37 0CWS3D 
+ 0CWS3J 0CWS3K 0CWS70 0CWS77 0CWS7D 0CWS7J 0CWS7K 0CWS80 0CWS87 0CWS8D 0CWS8J 0CWS8K 0CWY00 0CWY01 0CWY0D 0CWY0J 
+ 0CWY0K 0CWY0Y 0CWY30 0CWY31 0CWY37 0CWY3D 0CWY3J 0CWY3K 0CWY70 0CWY71 0CWY77 0CWY7D 0CWY7J 0CWY7K 0CWY80 0CWY81 
+ 0CWY87 0CWY8D 0CWY8J 0CWY8K 0CX0 0CX1 0CX3 0CX4 0CX7 0CY 0D5S 0D5T 0D5U 0D5V 0D5W 0D9S 0D9T 0D9U00 0D9U0ZZ 
+ 0D9V00 0D9V0ZZ 0D9W00 0D9W0ZZ 0DB60Z3 0DB60ZZ 0DB63Z3 0DB63ZZ 0DB64Z3 0DB64ZZ 0DB67Z3 0DB67ZZ 0DB68Z3 0DB68ZZ 
+ 0DB70ZZ 0DB73ZZ 0DB74ZZ 0DB77ZZ 0DB78ZZ 0DBE0ZZ 0DBE3ZZ 0DBF0ZZ 0DBF3ZZ 0DBG0ZZ 0DBG3ZZ 0DBH0ZZ 0DBH3ZZ 0DBK0ZZ 
+ 0DBL0ZZ 0DBL3ZZ 0DBM0ZZ 0DBN0ZZ 0DBS 0DBT 0DBU0ZZ 0DBU3ZZ 0DBU4ZZ 0DBV0ZZ 0DBV3ZZ 0DBV4ZZ 0DBW0ZZ 0DBW3ZZ 
+ 0DBW4ZZ 0DCS 0DCT 0DCU 0DCV 0DCW 0DH501 0DH531 0DH541 0DH571 0DH581 0DH601 0DH631 0DH641 0DH671 0DH681 0DH801 
+ 0DH831 0DH841 0DH871 0DH881 0DH901 0DH931 0DH941 0DH971 0DH981 0DHA01 0DHA31 0DHA41 0DHA71 0DHA81 0DHB01 0DHB31 
+ 0DHB41 0DHB71 0DHB81 0DHE01 0DHE31 0DHE41 0DHE71 0DHE81 0DHP01 0DHP31 0DHP41 0DHP71 0DHP81 0DPU 0DPV 0DPW 0DQS 
+ 0DQT 0DQV 0DQW 0DRS 0DRT 0DRU 0DRV 0DRW 0DT4 0DT6 0DT7 0DTE 0DTF 0DTG 0DTH 0DTJ4ZG 0DTK 0DTL 0DTM 0DTN 0DTP 0DTS 
+ 0DTT 0DTU 0DUS 0DUT 0DUU 0DUV 0DUW 0DWU07 0DWU0J 0DWU0K 0DWU37 0DWU3J 0DWU3K 0DWU47 0DWU4J 0DWU4K 0DWV07 0DWV0J 
+ 0DWV0K 0DWV37 0DWV3J 0DWV3K 0DWV47 0DWV4J 0DWV4K 0DWW07 0DWW0J 0DWW0K 0DWW37 0DWW3J 0DWW3K 0DWW47 0DWW4J 0DWW4K 
+ 0DX 0F14 0F15 0F16 0F17 0F18 0F190 0F194 0F1D 0F1F 0F1G 0F50 0F51 0F52 0F54 0F550 0F553 0F554Z3 0F557 0F560 
+ 0F563 0F564Z3 0F567 0F570 0F573 0F574Z3 0F577 0F580 0F583 0F584Z3 0F587 0F590 0F593 0F594Z3 0F597 0F5C0 0F5C3 
+ 0F5C4Z3 0F5C7 0F5D0 0F5D3 0F5D4Z3 0F5D7 0F5F0 0F5F3 0F5F4Z3 0F5F7 0F5G0 0F5G3 0F5G4Z3 0F750 0F757Z 0F760 0F767Z 
+ 0F770 0F777Z 0F780 0F787Z 0F790 0F797Z 0F7C0 0F7C3 0F7C4 0F7C7 0F7D0 0F7D3 0F7D7Z 0F7F0 0F7F3 0F7F7 0F8 0F9000 
+ 0F900ZZ 0F9100 0F910ZZ 0F9200 0F920ZZ 0F9400 0F940ZZ 0F9500 0F950ZZ 0F9540 0F954ZZ 0F9570 0F957ZZ 0F9600 0F960ZZ 
+ 0F9640 0F964ZZ 0F9670 0F967ZZ 0F9700 0F970ZZ 0F9800 0F980ZZ 0F9840 0F984ZZ 0F9870 0F987ZZ 0F9900 0F990ZZ 0F9940 
+ 0F9970 0F9C00 0F9C0ZZ 0F9C70 0F9C7ZZ 0F9D00 0F9D0ZZ 0F9D40 0F9D4ZZ 0F9D70 0F9D7ZZ 0F9F00 0F9F0ZZ 0F9F40 0F9F4ZZ 
+ 0F9F70 0F9F7ZZ 0F9G00 0F9G0ZZ 0F9G40 0F9G4ZZ 0FB00ZZ 0FB03ZZ 0FB04ZG 0FB04ZZ 0FB10ZZ 0FB13ZZ 0FB14ZG 0FB14ZZ 
+ 0FB20ZZ 0FB23ZZ 0FB24ZG 0FB24ZZ 0FB40ZZ 0FB43ZZ 0FB44ZZ 0FB48ZZ 0FB50ZZ 0FB53ZZ 0FB57ZZ 0FB60ZZ 0FB63ZZ 0FB67ZZ 
+ 0FB70ZZ 0FB73ZZ 0FB77ZZ 0FB80ZZ 0FB83ZZ 0FB87ZZ 0FB90ZZ 0FB93ZZ 0FB97ZZ 0FBC0ZZ 0FBC3ZZ 0FBC7ZZ 0FBD0ZZ 0FBD3ZZ 
+ 0FBD7ZZ 0FBF0ZZ 0FBF3ZZ 0FBF7ZZ 0FBG0ZZ 0FBG3ZZ 0FBG4ZG 0FBG4ZZ 0FBG8ZZ 0FC0 0FC1 0FC2 0FC4 0FC50 0FC60 0FC70 
+ 0FC80 0FC90 0FCC0 0FCC3 0FCC7 0FCD0 0FCD7 0FCF0 0FCF7 0FCG 0FF40 0FF43 0FF44 0FF47 0FF50 0FF53 0FF54 0FF57 0FF60 
+ 0FF63 0FF64 0FF67 0FF70 0FF73 0FF74 0FF77 0FF80 0FF83 0FF84 0FF87 0FF90 0FF93 0FF94 0FF97 0FFC0 0FFC3 0FFC4 
+ 0FFC7 0FFD0 0FFD3 0FFD4 0FFD7 0FFF0 0FFF3 0FFF4 0FFF7 0FH001 0FH00Y 0FH031 0FH041 0FH401 0FH40Y 0FH431 0FH441 
+ 0FHB01 0FHB0D 0FHB0Y 0FHB31 0FHB3D 0FHB41 0FHB71 0FHB7D 0FHB81 0FHD01 0FHD0D 0FHD0Y 0FHD31 0FHD3D 0FHD41 0FHD71 
+ 0FHD7D 0FHD81 0FHG01 0FHG0Y 0FHG31 0FHG41 0FL50 0FL60 0FL70 0FL80 0FL90 0FLC 0FLD 0FLF 0FM0 0FM1 0FM2 0FM40 
+ 0FM50 0FM60 0FM70 0FM80 0FM90 0FMC 0FMD 0FMF 0FMG 0FP00 0FP030 0FP032 0FP033 0FP040 0FP042 0FP043 0FP40 0FP430 
+ 0FP432 0FP433 0FP43D 0FP440 0FP442 0FP443 0FP44D 0FPB0 0FPB30 0FPB31 0FPB32 0FPB33 0FPB37 0FPB3C 0FPB3D 0FPB3J 
+ 0FPB3K 0FPB40 0FPB41 0FPB42 0FPB43 0FPB47 0FPB4C 0FPB4D 0FPB4J 0FPB4K 0FPB71 0FPB77 0FPB7C 0FPB7J 0FPB7K 0FPB81 
+ 0FPB87 0FPB8C 0FPB8J 0FPB8K 0FPD0 0FPD30 0FPD31 0FPD32 0FPD33 0FPD37 0FPD3C 0FPD3D 0FPD3J 0FPD3K 0FPD40 0FPD41 
+ 0FPD42 0FPD43 0FPD47 0FPD4C 0FPD4D 0FPD4J 0FPD4K 0FPD71 0FPD77 0FPD7C 0FPD7J 0FPD7K 0FPD81 0FPD87 0FPD8C 0FPD8J 
+ 0FPD8K 0FPG0 0FPG32 0FPG33 0FPG3D 0FPG40 0FPG42 0FPG43 0FPG4D 0FPGXD 0FQ 0FR 0FS 0FT0 0FT1 0FT2 0FT4 0FT5 0FT6 
+ 0FT7 0FT8 0FT9 0FTC 0FTD0 0FTD7 0FTF0 0FTF7 0FTG 0FU 0FV50 0FV60 0FV70 0FV80 0FV90 0FVC 0FVD 0FVF 0FW00 0FW030 
+ 0FW032 0FW033 0FW040 0FW042 0FW043 0FW40 0FW430 0FW432 0FW433 0FW43D 0FW440 0FW442 0FW443 0FW44D 0FWB0 0FWB30 
+ 0FWB32 0FWB33 0FWB37 0FWB3C 0FWB3D 0FWB3J 0FWB3K 0FWB40 0FWB42 0FWB43 0FWB47 0FWB4C 0FWB4D 0FWB4J 0FWB4K 0FWB70 
+ 0FWB72 0FWB73 0FWB77 0FWB7C 0FWB7D 0FWB7J 0FWB7K 0FWB83 0FWB87 0FWB8C 0FWB8J 0FWB8K 0FWD0 0FWD30 0FWD32 0FWD33 
+ 0FWD37 0FWD3C 0FWD3D 0FWD3J 0FWD3K 0FWD40 0FWD42 0FWD43 0FWD47 0FWD4C 0FWD4D 0FWD4J 0FWD4K 0FWD70 0FWD72 0FWD73 
+ 0FWD77 0FWD7C 0FWD7D 0FWD7J 0FWD7K 0FWD83 0FWD87 0FWD8C 0FWD8J 0FWD8K 0FWG0 0FWG30 0FWG32 0FWG33 0FWG3D 0FWG40 
+ 0FWG42 0FWG43 0FWG4D 0G2 0G5 0G8 0G9000 0G900ZZ 0G9030 0G903ZZ 0G9040 0G904ZZ 0G9100 0G910ZZ 0G9130 0G913ZZ 
+ 0G9140 0G914ZZ 0G9200 0G920ZZ 0G9230 0G923ZZ 0G9240 0G924ZZ 0G9300 0G930ZZ 0G9330 0G933ZZ 0G9340 0G934ZZ 0G9400 
+ 0G940ZZ 0G9430 0G943ZZ 0G9440 0G944ZZ 0G9600 0G960ZZ 0G9630 0G963ZZ 0G9640 0G964ZZ 0G9700 0G970ZZ 0G9730 0G973ZZ 
+ 0G9740 0G974ZZ 0G9800 0G980ZZ 0G9830 0G983ZZ 0G9840 0G984ZZ 0G9900 0G990ZZ 0G9930 0G993ZZ 0G9940 0G994ZZ 0G9B00 
+ 0G9B0ZZ 0G9B30 0G9B3ZZ 0G9B40 0G9B4ZZ 0G9C00 0G9C0ZZ 0G9C30 0G9C3ZZ 0G9C40 0G9C4ZZ 0G9D00 0G9D0ZZ 0G9D30 0G9D3ZZ 
+ 0G9D40 0G9D4ZZ 0G9F00 0G9F0ZZ 0G9F30 0G9F3ZZ 0G9F40 0G9F4ZZ 0G9G00 0G9G0ZZ 0G9G30 0G9G3ZZ 0G9G40 0G9G4ZZ 0G9H00 
+ 0G9H0ZZ 0G9H30 0G9H3ZZ 0G9H40 0G9H4ZZ 0G9K00 0G9K0ZZ 0G9K30 0G9K3ZZ 0G9K40 0G9K4ZZ 0G9L00 0G9L0ZZ 0G9L30 0G9L3ZZ 
+ 0G9L40 0G9L4ZZ 0G9M00 0G9M0ZZ 0G9M30 0G9M3ZZ 0G9M40 0G9M4ZZ 0G9N00 0G9N0ZZ 0G9N30 0G9N3ZZ 0G9N40 0G9N4ZZ 0G9P00 
+ 0G9P0ZZ 0G9P30 0G9P3ZZ 0G9P40 0G9P4ZZ 0G9Q00 0G9Q0ZZ 0G9Q30 0G9Q3ZZ 0G9Q40 0G9Q4ZZ 0G9R00 0G9R0ZZ 0G9R30 0G9R3ZZ 
+ 0G9R40 0G9R4ZZ 0GB00ZZ 0GB03ZZ 0GB04ZZ 0GB10ZZ 0GB13ZZ 0GB14ZZ 0GB20ZZ 0GB23ZZ 0GB24ZZ 0GB30ZZ 0GB33ZZ 0GB34ZZ 
+ 0GB40ZZ 0GB43ZZ 0GB44ZZ 0GB60ZZ 0GB63ZZ 0GB64ZZ 0GB70ZZ 0GB73ZZ 0GB74ZZ 0GB80ZZ 0GB83ZZ 0GB84ZZ 0GB90ZZ 0GB93ZZ 
+ 0GB94ZZ 0GBB0ZZ 0GBB3ZZ 0GBB4ZZ 0GBC0ZZ 0GBC3ZZ 0GBC4ZZ 0GBD0ZZ 0GBD3ZZ 0GBD4ZZ 0GBF0ZZ 0GBF3ZZ 0GBF4ZZ 0GBG0ZZ 
+ 0GBG3ZZ 0GBG4ZZ 0GBH0ZZ 0GBH3ZZ 0GBH4ZZ 0GBJ0ZZ 0GBJ3ZZ 0GBJ4ZZ 0GBL0ZZ 0GBL3ZZ 0GBL4ZZ 0GBM0ZZ 0GBM3ZZ 0GBM4ZZ 
+ 0GBN0ZZ 0GBN3ZZ 0GBN4ZZ 0GBP0ZZ 0GBP3ZZ 0GBP4ZZ 0GBQ0ZZ 0GBQ3ZZ 0GBQ4ZZ 0GBR0ZZ 0GBR3ZZ 0GBR4ZZ 0GC 0GHS01 
+ 0GHS03 0GHS0Y 0GHS31 0GHS33 0GHS3Y 0GHS41 0GHS43 0GHS4Y 0GM 0GN 0GP 0GQ 0GS 0GT 0GW 0HB0XZZ 0HB1XZZ 0HB4XZZ 
+ 0HB5XZZ 0HB6XZZ 0HB7XZZ 0HB8XZZ 0HB9XZZ 0HBAXZZ 0HBBXZZ 0HBCXZZ 0HBDXZZ 0HBEXZZ 0HBFXZZ 0HBGXZZ 0HBHXZZ 0HBJXZZ 
+ 0HBKXZZ 0HBLXZZ 0HBMXZZ 0HBNXZZ 0HBT0ZZ 0HBT3ZZ 0HBT7ZZ 0HBT8ZZ 0HBTX 0HBU0ZZ 0HBU3ZZ 0HBU7ZZ 0HBU8ZZ 0HBUX 
+ 0HBV0ZZ 0HBV3ZZ 0HBV7ZZ 0HBV8ZZ 0HBVX 0HBYX 0HDT 0HDU 0HDV 0HDY 0HHT01 0HHT31 0HHT71 0HHT81 0HHTX 0HHU01 0HHU31 
+ 0HHU71 0HHU81 0HHUX 0HHV01 0HHV31 0HHV71 0HHV81 0HHVX 0HHW01 0HHW31 0HHW71 0HHW81 0HHWX 0HHX01 0HHX31 0HHX71 
+ 0HHX81 0HHXX 0HR0 0HR1 0HR2 0HR3 0HR4 0HR5 0HR6 0HR7 0HR8 0HR9 0HRA 0HRB 0HRC 0HRD 0HRE 0HRF 0HRG 0HRH 0HRJ 0HRK 
+ 0HRL 0HRM 0HRN 0HTT 0HTU 0HTV 0HX 0JH604 0JH605 0JH606 0JH607 0JH608 0JH609 0JH60A 0JH60B 0JH60C 0JH60D 0JH60E 
+ 0JH60F 0JH60M 0JH60P 0JH634 0JH635 0JH636 0JH637 0JH638 0JH639 0JH63A 0JH63B 0JH63C 0JH63D 0JH63E 0JH63F 0JH63M 
+ 0JH63P 0JH70B 0JH70C 0JH70D 0JH70E 0JH70M 0JH73B 0JH73C 0JH73D 0JH73E 0JH73M 0JH804 0JH805 0JH806 0JH807 0JH808 
+ 0JH809 0JH80A 0JH80B 0JH80C 0JH80D 0JH80E 0JH80M 0JH80P 0JH834 0JH835 0JH836 0JH837 0JH838 0JH839 0JH83A 0JH83B 
+ 0JH83C 0JH83D 0JH83E 0JH83M 0JH83P 0JHS01 0JHS31 0JHT01 0JHT31 0JHV01 0JHV31 0JHW01 0JHW31 0JPT0F 0JPT0P 0JPT3F 
+ 0JPT3P 0JWT0F 0JWT0P 0JWT3F 0JWT3P 0JWTXF 0K900ZX 0K903ZX 0K904ZX 0K910ZX 0K913ZX 0K914ZX 0K920ZX 0K923ZX 
+ 0K924ZX 0K930ZX 0K933ZX 0K934ZX 0K940ZX 0K943ZX 0K944ZX 0K950ZX 0K953ZX 0K954ZX 0K960ZX 0K963ZX 0K964ZX 0K970ZX 
+ 0K973ZX 0K974ZX 0K980ZX 0K983ZX 0K984ZX 0K990ZX 0K993ZX 0K994ZX 0K9B0ZX 0K9B3ZX 0K9B4ZX 0K9C0ZX 0K9C3ZX 0K9C4ZX 
+ 0K9D0ZX 0K9D3ZX 0K9D4ZX 0K9F0ZX 0K9F3ZX 0K9F4ZX 0K9G0ZX 0K9G3ZX 0K9G4ZX 0K9H0ZX 0K9H3ZX 0K9H4ZX 0K9J0ZX 0K9J3ZX 
+ 0K9J4ZX 0K9K0ZX 0K9K3ZX 0K9K4ZX 0K9L0ZX 0K9L3ZX 0K9L4ZX 0K9M0ZX 0K9M3ZX 0K9M4ZX 0K9N0ZX 0K9N3ZX 0K9N4ZX 0K9P0ZX 
+ 0K9P3ZX 0K9P4ZX 0K9Q0ZX 0K9Q3ZX 0K9Q4ZX 0K9R0ZX 0K9R3ZX 0K9R4ZX 0K9S0ZX 0K9S3ZX 0K9S4ZX 0K9T0ZX 0K9T3ZX 0K9T4ZX 
+ 0K9V0ZX 0K9V3ZX 0K9V4ZX 0K9W0ZX 0K9W3ZX 0K9W4ZX 0KB00ZX 0KB03ZX 0KB04ZX 0KB10ZX 0KB13ZX 0KB14ZX 0KB20ZX 0KB23ZX 
+ 0KB24ZX 0KB30ZX 0KB33ZX 0KB34ZX 0KB40ZX 0KB43ZX 0KB44ZX 0KB50ZX 0KB53ZX 0KB54ZX 0KB60ZX 0KB63ZX 0KB64ZX 0KB70ZX 
+ 0KB73ZX 0KB74ZX 0KB80ZX 0KB83ZX 0KB84ZX 0KB90ZX 0KB93ZX 0KB94ZX 0KBB0ZX 0KBB3ZX 0KBB4ZX 0KBC0ZX 0KBC3ZX 0KBC4ZX 
+ 0KBD0ZX 0KBD3ZX 0KBD4ZX 0KBF0ZX 0KBF3ZX 0KBF4ZX 0KBG0ZX 0KBG3ZX 0KBG4ZX 0KBH0ZX 0KBH3ZX 0KBH4ZX 0KBJ0ZX 0KBJ3ZX 
+ 0KBJ4ZX 0KBK0ZX 0KBK3ZX 0KBK4ZX 0KBL0ZX 0KBL3ZX 0KBL4ZX 0KBM0ZX 0KBM3ZX 0KBM4ZX 0KBN0ZX 0KBN3ZX 0KBN4ZX 0KBP0ZX 
+ 0KBP3ZX 0KBP4ZX 0KBQ0ZX 0KBQ3ZX 0KBQ4ZX 0KBR0ZX 0KBR3ZX 0KBR4ZX 0KBS0ZX 0KBS3ZX 0KBS4ZX 0KBT0ZX 0KBT3ZX 0KBT4ZX 
+ 0KBV0ZX 0KBV3ZX 0KBV4ZX 0KBW0ZX 0KBW3ZX 0KBW4ZX 0KJ 0L900ZX 0L903ZX 0L904ZX 0L910ZX 0L913ZX 0L914ZX 0L920ZX 
+ 0L923ZX 0L924ZX 0L930ZX 0L933ZX 0L934ZX 0L940ZX 0L943ZX 0L944ZX 0L950ZX 0L953ZX 0L954ZX 0L960ZX 0L963ZX 0L964ZX 
+ 0L970ZX 0L973ZX 0L974ZX 0L980ZX 0L983ZX 0L984ZX 0L990ZX 0L993ZX 0L994ZX 0L9B0ZX 0L9B3ZX 0L9B4ZX 0L9C0ZX 0L9C3ZX 
+ 0L9C4ZX 0L9D0ZX 0L9D3ZX 0L9D4ZX 0L9F0ZX 0L9F3ZX 0L9F4ZX 0L9G0ZX 0L9G3ZX 0L9G4ZX 0L9H0ZX 0L9H3ZX 0L9H4ZX 0L9J0ZX 
+ 0L9J3ZX 0L9J4ZX 0L9K0ZX 0L9K3ZX 0L9K4ZX 0L9L0ZX 0L9L3ZX 0L9L4ZX 0L9M0ZX 0L9M3ZX 0L9M4ZX 0L9N0ZX 0L9N3ZX 0L9N4ZX 
+ 0L9P0ZX 0L9P3ZX 0L9P4ZX 0L9Q0ZX 0L9Q3ZX 0L9Q4ZX 0L9R0ZX 0L9R3ZX 0L9R4ZX 0L9S0ZX 0L9S3ZX 0L9S4ZX 0L9T0ZX 0L9T3ZX 
+ 0L9T4ZX 0L9V0ZX 0L9V3ZX 0L9V4ZX 0L9W0ZX 0L9W3ZX 0L9W4ZX 0LB00ZX 0LB03ZX 0LB04ZX 0LB10ZX 0LB13ZX 0LB14ZX 0LB20ZX 
+ 0LB23ZX 0LB24ZX 0LB30ZX 0LB33ZX 0LB34ZX 0LB40ZX 0LB43ZX 0LB44ZX 0LB50ZX 0LB53ZX 0LB54ZX 0LB60ZX 0LB63ZX 0LB64ZX 
+ 0LB70ZX 0LB73ZX 0LB74ZX 0LB80ZX 0LB83ZX 0LB84ZX 0LB90ZX 0LB93ZX 0LB94ZX 0LBB0ZX 0LBB3ZX 0LBB4ZX 0LBC0ZX 0LBC3ZX 
+ 0LBC4ZX 0LBD0ZX 0LBD3ZX 0LBD4ZX 0LBF0ZX 0LBF3ZX 0LBF4ZX 0LBG0ZX 0LBG3ZX 0LBG4ZX 0LBH0ZX 0LBH3ZX 0LBH4ZX 0LBJ0ZX 
+ 0LBJ3ZX 0LBJ4ZX 0LBK0ZX 0LBK3ZX 0LBK4ZX 0LBL0ZX 0LBL3ZX 0LBL4ZX 0LBM0ZX 0LBM3ZX 0LBM4ZX 0LBN0ZX 0LBN3ZX 0LBN4ZX 
+ 0LBP0ZX 0LBP3ZX 0LBP4ZX 0LBQ0ZX 0LBQ3ZX 0LBQ4ZX 0LBR0ZX 0LBR3ZX 0LBR4ZX 0LBS0ZX 0LBS3ZX 0LBS4ZX 0LBT0ZX 0LBT3ZX 
+ 0LBT4ZX 0LBV0ZX 0LBV3ZX 0LBV4ZX 0LBW0ZX 0LBW3ZX 0LBW4ZX 0LJ 0M900ZX 0M903ZX 0M904ZX 0M910ZX 0M913ZX 0M914ZX 
+ 0M920ZX 0M923ZX 0M924ZX 0M930ZX 0M933ZX 0M934ZX 0M940ZX 0M943ZX 0M944ZX 0M950ZX 0M953ZX 0M954ZX 0M960ZX 0M963ZX 
+ 0M964ZX 0M970ZX 0M973ZX 0M974ZX 0M980ZX 0M983ZX 0M984ZX 0M990ZX 0M993ZX 0M994ZX 0M9B0ZX 0M9B3ZX 0M9B4ZX 0M9C0ZX 
+ 0M9C3ZX 0M9C4ZX 0M9D0ZX 0M9D3ZX 0M9D4ZX 0M9F0ZX 0M9F3ZX 0M9F4ZX 0M9G0ZX 0M9G3ZX 0M9G4ZX 0M9H0ZX 0M9H3ZX 0M9H4ZX 
+ 0M9J0ZX 0M9J3ZX 0M9J4ZX 0M9K0ZX 0M9K3ZX 0M9K4ZX 0M9L0ZX 0M9L3ZX 0M9L4ZX 0M9M0ZX 0M9M3ZX 0M9M4ZX 0M9N0ZX 0M9N3ZX 
+ 0M9N4ZX 0M9P0ZX 0M9P3ZX 0M9P4ZX 0M9Q0ZX 0M9Q3ZX 0M9Q4ZX 0M9R0ZX 0M9R3ZX 0M9R4ZX 0M9S0ZX 0M9S3ZX 0M9S4ZX 0M9T0ZX 
+ 0M9T3ZX 0M9T4ZX 0M9V0ZX 0M9V3ZX 0M9V4ZX 0M9W0ZX 0M9W3ZX 0M9W4ZX 0MB00ZX 0MB03ZX 0MB04ZX 0MB10ZX 0MB13ZX 0MB14ZX 
+ 0MB20ZX 0MB23ZX 0MB24ZX 0MB30ZX 0MB33ZX 0MB34ZX 0MB40ZX 0MB43ZX 0MB44ZX 0MB50ZX 0MB53ZX 0MB54ZX 0MB60ZX 0MB63ZX 
+ 0MB64ZX 0MB70ZX 0MB73ZX 0MB74ZX 0MB80ZX 0MB83ZX 0MB84ZX 0MB90ZX 0MB93ZX 0MB94ZX 0MBB0ZX 0MBB3ZX 0MBB4ZX 0MBC0ZX 
+ 0MBC3ZX 0MBC4ZX 0MBD0ZX 0MBD3ZX 0MBD4ZX 0MBF0ZX 0MBF3ZX 0MBF4ZX 0MBG0ZX 0MBG3ZX 0MBG4ZX 0MBH0ZX 0MBH3ZX 0MBH4ZX 
+ 0MBJ0ZX 0MBJ3ZX 0MBJ4ZX 0MBK0ZX 0MBK3ZX 0MBK4ZX 0MBL0ZX 0MBL3ZX 0MBL4ZX 0MBM0ZX 0MBM3ZX 0MBM4ZX 0MBN0ZX 0MBN3ZX 
+ 0MBN4ZX 0MBP0ZX 0MBP3ZX 0MBP4ZX 0MBQ0ZX 0MBQ3ZX 0MBQ4ZX 0MBR0ZX 0MBR3ZX 0MBR4ZX 0MBS0ZX 0MBS3ZX 0MBS4ZX 0MBT0ZX 
+ 0MBT3ZX 0MBT4ZX 0MBV0ZX 0MBV3ZX 0MBV4ZX 0MBW0ZX 0MBW3ZX 0MBW4ZX 0MJ 0N900ZX 0N903ZX 0N904ZX 0N910ZX 0N913ZX 
+ 0N914ZX 0N92 0N930ZX 0N933ZX 0N934ZX 0N940ZX 0N943ZX 0N944ZX 0N950ZX 0N953ZX 0N954ZX 0N960ZX 0N963ZX 0N964ZX 
+ 0N970ZX 0N973ZX 0N974ZX 0N98 0N9B0ZX 0N9B3ZX 0N9B4ZX 0N9C0ZX 0N9C3ZX 0N9C4ZX 0N9D 0N9F0ZX 0N9F3ZX 0N9F4ZX 
+ 0N9G0ZX 0N9G3ZX 0N9G4ZX 0N9H0ZX 0N9H3ZX 0N9H4ZX 0N9J0ZX 0N9J3ZX 0N9J4ZX 0N9K0ZX 0N9K3ZX 0N9K4ZX 0N9L0ZX 0N9L3ZX 
+ 0N9L4ZX 0N9M0ZX 0N9M3ZX 0N9M4ZX 0N9N0ZX 0N9N3ZX 0N9N4ZX 0N9P0ZX 0N9P3ZX 0N9P4ZX 0N9Q0ZX 0N9Q3ZX 0N9Q4ZX 0N9R0ZX 
+ 0N9R3ZX 0N9R4ZX 0N9S 0N9T0ZX 0N9T3ZX 0N9T4ZX 0N9V0ZX 0N9V3ZX 0N9V4ZX 0N9X0ZX 0N9X3ZX 0N9X4ZX 0NB 0ND 0NH003 
+ 0NH00N 0NH033 0NH043 0NJ 0NW00N 0P900ZX 0P903ZX 0P904ZX 0P910ZX 0P913ZX 0P914ZX 0P920ZX 0P923ZX 0P924ZX 0P930ZX 
+ 0P933ZX 0P934ZX 0P940ZX 0P943ZX 0P944ZX 0P950ZX 0P953ZX 0P954ZX 0P960ZX 0P963ZX 0P964ZX 0P970ZX 0P973ZX 0P974ZX 
+ 0P980ZX 0P983ZX 0P984ZX 0P990ZX 0P993ZX 0P994ZX 0P9B0ZX 0P9B3ZX 0P9B4ZX 0P9C0ZX 0P9C3ZX 0P9C4ZX 0P9D0ZX 0P9D3ZX 
+ 0P9D4ZX 0P9F0ZX 0P9F3ZX 0P9F4ZX 0P9G0ZX 0P9G3ZX 0P9G4ZX 0P9H0ZX 0P9H3ZX 0P9H4ZX 0P9J0ZX 0P9J3ZX 0P9J4ZX 0P9K0ZX 
+ 0P9K3ZX 0P9K4ZX 0P9L0ZX 0P9L3ZX 0P9L4ZX 0P9M0ZX 0P9M3ZX 0P9M4ZX 0P9N0ZX 0P9N3ZX 0P9N4ZX 0P9P0ZX 0P9P3ZX 0P9P4ZX 
+ 0P9Q0ZX 0P9Q3ZX 0P9Q4ZX 0P9R0ZX 0P9R3ZX 0P9R4ZX 0P9S0ZX 0P9S3ZX 0P9S4ZX 0P9T0ZX 0P9T3ZX 0P9T4ZX 0P9V0ZX 0P9V3ZX 
+ 0P9V4ZX 0PB 0PJ 0Q900ZX 0Q903ZX 0Q904ZX 0Q910ZX 0Q913ZX 0Q914ZX 0Q920ZX 0Q923ZX 0Q924ZX 0Q930ZX 0Q933ZX 0Q934ZX 
+ 0Q940ZX 0Q943ZX 0Q944ZX 0Q950ZX 0Q953ZX 0Q954ZX 0Q960ZX 0Q963ZX 0Q964ZX 0Q970ZX 0Q973ZX 0Q974ZX 0Q980ZX 0Q983ZX 
+ 0Q984ZX 0Q990ZX 0Q993ZX 0Q994ZX 0Q9B0ZX 0Q9B3ZX 0Q9B4ZX 0Q9C0ZX 0Q9C3ZX 0Q9C4ZX 0Q9D0ZX 0Q9D3ZX 0Q9D4ZX 0Q9F0ZX 
+ 0Q9F3ZX 0Q9F4ZX 0Q9G0ZX 0Q9G3ZX 0Q9G4ZX 0Q9H0ZX 0Q9H3ZX 0Q9H4ZX 0Q9J0ZX 0Q9J3ZX 0Q9J4ZX 0Q9K0ZX 0Q9K3ZX 0Q9K4ZX 
+ 0Q9L0ZX 0Q9L3ZX 0Q9L4ZX 0Q9M0ZX 0Q9M3ZX 0Q9M4ZX 0Q9N0ZX 0Q9N3ZX 0Q9N4ZX 0Q9P0ZX 0Q9P3ZX 0Q9P4ZX 0Q9Q0ZX 0Q9Q3ZX 
+ 0Q9Q4ZX 0Q9R0ZX 0Q9R3ZX 0Q9R4ZX 0Q9S0ZX 0Q9S3ZX 0Q9S4ZX 0QB 0QJ 0R53 0R55 0R59 0R5B 0R900ZX 0R903ZX 0R904ZX 
+ 0R910ZX 0R913ZX 0R914ZX 0R930ZX 0R933ZX 0R934ZX 0R940ZX 0R943ZX 0R944ZX 0R950ZX 0R953ZX 0R954ZX 0R960ZX 0R963ZX 
+ 0R964ZX 0R990ZX 0R993ZX 0R994ZX 0R9A0ZX 0R9A3ZX 0R9A4ZX 0R9B0ZX 0R9B3ZX 0R9B4ZX 0R9C0ZX 0R9C3ZX 0R9C4ZX 0R9D0ZX 
+ 0R9D3ZX 0R9D4ZX 0R9E0ZX 0R9E3ZX 0R9E4ZX 0R9F0ZX 0R9F3ZX 0R9F4ZX 0R9G0ZX 0R9G3ZX 0R9G4ZX 0R9H0ZX 0R9H3ZX 0R9H4ZX 
+ 0R9J0ZX 0R9J3ZX 0R9J4ZX 0R9K0ZX 0R9K3ZX 0R9K4ZX 0R9L0ZX 0R9L3ZX 0R9L4ZX 0R9M0ZX 0R9M3ZX 0R9M4ZX 0R9N0ZX 0R9N3ZX 
+ 0R9N4ZX 0R9P0ZX 0R9P3ZX 0R9P4ZX 0R9Q0ZX 0R9Q3ZX 0R9Q4ZX 0R9R0ZX 0R9R3ZX 0R9R4ZX 0R9S0ZX 0R9S3ZX 0R9S4ZX 0R9T0ZX 
+ 0R9T3ZX 0R9T4ZX 0R9U0ZX 0R9U3ZX 0R9U4ZX 0R9V0ZX 0R9V3ZX 0R9V4ZX 0R9W0ZX 0R9W3ZX 0R9W4ZX 0R9X0ZX 0R9X3ZX 0R9X4ZX 
+ 0RB00ZX 0RB03ZX 0RB04ZX 0RB10ZX 0RB13ZX 0RB14ZX 0RB3 0RB40ZX 0RB43ZX 0RB44ZX 0RB5 0RB60ZX 0RB63ZX 0RB64ZX 0RB9 
+ 0RBA0ZX 0RBA3ZX 0RBA4ZX 0RBB 0RBC0ZX 0RBC3ZX 0RBC4ZX 0RBD0ZX 0RBD3ZX 0RBD4ZX 0RBE0ZX 0RBE3ZX 0RBE4ZX 0RBF0ZX 
+ 0RBF3ZX 0RBF4ZX 0RBG0ZX 0RBG3ZX 0RBG4ZX 0RBH0ZX 0RBH3ZX 0RBH4ZX 0RBJ0ZX 0RBJ3ZX 0RBJ4ZX 0RBK0ZX 0RBK3ZX 0RBK4ZX 
+ 0RBL0ZX 0RBL3ZX 0RBL4ZX 0RBM0ZX 0RBM3ZX 0RBM4ZX 0RBN0ZX 0RBN3ZX 0RBN4ZX 0RBP0ZX 0RBP3ZX 0RBP4ZX 0RBQ0ZX 0RBQ3ZX 
+ 0RBQ4ZX 0RBR0ZX 0RBR3ZX 0RBR4ZX 0RBS0ZX 0RBS3ZX 0RBS4ZX 0RBT0ZX 0RBT3ZX 0RBT4ZX 0RBU0ZX 0RBU3ZX 0RBU4ZX 0RBV0ZX 
+ 0RBV3ZX 0RBV4ZX 0RBW0ZX 0RBW3ZX 0RBW4ZX 0RBX0ZX 0RBX3ZX 0RBX4ZX 0RG0 0RG1 0RG2 0RG4 0RG6 0RG7 0RG8 0RGA07 0RGA0A 
+ 0RGA0J 0RGA0K 0RGA0Z 0RGA37 0RGA3A 0RGA3J 0RGA3K 0RGA3Z 0RGA47 0RGA4A 0RGA4J 0RGA4K 0RGA4Z 0RJ00 0RJ03 0RJ0X 
+ 0RJ10 0RJ13 0RJ1X 0RJ30 0RJ33 0RJ3X 0RJ40 0RJ43 0RJ4X 0RJ50 0RJ53 0RJ5X 0RJ60 0RJ63 0RJ6X 0RJ90 0RJ93 0RJ9X 
+ 0RJA0 0RJA3 0RJAX 0RJB0 0RJB3 0RJBX 0RJC0 0RJC3 0RJCX 0RJD0 0RJD3 0RJDX 0RJE0 0RJE3 0RJEX 0RJF0 0RJF3 0RJFX 
+ 0RJG0 0RJG3 0RJGX 0RJH0 0RJH3 0RJHX 0RJJ0 0RJJ3 0RJJX 0RJK0 0RJK3 0RJKX 0RJL0 0RJL3 0RJLX 0RJM0 0RJM3 0RJMX 
+ 0RJN0 0RJN3 0RJNX 0RJP0 0RJP3 0RJPX 0RJQ0 0RJQ3 0RJQX 0RJR0 0RJR3 0RJRX 0RJS0 0RJS3 0RJSX 0RJT0 0RJT3 0RJTX 
+ 0RJU0 0RJU3 0RJUX 0RJV0 0RJV3 0RJVX 0RJW0 0RJW3 0RJWX 0RJX0 0RJX3 0RJXX 0RR 0RT3 0RT5 0RT9 0RTB 0RU 0S52 0S54 
+ 0S900ZX 0S903ZX 0S904ZX 0S920ZX 0S923ZX 0S924ZX 0S930ZX 0S933ZX 0S934ZX 0S940ZX 0S943ZX 0S944ZX 0S950ZX 0S953ZX 
+ 0S954ZX 0S960ZX 0S963ZX 0S964ZX 0S970ZX 0S973ZX 0S974ZX 0S980ZX 0S983ZX 0S984ZX 0S990ZX 0S993ZX 0S994ZX 0S9B0ZX 
+ 0S9B3ZX 0S9B4ZX 0S9C0ZX 0S9C3ZX 0S9C4ZX 0S9D0ZX 0S9D3ZX 0S9D4ZX 0S9F0ZX 0S9F3ZX 0S9F4ZX 0S9G0ZX 0S9G3ZX 0S9G4ZX 
+ 0S9H0ZX 0S9H3ZX 0S9H4ZX 0S9J0ZX 0S9J3ZX 0S9J4ZX 0S9K0ZX 0S9K3ZX 0S9K4ZX 0S9L0ZX 0S9L3ZX 0S9L4ZX 0S9M0ZX 0S9M3ZX 
+ 0S9M4ZX 0S9N0ZX 0S9N3ZX 0S9N4ZX 0S9P0ZX 0S9P3ZX 0S9P4ZX 0S9Q0ZX 0S9Q3ZX 0S9Q4ZX 0SB00ZX 0SB03ZX 0SB04ZX 0SB2 
+ 0SB30ZX 0SB33ZX 0SB34ZX 0SB4 0SB50ZX 0SB53ZX 0SB54ZX 0SB60ZX 0SB63ZX 0SB64ZX 0SB70ZX 0SB73ZX 0SB74ZX 0SB80ZX 
+ 0SB83ZX 0SB84ZX 0SB90ZX 0SB93ZX 0SB94ZX 0SBB0ZX 0SBB3ZX 0SBB4ZX 0SBC0ZX 0SBC3ZX 0SBC4ZX 0SBD0ZX 0SBD3ZX 0SBD4ZX 
+ 0SBF0ZX 0SBF3ZX 0SBF4ZX 0SBG0ZX 0SBG3ZX 0SBG4ZX 0SBH0ZX 0SBH3ZX 0SBH4ZX 0SBJ0ZX 0SBJ3ZX 0SBJ4ZX 0SBK0ZX 0SBK3ZX 
+ 0SBK4ZX 0SBL0ZX 0SBL3ZX 0SBL4ZX 0SBM0ZX 0SBM3ZX 0SBM4ZX 0SBN0ZX 0SBN3ZX 0SBN4ZX 0SBP0ZX 0SBP3ZX 0SBP4ZX 0SBQ0ZX 
+ 0SBQ3ZX 0SBQ4ZX 0SG007 0SG00A 0SG00J 0SG00K 0SG00Z 0SG037 0SG03A 0SG03J 0SG03K 0SG03Z 0SG047 0SG04A 0SG04J 
+ 0SG04K 0SG04Z 0SG107 0SG10A 0SG10J 0SG10K 0SG10Z 0SG137 0SG13A 0SG13J 0SG13K 0SG13Z 0SG147 0SG14A 0SG14J 0SG14K 
+ 0SG14Z 0SG307 0SG30A 0SG30J 0SG30K 0SG30Z 0SG337 0SG33A 0SG33J 0SG33K 0SG33Z 0SG347 0SG34A 0SG34J 0SG34K 0SG34Z 
+ 0SG5 0SG6 0SG7 0SG8 0SJ00 0SJ03 0SJ0X 0SJ20 0SJ23 0SJ2X 0SJ30 0SJ33 0SJ3X 0SJ40 0SJ43 0SJ4X 0SJ50 0SJ53 0SJ5X 
+ 0SJ60 0SJ63 0SJ6X 0SJ70 0SJ73 0SJ7X 0SJ80 0SJ83 0SJ8X 0SJ90 0SJ93 0SJ9X 0SJB0 0SJB3 0SJBX 0SJC0 0SJC3 0SJCX 
+ 0SJD0 0SJD3 0SJDX 0SJF0 0SJF3 0SJFX 0SJG0 0SJG3 0SJGX 0SJH0 0SJH3 0SJHX 0SJJ0 0SJJ3 0SJJX 0SJK0 0SJK3 0SJKX 
+ 0SJL0 0SJL3 0SJLX 0SJM0 0SJM3 0SJMX 0SJN0 0SJN3 0SJNX 0SJP0 0SJP3 0SJPX 0SJQ0 0SJQ3 0SJQX 0SR 0ST2 0ST4 0SU 0T1 
+ 0T500 0T503 0T504 0T510 0T513 0T514 0T530 0T533 0T534 0T540 0T543 0T544 0T560 0T563 0T564 0T570 0T573 0T574 
+ 0T5B0 0T5B3 0T5B4 0T5C0 0T5C3 0T5C4 0T5D 0T73 0T74 0T760Z 0T763Z 0T764Z 0T768 0T770Z 0T773Z 0T774Z 0T778 0T780Z 
+ 0T783Z 0T784Z 0T788D 0T7B0 0T7B3 0T7B4 0T7B8 0T7D 0T8 0T9000 0T900ZZ 0T9030 0T9040 0T9070 0T907ZZ 0T9080 0T908ZZ 
+ 0T9100 0T910ZZ 0T9130 0T9140 0T9170 0T917ZZ 0T9180 0T918ZZ 0T9300 0T930ZZ 0T9340 0T9370 0T937ZZ 0T9380 0T938ZZ 
+ 0T9400 0T940ZZ 0T9440 0T9470 0T947ZZ 0T9480 0T948ZZ 0T960ZZ 0T964ZZ 0T967ZZ 0T968ZZ 0T970ZZ 0T974ZZ 0T977ZZ 
+ 0T978ZZ 0T980ZZ 0T984ZZ 0T987ZZ 0T988ZZ 0T9B00 0T9B0ZZ 0T9C00 0T9C0ZZ 0T9D00 0T9D0ZZ 0T9D30 0T9D3ZZ 0T9D40 
+ 0T9D4ZZ 0T9D70 0T9D7ZZ 0T9D80 0T9D8ZZ 0T9DX0 0T9DXZZ 0TB00ZZ 0TB03ZZ 0TB04ZZ 0TB07ZZ 0TB08ZZ 0TB10ZZ 0TB13ZZ 
+ 0TB14ZZ 0TB17ZZ 0TB18ZZ 0TB30ZZ 0TB33ZZ 0TB34ZZ 0TB37ZZ 0TB38ZZ 0TB40ZZ 0TB43ZZ 0TB44ZZ 0TB47ZZ 0TB48ZZ 0TB60ZZ 
+ 0TB63ZZ 0TB64ZZ 0TB67ZZ 0TB68ZZ 0TB70ZZ 0TB73ZZ 0TB74ZZ 0TB77ZZ 0TB78ZZ 0TBB0ZZ 0TBB3ZZ 0TBC0ZZ 0TBC3ZZ 0TBD0ZZ 
+ 0TBD3ZZ 0TBD4ZZ 0TBD7ZZ 0TBD8ZZ 0TBDXZZ 0TC03 0TC04 0TC13 0TC14 0TC33 0TC34 0TC43 0TC44 0TC60 0TC63 0TC64 0TC70 
+ 0TC73 0TC74 0TCB0 0TCB3 0TCB4 0TCC0 0TCC3 0TCC4 0TCD 0TD 0TF 0TH501 0TH50Y 0TH531 0TH541 0TH571 0TH581 0TH58Y 
+ 0TH901 0TH90M 0TH90Y 0TH931 0TH93M 0TH941 0TH94M 0TH971 0TH97M 0TH981 0TH98M 0TH98Y 0THB01 0THB0L 0THB0M 0THB0Y 
+ 0THB31 0THB3L 0THB3M 0THB41 0THB4L 0THB4M 0THB71 0THB7L 0THB7M 0THB81 0THB8L 0THB8M 0THB8Y 0THC 0THD01 0THD03 
+ 0THD0L 0THD0Y 0THD31 0THD33 0THD3L 0THD41 0THD43 0THD4L 0THD71 0THD73 0THD7L 0THD81 0THD83 0THD8L 0THDX3 0THDXL 
+ 0TL 0TM 0TNB0 0TNB3 0TNB4 0TNC0 0TNC3 0TNC4 0TND 0TP50 0TP530 0TP532 0TP533 0TP537 0TP53C 0TP53D 0TP53J 0TP53K 
+ 0TP540 0TP542 0TP543 0TP547 0TP54C 0TP54D 0TP54J 0TP54K 0TP577 0TP57C 0TP57J 0TP57K 0TP587 0TP58C 0TP58J 0TP58K 
+ 0TP58Y 0TP90 0TP930 0TP932 0TP933 0TP937 0TP93C 0TP93D 0TP93J 0TP93K 0TP93M 0TP940 0TP942 0TP943 0TP947 0TP94C 
+ 0TP94D 0TP94J 0TP94K 0TP94M 0TP977 0TP97C 0TP97J 0TP97K 0TP97M 0TP987 0TP98C 0TP98J 0TP98K 0TP98M 0TP98Y 0TP9XM 
+ 0TPB0 0TPB30 0TPB32 0TPB33 0TPB37 0TPB3C 0TPB3D 0TPB3J 0TPB3K 0TPB3L 0TPB3M 0TPB40 0TPB42 0TPB43 0TPB47 0TPB4C 
+ 0TPB4D 0TPB4J 0TPB4K 0TPB4L 0TPB4M 0TPB77 0TPB7C 0TPB7J 0TPB7K 0TPB7L 0TPB7M 0TPB87 0TPB8C 0TPB8J 0TPB8K 0TPB8L 
+ 0TPB8M 0TPB8Y 0TPBXM 0TPD0 0TPD30 0TPD32 0TPD33 0TPD37 0TPD3C 0TPD3D 0TPD3J 0TPD3K 0TPD3L 0TPD40 0TPD42 0TPD43 
+ 0TPD47 0TPD4C 0TPD4D 0TPD4J 0TPD4K 0TPD4L 0TPD70 0TPD72 0TPD73 0TPD77 0TPD7C 0TPD7D 0TPD7J 0TPD7K 0TPD7L 0TPD80 
+ 0TPD82 0TPD83 0TPD87 0TPD8C 0TPD8D 0TPD8J 0TPD8K 0TPD8L 0TPDX 0TQ 0TR 0TS 0TT 0TU 0TV 0TW50 0TW530 0TW532 0TW533 
+ 0TW537 0TW53C 0TW53D 0TW53J 0TW53K 0TW540 0TW542 0TW543 0TW547 0TW54C 0TW54D 0TW54J 0TW54K 0TW570 0TW572 0TW573 
+ 0TW577 0TW57C 0TW57D 0TW57J 0TW57K 0TW58 0TW90 0TW930 0TW932 0TW933 0TW937 0TW93C 0TW93D 0TW93J 0TW93K 0TW93M 
+ 0TW940 0TW942 0TW943 0TW947 0TW94C 0TW94D 0TW94J 0TW94K 0TW94M 0TW970 0TW972 0TW973 0TW977 0TW97C 0TW97D 0TW97J 
+ 0TW97K 0TW97M 0TW98 0TWB0 0TWB30 0TWB32 0TWB33 0TWB37 0TWB3C 0TWB3D 0TWB3J 0TWB3K 0TWB3L 0TWB3M 0TWB40 0TWB42 
+ 0TWB43 0TWB47 0TWB4C 0TWB4D 0TWB4J 0TWB4K 0TWB4L 0TWB4M 0TWB70 0TWB72 0TWB73 0TWB77 0TWB7C 0TWB7D 0TWB7J 0TWB7K 
+ 0TWB7L 0TWB7M 0TWB8 0TWD0 0TWD30 0TWD32 0TWD33 0TWD37 0TWD3C 0TWD3D 0TWD3J 0TWD3K 0TWD3L 0TWD40 0TWD42 0TWD43 
+ 0TWD47 0TWD4C 0TWD4D 0TWD4J 0TWD4K 0TWD4L 0TWD70 0TWD72 0TWD73 0TWD77 0TWD7C 0TWD7D 0TWD7J 0TWD7K 0TWD7L 0TWD80 
+ 0TWD82 0TWD83 0TWD87 0TWD8C 0TWD8D 0TWD8J 0TWD8K 0TWD8L 0U50 0U51 0U52 0U5F 0U5G 0U5J 0U5K 0U5L 0U5M 0U79 0U7G0 
+ 0U7G3 0U7G4 0U7K 0U80 0U81 0U82 0U84 0U9000 0U900ZZ 0U9030 0U903ZZ 0U9040 0U904ZZ 0U908 0U90X 0U9100 0U910ZZ 
+ 0U9130 0U913ZZ 0U9140 0U914ZZ 0U918 0U91X 0U9200 0U920ZZ 0U9230 0U923ZZ 0U9240 0U924ZZ 0U928 0U92X 0U9400 
+ 0U940ZZ 0U9440 0U944ZZ 0U9900 0U990ZZ 0U9940 0U994ZZ 0U9970 0U997ZZ 0U9980 0U998ZZ 0U9C00 0U9C0ZZ 0U9C40 0U9C4ZZ 
+ 0U9C70 0U9C7ZZ 0U9C80 0U9C8ZZ 0U9F00 0U9F0ZZ 0U9F70 0U9F7ZZ 0U9F80 0U9F8ZZ 0U9G00 0U9G0ZZ 0U9G40 0U9G4ZZ 0U9G70 
+ 0U9G7ZZ 0U9G80 0U9G8ZZ 0U9GX0 0U9GXZZ 0U9J00 0U9J0ZZ 0U9JX0 0U9JXZZ 0U9M00 0U9M0ZZ 0U9MX0 0U9MXZZ 0UB00ZZ 
+ 0UB03ZZ 0UB04ZZ 0UB07ZZ 0UB08ZZ 0UB10ZZ 0UB13ZZ 0UB14ZZ 0UB17ZZ 0UB18ZZ 0UB20ZZ 0UB23ZZ 0UB24ZZ 0UB27ZZ 0UB28ZZ 
+ 0UBF0ZZ 0UBF3ZZ 0UBF4ZZ 0UBF7ZZ 0UBF8ZZ 0UBG0ZZ 0UBG3ZZ 0UBG4ZZ 0UBG7ZZ 0UBG8ZZ 0UBGXZZ 0UBJ0ZZ 0UBJXZZ 0UBK0ZZ 
+ 0UBK3ZZ 0UBK4ZZ 0UBK7ZZ 0UBK8ZZ 0UBKXZZ 0UBL0ZZ 0UBLXZZ 0UBM0ZZ 0UBMXZZ 0UC0 0UC1 0UC2 0UC4 0UC90 0UC93 0UC94 
+ 0UCB 0UCC 0UCF 0UCG0 0UCG3 0UCG4 0UCJ 0UCL 0UCM0 0UDB7ZZ 0UDB8ZZ 0UDN 0UF90 0UF93 0UF94 0UF97 0UF98 0UH3 0UH901 
+ 0UH971 0UH981 0UHC0 0UHC3 0UHC4 0UHC71 0UHC81 0UHG0 0UHG3 0UHG4 0UHG71 0UHG81 0UHGX 0UHH0 0UHH33 0UHH43 0ULF 
+ 0ULG 0UM0 0UM1 0UM2 0UM4 0UM9 0UMC 0UMF 0UMG 0UMJ 0UMK 0UMM 0UN0 0UN1 0UN2 0UN4 0UN9 0UNC 0UNF 0UNG 0UNJ 0UNK 
+ 0UNL 0UNM 0UP30 0UP330 0UP333 0UP340 0UP343 0UPD0 0UPD30 0UPD31 0UPD33 0UPD37 0UPD3D 0UPD3H 0UPD3J 0UPD3K 0UPD40 
+ 0UPD41 0UPD43 0UPD47 0UPD4D 0UPD4H 0UPD4J 0UPD4K 0UPD71 0UPD77 0UPD7J 0UPD7K 0UPD81 0UPD87 0UPD8J 0UPD8K 0UPH0 
+ 0UPH30 0UPH31 0UPH33 0UPH37 0UPH3D 0UPH3J 0UPH3K 0UPH40 0UPH41 0UPH43 0UPH47 0UPH4D 0UPH4J 0UPH4K 0UPH71 0UPH77 
+ 0UPH7J 0UPH7K 0UPH81 0UPH87 0UPH8J 0UPH8K 0UPM0 0UQ0 0UQ1 0UQ2 0UQ4 0UQ9 0UQC 0UQF 0UQG0 0UQG3 0UQG4 0UQG8 0UQJ 
+ 0UQK0 0UQK3 0UQK4 0UQK7 0UQK8 0UQL 0UQM0 0US0 0US1 0US2 0US4 0US90 0US94 0US97 0US98 0USC 0USF 0USG0 0USG4 0USG7 
+ 0USG8 0UT0 0UT1 0UT2 0UT4 0UT9 0UTF 0UTG 0UTJ 0UTK 0UTL 0UTM 0UU4 0UUF 0UUG 0UUJ 0UUK 0UUM 0UW30 0UW330 0UW333 
+ 0UW340 0UW343 0UWD0 0UWD30 0UWD31 0UWD33 0UWD37 0UWD3C 0UWD3D 0UWD3H 0UWD3J 0UWD3K 0UWD40 0UWD41 0UWD43 0UWD47 
+ 0UWD4C 0UWD4D 0UWD4H 0UWD4J 0UWD4K 0UWD70 0UWD71 0UWD73 0UWD77 0UWD7C 0UWD7D 0UWD7H 0UWD7J 0UWD7K 0UWD80 0UWD81 
+ 0UWD83 0UWD87 0UWD8C 0UWD8D 0UWD8H 0UWD8J 0UWD8K 0UWH0 0UWH30 0UWH31 0UWH33 0UWH37 0UWH3D 0UWH3J 0UWH3K 0UWH40 
+ 0UWH41 0UWH43 0UWH47 0UWH4D 0UWH4J 0UWH4K 0UWH70 0UWH71 0UWH73 0UWH77 0UWH7D 0UWH7J 0UWH7K 0UWH80 0UWH81 0UWH83 
+ 0UWH87 0UWH8D 0UWH8J 0UWH8K 0UWM0 0V50 0VB00ZZ 0VB03ZZ 0VB04ZZ 0VB07ZZ 0VB08ZZ 0VH0 0VHD01 0VHD31 0VHD41 0VHD71 
+ 0VHD81 0VT00ZZ 0VT04ZZ 0VT07ZZ 0VT08ZZ 0W0N 0W1G0J4 0W1G0J6 0W1G0JW 0W1G0JY 0W1G3J4 0W1G3J6 0W1G3JW 0W1G3JY 
+ 0W1G4J4 0W1G4J6 0W1G4JW 0W1G4JY 0W1J0J9 0W1J0JB 0W1J0JG 0W1J0JJ 0W1J3JG 0W1J3JJ 0W1J4J9 0W1J4JB 0W1J4JG 0W1J4JJ 
+ 0W30 0W31 0W32 0W33 0W34 0W35 0W36 0W3D 0W3F 0W3G3 0W3G4 0W3H 0W3J 0W3N 0W3P0 0W3P3 0W3P4 0W3P7 0W3R 0W4N 0W9300 
+ 0W930ZZ 0W9340 0W934ZZ 0W9400 0W940ZZ 0W9440 0W944ZZ 0W9500 0W950ZZ 0W9540 0W954ZZ 0W980ZX 0W983ZX 0W984ZX 
+ 0W9C0ZX 0W9C3ZX 0W9C4ZX 0W9D0 0W9D3ZX 0W9D4 0W9F00 0W9F0ZZ 0W9G00 0W9G0ZZ 0W9H00 0W9H0ZZ 0W9H40 0W9H4ZZ 0W9J00 
+ 0W9J0ZZ 0W9K0ZX 0W9K3ZX 0W9K4ZX 0W9L0ZX 0W9L3ZX 0W9L4ZX 0W9N00 0W9N0ZZ 0W9N40 0W9N4ZZ 0WB30ZZ 0WB33ZZ 0WB34ZZ 
+ 0WB3XZZ 0WB40ZZ 0WB43ZZ 0WB44ZZ 0WB4XZZ 0WB50ZZ 0WB53ZZ 0WB54ZZ 0WB5XZZ 0WB6XZ2 0WB80ZX 0WB83ZX 0WB84ZX 0WB8XZX 
+ 0WBC0ZX 0WBC3ZX 0WBC4ZX 0WBF0ZZ 0WBF3ZZ 0WBF4ZZ 0WBFXZ2 0WBFXZZ 0WBH0ZZ 0WBH3ZZ 0WBH4ZZ 0WBK0ZX 0WBK3ZX 0WBK4ZX 
+ 0WBKXZX 0WBL0ZX 0WBL3ZX 0WBL4ZX 0WBLXZX 0WBN0ZZ 0WBN3ZZ 0WBN4ZZ 0WBNXZZ 0WC30 0WC33 0WC34 0WCD0 0WCD3 0WCD4 
+ 0WCG0 0WCG3 0WCG4 0WCH0 0WCH3 0WCH4 0WCJ0 0WCJ3 0WCJ4 0WCP0 0WCP3 0WCP4 0WCR0 0WCR3 0WCR4 0WF10 0WF13 0WF14 
+ 0WF30 0WF33 0WF34 0WFD0 0WFD3 0WFD4 0WFG0 0WFG3 0WFG4 0WFRX 0WH001 0WH031 0WH041 0WH101 0WH131 0WH141 0WH201 
+ 0WH231 0WH241 0WH3 0WH401 0WH431 0WH441 0WH501 0WH531 0WH541 0WH601 0WH631 0WH641 0WH801 0WH831 0WH841 0WH901 
+ 0WH931 0WH941 0WHB01 0WHB31 0WHB41 0WHC01 0WHC0G 0WHC31 0WHC3G 0WHC41 0WHC4G 0WHD 0WHF 0WHG0 0WHG31 0WHG3Y 0WHG4 
+ 0WHH 0WHJ 0WHK01 0WHK31 0WHK41 0WHL01 0WHL31 0WHL41 0WHM01 0WHM31 0WHM41 0WHN 0WHP01 0WHP03 0WHP31 0WHP41 0WHP71 
+ 0WHP81 0WHQ01 0WHQ31 0WHQ41 0WHQ71 0WHQ81 0WHR01 0WHR31 0WHR41 0WHR71 0WHR81 0WJ8 0WJ9 0WJB 0WJC 0WJD 0WJK 0WJL 
+ 0WJQ 0WM4 0WM5 0WMF 0WMN 0WP100 0WP101 0WP10J 0WP10Y 0WP130 0WP131 0WP13J 0WP13Y 0WP140 0WP141 0WP14J 0WP14Y 
+ 0WPC0G 0WPC3G 0WPC4G 0WPCXG 0WPD0 0WPD3 0WPD4 0WPF0 0WPF3 0WPF4 0WPG0 0WPG3 0WPG4 0WPH0 0WPH3 0WPH4 0WPN0 0WPN3 
+ 0WPN4 0WPP0 0WQ3 0WQ4 0WQ5 0WQ6XZ2 0WQF 0WQN0 0WQN3 0WQN4 0WU007 0WU047 0WU207 0WU247 0WU4 0WU5 0WU607 0WU647 
+ 0WUF 0WUN 0WW001 0WW031 0WW041 0WW0X1 0WW10 0WW13 0WW14 0WW1X1 0WW201 0WW231 0WW241 0WW2X1 0WW401 0WW431 0WW441 
+ 0WW4X1 0WW501 0WW531 0WW541 0WW5X1 0WW601 0WW631 0WW641 0WW6X1 0WW801 0WW831 0WW841 0WW8X1 0WW901 0WW931 0WW941 
+ 0WW9X1 0WWB01 0WWB31 0WWB41 0WWBX1 0WWC01 0WWC0G 0WWC31 0WWC3G 0WWC41 0WWC4G 0WWCX1 0WWCXG 0WWD0 0WWD3 0WWD4 
+ 0WWDX1 0WWF0 0WWF3 0WWF4 0WWFX1 0WWG0 0WWG3 0WWG4 0WWGX1 0WWH0 0WWH3 0WWH4 0WWHX1 0WWJ0 0WWJ3 0WWJ4 0WWJX1 
+ 0WWK01 0WWK31 0WWK41 0WWKX1 0WWL01 0WWL31 0WWL41 0WWLX1 0WWM01 0WWM31 0WWM41 0WWMX1 0WWN0 0WWN3 0WWN4 0WWNX1 
+ 0WWP0 0WWP31 0WWP41 0WWP71 0WWP81 0WWPX1 0WWQ01 0WWQ31 0WWQ41 0WWQ71 0WWQ81 0WWQX1 0WWR01 0WWR31 0WWR41 0WWR71 
+ 0WWR81 0WWRX1 0X920ZX 0X923ZX 0X924ZX 0X930ZX 0X933ZX 0X934ZX 0X940ZX 0X943ZX 0X944ZX 0X950ZX 0X953ZX 0X954ZX 
+ 0X960ZX 0X963ZX 0X964ZX 0X970ZX 0X973ZX 0X974ZX 0X980ZX 0X983ZX 0X984ZX 0X990ZX 0X993ZX 0X994ZX 0X9B0ZX 0X9B3ZX 
+ 0X9B4ZX 0X9C0ZX 0X9C3ZX 0X9C4ZX 0X9D0ZX 0X9D3ZX 0X9D4ZX 0X9F0ZX 0X9F3ZX 0X9F4ZX 0X9G0ZX 0X9G3ZX 0X9G4ZX 0X9H0ZX 
+ 0X9H3ZX 0X9H4ZX 0X9J0ZX 0X9J3ZX 0X9J4ZX 0X9K0ZX 0X9K3ZX 0X9K4ZX 0XB20ZX 0XB23ZX 0XB24ZX 0XB30ZX 0XB33ZX 0XB34ZX 
+ 0XB40ZX 0XB43ZX 0XB44ZX 0XB50ZX 0XB53ZX 0XB54ZX 0XB60ZX 0XB63ZX 0XB64ZX 0XB70ZX 0XB73ZX 0XB74ZX 0XB80ZX 0XB83ZX 
+ 0XB84ZX 0XB90ZX 0XB93ZX 0XB94ZX 0XBB0ZX 0XBB3ZX 0XBB4ZX 0XBC0ZX 0XBC3ZX 0XBC4ZX 0XBD0ZX 0XBD3ZX 0XBD4ZX 0XBF0ZX 
+ 0XBF3ZX 0XBF4ZX 0XBG0ZX 0XBG3ZX 0XBG4ZX 0XBH0ZX 0XBH3ZX 0XBH4ZX 0XBJ0ZX 0XBJ3ZX 0XBJ4ZX 0XBK0ZX 0XBK3ZX 0XBK4ZX 
+ 0XH201 0XH231 0XH241 0XH301 0XH331 0XH341 0XH401 0XH431 0XH441 0XH501 0XH531 0XH541 0XH601 0XH631 0XH641 0XH701 
+ 0XH731 0XH741 0XH801 0XH831 0XH841 0XH901 0XH931 0XH941 0XHB01 0XHB31 0XHB41 0XHC01 0XHC31 0XHC41 0XHD01 0XHD31 
+ 0XHD41 0XHF01 0XHF31 0XHF41 0XHG01 0XHG31 0XHG41 0XHH01 0XHH31 0XHH41 0XHJ01 0XHJ31 0XHJ41 0XHK01 0XHK31 0XHK41 
+ 0XJ 0Y6 0Y900ZX 0Y903ZX 0Y904ZX 0Y910ZX 0Y913ZX 0Y914ZX 0Y9500 0Y950ZZ 0Y9540 0Y954ZZ 0Y9600 0Y960ZZ 0Y9640 
+ 0Y964ZZ 0Y990ZX 0Y993ZX 0Y994ZX 0Y9B0ZX 0Y9B3ZX 0Y9B4ZX 0Y9C0ZX 0Y9C3ZX 0Y9C4ZX 0Y9D0ZX 0Y9D3ZX 0Y9D4ZX 0Y9F0ZX 
+ 0Y9F3ZX 0Y9F4ZX 0Y9G0ZX 0Y9G3ZX 0Y9G4ZX 0Y9H0ZX 0Y9H3ZX 0Y9H4ZX 0Y9J0ZX 0Y9J3ZX 0Y9J4ZX 0Y9K0ZX 0Y9K3ZX 0Y9K4ZX 
+ 0Y9L0ZX 0Y9L3ZX 0Y9L4ZX 0Y9M0ZX 0Y9M3ZX 0Y9M4ZX 0Y9N0ZX 0Y9N3ZX 0Y9N4ZX 0YB00ZX 0YB03ZX 0YB04ZX 0YB10ZX 0YB13ZX 
+ 0YB14ZX 0YB50ZZ 0YB53ZZ 0YB54ZZ 0YB60ZZ 0YB63ZZ 0YB64ZZ 0YB70ZZ 0YB73ZZ 0YB74ZZ 0YB80ZZ 0YB83ZZ 0YB84ZZ 0YB90ZX 
+ 0YB93ZX 0YB94ZX 0YBB0ZX 0YBB3ZX 0YBB4ZX 0YBC0ZX 0YBC3ZX 0YBC4ZX 0YBD0ZX 0YBD3ZX 0YBD4ZX 0YBF0ZX 0YBF3ZX 0YBF4ZX 
+ 0YBG0ZX 0YBG3ZX 0YBG4ZX 0YBH0ZX 0YBH3ZX 0YBH4ZX 0YBJ0ZX 0YBJ3ZX 0YBJ4ZX 0YBK0ZX 0YBK3ZX 0YBK4ZX 0YBL0ZX 0YBL3ZX 
+ 0YBL4ZX 0YBM0ZX 0YBM3ZX 0YBM4ZX 0YBN0ZX 0YBN3ZX 0YBN4ZX 0YH001 0YH031 0YH041 0YH101 0YH131 0YH141 0YH501 0YH531 
+ 0YH541 0YH601 0YH631 0YH641 0YH701 0YH731 0YH741 0YH801 0YH831 0YH841 0YH901 0YH931 0YH941 0YHB01 0YHB31 0YHB41 
+ 0YHC01 0YHC31 0YHC41 0YHD01 0YHD31 0YHD41 0YHF01 0YHF31 0YHF41 0YHG01 0YHG31 0YHG41 0YHH01 0YHH31 0YHH41 0YHJ01 
+ 0YHJ31 0YHJ41 0YHK01 0YHK31 0YHK41 0YHL01 0YHL31 0YHL41 0YHM01 0YHM31 0YHM41 0YHN01 0YHN31 0YHN41 0YJ0 0YJ1 0YJ9 
+ 0YJB 0YJC 0YJD 0YJF 0YJG 0YJH 0YJJ 0YJK 0YJL 0YJM 0YJN 0YQ50 0YQ53 0YQ54 0YQ60 0YQ63 0YQ64 0YQ70 0YQ73 0YQ74 
+ 0YQ80 0YQ83 0YQ84 0YQA0 0YQA3 0YQA4 0YQE0 0YQE3 0YQE4 0YU5 0YU6 0YU7 0YU8 0YUA 0YUE 3E00X0 3E0130 3E0230 3E023K 
+ 3E0300 3E030GN 3E0330 3E033GN 3E0400 3E040GN 3E0430 3E043GN 3E0500 3E050GN 3E0530 3E053GN 3E0600 3E060GN 3E0630 
+ 3E063GN 3E070K 3E073K 3E080K 3E083K 3E0930 3E0970 3E09X0 3E0A 3E0B30 3E0B70 3E0BX0 3E0C30 3E0C70 3E0CX0 3E0D30 
+ 3E0D70 3E0DX0 3E0E30 3E0E70 3E0E80 3E0F30 3E0F3K 3E0F70 3E0F7K 3E0F80 3E0F8K 3E0G30 3E0G70 3E0G80 3E0H30 3E0H70 
+ 3E0H80 3E0J30 3E0J70 3E0J80 3E0K30 3E0K70 3E0K80 3E0L30 3E0L3K 3E0L70 3E0M30 3E0M70 3E0N30 3E0N70 3E0N80 3E0P30 
+ 3E0P3Q 3E0P70 3E0P7Q 3E0P80 3E0Q00 3E0Q30 3E0Q70 3E0R0 3E0R30 3E0R32 3E0R33 3E0R36 3E0R37 3E0R3A 3E0R3B 3E0R3C 
+ 3E0R3E 3E0R3G 3E0R3N 3E0R3S 3E0R3T 3E0R7 3E0S30 3E0S32 3E0S33 3E0S36 3E0S37 3E0S3B 3E0S3C 3E0S3G 3E0S3N 3E0S3S 
+ 3E0S3T 3E0S7 3E0U30 3E0U3K 3E0V30 3E0V36 3E0V3K 3E0W30 3E0W32 3E0W33 3E0W36 3E0W37 3E0W3B 3E0W3G 3E0W3N 3E0W3T 
+ 3E0Y30 3E0Y3K 3E0Y70 3E1F38X 3E1F78X 3E1F88X 3E1L38X 3E1U38X 3E1U48X 3E1Y38X 4A020N 4A020P 4A023N 4A023P 4A027N 
+ 4A027P 4A028N 4A028P 4A06 4A16 5A02110 5A02116 5A0211D 5A02210 5A02216 5A0221D 5A0222 B20 B21 CW7 D GZB X273 
+ X274 X275 X276 X277 X278 X279 X27A X27B X27C X27D X27E X27H X27J X27K X27L X27M X27N X27P38 X27P39 X27P3B X27P3C 
+ X27P3T X27Q38 X27Q39 X27Q3B X27Q3C X27Q3T X27R38 X27R39 X27R3B X27R3C X27R3T X27S38 X27S39 X27S3B X27S3C X27S3T 
+ X27T38 X27T39 X27T3B X27T3C X27T3T X27U38 X27U39 X27U3B X27U3C X27U3T X27W X27X X28F X2AH34 X2AJ34 X2AK X2AL 
+ X2C0 X2C1 X2C2 X2C3 X2CQ X2CR X2CS X2CT X2CU X2CV X2H6 X2HK X2HL X2HM0 X2HN X2HX X2KA X2KH X2KJ X2R5 X2R6 X2R7 
+ X2R8 X2RF0 X2RF33 X2RF4 X2RJ X2RX X2U X2V7 X2VE X2VW0 X2VY XHRPXL XR2 XRG0 XRG1 XRG2 XRG4 XRG6 XRG7 XRG8 XRGA 
+ XRGB XRGC XRGD XV XW0333 XW03351 XW0339A XW033B3 XW033C3 XW033C6 XW033CA XW033D6 XW033NA XW033P9 XW033Q5 XW033S 
+ XW04336 XW04351 XW04358 XW0439A XW043B3 XW043C3 XW043C6 XW043CA XW043D XW043NA XW043P9 XW043Q5 XW043RB XW043S 
+ XW053T XW0DXJ XW0DXL XW0DXR5 XW0DXV5 XW2 '</pre></details>
+<details class="def" id="d35" data-name="Acute Diagnoses" data-to=""><summary>Acute Diagnoses</summary><pre>define &quot;Acute Diagnoses&quot;:
+  ' A00 A0100 A0101 A0102 A0103 A0109 A011 A012 A013 A014 A020 A021 A0220 A0221 A0222 A0225 A0229 A028 A029 A03 A04 
+ A05 A06 A07 A08 A09 A1 A2 A30 A31 A32 A35 A36 A37 A380 A388 A389 A390 A391 A392 A393 A394 A395 A3981 A3982 A3989 
+ A399 A40 A41 A42 A43 A44 A46 A480 A481 A482 A483 A484 A4852 A488 A49 A5 A60 A63 A64 A65 A66 A67 A68 A690 A691 
+ A6920 A6921 A6922 A6929 A698 A699 A7 A8 A9 B00 B01 B02 B03 B04 B05 B060 B0681 B0689 B069 B07 B08 B09 B10 B20 
+ B250 B252 B258 B259 B260 B261 B262 B263 B2684 B2689 B269 B2700 B2702 B2709 B2710 B2712 B2719 B2780 B2782 B2789 
+ B2790 B2792 B2799 B30 B330 B331 B3320 B3321 B3322 B3323 B333 B334 B338 B34 B35 B36 B37 B38 B39 B4 B50 B51 B52 
+ B53 B54 B55 B56 B570 B571 B572 B5730 B5739 B574 B575 B580 B582 B583 B588 B589 B59 B6 B7 B8 B90 B91 B92 B940 B941 
+ B948 B949 B95 B96 B97 B99 D57 D62 D6481 D6951 D70 D71 D72 D7381 D76 D78 D8681 D8981 E36 E7143 E8771 E883 E89 F01 
+ F02 F03 F04 F05 F061 F064 F067 F068 F07 F09 F1 F4 F5 F60 F63 F640 F641 F648 F649 F65 F66 F68 F69 F90 F91 F99 G00 
+ G01 G02 G03 G04 G05 G06 G07 G09 G14 G30 G310 G311 G3183 G40 G43 G44 G45 G470 G471 G473 G475 G4761 G4769 G478 
+ G479 G621 G800 G801 G802 G804 G808 G809 G81 G82 G83 G931 G933 G9611 G97 H0 H1 H20 H21 H22 H27 H3 H43 H44 H46 H47 
+ H49 H5 H65 H66 H67 H68 H69 H70 H72 H738 H739 H740 H741 H742 H743 H75 H80 H81 H82 H830 H831 H832 H838 H839 H95 
+ I00 I01 I02 I090 I0989 I099 I21 I22 I231 I232 I233 I234 I235 I236 I238 I253 I254 I2570 I2571 I2572 I2573 I2576 
+ I2579 I25810 I25812 I30 I310 I311 I312 I314 I32 I33 I39 I40 I41 I426 I44 I450 I451 I452 I453 I454 I455 I456 
+ I4581 I459 I46 I479 I490 I493 I4949 I498 I499 I5021 I5023 I5031 I5033 I5041 I5043 I51 I52 I5A I60 I61 I62 I63 
+ I66 I673 I703 I704 I705 I706 I707 I74 I75 I76 I80 I81 I82 I8501 I8511 I88 I952 I953 I9581 I97 J0 J100 J101 J102 
+ J1083 J1089 J11 J12 J13 J14 J15 J16 J17 J180 J181 J188 J189 J20 J21 J305 J32 J35 J36 J40 J41 J42 J43 J44 J45 J47 
+ J65 J690 J80 J851 J86 J90 J918 J92 J93 J94 J95 J96 J981 J982 J983 K098 K099 K1 K25 K26 K27 K28 K29 K35 K36 K37 
+ K38 K522 K523 K528 K529 K56 K57 K625 K630 K64 K65 K67 K6811 K6819 K700 K701 K702 K703 K7040 K709 K9041 K9081 
+ K910 K911 K912 K913 K916 K917 K918 K920 K921 K922 K94 K95 L0 L1 L2 L300 L302 L303 L304 L305 L308 L309 L4 L50 L51 
+ L52 L53 L54 L55 L560 L561 L562 L563 L564 L568 L569 L578 L579 L58 L59 L661 L71 L76 L88 L920 L93 L945 L946 L95 
+ L981 L982 L983 M10 M11 M125 M1A M22 M23 M241 M244 M3212 M433 M434 M435 M8431 M8432 M8433 M8434 M84350K M84350P 
+ M84351 M84352 M84353 M84359 M8436 M8437 M847 M960 M966 M968 M96A M97 M991 N10 N11 N12 N136 N141 N151 N17 N19 N30 
+ N34 N351 N37 N390 N41 N431 N45 N476 N481 N482 N49 N7 N830 N831 N832 N98 N99 O355 O906 O9931 O9932 P043 P0441 
+ P0449 P36 P961 P962 Q860 R000 R001 R072 R0782 R0789 R079 R0901 R091 R092 R0982 R100 R101 R102 R103 R1081 R1082 
+ R1084 R1085 R108A3 R109 R110 R1110 R1111 R1112 R1114 R1115 R1116 R112 R231 R232 R291 R295 R297 R29891 R37 R40 
+ R410 R411 R412 R413 R4181 R4182 R419 R42 R44 R450 R451 R452 R453 R454 R455 R456 R457 R4581 R4582 R4583 R4584 
+ R4585 R4587 R4588 R4589 R46 R483 R508 R509 R51 R52 R53 R54 R55 R56 R57 R59 R60 R65 R680 R682 R683 R6881 R6882 
+ R6883 R6889 R69 R75 R780 R781 R782 R783 R784 R785 R786 R7881 R825 R826 R8581 R8582 R8781 R8782 R99 S00 S01 S02 
+ S030 S031 S034 S038 S039 S04 S05 S06 S07 S08 S09 S10 S11 S13 S14 S15 S16 S17 S19 S20 S21 S23 S24 S25 S26 S27 S28 
+ S29 S30 S31 S33 S34 S35 S36 S37 S38 S39 S40 S42001A S42001B S42001S S42002A S42002B S42002S S42009A S42009B 
+ S42009S S42011A S42011B S42011S S42012A S42012B S42012S S42013A S42013B S42013S S42014A S42014B S42014S S42015A 
+ S42015B S42015S S42016A S42016B S42016S S42017A S42017B S42017S S42018A S42018B S42018S S42019A S42019B S42019S 
+ S42021A S42021B S42021S S42022A S42022B S42022S S42023A S42023B S42023S S42024A S42024B S42024S S42025A S42025B 
+ S42025S S42026A S42026B S42026S S42031A S42031B S42031S S42032A S42032B S42032S S42033A S42033B S42033S S42034A 
+ S42034B S42034S S42035A S42035B S42035S S42036A S42036B S42036S S421 S422 S423 S424 S429 S43 S44 S45 S4600 S4601 
+ S4609 S4610 S4611 S4619 S4620 S4621 S4629 S4630 S4631 S4639 S4680 S4681 S4689 S4690 S4691 S4699 S47 S49 S50 S52 
+ S53 S54 S55 S5600 S5601 S5609 S5610 S5611 S5619 S5620 S5621 S5629 S5630 S5631 S5639 S5640 S5641 S5649 S5650 
+ S5651 S5659 S5680 S5681 S5689 S5690 S5691 S5699 S57 S59 S60 S62 S63 S64 S65 S6600 S6601 S6609 S6610 S6611 S6619 
+ S6620 S6621 S6629 S6630 S6631 S6639 S6640 S6641 S6649 S6650 S6651 S6659 S6680 S6681 S6689 S6690 S6691 S6699 S67 
+ S69 S70 S72 S73 S74 S75 S7600 S7601 S7609 S7610 S7611 S7619 S7620 S7621 S7629 S7630 S7631 S7639 S7680 S7681 
+ S7689 S7690 S7691 S7699 S77 S79 S80 S82 S83 S84 S85 S8600 S8601 S8609 S8610 S8611 S8619 S8620 S8621 S8629 S8630 
+ S8631 S8639 S8680 S8681 S8689 S8690 S8691 S8699 S87 S89 S90 S92 S93 S94 S95 S9600 S9601 S9609 S9610 S9611 S9619 
+ S9620 S9621 S9629 S9680 S9681 S9689 S9690 S9691 S9699 S97 S99 T0 T1 T2 T30 T31 T32 T33 T34 T360X1 T360X2 T360X3 
+ T360X4 T360X6 T361X1 T361X2 T361X3 T361X4 T361X6 T362X1 T362X2 T362X3 T362X4 T362X6 T363X1 T363X2 T363X3 T363X4 
+ T363X6 T364X1 T364X2 T364X3 T364X4 T364X6 T365X1 T365X2 T365X3 T365X4 T365X6 T366X1 T366X2 T366X3 T366X4 T366X6 
+ T367X1 T367X2 T367X3 T367X4 T367X6 T368X1 T368X2 T368X3 T368X4 T368X6 T3691 T3692 T3693 T3694 T3696 T36A T370X1 
+ T370X2 T370X3 T370X4 T370X6 T371X1 T371X2 T371X3 T371X4 T371X6 T372X1 T372X2 T372X3 T372X4 T372X6 T373X1 T373X2 
+ T373X3 T373X4 T373X6 T374X1 T374X2 T374X3 T374X4 T374X6 T375X1 T375X2 T375X3 T375X4 T375X6 T378X1 T378X2 T378X3 
+ T378X4 T378X6 T3791 T3792 T3793 T3794 T3796 T380X1 T380X2 T380X3 T380X4 T380X6 T381X1 T381X2 T381X3 T381X4 
+ T381X6 T382X1 T382X2 T382X3 T382X4 T382X6 T383X1 T383X2 T383X3 T383X4 T383X6 T384X1 T384X2 T384X3 T384X4 T384X6 
+ T385X1 T385X2 T385X3 T385X4 T385X6 T386X1 T386X2 T386X3 T386X4 T386X6 T387X1 T387X2 T387X3 T387X4 T387X6 T38801 
+ T38802 T38803 T38804 T38806 T38811 T38812 T38813 T38814 T38816 T38891 T38892 T38893 T38894 T38896 T38901 T38902 
+ T38903 T38904 T38906 T38991 T38992 T38993 T38994 T38996 T39011 T39012 T39013 T39014 T39016 T39091 T39092 T39093 
+ T39094 T39096 T391X1 T391X2 T391X3 T391X4 T391X6 T392X1 T392X2 T392X3 T392X4 T392X6 T39311 T39312 T39313 T39314 
+ T39316 T39391 T39392 T39393 T39394 T39396 T394X1 T394X2 T394X3 T394X4 T394X6 T398X1 T398X2 T398X3 T398X4 T398X6 
+ T3991 T3992 T3993 T3994 T3996 T400 T401 T402X1 T402X2 T402X3 T402X4 T402X6 T403X1 T403X2 T403X3 T403X4 T403X6 
+ T40411 T40412 T40413 T40414 T40416 T40421 T40422 T40423 T40424 T40426 T40491 T40492 T40493 T40494 T40496 T404X 
+ T405 T40601 T40602 T40603 T40604 T40606 T40691 T40692 T40693 T40694 T40696 T407 T408 T409 T410X1 T410X2 T410X3 
+ T410X4 T410X6 T411X1 T411X2 T411X3 T411X4 T411X6 T41201 T41202 T41203 T41204 T41206 T41291 T41292 T41293 T41294 
+ T41296 T413X1 T413X2 T413X3 T413X4 T413X6 T4141 T4142 T4143 T4144 T4146 T415X1 T415X2 T415X3 T415X4 T415X6 
+ T420X1 T420X2 T420X3 T420X4 T420X6 T421X1 T421X2 T421X3 T421X4 T421X6 T422X1 T422X2 T422X3 T422X4 T422X6 T423X1 
+ T423X2 T423X3 T423X4 T423X6 T424X1 T424X2 T424X3 T424X4 T424X6 T425X1 T425X2 T425X3 T425X4 T425X6 T426X1 T426X2 
+ T426X3 T426X4 T426X6 T4271 T4272 T4273 T4274 T4276 T428X1 T428X2 T428X3 T428X4 T428X6 T43011 T43012 T43013 
+ T43014 T43016 T43021 T43022 T43023 T43024 T43026 T431X1 T431X2 T431X3 T431X4 T431X6 T43201 T43202 T43203 T43204 
+ T43206 T43211 T43212 T43213 T43214 T43216 T43221 T43222 T43223 T43224 T43226 T43291 T43292 T43293 T43294 T43296 
+ T433X1 T433X2 T433X3 T433X4 T433X6 T434X1 T434X2 T434X3 T434X4 T434X6 T43501 T43502 T43503 T43504 T43506 T43591 
+ T43592 T43593 T43594 T43596 T43601 T43602 T43603 T43604 T43606 T43611 T43612 T43613 T43614 T43616 T43621 T43622 
+ T43623 T43624 T43626 T43631 T43632 T43633 T43634 T43636 T4364 T43651 T43652 T43653 T43654 T43691 T43692 T43693 
+ T43694 T43696 T438X1 T438X2 T438X3 T438X4 T438X6 T4391 T4392 T4393 T4394 T4396 T440X1 T440X2 T440X3 T440X4 
+ T440X6 T441X1 T441X2 T441X3 T441X4 T441X6 T442X1 T442X2 T442X3 T442X4 T442X6 T443X1 T443X2 T443X3 T443X4 T443X6 
+ T444X1 T444X2 T444X3 T444X4 T444X6 T445X1 T445X2 T445X3 T445X4 T445X6 T446X1 T446X2 T446X3 T446X4 T446X6 T447X1 
+ T447X2 T447X3 T447X4 T447X6 T448X1 T448X2 T448X3 T448X4 T448X6 T44901 T44902 T44903 T44904 T44906 T44991 T44992 
+ T44993 T44994 T44996 T450X1 T450X2 T450X3 T450X4 T450X6 T451X1 T451X2 T451X3 T451X4 T451X6 T452X1 T452X2 T452X3 
+ T452X4 T452X6 T453X1 T453X2 T453X3 T453X4 T453X6 T454X1 T454X2 T454X3 T454X4 T454X6 T45511 T45512 T45513 T45514 
+ T45516 T45521 T45522 T45523 T45524 T45526 T45601 T45602 T45603 T45604 T45606 T45611 T45612 T45613 T45614 T45616 
+ T45621 T45622 T45623 T45624 T45626 T45691 T45692 T45693 T45694 T45696 T457X1 T457X2 T457X3 T457X4 T457X6 T458X1 
+ T458X2 T458X3 T458X4 T458X6 T4591 T4592 T4593 T4594 T4596 T45AX1 T45AX2 T45AX3 T45AX4 T45AX6 T460X1 T460X2 
+ T460X3 T460X4 T460X6 T461X1 T461X2 T461X3 T461X4 T461X6 T462X1 T462X2 T462X3 T462X4 T462X6 T463X1 T463X2 T463X3 
+ T463X4 T463X6 T464X1 T464X2 T464X3 T464X4 T464X6 T465X1 T465X2 T465X3 T465X4 T465X6 T466X1 T466X2 T466X3 T466X4 
+ T466X6 T467X1 T467X2 T467X3 T467X4 T467X6 T468X1 T468X2 T468X3 T468X4 T468X6 T46901 T46902 T46903 T46904 T46906 
+ T46991 T46992 T46993 T46994 T46996 T470X1 T470X2 T470X3 T470X4 T470X6 T471X1 T471X2 T471X3 T471X4 T471X6 T472X1 
+ T472X2 T472X3 T472X4 T472X6 T473X1 T473X2 T473X3 T473X4 T473X6 T474X1 T474X2 T474X3 T474X4 T474X6 T475X1 T475X2 
+ T475X3 T475X4 T475X6 T476X1 T476X2 T476X3 T476X4 T476X6 T477X1 T477X2 T477X3 T477X4 T477X6 T478X1 T478X2 T478X3 
+ T478X4 T478X6 T4791 T4792 T4793 T4794 T4796 T480X1 T480X2 T480X3 T480X4 T480X6 T481X1 T481X2 T481X3 T481X4 
+ T481X6 T48201 T48202 T48203 T48204 T48206 T48291 T48292 T48293 T48294 T48296 T483X1 T483X2 T483X3 T483X4 T483X6 
+ T484X1 T484X2 T484X3 T484X4 T484X6 T485X1 T485X2 T485X3 T485X4 T485X6 T486X1 T486X2 T486X3 T486X4 T486X6 T48901 
+ T48902 T48903 T48904 T48906 T48991 T48992 T48993 T48994 T48996 T490X1 T490X2 T490X3 T490X4 T490X6 T491X1 T491X2 
+ T491X3 T491X4 T491X6 T492X1 T492X2 T492X3 T492X4 T492X6 T493X1 T493X2 T493X3 T493X4 T493X6 T494X1 T494X2 T494X3 
+ T494X4 T494X6 T495X1 T495X2 T495X3 T495X4 T495X6 T496X1 T496X2 T496X3 T496X4 T496X6 T497X1 T497X2 T497X3 T497X4 
+ T497X6 T498X1 T498X2 T498X3 T498X4 T498X6 T4991 T4992 T4993 T4994 T4996 T500X1 T500X2 T500X3 T500X4 T500X6 
+ T501X1 T501X2 T501X3 T501X4 T501X6 T502X1 T502X2 T502X3 T502X4 T502X6 T503X1 T503X2 T503X3 T503X4 T503X6 T504X1 
+ T504X2 T504X3 T504X4 T504X6 T505X1 T505X2 T505X3 T505X4 T505X6 T506X1 T506X2 T506X3 T506X4 T506X6 T507X1 T507X2 
+ T507X3 T507X4 T507X6 T508X1 T508X2 T508X3 T508X4 T508X6 T50901 T50902 T50903 T50904 T50906 T50911 T50912 T50913 
+ T50914 T50916 T50991 T50992 T50993 T50994 T50996 T50A11 T50A12 T50A13 T50A14 T50A16 T50A21 T50A22 T50A23 T50A24 
+ T50A26 T50A91 T50A92 T50A93 T50A94 T50A96 T50B11 T50B12 T50B13 T50B14 T50B16 T50B91 T50B92 T50B93 T50B94 T50B96 
+ T50Z11 T50Z12 T50Z13 T50Z14 T50Z16 T50Z91 T50Z92 T50Z93 T50Z94 T50Z96 T51 T52 T53 T54 T55 T56 T57 T58 T59 T6 T7 
+ T8 U X7 X8 Z041 Z042 Z043 Z046 Z133 Z134 Z14 Z15 Z16 Z17 Z18 Z19 Z21 Z227 Z28 Z293 Z298 Z299 Z3A0 Z3A1 Z3A2 Z3A3 
+ Z3A40 Z3A41 Z3A42 Z40 Z411 Z413 Z418 Z419 Z442 Z460 Z516 Z52 Z53 Z66 Z67 Z6820 Z6821 Z6822 Z6823 Z6824 Z6852 Z72 
+ Z7682 Z77 Z78 Z80 Z81 Z82 Z83 Z84 Z861 Z865 Z86718 Z8672 Z8711 Z8759 Z876 Z878 Z88 Z90 Z910 Z9111 Z9112 Z9113 
+ Z9114 Z9119 Z914 Z915 Z918 Z91A Z91B Z922 Z923 Z928 Z938 Z939 Z947 Z9481 Z9484 Z9489 Z949 Z9682 Z9689 Z969 Z970 
+ Z972 Z973 Z978 Z983 Z984 Z9882 Z9883 Z9885 Z9886 Z9887 Z9889 Z990 Z991 Z993 Z998 '</pre></details>
+<details class="def" id="d36" data-name="Numerator" data-to="d14 d30"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
+  &quot;Index Discharges&quot; Stay
+    where &quot;Had Unplanned Admission&quot;(Stay)</pre></details>
+    <details class="more"><summary>12 definitions from shared libraries</summary><ul><li id="x1" data-name="Discharge Date" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Discharge Date</li><li id="x2" data-name="Discharge Status Codes" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Discharge Status Codes</li><li id="x3" data-name="Acute Care Stays" data-sub="MedicareClaims" data-to="n3 n4"><code>MedicareClaims</code> Acute Care Stays</li><li id="x4" data-name="Date Of Death" data-sub="MedicareClaims" data-to="n3"><code>MedicareClaims</code> Date Of Death</li><li id="x5" data-name="Inpatient Claims" data-sub="MedicareClaims" data-to="n3"><code>MedicareClaims</code> Inpatient Claims</li><li id="x6" data-name="Admission Date" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Admission Date</li><li id="x7" data-name="Left Against Medical Advice" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Left Against Medical Advice</li><li id="x8" data-name="Certification Numbers" data-sub="MedicareClaims" data-to="n4"><code>MedicareClaims</code> Certification Numbers</li><li id="x9" data-name="Principal Diagnosis Codes" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Principal Diagnosis Codes</li><li id="x10" data-name="Is Transfer Between" data-sub="MedicareClaims" data-to="n4"><code>MedicareClaims</code> Is Transfer Between</li><li id="x11" data-name="Is Later Stay" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Is Later Stay</li><li id="x12" data-name="Procedure Codes Of Stay" data-sub="MedicareClaims" data-to="n3 n4"><code>MedicareClaims</code> Procedure Codes Of Stay</li></ul></details>
+    <ul hidden><li id="n1" data-name="Any code" data-sub="ServiceRequest"></li><li id="n2" data-name="Any code" data-sub="Procedure"></li><li id="n3" data-name="Any code" data-sub="ExplanationOfBenefit"></li><li id="n4" data-name="Any code" data-sub="Organization"></li></ul></section>
+  <section class="part" id="data"><h2>Data it needs</h2>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>ExplanationOfBenefit</td><td>No code filter</td><td class="mono"></td></tr><tr><td>Organization</td><td>No code filter</td><td class="mono"></td></tr><tr><td>Procedure</td><td>No code filter</td><td class="mono"></td></tr><tr><td>ServiceRequest</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
+  <section class="part" id="known"><h2>What implementers found</h2>
+    <p class="note">Nothing recorded yet.</p>
+    <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=community%2Fdialysis-30-day-unplanned-readmission&amp;version=0.1.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=community%2Fdialysis-30-day-unplanned-readmission">Report a defect</a></div></section>
+  <section class="part" id="run"><h2>Run it</h2>
+    <p class="note">From a clone of the repository, on the test cases it carries. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">Running measures</a> covers your own patients and other engines.</p>
+    <pre class="cmd">pnpm oq test measures/community/dialysis-30-day-unplanned-readmission
+pnpm oq fhir-bundle measures/community/dialysis-30-day-unplanned-readmission</pre>
+    <details class="more"><summary>75 test cases</summary><div class="scroll"><table class="data"><thead><tr><th>Case</th><th>Initial population</th><th>Denominator</th><th>Denominator exclusion</th><th>Numerator</th></tr></thead><tbody><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/always-planned-on-first-claim-of-the-readmission.json">always-planned-on-first-claim-of-the-readmission</a><br>The readmission was billed in two parts and only the first names the liver transplant. The stay is planned.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/back-on-the-day-of-discharge.json">back-on-the-day-of-discharge</a><br>An unplanned return to the same hospital on the day of discharge. The first stay is excluded.</td><td class="num">2</td><td class="num">2</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/billed-in-parts.json">billed-in-parts</a><br>One stay on two claims with the same admission date. The 30 days run from the end of the second, March 20, so an admission on April 15 is a readmission.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/cancelled-claim.json">cancelled-claim</a><br>The claim of the second admission was cancelled.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/cancer-as-secondary.json">cancer-as-secondary</a><br>Cancer is only a secondary diagnosis.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/cancer-hospital.json">cancer-hospital</a><br>The stay was in a PPS-exempt cancer hospital.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/cancer.json">cancer</a><br>The principal diagnosis is breast cancer.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/claim-starts-before-admission.json">claim-starts-before-admission</a><br>Admitted on day 31, with emergency care from day 30 on the same claim. This measure counts from the admission date.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/claim-starts-on-day-3.json">claim-starts-on-day-3</a><br>Admitted on day 4, with emergency care from day 3 on the same claim. The admission date decides, so this is a readmission.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/critical-access-hospital.json">critical-access-hospital</a><br>Critical access hospitals are in the measure.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/dialysis-ended-before.json">dialysis-ended-before</a><br>The prescription ended on March 4.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/dialysis-ends-on-the-day-of-discharge.json">dialysis-ends-on-the-day-of-discharge</a><br>The prescription ends on March 5.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/dialysis-starts-on-the-day-of-discharge.json">dialysis-starts-on-the-day-of-discharge</a><br>The first dialysis prescription begins on March 5. No earlier treatment is needed.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/dialysis-starts-the-day-after.json">dialysis-starts-the-day-after</a><br>The first prescription begins on March 6, after the discharge.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/died-after-planned-admission.json">died-after-planned-admission</a><br>A planned admission on day 10 and death on day 27. The first stay stays in, without a readmission. The second is followed by death within 30 days and no admission.</td><td class="num">2</td><td class="num">2</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/died-day-30.json">died-day-30</a><br>Died 30 days after discharge without another admission.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/died-day-31.json">died-day-31</a><br>Died 31 days after discharge.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/died-in-hospice-status.json">died-in-hospice-status</a><br>The claim has discharge status 41, one of the three codes for a death under hospice care. No date of death is on the Patient.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/died-in-hospital.json">died-in-hospital</a><br>The stay ended in death, by its discharge status.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/died-on-the-day-of-discharge.json">died-on-the-day-of-discharge</a><br>The Patient has a date of death on the day of discharge, and the claim says discharged home.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/discharged-before-the-period.json">discharged-before-the-period</a><br>Discharged on December 31, 2025.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/discharged-on-the-first-day.json">discharged-on-the-first-day</a><br>Discharged on January 1, 2026.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/kinds-of-order.json">kinds-of-order</a><br>Three prescriptions, one after the other, with the intents original-order, filler-order and instance-order. One stay falls in each.</td><td class="num">3</td><td class="num">3</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/left-against-medical-advice.json">left-against-medical-advice</a><br>Discharge status 07.</td><td class="num">2</td><td class="num">2</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/long-term-care-hospital.json">long-term-care-hospital</a><br>Long-term care hospitals are not.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/medicare-advantage.json">medicare-advantage</a><br>In a Medicare Advantage plan. Its hospital claims count like the others.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/mental-illness.json">mental-illness</a><br>The principal diagnosis is major depression.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/moved-to-rehabilitation-hospital.json">moved-to-rehabilitation-hospital</a><br>A stay in a rehabilitation hospital on day 10 is neither an index discharge nor a readmission.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/not-on-dialysis.json">not-on-dialysis</a><br>No dialysis prescription.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/not-readmitted.json">not-readmitted</a><br>No other admission.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/one-day-stay-the-same-day.json">one-day-stay-the-same-day</a><br>A finished stay of one day, and a new admission to the same hospital that day. They are two stays, and the unplanned return excludes the first.</td><td class="num">2</td><td class="num">2</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/other-hospital-two-days-later.json">other-hospital-two-days-later</a><br>A planned admission to another hospital two days after discharge is not a transfer, so the first stay is kept.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/planned-by-diagnosis.json">planned-by-diagnosis</a><br>The next admission is for chemotherapy, which is always planned. That stay cannot be an index discharge, because its principal diagnosis is in the cancer list.</td><td class="num">2</td><td class="num">2</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/planned-by-procedure.json">planned-by-procedure</a><br>The next admission is for a liver transplant, which is always planned.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/planned-potentially.json">planned-potentially</a><br>A coronary bypass with a principal diagnosis that is not acute.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/planned-return-the-day-after.json">planned-return-the-day-after</a><br>A planned return to the same hospital on the day after discharge. It is neither a transfer nor an unplanned readmission, so the first stay is kept.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/planned-then-unplanned.json">planned-then-unplanned</a><br>A planned admission on day 2 comes first, so the first stay is kept and has no readmission. The unplanned admission is 8 days after the planned stay and is its readmission.</td><td class="num">3</td><td class="num">3</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/prescription-that-does-not-count.json">prescription-that-does-not-count</a><br>One prescription was revoked, one is completed without an end date, and one is only a proposal.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/procedure-on-first-claim-of-the-readmission.json">procedure-on-first-claim-of-the-readmission</a><br>The readmission was billed in two parts and only the first names the bypass. The two are one stay, and it is planned.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/procedure-planned-only-in-this-list.json">procedure-planned-only-in-this-list</a><br>The procedure is potentially planned in the list for this measure and not in the list for the hospital measures.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/readmission-after-dialysis-ended.json">readmission-after-dialysis-ended</a><br>Dialysis ended on March 10 and the unplanned admission was on March 15. It is a readmission, because the patient need not be on dialysis then, and it is not an index discharge.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/readmitted-after-the-period.json">readmitted-after-the-period</a><br>Discharged on December 31, 2026 and admitted 20 days later. The readmission counts, and that stay is outside the period.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/readmitted-and-died-later.json">readmitted-and-died-later</a><br>Admitted on day 10 without a plan and died on day 20 at home. The first stay has a readmission. The second is followed by death within 30 days and no admission.</td><td class="num">2</td><td class="num">2</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/readmitted-and-died.json">readmitted-and-died</a><br>Readmitted on day 10 and died in that stay. The first stay has a readmission, and the second ended in death.</td><td class="num">2</td><td class="num">2</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/readmitted-day-3.json">readmitted-day-3</a><br>The unplanned admission is 3 days after discharge, so the first stay is excluded.</td><td class="num">2</td><td class="num">2</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/readmitted-day-30.json">readmitted-day-30</a><br>The admission is 30 days after discharge, the last day that counts.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/readmitted-day-31.json">readmitted-day-31</a><br>The admission is 31 days after discharge.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/readmitted-day-4.json">readmitted-day-4</a><br>On dialysis at discharge on March 5, and an unplanned pneumonia admission 4 days later, the first day that counts. The second stay is an index discharge too, without a readmission.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/readmitted-to-cancer-hospital.json">readmitted-to-cancer-hospital</a><br>The unplanned readmission is to a PPS-exempt cancer hospital. It counts, and that stay is not an index discharge.</td><td class="num">2</td><td class="num">2</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/rehabilitation.json">rehabilitation</a><br>The principal diagnosis is the fitting of an artificial arm.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/return-after-transplant.json">return-after-transplant</a><br>A transplant in 2024 that failed, and a new prescription from January 5, 2026.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/stay-billed-after-death.json">stay-billed-after-death</a><br>The date of death is before the discharge date of the second stay, so that stay is left out of every step. The first was followed by death within 30 days and no admission.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/still-a-patient.json">still-a-patient</a><br>The only claim has discharge status 30, so the stay has not ended.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/thirteen-admissions.json">thirteen-admissions</a><br>Thirteen admissions in the year, 26 days after each discharge. The first 12 stays each have a readmission. The 13th is excluded.</td><td class="num">13</td><td class="num">13</td><td class="num">1</td><td class="num">12</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/thirteen-with-one-from-last-year.json">thirteen-with-one-from-last-year</a><br>The first of 13 stays began on December 30, 2025, so it is not an admission of 2026 and the last one is the 12th. It ended on January 2 and was followed by an admission on day 8. All but the last have a readmission.</td><td class="num">13</td><td class="num">13</td><td class="num">0</td><td class="num">12</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/thirteen-with-planned-and-transfer.json">thirteen-with-planned-and-transfer</a><br>Thirteen admissions, of which the 5th is planned and the 9th is a transfer from the 8th. Both count, so the last is the 13th and is excluded, and the 8th is excluded as a transfer. The 4th is followed by a planned admission and has no readmission. The other 10 have one.</td><td class="num">13</td><td class="num">13</td><td class="num">2</td><td class="num">10</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/thirteenth-on-the-day-of-the-twelfth.json">thirteenth-on-the-day-of-the-twelfth</a><br>Eleven stays, then a stay that begins and ends on November 6 and another from that day to November 8. The last is the 13th and is excluded. The 12th is excluded because of the unplanned return on the same day. The first 11 each have a readmission.</td><td class="num">13</td><td class="num">13</td><td class="num">2</td><td class="num">11</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/transferred-for-planned-care.json">transferred-for-planned-care</a><br>Entered another hospital on the day of discharge for a planned procedure. It is still a transfer.</td><td class="num">2</td><td class="num">2</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/transferred.json">transferred</a><br>Entered another hospital on the day after discharge. The first stay is excluded and the second is an index discharge.</td><td class="num">2</td><td class="num">2</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/transplant-by-icd-10-pcs.json">transplant-by-icd-10-pcs</a><br>The transplant is a Procedure with an ICD-10-PCS code.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/transplant-not-done.json">transplant-not-done</a><br>The transplant procedure has status not-done, so the patient is still on dialysis.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/transplant-on-the-day-of-discharge.json">transplant-on-the-day-of-discharge</a><br>A transplant recorded on the day of discharge counts as working on that day.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/transplant-on-the-first-day-of-the-prescription.json">transplant-on-the-first-day-of-the-prescription</a><br>A prescription that begins on the day of a transplant does not begin after it, so it does not show a return to dialysis.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/transplant-the-day-after.json">transplant-the-day-after</a><br>A transplant on the day after discharge comes too late to matter.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/transplant-with-a-period.json">transplant-with-a-period</a><br>The transplant has a start and an end instead of one date.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/transplant-years-before.json">transplant-years-before</a><br>A transplant in 2024 and no prescription after it. The old one was left open.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/transplanted-after-dialysis-began-in-the-stay.json">transplanted-after-dialysis-began-in-the-stay</a><br>Admitted on March 1, first dialysis prescription from March 3, and a transplant on March 4 by the date of the procedure on the claim. The transplant came after the prescription, so the patient leaves with a working one.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/transplanted-in-the-stay.json">transplanted-in-the-stay</a><br>The stay is for a kidney transplant. The patient leaves with a working one.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/two-admissions-on-one-day-other-order.json">two-admissions-on-one-day-other-order</a><br>The same two admissions on March 15, with the longer, unplanned one first in the data. The planned one ended first and still decides.</td><td class="num">3</td><td class="num">3</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/two-admissions-on-one-day.json">two-admissions-on-one-day</a><br>Two admissions on March 15 at different hospitals. The planned one ended first and is taken as the first.</td><td class="num">3</td><td class="num">3</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/unplanned-acute-diagnosis.json">unplanned-acute-diagnosis</a><br>The same coronary bypass for an acute myocardial infarction is unplanned.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/unplanned-procedure-not-listed.json">unplanned-procedure-not-listed</a><br>A blood transfusion is not a potentially planned procedure. The principal diagnosis is not acute, and the admission is still unplanned.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/unplanned-the-day-after.json">unplanned-the-day-after</a><br>An unplanned return to the same hospital on the day after discharge. It is not a transfer, and it excludes the first stay as an early readmission.</td><td class="num">2</td><td class="num">2</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/unplanned-then-planned.json">unplanned-then-planned</a><br>An unplanned admission on day 10 comes first. The planned one after it does not matter.</td><td class="num">3</td><td class="num">3</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/tests/young-patient.json">young-patient</a><br>The measure has no age limit. The patient is 12.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr></tbody></table></div></details></section>
+  <section class="part" id="files"><h2>Files and terms</h2>
+    <ul><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/README.md">README.md</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/openquality.yaml">openquality.yaml</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/fhir/Measure-DialysisReadmission30Day.json">fhir/Measure-DialysisReadmission30Day.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-30-day-unplanned-readmission/cql/DialysisReadmission30Day.cql">cql/DialysisReadmission30Day.cql</a></li></ul>
+    <p class="note">Licence of this package: CC0-1.0.</p>
+    </section>
+  <footer>Generated from the repository by <code>pnpm build-library</code>. How measures are sorted: <a href="/learn/measure-categories">Measure categories</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.</footer>
+</div>
+<script src="/measure.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,718 @@
+title: "Skilled Nursing Facility (SNF) Healthcare-Associated Infections (HAI) Requiring Hospitalization"
+cmitId: "00680"
+programs: ["Skilled Nursing Facility Quality Reporting Program", "Skilled Nursing Facility Value-Based Purchasing Program"]
+steward: Centers for Medicare & Medicaid Services
+type: outcome
+improvementNotation: decrease
+domain: ["patient-safety"]
+setting: ["skilled-nursing-facility"]
+scoring: proportion
+basis: ExplanationOfBenefit
+period: { start: "2024-10-01", end: "2025-09-30" }
+description: >-
+  The share of skilled nursing stays, for people on Medicare who had been in a hospital, that led to a hospital
+  admission for an infection acquired during skilled nursing.
+rationale: >-
+  Infections acquired in care lengthen illness, raise costs and can be fatal. Most can be prevented with good
+  infection control. CMS found that about 6 in 100 skilled nursing stays led to a hospital admission for such an
+  infection, most often sepsis.
+specification:
+  - title: "Skilled Nursing Facility (SNF) Healthcare-Associated Infections (HAI) Requiring Hospitalization Measure Technical Specification Report, with supplemental codes"
+    url: "https://www.cms.gov/files/zip/snfhai-technical-specification-report-zip.zip"
+    version: "September 2026, codes for fiscal year 2025"
+    retrieved: "2026-12-31"
+    access: "A zip file with the report and the workbook of codes. Table 1 of the workbook lists the infections and their related diagnoses."
+  - title: "Skilled Nursing Facility Healthcare-Associated Infections Requiring Hospitalization: Technical Report"
+    url: "https://www.cms.gov/files/document/snf-hai-technical-report.pdf"
+    version: "February 2021"
+    retrieved: "2026-12-31"
+    access: "The first report, read for details the current one leaves out."
+  - title: "Skilled Nursing Facility Quality Reporting Program: Claims-Based Measures Specifications Manual"
+    url: "https://www.cms.gov/files/document/snf-qrp-claims-based-measures-specifications-manual.pdf"
+    version: "December 2023"
+    retrieved: "2026-12-31"
+    access: "The version before this one, read for comparison."
+  - title: "State Operations Manual, chapter 2, section 2779"
+    url: "https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/som107c02.pdf"
+    version: "Sections revised 2020 and 2024"
+    retrieved: "2026-12-31"
+    access: "Certification number ranges for kinds of facility, and the state codes."
+coverage: >-
+  The unadjusted patient-level part of the measure: which skilled nursing stays are index stays, which are
+  excluded, and which led to a hospital admission for an infection. The rate it gives is an observed, unadjusted
+  rate. CMS publishes a risk-standardized rate, which comes from a statistical model fitted to every facility in
+  the country, and this package does not compute it. Never present the result as the CMS measure rate.
+decisions:
+  - "The unit counted is the skilled nursing stay. Facilities bill by the month, so claims from one facility with the same admission date are one stay. The last claim stands for it and gives the discharge status."
+  - "A stay whose last claim says that the person is still a patient (status 30) is counted, and the last day on that claim is the end of the stay. This is the rule in the 2021 report. The 2026 report selects stays by discharge date and does not say what to do when there is none. Such stays include people who remain in the building after their covered days end."
+  - "A skilled nursing stay is recognized by the CMS certification number: last four digits 5000 to 6499, or U, W or Z in the third place for swing beds. Z is a critical access hospital, and those stays are excluded."
+  - "The initial population is every skilled nursing stay that ends in the period. The report's reasons to remove a stay are denominator exclusions."
+  - "The day of admission is day 1, so the fourth day is three days after it. Length of stay is the discharge date minus the admission date, and a stay of fewer than 4 days is excluded."
+  - "Any acute care admission from the fourth day to three days after discharge is looked at, and not only the first one."
+  - "An acute care hospital is a short-term or critical access hospital. Admissions to psychiatric, rehabilitation and long-term care hospitals do not count."
+  - "The infection must be the principal diagnosis and marked Y for present on admission. A missing mark, or any other value, does not count."
+  - "An infection fewer than 14 days after the last hospital discharge does not count if that hospital stay had a diagnosis that the CMS table lists for the infection. The table is used as published and in one direction."
+  - "The hospital stay before is the last acute stay of at least one night that ended in the 30 days up to the day skilled nursing began. It is also the stay used for the 14-day rule."
+  - "The report does not give the status codes for a federal hospital. The codes used are 43 and 88."
+  - "Enrollment is Part A or Medicare Advantage, from 365 days before admission to 3 days after discharge. After a death it is needed only until the date of death, which the report does not discuss."
+  - "The facility's country is read from the certification number. State codes 56 (Canada), 59 (Mexico) and 99 (other countries) are outside the United States."
+  - "The diagnoses of the hospital stay before are the principal and the other discharge diagnoses, on all the claims that bill the stay. The diagnosis given at admission is left out, because the report names principal and comorbid diagnoses."
+  - "The report does not say which claim gives the infection when the later admission is billed in several claims. The last claim is read."
+limitations:
+  - "The result is unadjusted. It must not be used to compare facilities, because residents differ between them."
+  - "A skilled nursing claim is recognized only by the CMS certification number. Claims without the number are not counted."
+  - "MedicareClaims recognizes an acute care hospital only when all six characters of its number are digits. Hospitals with the newer state codes that contain a letter are missed."
+  - "Discharge status codes belong to the National Uniform Billing Committee. The terminology server does not hold them. The report names a federal hospital and gives no code, and the two values used here were not checked against the publisher's list, which is licensed."
+  - "CMS also removes stays with contradictory records or with missing data for its statistical model. The claims used here do not show these reliably, so this package does not remove them."
+  - "Stays in Medicare Advantage are part of the measure. They are found only if the plan's encounter records are supplied as claims."
+  - "Supply claims from after the end of the period too. A stay that goes on past the period is recognized only by its later claim. Without that claim, the stay appears to end on the last day billed in the period and is counted a year early."
+  - "The infection list is the CMS list for fiscal year 2025. Later years need the later list."
+  - "The terminology server also does not hold the CARIN Blue Button code systems for claims, or the billing codes for revenue and type of bill that the test cases carry. Those codes are unchecked. The measure logic does not read the billing codes."
+dataNeeded:
+  - "ExplanationOfBenefit for skilled nursing and inpatient hospital claims, in the CARIN Blue Button shape: type, subType, billablePeriod, diagnosis with principal type, procedure, and supportingInfo for the admission period and discharge status"
+  - "The CMS certification number of each facility, on ExplanationOfBenefit.provider.identifier or on the Organization it points to, with system http://terminology.hl7.org/NamingSystem/CCN"
+  - "Coverage for each part of Medicare, with the part (Part A, Part B or Part C) in class.value and the dates in period"
+  - "ExplanationOfBenefit.diagnosis.onAdmission, the present on admission mark, on hospital claims"
+  - "Patient.birthDate and Patient.deceasedDateTime"
+groups:
+  - populations:
+      initial-population: { expression: Initial Population, description: "Skilled nursing stays that end in the period." }
+      denominator: { expression: Denominator, description: "The same stays." }
+      denominator-exclusion: { expression: Denominator Exclusions, description: "Age under 18, a stay shorter than 4 days, not enrolled throughout, no acute hospital stay of at least one night in the 30 days before, a discharge to a federal hospital, a facility abroad, or a critical access hospital swing bed." }
+      numerator: { expression: Numerator, description: "Index stays followed by an acute care admission, from day 4 to 3 days after discharge, for an infection that was present on admission and is not a repeat." }
+cases:
+  - name: sepsis
+    description: "Sent to hospital with sepsis on day 11 of skilled nursing. The infection was present on admission."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-15", status: "02", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-15", end: "2025-03-20" }, created: "2025-03-20", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-15", end: "2025-03-20" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-15" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: no-hospital-admission
+    description: "No hospital admission."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: not-an-infection
+    description: "Sent to hospital with heart failure."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-15", status: "02", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-15", end: "2025-03-20" }, created: "2025-03-20", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-15", end: "2025-03-20" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "I50.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-15" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: pneumonia
+    description: "Sent to hospital with pneumonia."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-15", status: "02", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-15", end: "2025-03-20" }, created: "2025-03-20", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-15", end: "2025-03-20" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "J18.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-15" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: urinary-tract-infection
+    description: "Sent to hospital with a urinary tract infection."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-15", status: "02", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-15", end: "2025-03-20" }, created: "2025-03-20", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-15", end: "2025-03-20" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "N39.0" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-15" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: not-present-on-admission
+    description: "The hospital marked the infection as not present on admission."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-15", status: "02", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-15", end: "2025-03-20" }, created: "2025-03-20", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-15", end: "2025-03-20" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "N" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-15" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: present-on-admission-missing
+    description: "The hospital claim does not say whether the infection was present on admission."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-15", status: "02", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-15", end: "2025-03-20" }, created: "2025-03-20", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-15", end: "2025-03-20" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }] }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-15" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: infection-secondary-only
+    description: "The infection was a secondary diagnosis."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-15", status: "02", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-15", end: "2025-03-20" }, created: "2025-03-20", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-15", end: "2025-03-20" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "I50.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }, { sequence: 2, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", code: "secondary" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-15" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: admitted-day-4
+    description: "Admitted on day 4 of skilled nursing, the first day that counts."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-08", end: "2025-03-10" }, created: "2025-03-10", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-08", end: "2025-03-10" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-08" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: admitted-day-3
+    description: "Admitted on day 3 of skilled nursing."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-07", end: "2025-03-10" }, created: "2025-03-10", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-07", end: "2025-03-10" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-07" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: admitted-3-days-after-discharge
+    description: "Went home and was admitted with sepsis 3 days later."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-31", end: "2025-04-05" }, created: "2025-04-05", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-31", end: "2025-04-05" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-31" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: admitted-4-days-after-discharge
+    description: "Went home and was admitted with sepsis 4 days later."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-04-01", end: "2025-04-06" }, created: "2025-04-06", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-04-01", end: "2025-04-06" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-04-01" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: admitted-to-critical-access-hospital
+    description: "Admitted with sepsis to a critical access hospital."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-28", end: "2025-04-02" }, created: "2025-04-02", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "011300" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-28", end: "2025-04-02" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-28" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: admitted-to-long-term-care-hospital
+    description: "Admitted with sepsis to a long-term care hospital, which is not an acute care hospital."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-28", end: "2025-04-02" }, created: "2025-04-02", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "012001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-28", end: "2025-04-02" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-28" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: second-admission-has-infection
+    description: "Admitted with heart failure, and again with sepsis 3 days after discharge."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-28", end: "2025-03-29" }, created: "2025-03-29", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-28", end: "2025-03-29" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "I50.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-28" }] }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-31", end: "2025-04-05" }, created: "2025-04-05", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-31", end: "2025-04-05" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-31" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: two-infections
+    description: "Two admissions with infections count once."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-28", end: "2025-03-29" }, created: "2025-03-29", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-28", end: "2025-03-29" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-28" }] }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-31", end: "2025-04-05" }, created: "2025-04-05", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-31", end: "2025-04-05" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "J18.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-31" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: one-day-stay-the-same-day
+    description: "A finished one-day stay for sepsis, then a new admission to the same hospital that day for heart failure. The second stay is the one before skilled nursing, and it had no sepsis, so the later sepsis is not a repeat."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-01", principal: "A41.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-18", status: "02", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-18", end: "2025-03-23" }, created: "2025-03-23", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-18", end: "2025-03-23" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-18" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: repeat-infection-day-13
+    description: "Sepsis again 13 days after leaving the hospital, where sepsis was the diagnosis."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "A41.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-18", status: "02", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-18", end: "2025-03-23" }, created: "2025-03-23", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-18", end: "2025-03-23" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-18" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: repeat-infection-day-14
+    description: "Sepsis again 14 days after leaving the hospital. It counts as new."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "A41.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-19", status: "02", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-19", end: "2025-03-24" }, created: "2025-03-24", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-19", end: "2025-03-24" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-19" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: repeat-infection-secondary
+    description: "The earlier hospital stay had sepsis as a secondary diagnosis."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9", secondary: ["A41.9"] } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-15", status: "02", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-15", end: "2025-03-20" }, created: "2025-03-20", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-15", end: "2025-03-20" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-15" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: repeat-infection-related-code
+    description: "Pneumonia after a stay with a lower respiratory infection, which the CMS table lists as related."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9", secondary: ["J22"] } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-15", status: "02", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-15", end: "2025-03-20" }, created: "2025-03-20", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-15", end: "2025-03-20" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "J18.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-15" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: different-infection
+    description: "Sepsis after a stay with a urinary tract infection. The CMS table does not list them as related."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9", secondary: ["N39.0"] } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-15", status: "02", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-15", end: "2025-03-20" }, created: "2025-03-20", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-15", end: "2025-03-20" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-15" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: related-code-one-direction
+    description: "A lower respiratory infection after a stay with pneumonia. The CMS table relates them only in the other direction, so it counts as new."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "J18.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-15", status: "02", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-15", end: "2025-03-20" }, created: "2025-03-20", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-15", end: "2025-03-20" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "J22" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-15" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: stay-of-4-days
+    description: "Skilled nursing lasted 4 days."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-09", status: "02", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-09", end: "2025-03-14" }, created: "2025-03-14", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-09", end: "2025-03-14" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-09" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: stay-of-3-days
+    description: "Skilled nursing lasted 3 days."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-08", status: "02", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-08", end: "2025-03-13" }, created: "2025-03-13", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-08", end: "2025-03-13" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-08" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: no-hospital-stay
+    description: "No hospital stay before."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: hospital-30-days-before
+    description: "The hospital stay ended 30 days before skilled nursing began."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-01-30", discharge: "2025-02-03", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: hospital-31-days-before
+    description: "The hospital stay ended 31 days before skilled nursing began."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-01-30", discharge: "2025-02-02", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: hospital-stay-without-a-night
+    description: "The hospital stay began and ended on the same day."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-05", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: earlier-stay-with-a-night
+    description: "A hospital stay without a night, and one with nights before it. The one with nights counts."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-02-20", discharge: "2025-02-25", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010002", admit: "2025-03-05", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: from-psychiatric-hospital
+    description: "The stay before was in a psychiatric hospital, which is not a short-term acute care hospital."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "014001", admit: "2025-02-20", discharge: "2025-03-05", principal: "F20.0" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: from-critical-access-hospital
+    description: "The stay before was in a critical access hospital."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "011300", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: to-federal-hospital
+    description: "Discharged to a federal hospital."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "43", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: to-federal-hospital-planned
+    description: "Discharged to a federal hospital with a planned readmission."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "88", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: left-against-advice
+    description: "Left against medical advice. This measure does not exclude it."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "07", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: age-18
+    description: "Turned 18 on the day skilled nursing began."
+    patient: { gender: "female", birthDate: "2007-03-05" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: age-17
+    description: "Turned 18 the day after skilled nursing began."
+    patient: { gender: "female", birthDate: "2007-03-06" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: enrolled-365-days
+    description: "Part A began 365 days before skilled nursing."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2024-03-05" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: enrolled-364-days
+    description: "Part A began 364 days before skilled nursing."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2024-03-06" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: enrolled-3-days-after
+    description: "Part A ended 3 days after discharge."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: ["2015-01-01", "2025-03-31"] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: enrolled-2-days-after
+    description: "Part A ended 2 days after discharge."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: ["2015-01-01", "2025-03-30"] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: medicare-advantage
+    description: "In a Medicare Advantage plan. The measure includes such stays."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { C: "2020-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-15", status: "02", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-15", end: "2025-03-20" }, created: "2025-03-20", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-15", end: "2025-03-20" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-15" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: changed-to-medicare-advantage
+    description: "Original Medicare until the end of 2024 and Medicare Advantage from the next day."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: ["2015-01-01", "2024-12-31"], C: "2025-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: part-b-only
+    description: "Has Part B and neither Part A nor Medicare Advantage."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: died
+    description: "Died in the facility, and Part A ended that day. Enrollment is needed only until death."
+    patient: { gender: "female", birthDate: "1945-06-15", deceasedDateTime: "2025-03-28" }
+    resources:
+      - { medicare: { A: ["2015-01-01", "2025-03-28"] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "20", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: billed-by-the-month
+    description: "One stay in two claims with the same admission date. The admission with sepsis is on the last day of the second."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-31", status: "30", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-04-12", status: "02", principal: "I50.9", billType: "0211", from: "2025-04-01" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-04-12", end: "2025-04-17" }, created: "2025-04-17", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-04-12", end: "2025-04-17" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-04-12" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: still-a-patient
+    description: "The last claim says that the person is still there. The stay is counted and ends on the last day of that claim."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-31", principal: "I50.9", status: "30", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: still-a-patient-infection-3-days-after
+    description: "Still a patient on the last claim, which ends on March 31, and admitted with sepsis on April 3."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-31", principal: "I50.9", status: "30", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-04-03", end: "2025-04-08" }, created: "2025-04-08", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-04-03", end: "2025-04-08" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-04-03" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: still-a-patient-infection-4-days-after
+    description: "Still a patient on the last claim, which ends on March 31, and admitted with sepsis on April 4."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-31", principal: "I50.9", status: "30", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-04-04", end: "2025-04-09" }, created: "2025-04-09", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-04-04", end: "2025-04-09" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-04-04" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: stay-continues-after-period
+    description: "The first claim ends on the last day of the period and says still a patient. The second shows that the stay ended in October, so it belongs to the next period."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-09-01", discharge: "2025-09-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-09-05", discharge: "2025-09-30", principal: "I50.9", status: "30", billType: "0211" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-09-05", discharge: "2025-10-12", principal: "I50.9", status: "01", from: "2025-10-01", billType: "0211" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: two-skilled-nursing-stays
+    description: "Moved to a second facility on March 15 and was admitted with sepsis on March 17. It counts for the first facility, within 3 days of discharge, and not for the second, on day 3."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-15", status: "03", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "015002", admit: "2025-03-15", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-17", end: "2025-03-19" }, created: "2025-03-19", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-17", end: "2025-03-19" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-17" }] }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 0, numerator: 1 }
+  - name: swing-bed
+    description: "A swing bed in a short-term hospital counts."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "01U001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: critical-access-swing-bed
+    description: "A swing bed in a critical access hospital is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "01Z300", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: puerto-rico
+    description: "A facility in Puerto Rico counts."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "405001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: canada
+    description: "A facility in Canada is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "565001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: discharged-first-day-of-period
+    description: "Discharged on the first day of the period."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-09-01", discharge: "2024-09-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2024-09-05", discharge: "2024-10-01", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: discharged-day-before-period
+    description: "Discharged the day before the period."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-09-01", discharge: "2024-09-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2024-09-05", discharge: "2024-09-30", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: discharged-last-day-of-period
+    description: "Discharged on the last day of the period and admitted with sepsis after it. The admission counts."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-09-01", discharge: "2025-09-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-09-05", discharge: "2025-09-30", status: "01", principal: "I50.9", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-10-02", end: "2025-10-07" }, created: "2025-10-07", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-10-02", end: "2025-10-07" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-10-02" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: discharged-day-after-period
+    description: "Discharged the day after the period."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-09-01", discharge: "2025-09-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-09-05", discharge: "2025-10-01", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: no-skilled-nursing
+    description: "A hospital stay and no skilled nursing."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-15", end: "2025-03-20" }, created: "2025-03-20", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-15", end: "2025-03-20" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-15" }] }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: claim-cancelled
+    description: "The skilled nursing claim was cancelled."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211", claimStatus: "cancelled" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: repeat-infection-on-first-claim
+    description: "The earlier hospital stay was billed in two claims, and only the first lists sepsis. Sepsis 10 days later is a repeat."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-03", principal: "I50.9", status: "30", secondary: ["A41.9"] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9", from: "2025-03-04" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-15", principal: "I50.9", status: "02", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-15", end: "2025-03-20" }, created: "2025-03-20", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-15", end: "2025-03-20" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-15" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: sepsis-only-as-admitting-diagnosis
+    description: "Sepsis was the diagnosis given at admission to the earlier hospital stay, and not a diagnosis at discharge. Sepsis 10 days later is new."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-01", end: "2025-03-05" }, created: "2025-03-05", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-01", end: "2025-03-05" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "I50.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }] }, { sequence: 2, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "admitting" }] }] }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-01" }] }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-15", principal: "I50.9", status: "02", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-15", end: "2025-03-20" }, created: "2025-03-20", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-15", end: "2025-03-20" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-15" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: two-hospital-stays-before
+    description: "A stay for heart failure in February, then one for sepsis that ended on March 5. Sepsis again on March 15. The last stay decides, so it is a repeat."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-02-10", discharge: "2025-02-14", principal: "I50.9" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "A41.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-15", principal: "I50.9", status: "02", billType: "0211" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "inpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-15", end: "2025-03-20" }, created: "2025-03-20", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "010001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "admissionperiod" }] }, timingPeriod: { start: "2025-03-15", end: "2025-03-20" } }, { sequence: 2, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "discharge-status" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/PatDischargeStatus", code: "01" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "A41.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }], onAdmission: { coding: [{ system: "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding", code: "Y" }] } }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0120" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-15" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: mexico
+    description: "A facility in Mexico is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "595001", admit: "2025-03-05", discharge: "2025-03-28", principal: "I50.9", status: "01", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: other-country
+    description: "A facility with the state code for other countries is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "995001", admit: "2025-03-05", discharge: "2025-03-28", principal: "I50.9", status: "01", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }

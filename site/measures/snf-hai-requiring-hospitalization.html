@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skilled Nursing Facility (SNF) Healthcare-Associated Infections (HAI) Requiring Hospitalization — Open Quality</title>
+<meta name="description" content="The share of skilled nursing stays, for people on Medicare who had been in a hospital, that led to a hospital admission for an infection acquired during skilled nursing.">
+<link rel="canonical" href="https://openquality.us/measures/snf-hai-requiring-hospitalization">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/measures/snf-hai-requiring-hospitalization">
+<meta property="og:title" content="Skilled Nursing Facility (SNF) Healthcare-Associated Infections (HAI) Requiring Hospitalization — Open Quality">
+<meta property="og:description" content="The share of skilled nursing stays, for people on Medicare who had been in a hospital, that led to a hospital admission for an infection acquired during skilled nursing.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/measure.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/explore">Explore</a></div>
+  <div class="entry-head">
+    <h1>Skilled Nursing Facility (SNF) Healthcare-Associated Infections (HAI) Requiring Hospitalization</h1>
+    <p>The share of skilled nursing stays, for people on Medicare who had been in a hospital, that led to a hospital admission for an infection acquired during skilled nursing.</p>
+    <div class="facts"><span class="fact mono">CMIT 00680</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">Skilled Nursing Facility Quality Reporting Program</span><span class="fact">Skilled Nursing Facility Value-Based Purchasing Program</span></div>
+    <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=value-based-care">Value-based care</a><a class="fact" href="/explore?program=pay-for-reporting">Pay for reporting</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=continuous">Continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a></div>
+    
+    <p class="warn">Draft. AI agents wrote it from the public specification, and no clinician has reviewed it. Do not use it for reporting or care. Its <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/README.md">README</a> lists known limits.</p>
+    <p class="note" style="margin-top:14px">Enrollment: Enrolled from 365 days before admission to 3 days after discharge. (This project's own reading.)</p>
+    <p class="note" style="margin-top:14px">Timing is a guess, made only from the fact that this measure counts stays, visits or records.</p>
+  </div>
+  <section class="part" id="flow"><h2>Who lands where</h2>
+    <p class="note">Each bar is the share of this package's 66 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
+    <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:92.4%"></i></span><span class="n">61 of 66</span><small>Skilled nursing stays that end in the period.</small></li><li><b>Denominator</b><span class="bar"><i style="width:92.4%"></i></span><span class="n">61 of 66</span><small>The same stays.</small></li><li><b>Denominator exclusion</b><span class="bar"><i style="width:22.7%"></i></span><span class="n">15 of 66</span><small>Age under 18, a stay shorter than 4 days, not enrolled throughout, no acute hospital stay of at least one night in the 30 days before, a discharge to a federal hospital, a facility abroad, or a critical access hospital swing bed.</small></li><li><b>Numerator</b><span class="bar"><i style="width:28.8%"></i></span><span class="n">19 of 66</span><small>Index stays followed by an acute care admission, from day 4 to 3 days after discharge, for an infection that was present on admission and is not a repeat.</small></li></ul></section>
+  <section class="part" id="logic"><h2>How the logic fits together</h2>
+    <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    
+    <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d7" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d8" aria-pressed="false">Denominator exclusion</button><button class="pick" type="button" data-start="d17" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
+    <div class="map" id="map" hidden></div>
+    <h3>Definitions</h3>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/cql/SkilledNursingInfectionHospitalization.cql">cql/SkilledNursingInfectionHospitalization.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
+    <details class="def" id="d1" data-name="Initial Population" data-to="d2 d6 x1"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
+  &quot;Skilled Nursing Stays&quot; Stay
+    where Claims.&quot;Discharge Date&quot;(Stay) in day of &quot;Performance Period&quot;</pre></details>
+<details class="def" id="d2" data-name="Skilled Nursing Stays" data-to="d3 d4 x2"><summary>Skilled Nursing Stays</summary><pre>define &quot;Skilled Nursing Stays&quot;:
+  &quot;Last Claim Of Each Stay&quot;(
+    Claims.&quot;Inpatient Claims&quot; Claim
+      where &quot;Is Skilled Nursing Facility&quot;(Claim)
+  )</pre></details>
+<details class="def" id="d3" data-name="Last Claim Of Each Stay" data-to="x1 x3 x4"><summary>Last Claim Of Each Stay</summary><pre>define function &quot;Last Claim Of Each Stay&quot;(claims List&lt;FHIR.ExplanationOfBenefit&gt;):
+  claims Claim
+    where Claims.&quot;Discharge Date&quot;(Claim) on or after Claims.&quot;Admission Date&quot;(Claim)
+      and not exists (
+        claims Other
+          where Other.id != Claim.id
+            and Claims.&quot;Same Facility&quot;(Other, Claim)
+            and Claims.&quot;Admission Date&quot;(Other) = Claims.&quot;Admission Date&quot;(Claim)
+            and ( Claims.&quot;Discharge Date&quot;(Other) after Claims.&quot;Discharge Date&quot;(Claim)
+              or ( Claims.&quot;Discharge Date&quot;(Other) = Claims.&quot;Discharge Date&quot;(Claim) and Other.id.value &gt; Claim.id.value ) )
+      )</pre></details>
+<details class="def" id="d4" data-name="Is Skilled Nursing Facility" data-to="d5"><summary>Is Skilled Nursing Facility</summary><pre>define function &quot;Is Skilled Nursing Facility&quot;(claim FHIR.ExplanationOfBenefit):
+  &quot;Has Facility Number&quot;(claim, '^[0-9A-Z][0-9](5[0-9]{3}|6[0-4][0-9]{2}|[UWZ][0-9]{3})$')</pre></details>
+<details class="def" id="d5" data-name="Has Facility Number" data-to="x5"><summary>Has Facility Number</summary><pre>define function &quot;Has Facility Number&quot;(claim FHIR.ExplanationOfBenefit, pattern String):
+  exists ((Claims.&quot;Certification Numbers&quot;(claim)) Number where Matches(Number, pattern))</pre></details>
+<details class="def" id="d6" data-name="Performance Period" data-to=""><summary>Performance Period</summary><pre>define &quot;Performance Period&quot;:
+  Interval[date from start of &quot;Measurement Period&quot;, date from end of &quot;Measurement Period&quot;]</pre></details>
+<details class="def" id="d7" data-name="Denominator" data-to="d1"><summary>Denominator</summary><pre>define &quot;Denominator&quot;:
+  &quot;Initial Population&quot;</pre></details>
+<details class="def" id="d8" data-name="Denominator Exclusions" data-to="d1 d9"><summary>Denominator Exclusions</summary><pre>define &quot;Denominator Exclusions&quot;:
+  &quot;Initial Population&quot; Stay
+    where not (Stay in &quot;Index Stays&quot;)</pre></details>
+<details class="def" id="d9" data-name="Index Stays" data-to="d1 d10 d11 d13 d14 d15 d16 x3 x1"><summary>Index Stays</summary><pre>define &quot;Index Stays&quot;:
+  &quot;Initial Population&quot; Stay
+    where CalculateAgeInYearsAt(Patient.birthDate.value, Claims.&quot;Admission Date&quot;(Stay)) &gt;= 18
+      and difference in days between Claims.&quot;Admission Date&quot;(Stay) and Claims.&quot;Discharge Date&quot;(Stay) &gt;= 4
+      and &quot;Was Enrolled Before And After&quot;(Stay)
+      and &quot;Prior Hospital Stay&quot;(Stay) is not null
+      and not &quot;Has Discharge Status&quot;(Stay, &quot;Federal Hospital Statuses&quot;)
+      and not &quot;Is Outside The United States&quot;(Stay)
+      and not &quot;Is Critical Access Hospital Swing Bed&quot;(Stay)</pre></details>
+<details class="def" id="d10" data-name="Was Enrolled Before And After" data-to="x6 x7 x3 x1 x8"><summary>Was Enrolled Before And After</summary><pre>define function &quot;Was Enrolled Before And After&quot;(stay FHIR.ExplanationOfBenefit):
+  Claims.&quot;Covers&quot;(
+    Claims.&quot;Fee-For-Service Part A Or Medicare Advantage Periods&quot;,
+    Interval[
+      Claims.&quot;Admission Date&quot;(stay) - 365 days,
+      Min({ Claims.&quot;Discharge Date&quot;(stay) + 3 days, Claims.&quot;Date Of Death&quot; })
+    ]
+  )</pre></details>
+<details class="def" id="d11" data-name="Prior Hospital Stay" data-to="d12 x1 x3"><summary>Prior Hospital Stay</summary><pre>define function &quot;Prior Hospital Stay&quot;(stay FHIR.ExplanationOfBenefit):
+  singleton from (
+    (&quot;Earlier Hospital Stays&quot;(stay)) Hospital
+      where not exists (
+        (&quot;Earlier Hospital Stays&quot;(stay)) Other
+          where Other.id != Hospital.id
+            and ( Claims.&quot;Discharge Date&quot;(Other) after Claims.&quot;Discharge Date&quot;(Hospital)
+              or ( Claims.&quot;Discharge Date&quot;(Other) = Claims.&quot;Discharge Date&quot;(Hospital)
+                and Claims.&quot;Admission Date&quot;(Other) after Claims.&quot;Admission Date&quot;(Hospital) )
+              or ( Claims.&quot;Discharge Date&quot;(Other) = Claims.&quot;Discharge Date&quot;(Hospital)
+                and Claims.&quot;Admission Date&quot;(Other) = Claims.&quot;Admission Date&quot;(Hospital)
+                and Other.id.value &gt; Hospital.id.value ) )
+      )
+  )</pre></details>
+<details class="def" id="d12" data-name="Earlier Hospital Stays" data-to="x9 x1 x3"><summary>Earlier Hospital Stays</summary><pre>define function &quot;Earlier Hospital Stays&quot;(stay FHIR.ExplanationOfBenefit):
+  Claims.&quot;Acute Care Stays&quot; Hospital
+    where Claims.&quot;Discharge Date&quot;(Hospital) on or before Claims.&quot;Admission Date&quot;(stay)
+      and Claims.&quot;Discharge Date&quot;(Hospital) on or after (Claims.&quot;Admission Date&quot;(stay) - 30 days)
+      and Claims.&quot;Discharge Date&quot;(Hospital) after Claims.&quot;Admission Date&quot;(Hospital)</pre></details>
+<details class="def" id="d13" data-name="Has Discharge Status" data-to="x10"><summary>Has Discharge Status</summary><pre>define function &quot;Has Discharge Status&quot;(stay FHIR.ExplanationOfBenefit, statuses List&lt;String&gt;):
+  exists (Claims.&quot;Discharge Status Codes&quot;(stay) intersect statuses)</pre></details>
+<details class="def" id="d14" data-name="Federal Hospital Statuses" data-to=""><summary>Federal Hospital Statuses</summary><pre>define &quot;Federal Hospital Statuses&quot;: { '43', '88' }</pre></details>
+<details class="def" id="d15" data-name="Is Outside The United States" data-to="d5"><summary>Is Outside The United States</summary><pre>define function &quot;Is Outside The United States&quot;(claim FHIR.ExplanationOfBenefit):
+  &quot;Has Facility Number&quot;(claim, '^(56|59|99)[0-9A-Z]{4}$')</pre></details>
+<details class="def" id="d16" data-name="Is Critical Access Hospital Swing Bed" data-to="d5"><summary>Is Critical Access Hospital Swing Bed</summary><pre>define function &quot;Is Critical Access Hospital Swing Bed&quot;(claim FHIR.ExplanationOfBenefit):
+  &quot;Has Facility Number&quot;(claim, '^[0-9A-Z][0-9]Z[0-9]{3}$')</pre></details>
+<details class="def" id="d17" data-name="Numerator" data-to="d9 d18 d19 d21 d11"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
+  &quot;Index Stays&quot; Stay
+    where exists (
+      (&quot;Hospital Admissions In Incubation Window&quot;(Stay)) Admission
+        where exists (
+          (&quot;Infections Present On Admission&quot;(Admission)) Infection
+            where not &quot;Is Repeat Infection&quot;(Infection, &quot;Prior Hospital Stay&quot;(Stay), Admission)
+        )
+    )</pre></details>
+<details class="def" id="d18" data-name="Hospital Admissions In Incubation Window" data-to="x9 x3 x1"><summary>Hospital Admissions In Incubation Window</summary><pre>define function &quot;Hospital Admissions In Incubation Window&quot;(stay FHIR.ExplanationOfBenefit):
+  Claims.&quot;Acute Care Stays&quot; Next
+    where Claims.&quot;Admission Date&quot;(Next) in day of
+      Interval[Claims.&quot;Admission Date&quot;(stay) + 3 days, Claims.&quot;Discharge Date&quot;(stay) + 3 days]</pre></details>
+<details class="def" id="d19" data-name="Infections Present On Admission" data-to="d20 x11"><summary>Infections Present On Admission</summary><pre>define function &quot;Infections Present On Admission&quot;(admission FHIR.ExplanationOfBenefit):
+  Claims.&quot;ICD-10-CM Codes&quot;(
+    admission.diagnosis Diagnosis
+      where exists (Diagnosis.type Type where Type ~ Claims.&quot;Principal diagnosis&quot;)
+        and Diagnosis.onAdmission ~ Claims.&quot;Present on admission&quot;
+  ) intersect &quot;Healthcare-Associated Infections&quot;</pre></details>
+<details class="def" id="d20" data-name="Healthcare-Associated Infections" data-to=""><summary>Healthcare-Associated Infections</summary><pre>define &quot;Healthcare-Associated Infections&quot;:
+  {
+    'A020', 'A021', 'A0220', 'A0223', 'A0224', 'A0225', 'A0229', 'A028', 'A029', 'A030', 'A031', 'A032', 'A033',
+    'A038', 'A039', 'A040', 'A041', 'A042', 'A043', 'A044', 'A045', 'A046', 'A0472', 'A048', 'A049', 'A073',
+    'A074', 'A078', 'A0811', 'A0819', 'A082', 'A0831', 'A0832', 'A0839', 'A084', 'A088', 'A09', 'A329', 'A3700',
+    'A3701', 'A3710', 'A3711', 'A3780', 'A3781', 'A3790', 'A3791', 'A390', 'A392', 'A394', 'A3981', 'A3982',
+    'A3989', 'A399', 'A400', 'A401', 'A403', 'A408', 'A409', 'A4101', 'A4102', 'A411', 'A412', 'A413', 'A414',
+    'A4150', 'A4151', 'A4152', 'A4153', 'A4154', 'A4159', 'A4181', 'A4189', 'A419', 'A480', 'A481', 'A482',
+    'A4852', 'A488', 'A4901', 'A4902', 'A491', 'A492', 'A493', 'A498', 'A499', 'A691', 'A850', 'A851', 'A858',
+    'A86', 'A870', 'A871', 'A878', 'A879', 'B150', 'B159', 'B169', 'B1710', 'B1711', 'B178', 'B179', 'B1910',
+    'B1920', 'B199', 'B300', 'B301', 'B302', 'B303', 'B308', 'B309', 'B340', 'B341', 'B342', 'B348', 'B349',
+    'B376', 'B377', 'B86', 'B870', 'B871', 'G001', 'G002', 'G003', 'G008', 'G009', 'G038', 'G039', 'H02019',
+    'H05011', 'H05012', 'H05013', 'I2601', 'I2690', 'I76', 'J00', 'J0130', 'J0140', 'J020', 'J028', 'J029',
+    'J0300', 'J0380', 'J0390', 'J040', 'J0410', 'J0411', 'J042', 'J050', 'J0510', 'J0511', 'J060', 'J069',
+    'J09X1', 'J09X2', 'J09X3', 'J09X9', 'J1000', 'J1001', 'J1008', 'J101', 'J102', 'J1081', 'J1082', 'J1083',
+    'J1089', 'J1100', 'J1108', 'J111', 'J112', 'J1181', 'J1182', 'J1183', 'J1189', 'J120', 'J121', 'J122',
+    'J123', 'J1289', 'J129', 'J13', 'J14', 'J150', 'J151', 'J1520', 'J15211', 'J15212', 'J1529', 'J153', 'J154',
+    'J155', 'J156', 'J1561', 'J1569', 'J157', 'J158', 'J159', 'J168', 'J180', 'J181', 'J182', 'J188', 'J189',
+    'J200', 'J201', 'J202', 'J203', 'J204', 'J205', 'J206', 'J207', 'J208', 'J209', 'J210', 'J211', 'J218',
+    'J219', 'J22', 'J391', 'J40', 'J440', 'J470', 'J852', 'J9502', 'J95851', 'K638211', 'K638212', 'K638219',
+    'K9402', 'K9422', 'L00', 'L0100', 'L0102', 'L0103', 'L02217', 'L02227', 'L03011', 'L03012', 'L03019',
+    'L03031', 'L03032', 'L03039', 'L03111', 'L03112', 'L03113', 'L03114', 'L03115', 'L03116', 'L03119',
+    'L03211', 'L03221', 'L03311', 'L03312', 'L03313', 'L03314', 'L03315', 'L03316', 'L03317', 'L03319',
+    'L0331A', 'L0332A', 'L03811', 'L03818', 'L0390', 'L0889', 'L089', 'L303', 'N10', 'N3000', 'N3001', 'N340',
+    'N390', 'N410', 'N451', 'N453', 'N454', 'N493', 'N7682', 'N99511', 'N99521', 'N99531', 'R6520', 'R6521',
+    'R7881', 'T80211A', 'T80212A', 'T80218A', 'T80219A', 'T83510A', 'T83511A', 'T83512A', 'T83518A', 'T83590A',
+    'T83591A', 'T83592A', 'T83593A', 'T83598A', 'T8361XA', 'T8362XA', 'T8369XA', 'T8571XA', 'T8572XA', 'T86822',
+    'T8740', 'T8741', 'T8742', 'T8743', 'T8744', 'T880XXA', 'U071'
+  }</pre></details>
+<details class="def" id="d21" data-name="Is Repeat Infection" data-to="d22 d23 x1 x3"><summary>Is Repeat Infection</summary><pre>define function &quot;Is Repeat Infection&quot;(infection String, hospital FHIR.ExplanationOfBenefit, admission FHIR.ExplanationOfBenefit):
+  difference in days between Claims.&quot;Discharge Date&quot;(hospital) and Claims.&quot;Admission Date&quot;(admission) &lt; 14
+    and exists (
+      &quot;Related Diagnoses By Infection&quot; Row
+        where First(Split(Row, ' ')) = infection
+          and exists (Split(Row, ' ') intersect &quot;Diagnoses Of Stay&quot;(hospital))
+    )</pre></details>
+<details class="def" id="d22" data-name="Related Diagnoses By Infection" data-to=""><summary>Related Diagnoses By Infection</summary><pre>define &quot;Related Diagnoses By Infection&quot;:
+  {
+    'A020 A020 A0220 A029 A049 A09',
+    'A021 A021 A0220 A029',
+    'A0220 A0220 A029',
+    'A0223 A0220 A0223 A029',
+    'A0224 A0220 A0224 A029',
+    'A0225 A0220 A0225 A029',
+    'A0229 A0220 A0229 A029',
+    'A028 A0220 A028 A029',
+    'A029 A0220 A029',
+    'A030 A030 A039',
+    'A031 A031 A039',
+    'A032 A032 A039',
+    'A033 A033 A039',
+    'A038 A038 A039',
+    'A039 A039',
+    'A040 A040 A049 A09',
+    'A041 A041 A049 A09',
+    'A042 A042 A049 A09',
+    'A043 A043 A049 A09',
+    'A044 A044 A049 A09',
+    'A045 A045 A049 A09',
+    'A046 A046 A049 A09',
+    'A0472 A0472 A049 A09',
+    'A048 A048 A049 A09',
+    'A049 A049',
+    'A073 A073 A09',
+    'A074 A074 A09',
+    'A078 A078 A09',
+    'A0811 A0811 A084 A09',
+    'A0819 A0819 A084 A09',
+    'A082 A082 A084 A09',
+    'A0831 A0831 A084 A09',
+    'A0832 A0832 A084 A09',
+    'A0839 A0839 A084 A09',
+    'A084 A084 A09',
+    'A088 A088 A09',
+    'A09 A09',
+    'A329 A329',
+    'A3700 A3700 A3790',
+    'A3701 A3700 A3701 A3790 A3791',
+    'A3710 A3710 A3790',
+    'A3711 A3710 A3711 A3790 A3791',
+    'A3780 A3780 A3790',
+    'A3781 A3780 A3781 A3790 A3791',
+    'A3790 A3790',
+    'A3791 A3790 A3791',
+    'A390 A390 A399 G039',
+    'A392 A392 A394 A399',
+    'A394 A394',
+    'A3981 A3981 A399',
+    'A3982 A3982 A399',
+    'A3989 A3989 A399',
+    'A399 A399',
+    'A400 A400 A419 A491',
+    'A401 A401 A419 A491',
+    'A403 A403 A419 A491',
+    'A408 A408 A409 A419 A491',
+    'A409 A409 A419',
+    'A4101 A4101 A412 A419 A4901',
+    'A4102 A4102 A412 A419 A4902',
+    'A411 A411 A412 A419',
+    'A412 A412 A419',
+    'A413 A413 A419 A492',
+    'A414 A414 A419',
+    'A4150 A4150 A419',
+    'A4151 A4150 A4151 A419',
+    'A4152 A4150 A4152 A419',
+    'A4153 A4150 A4153 A419',
+    'A4154 A4154 A4159 A419',
+    'A4159 A4154 A4159 A419',
+    'A4181 A4181 A419',
+    'A4189 A4189 A419',
+    'A419 A419',
+    'A480 A480 L089',
+    'A481 A481',
+    'A482 A482',
+    'A4852 A4852 L089',
+    'A488 A488',
+    'A4901 A4901',
+    'A4902 A4902',
+    'A491 A419 A491',
+    'A492 A4150 A492',
+    'A493 A493',
+    'A498 A498',
+    'A499 A499',
+    'A691 A691',
+    'A850 A850 A86',
+    'A851 A851 A86',
+    'A858 A858 A86',
+    'A86 A86',
+    'A870 A870 A879 G039',
+    'A871 A871 A879 G039',
+    'A878 A878 A879 G039',
+    'A879 A879 G039',
+    'B150 B150 B179 B199',
+    'B159 B159 B179 B199',
+    'B169 B169 B179 B1910 B199',
+    'B1710 B1710 B179 B1920 B199',
+    'B1711 B1711 B179 B1920 B199',
+    'B178 B178 B179 B199',
+    'B179 B179 B199',
+    'B1910 B1910 B199',
+    'B1920 B1920 B199',
+    'B199 B199',
+    'B300 B300 B308 B309',
+    'B301 B301 B308 B309',
+    'B302 B302 B308 B309',
+    'B303 B303 B308 B309',
+    'B308 B308 B309',
+    'B309 B308 B309',
+    'B340 B340',
+    'B341 B341',
+    'B342 B342',
+    'B348 B348',
+    'B349 B349',
+    'B376 B376 B377',
+    'B377 A419 B377',
+    'B86 B86 L089',
+    'B870 B870 L089',
+    'B871 B871 L089',
+    'G001 G001 G009 G039',
+    'G002 G002 G009 G039',
+    'G003 G003 G009 G039',
+    'G008 G008 G009 G039',
+    'G009 G009 G039',
+    'G038 G038 G039',
+    'G039 G039',
+    'H02019 H02019 H05011 H05012 H05013',
+    'H05011 H05011',
+    'H05012 H05012',
+    'H05013 H05013',
+    'I2601 A419 I2601',
+    'I2690 A419 I2690',
+    'I76 A419 I76',
+    'J00 J00 J069',
+    'J0130 J00 J0130 J069',
+    'J0140 J00 J0140 J069',
+    'J020 J020 J029 J069',
+    'J028 J028 J029 J069',
+    'J029 J029 J069',
+    'J0300 J020 J0300 J0390 J069',
+    'J0380 J028 J0380 J0390 J069',
+    'J0390 J0390 J069',
+    'J040 J040 J069',
+    'J0410 J0410 J22',
+    'J0411 J0411 J22',
+    'J042 J042 J22',
+    'J050 J050 J069',
+    'J0510 J0510 J069',
+    'J0511 J0511 J069',
+    'J060 J060 J069',
+    'J069 J069',
+    'J09X1 J09X1 J1100 J1108',
+    'J09X2 J09X2 J111',
+    'J09X3 J09X3 J112',
+    'J09X9 J09X9 J1189',
+    'J1000 J1000 J1100',
+    'J1001 J1001',
+    'J1008 J1008 J1108',
+    'J101 J101 J111',
+    'J102 J102 J112',
+    'J1081 J1081 J1181',
+    'J1082 J1082 J1182',
+    'J1083 J1083 J1183',
+    'J1089 J1089 J1189',
+    'J1100 J1100',
+    'J1108 J1108',
+    'J111 J111',
+    'J112 J112',
+    'J1181 J1181',
+    'J1182 J1182',
+    'J1183 J1183',
+    'J1189 J1189',
+    'J120 J120 J129 J189 J22',
+    'J121 J121 J129 J189 J210 J22',
+    'J122 J122 J129 J189 J22',
+    'J123 J123 J129 J189 J211 J22',
+    'J1289 J1282 J1289 J129 J189 J22',
+    'J129 J129 J189 J22',
+    'J13 J13 J159 J189 J22',
+    'J14 J14 J159 J189 J22',
+    'J150 J150 J159 J189 J22',
+    'J151 J151 J159 J189 J22',
+    'J1520 J1520 J159 J189 J22',
+    'J15211 J1520 J15211 J159 J189 J22',
+    'J15212 J1520 J15212 J159 J189 J22',
+    'J1529 J1520 J1529 J159 J189 J22',
+    'J153 J153 J159 J189 J22',
+    'J154 J154 J159 J189 J22',
+    'J155 J155 J159 J189 J22',
+    'J156 J156 J1561 J1569 J159 J189 J22',
+    'J1561 J156 J1561 J159 J189 J22',
+    'J1569 J156 J1569 J159 J189 J22',
+    'J157 J157 J159 J189 J22',
+    'J158 J158 J159 J189 J22',
+    'J159 J159 J22',
+    'J168 J159 J168 J189 J22',
+    'J180 J180 J22',
+    'J181 J181 J22',
+    'J182 J182 J22',
+    'J188 J188 J22',
+    'J189 J189 J22',
+    'J200 J200 J209 J22',
+    'J201 J201 J209 J22',
+    'J202 J202 J209 J22',
+    'J203 J203 J209 J22',
+    'J204 J204 J209 J22',
+    'J205 J205 J209 J22',
+    'J206 J206 J209 J22',
+    'J207 J207 J209 J22',
+    'J208 J208 J209 J22',
+    'J209 J209 J22',
+    'J210 J205 J209 J210 J219 J22',
+    'J211 J209 J211 J219 J22',
+    'J218 J208 J209 J218 J219 J22',
+    'J219 J209 J219 J22',
+    'J22 J22',
+    'J391 J028 J029 J069 J391',
+    'J40 J209 J22 J40',
+    'J440 J440',
+    'J470 J209 J22 J470',
+    'J852 J852',
+    'J9502 J9502',
+    'J95851 J22 J95851',
+    'K638211 K638211',
+    'K638212 K638212',
+    'K638219 K638219',
+    'K9402 K9402',
+    'K9422 K9422',
+    'L00 L00 L0103 L089',
+    'L0100 L0100 L089',
+    'L0102 L0100 L0102 L089',
+    'L0103 L0100 L0103 L089',
+    'L02217 L02217',
+    'L02227 L02227',
+    'L03011 L03011 L03019 L03113 L0390 L089',
+    'L03012 L03012 L03019 L03114 L0390 L089',
+    'L03019 L03019 L0390 L089',
+    'L03031 L03031 L03039 L03115 L0390 L089',
+    'L03032 L03032 L03039 L03116 L0390 L089',
+    'L03039 L03039 L0390 L089',
+    'L03111 L03111 L03312 L03313 L03319 L0331A L0390 L089',
+    'L03112 L03112 L03313 L03319 L0390 L089',
+    'L03113 L03113 L03119 L03221 L03312 L03313 L03319 L0331A L0390 L089',
+    'L03114 L03114 L03119 L03221 L03312 L03313 L03319 L0331A L0390 L089',
+    'L03115 L03115 L03119 L03314 L03319 L0390 L089',
+    'L03116 L03116 L03119 L03314 L03319 L0390 L089',
+    'L03119 L03119 L0390 L089',
+    'L03211 L03211 L03811 L0390 L089',
+    'L03221 L03211 L03221 L03811 L0390 L089',
+    'L03311 L03311 L03313 L03319 L0390 L089',
+    'L03312 L03312 L03319 L0331A L0390 L089',
+    'L03313 L03313 L03319 L0390 L089',
+    'L03314 L03311 L03314 L03319 L0390 L089',
+    'L03315 L03312 L03314 L03315 L03319 L0331A L0390 L089',
+    'L03316 L03316 L03319 L0390 L089',
+    'L03317 L03312 L03317 L03319 L0331A L0390 L089',
+    'L03319 L03221 L03319 L0390 L089',
+    'L0331A L03312 L03319 L0331A L0390 L089',
+    'L0332A L0332A',
+    'L03811 L03811 L0390 L089',
+    'L03818 L03818 L0390 L089',
+    'L0390 L0390 L089',
+    'L0889 L0889 L089',
+    'L089 L089',
+    'L303 L303',
+    'N10 N10 N390',
+    'N3000 N3000 N390',
+    'N3001 N3001 N390',
+    'N340 N340 N390',
+    'N390 N390',
+    'N410 N390 N410 N451',
+    'N451 N451',
+    'N453 N451 N453',
+    'N454 N451 N454',
+    'N493 N390 N493',
+    'N7682 K610 K611 K612 K6131 K6139 K614 K615 N751 N7681 N7682 N7689',
+    'N99511 N390 N99511',
+    'N99521 N390 N99521',
+    'N99531 N390 N99531',
+    'R6520 A419 R6520',
+    'R6521 A419 R6521',
+    'R7881 A419 R7881',
+    'T80211A T80211A T80212A T80218A T80219A',
+    'T80212A T80212A T80218A T80219A',
+    'T80218A T80212A T80218A T80219A',
+    'T80219A T80212A T80218A T80219A',
+    'T83510A T83510A T83511A T83512A T83518A',
+    'T83511A T83510A T83511A T83512A T83518A',
+    'T83512A T83510A T83511A T83512A T83518A',
+    'T83518A T83510A T83511A T83512A T83518A',
+    'T83590A T83590A T83591A T83592A T83593A T83598A',
+    'T83591A T83590A T83591A T83592A T83593A T83598A',
+    'T83592A T83590A T83591A T83592A T83593A T83598A',
+    'T83593A T83590A T83591A T83592A T83593A T83598A',
+    'T83598A T83590A T83591A T83592A T83593A T83598A',
+    'T8361XA T8361XA T8362XA T8369XA',
+    'T8362XA T8361XA T8362XA T8369XA',
+    'T8369XA T8361XA T8362XA T8369XA',
+    'T8571XA T8571XA',
+    'T8572XA T8572XA',
+    'T86822 T86822',
+    'T8740 T8740',
+    'T8741 T8740 T8741',
+    'T8742 T8740 T8742',
+    'T8743 T8740 T8743',
+    'T8744 T8740 T8744',
+    'T880XXA T880XXA',
+    'U071 J1282 U071'
+  }</pre></details>
+<details class="def" id="d23" data-name="Diagnoses Of Stay" data-to="d24 x12 x13"><summary>Diagnoses Of Stay</summary><pre>define function &quot;Diagnoses Of Stay&quot;(stay FHIR.ExplanationOfBenefit):
+  distinct flatten (
+    (&quot;Claims Of Stay&quot;(stay)) Claim
+      return Claims.&quot;Principal Diagnosis Codes&quot;(Claim) union Claims.&quot;Secondary Diagnosis Codes&quot;(Claim)
+  )</pre></details>
+<details class="def" id="d24" data-name="Claims Of Stay" data-to="x2 x4 x3 x1 x14"><summary>Claims Of Stay</summary><pre>define function &quot;Claims Of Stay&quot;(stay FHIR.ExplanationOfBenefit):
+  Claims.&quot;Inpatient Claims&quot; Claim
+    where Claim.id = stay.id
+      or ( Claims.&quot;Same Facility&quot;(Claim, stay)
+        and Claims.&quot;Admission Date&quot;(Claim) = Claims.&quot;Admission Date&quot;(stay)
+        and ( Claims.&quot;Discharge Date&quot;(Claim) = Claims.&quot;Discharge Date&quot;(stay)
+          or ( Claims.&quot;Discharge Date&quot;(Claim) &lt; Claims.&quot;Discharge Date&quot;(stay)
+            and not Claims.&quot;Is Complete One-Day Stay&quot;(Claim) ) ) )
+    return all Claim</pre></details>
+    <details class="more"><summary>14 definitions from shared libraries</summary><ul><li id="x1" data-name="Discharge Date" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Discharge Date</li><li id="x2" data-name="Inpatient Claims" data-sub="MedicareClaims" data-to="n1"><code>MedicareClaims</code> Inpatient Claims</li><li id="x3" data-name="Admission Date" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Admission Date</li><li id="x4" data-name="Same Facility" data-sub="MedicareClaims" data-to="n2"><code>MedicareClaims</code> Same Facility</li><li id="x5" data-name="Certification Numbers" data-sub="MedicareClaims" data-to="n2"><code>MedicareClaims</code> Certification Numbers</li><li id="x6" data-name="Covers" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Covers</li><li id="x7" data-name="Fee-For-Service Part A Or Medicare Advantage Periods" data-sub="MedicareClaims" data-to="n3"><code>MedicareClaims</code> Fee-For-Service Part A Or Medicare Advantage Periods</li><li id="x8" data-name="Date Of Death" data-sub="MedicareClaims" data-to="n1"><code>MedicareClaims</code> Date Of Death</li><li id="x9" data-name="Acute Care Stays" data-sub="MedicareClaims" data-to="n1 n2"><code>MedicareClaims</code> Acute Care Stays</li><li id="x10" data-name="Discharge Status Codes" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Discharge Status Codes</li><li id="x11" data-name="ICD-10-CM Codes" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> ICD-10-CM Codes</li><li id="x12" data-name="Principal Diagnosis Codes" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Principal Diagnosis Codes</li><li id="x13" data-name="Secondary Diagnosis Codes" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Secondary Diagnosis Codes</li><li id="x14" data-name="Is Complete One-Day Stay" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Is Complete One-Day Stay</li></ul></details>
+    <ul hidden><li id="n1" data-name="Any code" data-sub="ExplanationOfBenefit"></li><li id="n2" data-name="Any code" data-sub="Organization"></li><li id="n3" data-name="Any code" data-sub="Coverage"></li></ul></section>
+  <section class="part" id="data"><h2>Data it needs</h2>
+    <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Coverage</td><td>No code filter</td><td class="mono"></td></tr><tr><td>ExplanationOfBenefit</td><td>No code filter</td><td class="mono"></td></tr><tr><td>Organization</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
+  <section class="part" id="known"><h2>What implementers found</h2>
+    <p class="note">Nothing recorded yet.</p>
+    <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=community%2Fsnf-hai-requiring-hospitalization&amp;version=0.1.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=community%2Fsnf-hai-requiring-hospitalization">Report a defect</a></div></section>
+  <section class="part" id="run"><h2>Run it</h2>
+    <p class="note">From a clone of the repository, on the test cases it carries. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">Running measures</a> covers your own patients and other engines.</p>
+    <pre class="cmd">pnpm oq test measures/community/snf-hai-requiring-hospitalization
+pnpm oq fhir-bundle measures/community/snf-hai-requiring-hospitalization</pre>
+    <details class="more"><summary>66 test cases</summary><div class="scroll"><table class="data"><thead><tr><th>Case</th><th>Initial population</th><th>Denominator</th><th>Denominator exclusion</th><th>Numerator</th></tr></thead><tbody><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/admitted-3-days-after-discharge.json">admitted-3-days-after-discharge</a><br>Went home and was admitted with sepsis 3 days later.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/admitted-4-days-after-discharge.json">admitted-4-days-after-discharge</a><br>Went home and was admitted with sepsis 4 days later.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/admitted-day-3.json">admitted-day-3</a><br>Admitted on day 3 of skilled nursing.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/admitted-day-4.json">admitted-day-4</a><br>Admitted on day 4 of skilled nursing, the first day that counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/admitted-to-critical-access-hospital.json">admitted-to-critical-access-hospital</a><br>Admitted with sepsis to a critical access hospital.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/admitted-to-long-term-care-hospital.json">admitted-to-long-term-care-hospital</a><br>Admitted with sepsis to a long-term care hospital, which is not an acute care hospital.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/age-17.json">age-17</a><br>Turned 18 the day after skilled nursing began.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/age-18.json">age-18</a><br>Turned 18 on the day skilled nursing began.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/billed-by-the-month.json">billed-by-the-month</a><br>One stay in two claims with the same admission date. The admission with sepsis is on the last day of the second.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/canada.json">canada</a><br>A facility in Canada is excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/changed-to-medicare-advantage.json">changed-to-medicare-advantage</a><br>Original Medicare until the end of 2024 and Medicare Advantage from the next day.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/claim-cancelled.json">claim-cancelled</a><br>The skilled nursing claim was cancelled.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/critical-access-swing-bed.json">critical-access-swing-bed</a><br>A swing bed in a critical access hospital is excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/died.json">died</a><br>Died in the facility, and Part A ended that day. Enrollment is needed only until death.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/different-infection.json">different-infection</a><br>Sepsis after a stay with a urinary tract infection. The CMS table does not list them as related.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/discharged-day-after-period.json">discharged-day-after-period</a><br>Discharged the day after the period.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/discharged-day-before-period.json">discharged-day-before-period</a><br>Discharged the day before the period.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/discharged-first-day-of-period.json">discharged-first-day-of-period</a><br>Discharged on the first day of the period.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/discharged-last-day-of-period.json">discharged-last-day-of-period</a><br>Discharged on the last day of the period and admitted with sepsis after it. The admission counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/earlier-stay-with-a-night.json">earlier-stay-with-a-night</a><br>A hospital stay without a night, and one with nights before it. The one with nights counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/enrolled-2-days-after.json">enrolled-2-days-after</a><br>Part A ended 2 days after discharge.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/enrolled-3-days-after.json">enrolled-3-days-after</a><br>Part A ended 3 days after discharge.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/enrolled-364-days.json">enrolled-364-days</a><br>Part A began 364 days before skilled nursing.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/enrolled-365-days.json">enrolled-365-days</a><br>Part A began 365 days before skilled nursing.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/from-critical-access-hospital.json">from-critical-access-hospital</a><br>The stay before was in a critical access hospital.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/from-psychiatric-hospital.json">from-psychiatric-hospital</a><br>The stay before was in a psychiatric hospital, which is not a short-term acute care hospital.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/hospital-30-days-before.json">hospital-30-days-before</a><br>The hospital stay ended 30 days before skilled nursing began.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/hospital-31-days-before.json">hospital-31-days-before</a><br>The hospital stay ended 31 days before skilled nursing began.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/hospital-stay-without-a-night.json">hospital-stay-without-a-night</a><br>The hospital stay began and ended on the same day.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/infection-secondary-only.json">infection-secondary-only</a><br>The infection was a secondary diagnosis.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/left-against-advice.json">left-against-advice</a><br>Left against medical advice. This measure does not exclude it.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/medicare-advantage.json">medicare-advantage</a><br>In a Medicare Advantage plan. The measure includes such stays.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/mexico.json">mexico</a><br>A facility in Mexico is excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/no-hospital-admission.json">no-hospital-admission</a><br>No hospital admission.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/no-hospital-stay.json">no-hospital-stay</a><br>No hospital stay before.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/no-skilled-nursing.json">no-skilled-nursing</a><br>A hospital stay and no skilled nursing.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/not-an-infection.json">not-an-infection</a><br>Sent to hospital with heart failure.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/not-present-on-admission.json">not-present-on-admission</a><br>The hospital marked the infection as not present on admission.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/one-day-stay-the-same-day.json">one-day-stay-the-same-day</a><br>A finished one-day stay for sepsis, then a new admission to the same hospital that day for heart failure. The second stay is the one before skilled nursing, and it had no sepsis, so the later sepsis is not a repeat.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/other-country.json">other-country</a><br>A facility with the state code for other countries is excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/part-b-only.json">part-b-only</a><br>Has Part B and neither Part A nor Medicare Advantage.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/pneumonia.json">pneumonia</a><br>Sent to hospital with pneumonia.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/present-on-admission-missing.json">present-on-admission-missing</a><br>The hospital claim does not say whether the infection was present on admission.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/puerto-rico.json">puerto-rico</a><br>A facility in Puerto Rico counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/related-code-one-direction.json">related-code-one-direction</a><br>A lower respiratory infection after a stay with pneumonia. The CMS table relates them only in the other direction, so it counts as new.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/repeat-infection-day-13.json">repeat-infection-day-13</a><br>Sepsis again 13 days after leaving the hospital, where sepsis was the diagnosis.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/repeat-infection-day-14.json">repeat-infection-day-14</a><br>Sepsis again 14 days after leaving the hospital. It counts as new.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/repeat-infection-on-first-claim.json">repeat-infection-on-first-claim</a><br>The earlier hospital stay was billed in two claims, and only the first lists sepsis. Sepsis 10 days later is a repeat.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/repeat-infection-related-code.json">repeat-infection-related-code</a><br>Pneumonia after a stay with a lower respiratory infection, which the CMS table lists as related.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/repeat-infection-secondary.json">repeat-infection-secondary</a><br>The earlier hospital stay had sepsis as a secondary diagnosis.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/second-admission-has-infection.json">second-admission-has-infection</a><br>Admitted with heart failure, and again with sepsis 3 days after discharge.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/sepsis-only-as-admitting-diagnosis.json">sepsis-only-as-admitting-diagnosis</a><br>Sepsis was the diagnosis given at admission to the earlier hospital stay, and not a diagnosis at discharge. Sepsis 10 days later is new.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/sepsis.json">sepsis</a><br>Sent to hospital with sepsis on day 11 of skilled nursing. The infection was present on admission.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/stay-continues-after-period.json">stay-continues-after-period</a><br>The first claim ends on the last day of the period and says still a patient. The second shows that the stay ended in October, so it belongs to the next period.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/stay-of-3-days.json">stay-of-3-days</a><br>Skilled nursing lasted 3 days.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/stay-of-4-days.json">stay-of-4-days</a><br>Skilled nursing lasted 4 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/still-a-patient-infection-3-days-after.json">still-a-patient-infection-3-days-after</a><br>Still a patient on the last claim, which ends on March 31, and admitted with sepsis on April 3.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/still-a-patient-infection-4-days-after.json">still-a-patient-infection-4-days-after</a><br>Still a patient on the last claim, which ends on March 31, and admitted with sepsis on April 4.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/still-a-patient.json">still-a-patient</a><br>The last claim says that the person is still there. The stay is counted and ends on the last day of that claim.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/swing-bed.json">swing-bed</a><br>A swing bed in a short-term hospital counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/to-federal-hospital-planned.json">to-federal-hospital-planned</a><br>Discharged to a federal hospital with a planned readmission.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/to-federal-hospital.json">to-federal-hospital</a><br>Discharged to a federal hospital.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/two-hospital-stays-before.json">two-hospital-stays-before</a><br>A stay for heart failure in February, then one for sepsis that ended on March 5. Sepsis again on March 15. The last stay decides, so it is a repeat.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/two-infections.json">two-infections</a><br>Two admissions with infections count once.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/two-skilled-nursing-stays.json">two-skilled-nursing-stays</a><br>Moved to a second facility on March 15 and was admitted with sepsis on March 17. It counts for the first facility, within 3 days of discharge, and not for the second, on day 3.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/tests/urinary-tract-infection.json">urinary-tract-infection</a><br>Sent to hospital with a urinary tract infection.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr></tbody></table></div></details></section>
+  <section class="part" id="files"><h2>Files and terms</h2>
+    <ul><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/README.md">README.md</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/openquality.yaml">openquality.yaml</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/fhir/Measure-SkilledNursingInfectionHospitalization.json">fhir/Measure-SkilledNursingInfectionHospitalization.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-hai-requiring-hospitalization/cql/SkilledNursingInfectionHospitalization.cql">cql/SkilledNursingInfectionHospitalization.cql</a></li></ul>
+    <p class="note">Licence of this package: CC0-1.0.</p>
+    </section>
+  <footer>Generated from the repository by <code>pnpm build-library</code>. How measures are sorted: <a href="/learn/measure-categories">Measure categories</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.</footer>
+</div>
+<script src="/measure.js" defer></script>
+</body>
+</html>

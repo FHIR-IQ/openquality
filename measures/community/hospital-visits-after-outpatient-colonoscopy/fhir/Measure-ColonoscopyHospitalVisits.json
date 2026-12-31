@@ -1,0 +1,166 @@
+{
+  "resourceType": "Measure",
+  "id": "ColonoscopyHospitalVisits",
+  "url": "http://openquality.us/Measure/ColonoscopyHospitalVisits",
+  "version": "0.1.0",
+  "name": "ColonoscopyHospitalVisits",
+  "title": "Hospital Visits After Colonoscopy in an Ambulatory Surgical Center",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of colonoscopies in ambulatory surgical centers, for people aged 65 and over with fee-for-service Medicare, that are followed by an unplanned hospital visit within 7 days. A hospital visit is an emergency visit, an observation stay or an unplanned admission.",
+  "effectivePeriod": {
+    "start": "2023-01-01",
+    "end": "2025-12-31"
+  },
+  "library": [
+    "http://openquality.us/Library/ColonoscopyHospitalVisits"
+  ],
+  "rationale": "Pain, bleeding, infection and other problems after a same-day procedure can send a patient to a hospital, and the facility that did the procedure often never hears of it. CMS reports the measure so that facilities can see these visits and prevent more of them.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "Colonoscopy Measure Data Dictionary, ambulatory surgical centers, Payment year 2027, September 2025",
+      "url": "https://qualitynet.cms.gov/files/69a5d718cf8dd6ca0fb1f4e5?filename=ASCColonoscopy-PY2027-202509.xlsx"
+    },
+    {
+      "type": "derived-from",
+      "display": "2023 Measure Updates and Specifications Report: General Surgery, Orthopedic, Urology and Colonoscopy (in the zip file), 2023",
+      "url": "https://qualitynet.cms.gov/files/69a5e046cf8dd6ca0fb20a23?filename=ASC-12_CY25_PaymentDtrmn.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "Frequently Asked Questions on ASC-12, ASC-17, ASC-18 and ASC-19, 2023",
+      "url": "https://qualitynet.cms.gov/files/6515cb1170a30f001c387f10?filename=CY23_ASC_12_17_18_19_FAQs.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "Fall 2025 Claims Detail Report User Guide, Ambulatory Surgical Center Quality Reporting, Fall 2025",
+      "url": "https://qualitynet.cms.gov/files/69a5d99644e09670457d1e8c?filename=Fall-2025-ASCQR-CDR-User-Guide.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "2026 CCS to ICD-10 Mappings (YNHHSC/CORE-modified AHRQ categories), 6.0",
+      "url": "https://qualitynet.cms.gov/files/6a0dd165b58870567d26e47e?filename=2026_CCStoICD10_Mappings.xlsx"
+    },
+    {
+      "type": "derived-from",
+      "display": "Facility 7-Day Risk-Standardized Hospital Visit Rate after Outpatient Colonoscopy: Measure Technical Report, 2014",
+      "url": "https://qualitynet.cms.gov/files/5d0d37ae764be766b010196e?filename=ClnscpyMsr_TechReport.pdf"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Colonoscopies in an ambulatory surgical center in the period, for a patient aged 65 or over with 12 months of fee-for-service Medicare before, without a high-risk colonoscopy or total colectomy on the same date.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The same procedures.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "No fee-for-service Part A and Part B through day 7, a high-risk upper endoscopy on the same date, inflammatory bowel disease or diverticulitis, or another colonoscopy within 7 days.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Colonoscopies followed by an emergency visit, an observation stay or an unplanned admission within 7 days.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}
