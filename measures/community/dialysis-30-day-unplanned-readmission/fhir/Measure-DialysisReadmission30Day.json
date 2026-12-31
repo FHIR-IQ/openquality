@@ -1,0 +1,156 @@
+{
+  "resourceType": "Measure",
+  "id": "DialysisReadmission30Day",
+  "url": "http://openquality.us/Measure/DialysisReadmission30Day",
+  "version": "0.1.0",
+  "name": "DialysisReadmission30Day",
+  "title": "Dialysis Patients: Unplanned Readmission 4 to 30 Days After a Hospital Stay",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of hospital discharges of dialysis patients that are followed by an unplanned admission to an acute care hospital 4 to 30 days later. A lower share is better.",
+  "effectivePeriod": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "library": [
+    "http://openquality.us/Library/DialysisReadmission30Day"
+  ],
+  "rationale": "The manual reports that more than 30 percent of hospital stays of dialysis patients were followed by an unplanned readmission within 30 days in 2010. The measure asks dialysis facilities to work with hospitals on what happens after discharge.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "CMS ESRD Measures Manual for the 2026 Performance Period, Version 11.2, April 2026",
+      "url": "https://www.cms.gov/files/document/esrd-measures-manual-v11-2.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "CMS ESRD Measures Manual for the 2027 Performance Period, Version 12.1, November 2026",
+      "url": "https://www.cms.gov/files/document/esrd-measures-manual-v12-1.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "Code maps for the ESRD measures, January 30, 2026, January 30, 2026",
+      "url": "https://www.cms.gov/files/zip/international-statistical-classification-diseases-related-health-problems-icd-codes-manual-10-2.zip"
+    },
+    {
+      "type": "derived-from",
+      "display": "PPS-Exempt Cancer Hospitals (PCHs), as retrieved",
+      "url": "https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/pps-exempt-cancer-hospitals-pchs"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays in a short-term or critical access hospital with discharge in the period, for patients on dialysis for kidney failure on the day of discharge and without a working transplant.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The same stays.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Ended in death, or died within 30 days without another admission; left against medical advice; principal diagnosis of cancer, mental illness or rehabilitation; 13th or later admission of the year; PPS-exempt cancer hospital; transferred to another hospital; or an unplanned admission in the first three days.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Index discharges whose first admission within 30 days was unplanned and came on days 4 to 30.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}
