@@ -6,7 +6,7 @@ How to switch it on. Until then the site works as before, and `/account` says th
 
 Four routes under `/api/auth`, in [site/api/_auth.ts](../site/api/_auth.ts). There is no database. A visitor's
 GitHub name is kept in a signed cookie for 30 days. GitHub is asked for no scope, so only the public profile can be
-read, and the access token is cancelled right after that.
+read, and the site asks GitHub to cancel the access token right after that.
 
 ## Switch it on
 

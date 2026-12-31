@@ -103,15 +103,18 @@ export function createAuth(config: AuthConfig, fetcher: typeof fetch = fetch, no
       const token = ((await answer.json()) as { access_token?: unknown }).access_token
       if (typeof token !== 'string') return null
       const api = { accept: 'application/vnd.github+json', 'user-agent': 'openquality-site' }
-      const profile = await fetcher('https://api.github.com/user', { headers: { ...api, authorization: `Bearer ${token}` } })
-      const name = profile.ok ? ((await profile.json()) as { login?: unknown }).login : null
-      // The token has done its one job. A failure to revoke it must not undo the sign-in.
-      await fetcher(`https://api.github.com/applications/${config.clientId}/token`, {
-        method: 'DELETE',
-        headers: { ...api, authorization: `Basic ${Buffer.from(`${config.clientId}:${config.clientSecret}`).toString('base64')}` },
-        body: JSON.stringify({ access_token: token }),
-      }).catch(() => undefined)
-      return typeof name === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(name) ? name : null
+      try {
+        const profile = await fetcher('https://api.github.com/user', { headers: { ...api, authorization: `Bearer ${token}` } })
+        const name = profile.ok ? ((await profile.json()) as { login?: unknown }).login : null
+        return typeof name === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(name) ? name : null
+      } finally {
+        // The token has done its one job, or failed at it. A failure to revoke it must not undo the sign-in.
+        await fetcher(`https://api.github.com/applications/${config.clientId}/token`, {
+          method: 'DELETE',
+          headers: { ...api, authorization: `Basic ${Buffer.from(`${config.clientId}:${config.clientSecret}`).toString('base64')}` },
+          body: JSON.stringify({ access_token: token }),
+        }).catch(() => undefined)
+      }
     } catch {
       return null
     }

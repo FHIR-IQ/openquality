@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { createAuth, safeNext, seal, unseal, type AuthConfig } from '../../site/api/_auth.js'
 
@@ -70,6 +71,10 @@ describe('sign in', () => {
     expect(Object.keys(stored).sort()).toEqual(['exp', 'login', 'p'])
     expect(JSON.stringify([...done.headers])).not.toContain('gho_x')
     expect(hub.calls.at(-1)).toMatchObject({ url: 'https://api.github.com/applications/client/token', init: { method: 'DELETE' } })
+    const { code_verifier } = JSON.parse(String(hub.calls[0].init.body))
+    expect(to.searchParams.get('code_challenge')).toBe(createHash('sha256').update(code_verifier).digest('base64url'))
+    const session = done.headers.getSetCookie().find((c) => c.startsWith('__Host-oq_session='))
+    expect(session).toMatch(/; Path=\/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax$/)
     const me = await auth(get('me', `__Host-oq_session=${set['__Host-oq_session']}`))
     expect(await me.json()).toEqual({ configured: true, login: 'octo-cat' })
     expect(me.headers.get('cache-control')).toBe('no-store')
@@ -100,6 +105,19 @@ describe('sign in', () => {
       expect(done.headers.get('location')).toBe(`https://openquality.us/account?error=${error}`)
       expect(cookies(done)['__Host-oq_session']).toBeUndefined()
     }
+  })
+
+  it('revokes the token when the profile cannot be read', async () => {
+    const hub = github()
+    const auth = createAuth(config, (async (url: string, init: RequestInit) => {
+      const answer = await hub.fetcher(url, init)
+      if (url.endsWith('/user')) throw new Error('reset')
+      return answer
+    }) as unknown as typeof fetch, () => NOW)
+    const { to, cookie } = await begin(auth)
+    const done = await auth(get(`callback?code=c&state=${to.searchParams.get('state')}`, cookie))
+    expect(done.headers.get('location')).toBe('https://openquality.us/account?error=github')
+    expect(hub.calls.at(-1)).toMatchObject({ url: 'https://api.github.com/applications/client/token', init: { method: 'DELETE' } })
   })
 
   it('does not fail a sign-in when GitHub cannot be reached', async () => {
