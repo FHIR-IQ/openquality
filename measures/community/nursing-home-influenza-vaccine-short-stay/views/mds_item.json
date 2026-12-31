@@ -1,0 +1,39 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/nursing-home-influenza-vaccine-short-stay-mds_item",
+  "name": "mds_item",
+  "description": "One row for each MDS item of each record, and more where an item or its answer has several codes. An item answered with a dash has a row with no answer.",
+  "status": "draft",
+  "resource": "Observation",
+  "select": [
+    {
+      "column": [
+        { "name": "record_id", "path": "getResourceKey()", "type": "string" },
+        { "name": "patient_id", "path": "subject.getReferenceKey(Patient)", "type": "string" }
+      ]
+    },
+    {
+      "forEach": "component",
+      "column": [
+        { "name": "item_position", "path": "%rowIndex", "type": "integer" },
+        { "name": "answer_date", "path": "value.ofType(dateTime)", "type": "dateTime" }
+      ],
+      "select": [
+        {
+          "forEach": "code.coding",
+          "column": [
+            { "name": "item_system", "path": "system", "type": "uri" },
+            { "name": "item_code", "path": "code", "type": "code" }
+          ]
+        },
+        {
+          "forEachOrNull": "value.ofType(CodeableConcept).coding",
+          "column": [
+            { "name": "answer_system", "path": "system", "type": "uri" },
+            { "name": "answer_code", "path": "code", "type": "code" }
+          ]
+        }
+      ]
+    }
+  ]
+}

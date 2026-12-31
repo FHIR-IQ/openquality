@@ -129,14 +129,15 @@ define "LCDS Records":
       admissionDate: "Date Answer"(Observation, "A0220 Admission date"),
       closingDate: closingDate,
       closingDay: difference in days between @2000-01-01 and closingDate,
-      issuedSecond: Coalesce(difference in seconds between @2000-01-01T00:00:00.0Z and Observation.issued, minimum Integer)
+      issuedSecond: Coalesce(difference in seconds between @2000-01-01T00:00:00.0Z and Observation.issued, minimum Integer),
+      recordId: Observation.id
     }
 
 define "Admission Records":
   "LCDS Records" Record
     where Record.isAdmission
       and Record.admissionDate is not null
-    sort by issuedSecond desc
+    sort by issuedSecond desc, recordId desc
 
 // Planned and unplanned discharge records and expired records, the one to use first.
 define "Closing Records":
@@ -144,7 +145,7 @@ define "Closing Records":
     where Record.closingRank > 0
       and Record.admissionDate is not null
       and Record.closingDate is not null
-    sort by closingDay desc, closingRank desc, issuedSecond desc
+    sort by closingDay desc, closingRank desc, issuedSecond desc, recordId desc
 
 // ------------------------------------------------------------------- 2. Stays
 

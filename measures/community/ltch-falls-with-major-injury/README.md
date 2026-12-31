@@ -30,7 +30,7 @@ The whole measure for one patient and one calendar year, stay by stay. The speci
 - Item codes. The LOINC codes for the items and answers were read from the definitions of the LCDS panels for the three versions, as published by the National Library of Medicine.
 - What is counted. The specification counts stays, so a patient with two stays in the year counts twice. Each population is a list of the Observations that close a stay: the discharge record or the expired record.
 - Stays. An admission record and a closing record form a stay when the facility and the admission date (A0220) are the same. When there are several closing records, the latest discharge date is used, then expired before unplanned before planned discharge. A record without a match is not used.
-- Records that still tie. The specification takes the highest assessment ID, which the CMS system assigns. Observation.issued replaces it, compared to the second.
+- Records that still tie. The specification takes the highest assessment ID, which the CMS system assigns. Observation.issued replaces it, compared to the second. When that is equal too, the record whose id sorts last is taken.
 - Facility. The first performer of the Observation is the facility. Stays in two hospitals are separate and never overlap.
 - Overlap. The specification speaks of an overlap of more than one day and explains it as a later admission date that is earlier than the prior discharge date. The explanation is followed, so an overlap of one day is enough. Every pair of stays is compared, not only neighbors, and all stays are compared before the target period is applied, because that is the order of the steps.
 - Target period. It is the calendar year. A stay belongs to the year of its discharge date, or date of death, whenever it began.
@@ -52,6 +52,10 @@ The logic names codes directly and uses no value set.
 
 `pnpm oq test` on this directory translates `cql/LTCHFallsWithMajorInjury.cql` and runs the 50 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
+
+The same logic is written a second time as SQL on FHIR: views in `views/` turn FHIR resources into
+tables, and the query in `sql/` returns one row per patient. `pnpm oq test-sql` on this directory runs
+it over the same cases in DuckDB and in PostgreSQL.
 
 ## Known Limitations
 

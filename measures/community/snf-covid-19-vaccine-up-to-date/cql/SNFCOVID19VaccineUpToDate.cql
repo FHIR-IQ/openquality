@@ -141,7 +141,8 @@ define "MDS Records":
         when isDeath then 4
         else 1
       end,
-      issuedSecond: Coalesce(difference in seconds between @2000-01-01T00:00:00.0Z and Observation.issued, minimum Integer)
+      issuedSecond: Coalesce(difference in seconds between @2000-01-01T00:00:00.0Z and Observation.issued, minimum Integer),
+      recordId: Observation.id
     }
 
 // ------------------------------------------------- 2. Medicare Part A stays
@@ -174,10 +175,11 @@ define "PPS Records":
       stayEnd: Record.stayEnd,
       isPartADischarge: Record.isPartADischarge,
       typeRank: Record.typeRank,
-      issuedSecond: Record.issuedSecond
+      issuedSecond: Record.issuedSecond,
+      recordId: Record.recordId
     }
     // Whole numbers only. Some engines do not see two equal dates as a tie.
-    sort by (difference in days between stayStart and @2100-01-01), (difference in days between targetDate and @2100-01-01), (-typeRank), (-issuedSecond)
+    sort by (difference in days between stayStart and @2100-01-01), (difference in days between targetDate and @2100-01-01), (-typeRank), (-issuedSecond), recordId desc
 
 // The manual searches back in time: take the newest record, then look only at records
 // dated before that record's stay began, and so on. Each facility is searched separately.
@@ -257,7 +259,7 @@ define function "Matched 5-Day Assessments"(facility String, stayStart Date, sta
       and Record.targetDate on or after stayStart
       and Record.targetDate on or before stayEnd
     // Newest first
-    sort by (difference in days between targetDate and @2100-01-01), (-issuedSecond)
+    sort by (difference in days between targetDate and @2100-01-01), (-issuedSecond), recordId desc
 
 // Deaths during a Medicare stay, between the given dates
 define function "Deaths Within"(facility String, stayStart Date, stayEnd Date):
@@ -266,6 +268,8 @@ define function "Deaths Within"(facility String, stayStart Date, stayEnd Date):
       and Record.facility = facility
       and Record.targetDate on or after stayStart
       and Record.targetDate on or before stayEnd
+    // Newest first
+    sort by (difference in days between targetDate and @2100-01-01), (-issuedSecond), recordId desc
 
 // Deaths during the Medicare stay that starts on the given date, after a 5-day assessment
 // and no later than the end of the target period
@@ -276,6 +280,8 @@ define function "Later Deaths"(facility String, stayStart Date, assessmentDate D
       and Record.stayStart = stayStart
       and Record.targetDate on or after assessmentDate
       and Record.targetDate during "Target Period"
+    // Newest first
+    sort by (difference in days between targetDate and @2100-01-01), (-issuedSecond), recordId desc
 
 // Part A discharges that closed the stay with the given start date before the target period.
 // The target date stands in for a stay end date that is missing.

@@ -78,10 +78,11 @@ define "Medicare Records":
       facility: Coalesce(First(Observation.performer.reference), ''),
       admissionDate: admissionDate,
       dischargeDate: dischargeDate,
-      issuedSecond: Coalesce(difference in seconds between @2000-01-01T00:00:00.0Z and Observation.issued, minimum Integer)
+      issuedSecond: Coalesce(difference in seconds between @2000-01-01T00:00:00.0Z and Observation.issued, minimum Integer),
+      recordId: Observation.id
     }
     // Whole numbers only. Some engines do not see two equal dates as a tie.
-    sort by (difference in days between dischargeDate and @2100-01-01), (-issuedSecond)
+    sort by (difference in days between dischargeDate and @2100-01-01), (-issuedSecond), recordId desc
 
 // ------------------------------------------------------------------ 2. Stays
 
