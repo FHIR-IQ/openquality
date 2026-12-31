@@ -1,0 +1,36 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/hospice-care-index-claim",
+  "name": "claim",
+  "description": "One row for each coding of the claim type of each ExplanationOfBenefit, and more where the subtype has several codings.",
+  "status": "draft",
+  "resource": "ExplanationOfBenefit",
+  "select": [
+    {
+      "column": [
+        { "name": "claim_id", "path": "getResourceKey()", "type": "string" },
+        { "name": "patient_id", "path": "patient.getReferenceKey(Patient)", "type": "string" },
+        { "name": "status", "path": "status", "type": "code" },
+        { "name": "claim_use", "path": "use", "type": "code" },
+        { "name": "provider_reference", "path": "provider.reference", "type": "string" },
+        { "name": "provider_identifier", "path": "provider.identifier.value", "type": "string" },
+        { "name": "billable_start", "path": "billablePeriod.start", "type": "dateTime" },
+        { "name": "billable_end", "path": "billablePeriod.end", "type": "dateTime" }
+      ]
+    },
+    {
+      "forEach": "type.coding",
+      "column": [
+        { "name": "type_system", "path": "system", "type": "uri" },
+        { "name": "type_code", "path": "code", "type": "code" }
+      ]
+    },
+    {
+      "forEachOrNull": "subType.coding",
+      "column": [
+        { "name": "subtype_system", "path": "system", "type": "uri" },
+        { "name": "subtype_code", "path": "code", "type": "code" }
+      ]
+    }
+  ]
+}

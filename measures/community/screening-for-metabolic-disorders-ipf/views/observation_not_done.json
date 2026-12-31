@@ -1,0 +1,24 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/screening-for-metabolic-disorders-ipf-observation_not_done",
+  "name": "observation_not_done",
+  "description": "One row for each reason recorded for not making an Observation.",
+  "status": "draft",
+  "resource": "Observation",
+  "select": [
+    {
+      "column": [
+        { "name": "observation_id", "path": "getResourceKey()", "type": "string" },
+        { "name": "patient_id", "path": "subject.getReferenceKey(Patient)", "type": "string" },
+        { "name": "status", "path": "status", "type": "code" },
+        { "name": "issued", "path": "issued", "type": "instant" }
+      ]
+    },
+    {
+      "forEach": "extension.where(url = 'http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-notDoneReason')",
+      "column": [
+        { "name": "reason_text", "path": "value.ofType(CodeableConcept).text", "type": "string" }
+      ]
+    }
+  ]
+}

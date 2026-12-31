@@ -1,0 +1,24 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/screening-for-metabolic-disorders-ipf-encounter_location",
+  "name": "encounter_location",
+  "description": "One row for each location of each Encounter, with the dates the patient was there.",
+  "status": "draft",
+  "resource": "Encounter",
+  "select": [
+    {
+      "column": [
+        { "name": "encounter_id", "path": "getResourceKey()", "type": "string" }
+      ]
+    },
+    {
+      "forEach": "location",
+      "column": [
+        { "name": "location_id", "path": "location.getReferenceKey(Location)", "type": "string" },
+        { "name": "location_status", "path": "status", "type": "code" },
+        { "name": "location_start", "path": "period.start", "type": "dateTime" },
+        { "name": "location_end", "path": "period.end", "type": "dateTime" }
+      ]
+    }
+  ]
+}

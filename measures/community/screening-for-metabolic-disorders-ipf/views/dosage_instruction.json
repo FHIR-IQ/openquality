@@ -1,0 +1,22 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/screening-for-metabolic-disorders-ipf-dosage_instruction",
+  "name": "dosage_instruction",
+  "description": "One row for each dosage instruction of each MedicationRequest.",
+  "status": "draft",
+  "resource": "MedicationRequest",
+  "select": [
+    {
+      "column": [
+        { "name": "order_id", "path": "getResourceKey()", "type": "string" }
+      ]
+    },
+    {
+      "forEach": "dosageInstruction",
+      "column": [
+        { "name": "as_needed", "path": "asNeeded.ofType(boolean)", "type": "boolean" },
+        { "name": "has_as_needed_reason", "path": "asNeeded.ofType(CodeableConcept).exists()", "type": "boolean" }
+      ]
+    }
+  ]
+}
