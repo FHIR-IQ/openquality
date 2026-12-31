@@ -1,11 +1,11 @@
 ---
 title: Star ratings
-summary: How a measure score becomes a star, a worked Medicare Advantage example, what changes through 2029, and which packages here touch each rating.
+summary: How a measure score becomes a star, a worked Medicare Advantage example, what changes through 2029, and how the other four CMS systems work.
 section: Measures
 order: 30
 checked: "2026-12-31"
 ---
-A star rating compares your results with other organizations or with a fixed baseline. This page follows one score all the way to an overall rating for Medicare Advantage and Part D, then covers the other CMS star systems in brief.
+A star rating compares your results with other organizations or with a fixed baseline. This page follows one score all the way to an overall rating for Medicare Advantage and Part D, then covers the other CMS star systems.
 
 **Nothing in this repository calculates a star.** Stars need national data, and often surveys, inspections, staffing records or risk models. The packages here can help you find patients to review. They cannot tell you your rating.
 
@@ -123,30 +123,44 @@ The 2027 row and the returning measure are in the Technical Notes. The adherence
 
 ## Which packages touch a star
 
-Most clinical star measures are HEDIS measures owned by NCQA. This repository holds no HEDIS logic. The packages below are eCQMs on the same topics, built for clinicians and hospitals. Their populations differ, so **never use an eCQM rate to calculate or predict a star**. Use your certified HEDIS vendor for that.
+Most clinical star measures for health plans are HEDIS measures owned by NCQA, and this repository holds no HEDIS logic. The packages on the same topics are eCQMs, built for clinicians and hospitals. Their populations differ, so **never use an eCQM rate to calculate or predict a star**. Use your certified HEDIS vendor for that.
 
-| Star measure | Package here | How close |
-|---|---|---|
-| Breast Cancer Screening | [breast-cancer-screening](/measures/breast-cancer-screening) | Same topic |
-| Colorectal Cancer Screening | [colorectal-cancer-screening](/measures/colorectal-cancer-screening) | Same topic |
-| Controlling Blood Pressure | [controlling-high-blood-pressure](/measures/controlling-high-blood-pressure) | Same topic |
-| Diabetes Care, Blood Sugar Controlled | [diabetes-glycemic-status-assessment-greater-than-9](/measures/diabetes-glycemic-status-assessment-greater-than-9) | Same topic, opposite direction: it counts poor control |
-| Diabetes Care, Eye Exam | [diabetes-eye-exam](/measures/diabetes-eye-exam) | Same topic |
-| Kidney Health Evaluation | [kidney-health-evaluation](/measures/kidney-health-evaluation) | Same topic |
-| Special Needs Plan Care Management | [snp-care-management](/measures/snp-care-management) | Same measure, AI-written draft; leaves the stars in 2029 |
-| Drug adherence, readmissions, surveys, complaints, appeals | None | Nothing here |
-
-The [full table](https://github.com/FHIR-IQ/openquality/blob/main/docs/star-ratings.md) covers more measures.
+[Working on a CMS star rating](https://github.com/FHIR-IQ/openquality/blob/main/docs/star-ratings.md) lists the packages beside the star measures, for all five systems, and says how close each one is.
 
 ## The other four systems
 
-**Hospitals.** Mortality, safety, readmission and patient experience weigh 22% each, and timely and effective care 12%. Hospitals are grouped by how many measure groups they report, then clustered into stars. In 2026 a hospital in the lowest quarter for safety could not get more than 4 stars. From 2027 it loses one star, with a floor of 1 ([42 CFR 412.190](https://www.ecfr.gov/current/title-42/section-412.190)). Packages: [safe-use-of-opioids-concurrent-prescribing](/measures/safe-use-of-opioids-concurrent-prescribing) and [abdomen-ct-contrast](/measures/abdomen-ct-contrast) are on measure topics in the timely care group. We could not confirm the current measure list on a CMS page, so check QualityNet.
+### Hospitals
 
-**Nursing homes.** Start with the inspection stars. Add one for five-star staffing, or take one away for one-star staffing. Do the same for quality measures. A one-star inspection rating can rise by only one star ([Five-Star guide](https://www.cms.gov/medicare/provider-enrollment-and-certification/certificationandcomplianc/downloads/usersguide.pdf), September 2026). Seven drafts follow rated quality measures, such as [nursing-home-pressure-ulcers-long-stay](/measures/nursing-home-pressure-ulcers-long-stay). CMS risk-adjusts three of the seven (walking, pressure ulcers and catheters). The drafts do not.
+Sources: [42 CFR 412.190](https://www.ecfr.gov/current/title-42/section-412.190) and the CMS-sponsored [April 2026 refresh webinar](https://mp.qualityreportingcenter.com/globalassets/iqr2026events/012826iqr/2026-overall-star-rating-npc-slides_final_508.pdf), January 2026.
 
-**Home health.** Each agency's score on seven measures is placed in a national tenth, worth 0.5 to 5. A score that is not clearly different from the national median moves half a point toward the middle. The average is rounded and mapped to stars. You need 5 of the 7 measures ([methodology](https://www.cms.gov/files/document/quality-patient-care-star-ratings-methodologyjuly-2024.pdf), July 2024). Six drafts cover six of the seven, such as [home-health-improvement-bathing](/measures/home-health-improvement-bathing), without risk adjustment.
+The 2026 rating uses 52 measures in five groups. Mortality, Safety of Care, Readmission and Patient Experience weigh 22% each; Timely and Effective Care weighs 12%. Each score becomes a z-score, the distance from the national mean in standard deviations. Hospitals are then compared with peers that report the same number of groups, and k-means clustering sets the stars.
 
-**Dialysis.** Measures are averaged in four domains, and the third counts half as much as the others. The cut points are fixed from a baseline, so one facility can gain a star without another losing one ([Quarterly Dialysis Facility Care Compare guide](https://dialysisdata.org/sites/default/files/content/Methodology/Guide%20to%20QDFCC_0.pdf)). Four Kt/V drafts, such as [dialysis-adequacy-adult-hemodialysis](/measures/dialysis-adequacy-adult-hemodialysis), sit in that third domain. The [hypercalcemia draft](/measures/dialysis-hypercalcemia) asks only whether calcium was reported. That is not the star measure.
+- You need three measures in at least three groups, and one of those groups must be Mortality or Safety of Care.
+- In 2026, a hospital in the lowest quarter for Safety of Care could not get more than 4 stars. **From 2027 it loses one star**, whatever its rating, down to a floor of 1. Both rules need at least three safety measures.
+
+### Nursing homes
+
+Source: [Five-Star Technical Users' Guide](https://www.cms.gov/medicare/provider-enrollment-and-certification/certificationandcomplianc/downloads/usersguide.pdf), September 2026.
+
+Start with the health inspection stars. Add one star if staffing has five, or take one away if it has one. Then do the same for quality measures. If inspection is one star, the total gain is limited to one.
+
+- Inspection stars are ranked within your state. The top 10% get five stars and the bottom 20% get one.
+- Staffing uses payroll data: three staffing levels and three turnover measures. Four or more days in a quarter with residents but no registered nurse hours means one star for staffing.
+- Quality uses 15 measures: 10 from MDS assessments and 5 from claims. National deciles or quintiles set the points. CMS plans to raise the star thresholds every six months, by half of the average gain in scores.
+
+So a home with three inspection stars needs five in both other domains to reach five overall.
+
+### Home health agencies
+
+Source: [methodology](https://www.cms.gov/files/document/quality-patient-care-star-ratings-methodologyjuly-2024.pdf), July 2024.
+
+Seven measures count equally. Each agency is placed in a national decile, worth 0.5 to 5. If its result is not statistically different from the national middle, that score moves half a point toward the middle. The average is rounded and converted to stars. An average that rounds to 4.5 earns 5 stars. You need 5 of the 7 measures, with at least 20 episodes each.
+
+### Dialysis facilities
+
+Source: [Guide to the Quarterly Dialysis Facility Care Compare Report](https://dialysisdata.org/sites/default/files/content/Methodology/Guide%20to%20QDFCC_0.pdf), October 2026.
+
+Measures are scored against a fixed baseline and averaged in four domains. The cut points stay fixed until CMS resets them, so your facility can gain a star without another losing one.
 
 ## Working on a star through the year
 

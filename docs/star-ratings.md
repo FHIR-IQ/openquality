@@ -8,13 +8,15 @@ It is for quality directors and analysts. It says what drives each CMS star rati
 
 ## Which section is yours
 
-| You run | Rating | Overlap with packages here |
-|---|---|---|
-| Medicare Advantage or Part D plan | Part C and D Star Ratings | Same topics, different measures. One draft package follows a real star measure |
-| Hospital | Overall Hospital Quality Star Rating | Small |
-| Nursing home | Five-Star Quality Rating System | Seven draft packages, in one of three domains |
-| Home health agency | Quality of Patient Care Star Rating | Six draft packages, for six of seven measures |
-| Dialysis facility | Quality of Patient Care Star Rating | Draft Kt/V packages, in the lowest-weighted domain |
+The [star ratings guide](guides/star-ratings.md) explains how each rating is worked out.
+
+| You run | Overlap with packages here |
+|---|---|
+| Medicare Advantage or Part D plan | Same topics, different measures. One draft package follows a real star measure |
+| Hospital | Small |
+| Nursing home | Seven draft packages, in one of three domains |
+| Home health agency | Six draft packages, for six of seven measures |
+| Dialysis facility | Draft Kt/V packages, in the lowest-weighted domain |
 
 The tables use three labels:
 
@@ -27,8 +29,6 @@ The tables use three labels:
 ## Medicare Advantage and Part D
 
 Source: [2027 Star Ratings Technical Notes](https://www.cms.gov/files/document/2027-star-ratings-technical-notes.pdf) (updated 2026-11-04), unless another link is given.
-
-The [star ratings guide](guides/star-ratings.md) explains cut points, weights, a worked example and what changes through 2029.
 
 **Data and timing.** The 2027 ratings mostly use care given in 2025, plus surveys from 2025 and 2026. So the 2026 year mostly feeds the 2028 ratings. Plans preview data in August and stars in September, and CMS publishes in October ([2027 Rate Announcement](https://www.cms.gov/files/document/2027-announcement.pdf), April 2026).
 
@@ -55,11 +55,6 @@ SNP Care Management is the exception to the HEDIS rule. CMS owns it, and plans r
 
 Sources: [42 CFR 412.190](https://www.ecfr.gov/current/title-42/section-412.190) and the CMS-sponsored [April 2026 refresh webinar](https://mp.qualityreportingcenter.com/globalassets/iqr2026events/012826iqr/2026-overall-star-rating-npc-slides_final_508.pdf) ([transcript](https://www.qualityreportingcenter.com/globalassets/iqr2026events/012826iqr/iqr_012826_npc_transcript_vfinal_508.pdf)), January 2026.
 
-**How it works.** The 2026 rating uses 52 measures in five groups. Mortality, Safety of Care, Readmission and Patient Experience weigh 22% each; Timely and Effective Care weighs 12%. Each score becomes a z-score, the distance from the national mean in standard deviations. Hospitals are then compared with peers that report the same number of groups, and k-means clustering sets the stars.
-
-- You need three measures in at least three groups, and one of those groups must be Mortality or Safety of Care.
-- In 2026, a hospital in the lowest quarter for Safety of Care could not get more than 4 stars. **From 2027 it loses one star**, whatever its rating, down to a floor of 1. Both rules need at least three safety measures.
-
 **Data and timing.** CMS rates once a year, on data already published within the past 12 months. The 2026 rating used October 2025 data. Hospitals get at least 30 days to preview, but cannot correct the data then.
 
 | Star component | Package | Label |
@@ -76,14 +71,6 @@ The Hospital Harm packages cover safety, but the webinar does not name them in t
 ## Nursing homes
 
 Source: [Five-Star Technical Users' Guide](https://www.cms.gov/medicare/provider-enrollment-and-certification/certificationandcomplianc/downloads/usersguide.pdf), September 2026.
-
-**How it works.** Start with the health inspection stars. Add one star if staffing has five, or take one away if it has one. Then do the same for quality measures. If inspection is one star, the total gain is limited to one.
-
-- Inspection stars are ranked within your state. The top 10% get five stars and the bottom 20% get one.
-- Staffing uses payroll data: three staffing levels and three turnover measures. Four or more days in a quarter with residents but no registered nurse hours means one star for staffing.
-- Quality uses 15 measures: 10 from MDS assessments and 5 from claims. National deciles or quintiles set the points. CMS plans to raise the star thresholds every six months, by half of the average gain in scores.
-
-So a home with three inspection stars needs five in both other domains to reach five overall.
 
 **Data and timing.** Inspection cut points are reset monthly. Payroll data is due 45 days after each quarter. Most quality measures use the latest four quarters.
 
@@ -105,8 +92,6 @@ The restraint, vaccine, weight loss, incontinence, depressive symptom and antian
 
 Sources: [methodology](https://www.cms.gov/files/document/quality-patient-care-star-ratings-methodologyjuly-2024.pdf) (July 2024, the version CMS still links) and the [January 2027 sample preview report](https://www.cms.gov/files/document/hh-quality-patient-care-star-rating-jan2027-sample-provider-preview-pdf.pdf).
 
-**How it works.** Seven measures count equally. Each agency is placed in a national decile, worth 0.5 to 5. If its result is not statistically different from the national middle, that score moves half a point toward the middle. The average is rounded and converted to stars. An average that rounds to 4.5 earns 5 stars. You need 5 of the 7 measures, with at least 20 episodes each.
-
 **Data and timing.** Ratings are updated [quarterly](https://www.cms.gov/medicare/quality/home-health/home-health-star-ratings), with previews about 3.5 months ahead. The January 2027 rating uses OASIS assessments from April 2025 to March 2026 and claims from 2025. The patient survey has its own star rating.
 
 | Star measure | Package | Label |
@@ -120,8 +105,6 @@ The dressing and influenza drafts are not in the star rating.
 ## Dialysis facilities
 
 Sources: [Guide to the Quarterly Dialysis Facility Care Compare Report](https://dialysisdata.org/sites/default/files/content/Methodology/Guide%20to%20QDFCC_0.pdf) (October 2026), [scoring tables](https://dialysisdata.org/sites/default/files/content/Methodology/Star_Rating_Measure_Scoring_Tables_and_Instructions_July%202026.pdf) (July 2026) and [technical notes](https://dialysisdata.org/sites/default/files/content/Methodology/Dialysis%20Facility%20Star%20Rating%20Technical%20Notes%20-%20FINAL.pdf) (February 2023), all from CMS's contractor.
-
-**How it works.** Measures are scored against a fixed baseline and averaged in four domains. The cut points stay fixed until CMS resets them, so your facility can gain a star without another losing one.
 
 | Domain (weight) | Measures | Package | Label |
 |---|---|---|---|

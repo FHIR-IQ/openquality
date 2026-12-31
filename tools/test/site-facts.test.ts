@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { readCorpus } from '@openquality/core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { categorizer } from '../site/categories.js'
+import { render, type MeasurePage } from '../site/explorer.js'
 import { corpusCptNames, readFacts, type Facts } from '../site/facts.js'
 
 const population = (code: string, rest: object) => ({ code: { coding: [{ code }] }, ...rest })
@@ -57,6 +59,51 @@ describe('readFacts', () => {
   })
   it('lets a group setting win over the measure setting', () => expect(facts.groups[0]).toMatchObject({ scoring: 'proportion', basis: 'boolean' }))
   it('knows which packages say AI agents wrote them', () => expect(facts.byAgents).toBe(true))
+})
+
+describe('a measure page', () => {
+  const page = async (change: Partial<Facts> = {}): Promise<string> => {
+    const shown = { ...facts, ...change }
+    const measure: MeasurePage = { id: 'test/small', url: '/measures/small', title: 'Small', facts: shown, categories: (await categorizer())(shown) }
+    return render(measure, [], [])
+  }
+  it('shows a count that no test states as not stated, never as 0', async () => {
+    const html = await page()
+    expect(html).toContain('<b>Numerator</b><span class="bar"><i style="width:0%"></i></span><span class="n">not stated</span>')
+    expect(html).toContain('<td class="num">not stated</td>')
+  })
+  it('names a population whose definition the CQL does not have', async () =>
+    expect(await page()).toContain('so they are not drawn: Numerator (&quot;Absent&quot;).'))
+  it('escapes a file name in its link', async () => {
+    const manifest = { ...facts.manifest, artifacts: [...facts.manifest.artifacts, { path: 'cql/a"><b>.cql', type: 'cql' as const }] }
+    const html = await page({ manifest })
+    expect(html).toContain('cql/a&quot;&gt;&lt;b&gt;.cql')
+    expect(html).not.toContain('a"><b>.cql')
+  })
+  it('says when the timing is a guess, and gives the reason when it is not', async () => {
+    expect(await page()).toContain('Timing is a guess, made only from the fact that this measure counts patients.')
+    const read = await page({ slug: 'hospice-visits-last-days-of-life' })
+    expect(read).toContain('Timing: The patient has died.')
+    expect(read).not.toContain('Timing is a guess')
+  })
+})
+
+describe('the categories of real packages', () => {
+  const values = async (path: string) => {
+    const root = join(import.meta.dirname, '../../measures')
+    const corpus = await readCorpus(['cms-fhir-2026', 'cms-dqm-2026', 'community'].map((c) => join(root, c)))
+    // Facts carry the repository path, which the CMIT link is looked up by.
+    const read = (await readFacts(`measures/${path}`, corpus))!
+    return (await categorizer())(read).values
+  }
+  it.each([
+    ['cms-fhir-2026/controlling-high-blood-pressure', { timing: ['prospective'], enrollment: ['not-continuous'], scoring: ['proportion'], counts: ['patients'] }],
+    ['cms-fhir-2026/hospital-harm-pressure-injury', { timing: ['retrospective'], enrollment: ['not-continuous'], scoring: ['proportion'], counts: ['events'] }],
+    ['cms-dqm-2026/use-of-high-risk-medications-in-older-adults', { timing: ['retrospective'], counts: ['patients'] }],
+    ['community/contraceptive-care-all-women', { timing: ['prospective'], enrollment: ['continuous'], counts: ['patients'] }],
+  ])('%s', async (path, expected) => expect(await values(path)).toMatchObject(expected))
+  it('files breast cancer screening under a Medicare program', async () =>
+    expect((await values('cms-fhir-2026/breast-cancer-screening')).program).toContain('medicare'))
 })
 
 describe('the published measure pages', () => {

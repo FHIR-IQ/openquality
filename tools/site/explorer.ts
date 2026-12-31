@@ -145,7 +145,7 @@ function valueSet(url: string): string {
   return oid ? `<a href="https://vsac.nlm.nih.gov/valueset/${oid}/expansion" rel="noopener">${oid}</a>` : esc(url)
 }
 
-function render(page: MeasurePage, known: Known[], advice: { r: Recommendation; relation: string; detail: string }[]): string {
+export function render(page: MeasurePage, known: Known[], advice: { r: Recommendation; relation: string; detail: string }[]): string {
   const { facts, categories } = page
   const { manifest, groups, cases, dir } = facts
   const file = (path: string) => esc(`${REPO}/blob/main/${dir}/${path}`)
@@ -197,6 +197,7 @@ function render(page: MeasurePage, known: Known[], advice: { r: Recommendation; 
     ${categories.otherPrograms.length ? `<p class="note" style="margin-top:14px">Other versions of this measure, with their own rules, are used in: ${esc(categories.otherPrograms.map((p) => p.name).join(', '))}.</p>` : ''}
     <p class="warn">Draft. ${facts.byAgents ? 'AI agents wrote it from the public specification, and no clinician has reviewed it.' : 'Open Quality has not validated it clinically.'} Do not use it for reporting or care. Its <a href="${file('README.md')}">README</a> lists known limits.</p>
     ${Object.values(categories.notes).length ? `<p class="note" style="margin-top:14px">${Object.entries(categories.notes).map(([f, why]) => `${FACETS[f as Facet].title}: ${esc(why)}`).join(' ')} (This project's own reading.)</p>` : ''}
+    ${categories.values.timing.length && !categories.notes.timing ? `<p class="note" style="margin-top:14px">Timing is a guess, made only from the fact that this measure counts ${categories.values.counts[0] === 'patients' ? 'patients' : 'stays, visits or records'}.</p>` : ''}
   </div>
   ${parts.filter(Boolean).join('\n  ')}
   <footer>Generated from the repository by <code>pnpm build-library</code>. How measures are sorted: <a href="/learn/measure-categories">Measure categories</a>.
@@ -224,7 +225,7 @@ function index(pages: MeasurePage[]): string {
 <div class="wrap">
   <header><h1>Explore measures</h1><p class="lede">Pick what matters to you, then open a measure to see who it counts, how its logic fits together and what data it reads. Every package here is a draft, not approved for reporting or care. <a href="/learn/measure-categories">What the categories mean</a></p></header>
   <div class="cols">
-    <form id="facets">${(Object.keys(FACETS) as Facet[]).map((f) => `<fieldset><legend>${FACETS[f].title}</legend>${Object.entries(FACETS[f].values).filter(([v]) => count(f, v)).map(([v, label]) => `<label class="opt"><input type="checkbox" name="${f}" value="${v}"><span>${label}</span><span>${count(f, v)}</span></label>`).join('')}</fieldset>`).join('')}</form>
+    <form id="facets">${(Object.keys(FACETS) as Facet[]).map((f) => `<fieldset><legend>${FACETS[f].title}${f === 'timing' ? ' (partly a guess)' : ''}</legend>${Object.entries(FACETS[f].values).filter(([v]) => count(f, v)).map(([v, label]) => `<label class="opt"><input type="checkbox" name="${f}" value="${v}"><span>${label}</span><span>${count(f, v)}</span></label>`).join('')}</fieldset>`).join('')}</form>
     <div>
       <div class="find"><input id="q" type="search" placeholder="Search by name, CMS number, steward or program" aria-label="Search measures" autocomplete="off"><span class="hits" id="hits" role="status">${pages.length} measures</span></div>
       <ul class="res" id="res">${pages.map((p) => {

@@ -40,10 +40,13 @@ licensed CPT text, so some may differ from it.
 | `cms-dqm/use-of-high-risk-medications-in-older-adults` | 99211 |
 
 The same names appear in the generated Measure resources, and a few upstream test case
-descriptions repeat them.
+descriptions repeat them. Two packages outside the nine have such descriptions:
+`cms-dqm/hiv-annual-retention-in-care` and
+`cms-dqm/sexually-transmitted-infection-sti-testing-for-people-with-hiv`.
 
 ## Resolution
 
 Open. The website shows the code number instead of the name. The packages keep the
-published text, because changing it is a decision for the maintainer: renaming the codes
-at import would make these packages `derived`, and the check would need to read names too.
+published names, because changing them is a decision for the maintainer. All nine are
+already `derived`, since their display text was removed at import. Renaming the codes would
+add an entry to each package's `modifications`, and the check would need to read names too.
