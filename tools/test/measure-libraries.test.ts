@@ -51,5 +51,6 @@ describe('every packaged Measure', () => {
     }
     // Guards the guard: a loop that reads no Measure would pass in silence.
     expect(checked).toBeGreaterThan(0)
-  })
+  // Builds every package twice, so the time grows with the corpus.
+  }, 60_000)
 })
