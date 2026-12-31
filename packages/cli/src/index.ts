@@ -7,6 +7,7 @@ import { runFhirPackage } from './commands/fhir-package.js'
 import { runFhirBundle } from './commands/fhir-bundle.js'
 import { runTest, runTestAll } from './commands/test.js'
 import { runTestSql } from './commands/test-sql.js'
+import { runScore } from './commands/score.js'
 import { runValueSets } from './commands/valuesets.js'
 
 const write = (line: string) => console.log(line)
@@ -92,6 +93,20 @@ program
   .option('--valuesets <dirs...>', 'directories of expanded ValueSet resources, first match wins (default: .cache/valuesets)')
   .action(async (dir: string, opts: { tests?: string; valuesets?: string[] }) => {
     process.exitCode = await runTestSql(dir, opts, write)
+  })
+
+program
+  .command('score')
+  .description('Run measures over a directory of patient Bundles and report rates and the patients with a gap')
+  .argument('<dirs...>', 'package directories')
+  .requiredOption('--patients <dir>', 'directory with one FHIR Bundle per patient')
+  .requiredOption('--period <period>', 'measurement period: a year, or start/end dates')
+  .option('--corpus <roots...>', 'collection directories to resolve libraries from', COLLECTIONS)
+  .option('--valuesets <dirs...>', 'directories of expanded ValueSet resources, first match wins (default: .cache/valuesets)')
+  .option('--jobs <n>', 'measures to run at once', Number)
+  .option('--json <path>', 'also write every score, with the patients in each gap, to a file')
+  .action(async (dirs: string[], opts: { patients: string; period: string; corpus: string[]; valuesets?: string[]; jobs?: number; json?: string }) => {
+    process.exitCode = await runScore(dirs, opts, write)
   })
 
 program

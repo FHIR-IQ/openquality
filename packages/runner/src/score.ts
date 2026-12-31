@@ -103,21 +103,83 @@ function unscorable(report: MeasureReport | undefined, patients: number): string
 }
 
 /** Population counts for one group: episodes when the measure counts them, otherwise 0 or 1. */
-function countOf(group: CalculatorTypes.DetailedPopulationGroupResult | undefined, population: string): number {
+export function countOf(group: CalculatorTypes.DetailedPopulationGroupResult | undefined, population: string): number {
   const holds = (results: { populationType: string; result: boolean }[] | undefined) =>
     results?.some((r) => r.populationType === population && r.result) ?? false
   if (group?.episodeResults) return group.episodeResults.filter((e) => holds(e.populationResults)).length
   return holds(group?.populationResults) ? 1 : 0
 }
 
+/** What stands behind a result: the state of the CQL and of the value sets it was run with. */
+export type Preparation = Pick<DeckResult, 'blocked' | 'missingValueSets' | 'fallbackValueSets' | 'compileErrors' | 'rebound'>
+
 /**
- * Runs a measure over its test cases and compares every population count with
- * the MeasureReport each case carries.
+ * Everything the engine needs to run a measure, or why it cannot be run.
  *
  * Fails closed. A measure that does not translate, or that references a value
  * set with no codes to hand, is reported as blocked instead of being run: an
  * engine answers "not a member" for a value set it does not have, and that
  * would look like a clinical result.
+ */
+export async function prepareMeasure(
+  measure: MeasureResource,
+  root: string,
+  sources: LibrarySources,
+  models: Map<string, string>,
+  valueSetDirs: string[],
+): Promise<{ state: Preparation; bundle?: EngineBundle }> {
+  const compiled: CompileResult = compile(root, sources, models, { cacheDir: ELM_CACHE_DIR })
+  const state: Preparation = { missingValueSets: [], fallbackValueSets: [], compileErrors: compiled.errors, rebound: compiled.rebound }
+  if (compiled.elm.size < closureOf(root, sources).names.length || compiled.elm.size === 0) {
+    return { state: { ...state, blocked: 'the CQL does not translate' } }
+  }
+  // A definition with an error in it is left out of the ELM, and the engine then
+  // answers for a measure nobody wrote. The one error it can still run with is
+  // overload ambiguity, which describes a choice the engine makes at run time.
+  if (compiled.errors.some((error) => !error.includes('indistinguishable at runtime'))) {
+    return { state: { ...state, blocked: 'the translator reports errors in the CQL' } }
+  }
+  const needed = new Set<string>()
+  for (const document of compiled.elm.values()) for (const v of document.library.valueSets?.def ?? []) needed.add(v.id)
+  const { store: valueSets, fallback } = await resolveValueSets([...needed], valueSetDirs)
+  state.fallbackValueSets = fallback
+  state.missingValueSets = [...needed].filter((url) => !valueSets.has(url)).sort()
+  if (state.missingValueSets.length > 0) {
+    return { state: { ...state, blocked: `${state.missingValueSets.length} of ${needed.size} value sets have no expansion available` } }
+  }
+  return { state, bundle: measureBundle(measure, root, compiled.elm, [...needed].sort().map((url) => valueSets.get(url))) }
+}
+
+/** Runs a prepared measure over patients with distinct ids. A patient the CQL cannot evaluate is in `failed`. */
+export async function evaluatePatients(bundle: EngineBundle, [measurementPeriodStart, measurementPeriodEnd]: [string, string], patients: { patient: string; bundle: TestBundle }[]) {
+  const evaluate = async (some: typeof patients) =>
+    (await Calculator.calculate(bundle, some.map((c) => c.bundle as unknown as EngineBundle), {
+      measurementPeriodStart,
+      measurementPeriodEnd,
+      calculateHTML: false,
+      calculateSDEs: false,
+      calculateClauseCoverage: false,
+    })).results
+  // One patient the CQL cannot evaluate stops the engine for the whole batch.
+  // Then each case is run alone, so that only that patient goes unscored.
+  const failed = new Map<string, string>()
+  const results = await evaluate(patients).catch(async () => {
+    const alone = []
+    for (const one of patients) {
+      try {
+        alone.push(...(await evaluate([one])))
+      } catch (err) {
+        failed.set(one.patient, String((err as Error)?.message ?? err).split('\n')[0])
+      }
+    }
+    return alone
+  })
+  return { results: new Map(results.map((r) => [r.patientId, r])), failed }
+}
+
+/**
+ * Runs a measure over its test cases and compares every population count with
+ * the MeasureReport each case carries.
  */
 export async function scoreDeck(
   measure: MeasureResource,
@@ -127,35 +189,9 @@ export async function scoreDeck(
   valueSetDirs: string[],
   cases: { name: string; bundle: TestBundle }[],
 ): Promise<DeckResult> {
-  const compiled: CompileResult = compile(root, sources, models, { cacheDir: ELM_CACHE_DIR })
-  const result: DeckResult = {
-    cases: cases.length,
-    matched: 0,
-    mismatched: [],
-    unscored: [],
-    missingValueSets: [],
-    fallbackValueSets: [],
-    compileErrors: compiled.errors,
-    rebound: compiled.rebound,
-  }
-  if (compiled.elm.size < closureOf(root, sources).names.length || compiled.elm.size === 0) {
-    return { ...result, blocked: 'the CQL does not translate' }
-  }
-  // A definition with an error in it is left out of the ELM, and the engine then
-  // answers for a measure nobody wrote. The one error it can still run with is
-  // overload ambiguity, which describes a choice the engine makes at run time.
-  if (compiled.errors.some((error) => !error.includes('indistinguishable at runtime'))) {
-    return { ...result, blocked: 'the translator reports errors in the CQL' }
-  }
-  const needed = new Set<string>()
-  for (const document of compiled.elm.values()) for (const v of document.library.valueSets?.def ?? []) needed.add(v.id)
-  const { store: valueSets, fallback } = await resolveValueSets([...needed], valueSetDirs)
-  result.fallbackValueSets = fallback
-  result.missingValueSets = [...needed].filter((url) => !valueSets.has(url)).sort()
-  if (result.missingValueSets.length > 0) {
-    return { ...result, blocked: `${result.missingValueSets.length} of ${needed.size} value sets have no expansion available` }
-  }
-  const bundle = measureBundle(measure, root, compiled.elm, [...needed].sort().map((url) => valueSets.get(url)))
+  const { state, bundle } = await prepareMeasure(measure, root, sources, models, valueSetDirs)
+  const result: DeckResult = { cases: cases.length, matched: 0, mismatched: [], unscored: [], ...state }
+  if (!bundle) return result
 
   // The engine takes many patients at once and keys results by patient id, so a
   // batch is one measurement period and no repeated patient id.
@@ -174,29 +210,7 @@ export async function scoreDeck(
 
   for (const [key, batch] of batches) {
     const [measurementPeriodStart, measurementPeriodEnd] = key.split('|')
-    const evaluate = async (some: typeof batch) =>
-      (await Calculator.calculate(bundle, some.map((c) => c.bundle as unknown as EngineBundle), {
-        measurementPeriodStart,
-        measurementPeriodEnd,
-        calculateHTML: false,
-        calculateSDEs: false,
-        calculateClauseCoverage: false,
-      })).results
-    // One patient the CQL cannot evaluate stops the engine for the whole batch.
-    // Then each case is run alone, so that only that patient goes unscored.
-    const failed = new Map<string, string>()
-    const results = await evaluate(batch).catch(async () => {
-      const alone = []
-      for (const testCase of batch) {
-        try {
-          alone.push(...(await evaluate([testCase])))
-        } catch (err) {
-          failed.set(testCase.patient, String((err as Error)?.message ?? err).split('\n')[0])
-        }
-      }
-      return alone
-    })
-    const byPatient = new Map(results.map((r) => [r.patientId, r]))
+    const { results: byPatient, failed } = await evaluatePatients(bundle, [measurementPeriodStart, measurementPeriodEnd], batch)
     for (const testCase of batch) {
       const actual = byPatient.get(testCase.patient)
       if (!actual) {

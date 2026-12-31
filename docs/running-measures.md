@@ -47,6 +47,40 @@ it passes 140 of 144 tests. The four it fails are tagged experimental and cover 
 To use a query in your own database, create the tables with any SQL on FHIR view runner, load each value
 set as a table with the columns `system` and `code`, and bind the two date parameters.
 
+### Your own patients
+
+```bash
+pnpm oq score measures/cms-fhir-2026/colorectal-cancer-screening measures/cms-fhir-2026/hiv-screening \
+  --patients path/to/bundles --period 2026 --json scores.json
+```
+
+The patients directory holds one FHIR R4 Bundle per patient, such as Synthea
+writes. For each measure the command prints the counts, the rate, and how many
+patients have a gap. The JSON file also lists those patients by id, so treat it
+as patient data.
+
+A gap is a patient who is left in the denominator after exclusions and
+exceptions, and who misses the numerator. When a lower rate is better, it is a
+patient who is in the numerator. A gap is a prompt to look at the record. It is
+not a finding about the patient's care.
+
+What the command does to the data before it runs the logic:
+
+- It resolves `urn:uuid:` references to `Type/id`.
+- QI-Core logic selects resources by `meta.profile`. A resource that names no
+  QI-Core profile gets the ones that fit its status, category and code
+  ([profiles.ts](../packages/runner/src/profiles.ts)). This is not a conformance
+  check.
+- It ignores resource types the logic never retrieves.
+
+Fifteen Measure resources code their improvement direction backwards. For those
+the command uses the direction CMS publishes, and says so
+([corpus-2026-011](../knowledge/corpus/2026-011-improvement-direction-coded-backwards.md)).
+
+A rate from this command is a calculation on the data you gave it. It is not a
+reported score, and the quality measures in this repository are not the measures
+CMS uses for Medicare Advantage Star Ratings.
+
 ### Value sets
 
 This repository references value sets and does not hold their expansions; see

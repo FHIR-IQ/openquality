@@ -1,5 +1,3 @@
-import { fork } from 'node:child_process'
-import { availableParallelism, totalmem } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { findPackages, readCorpus } from '@openquality/core'
 import {
@@ -8,6 +6,7 @@ import {
   testPackage,
   type PackageResult,
 } from '@openquality/runner'
+import { defaultJobs, runWorkers } from '../workers.js'
 import type { Writer } from './validate.js'
 
 export interface TestOptions {
@@ -68,34 +67,11 @@ export async function runTestAll(
 ): Promise<number> {
   const queue: string[] = []
   for (const root of roots) queue.push(...(await findPackages(root)))
-  // Each worker can hold about 2 GB, so memory limits the count as well as cores.
-  const limit = options.jobs ?? Math.max(1, Math.min(availableParallelism() - 2, Math.floor(totalmem() / 3e9)))
   await loadModelInfo()
-
-  const results: PackageResult[] = []
-  const run = (dir: string) =>
-    new Promise<PackageResult>((resolve) => {
-      const child = fork(WORKER, [JSON.stringify({ dir, options: { corpus: options.corpus, valuesets: options.valuesets } })], {
-        silent: true,
-      })
-      let result: PackageResult | undefined
-      let stderr = ''
-      child.stderr?.on('data', (chunk) => (stderr = `${stderr}${chunk}`.slice(-2000)))
-      child.on('message', (message) => (result = message as PackageResult))
-      child.on('close', (code) =>
-        resolve(
-          result ?? {
-            dir, id: dir, cases: 0, matched: 0, mismatched: [], unscored: [], missingValueSets: [], fallbackValueSets: [], rebound: [],
-            compileErrors: [], blocked: `the runner exited with code ${code} and no result: ${/^\w*Error.*$/m.exec(stderr)?.[0] ?? 'no error text'}`,
-          },
-        ),
-      )
-    })
-  await Promise.all(
-    Array.from({ length: Math.min(limit, queue.length) }, async () => {
-      for (let dir = queue.shift(); dir !== undefined; dir = queue.shift()) results.push(await run(dir))
-    }),
-  )
+  const tasks = queue.map((dir) => ({ dir, options: { corpus: options.corpus, valuesets: options.valuesets } }))
+  const results = await runWorkers<(typeof tasks)[number], PackageResult>(WORKER, tasks, options.jobs ?? defaultJobs(), ({ dir }, blocked) => ({
+    dir, id: dir, cases: 0, matched: 0, mismatched: [], unscored: [], missingValueSets: [], fallbackValueSets: [], rebound: [], compileErrors: [], blocked,
+  }))
   results.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   const measures = results.filter((r) => r.cases > 0 || r.blocked)
   for (const result of results) if (result.cases > 0 || result.blocked || result.compileErrors.length > 0) describeResult(result, write)

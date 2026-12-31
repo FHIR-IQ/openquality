@@ -1,0 +1,151 @@
+import { readFile, readdir } from 'node:fs/promises'
+import { join } from 'node:path'
+import { parseHeader, parseManifest, type CorpusPackage } from '@openquality/core'
+import { directionOf, type Direction } from './direction.js'
+import { sourcesFor } from './package.js'
+import { withProfiles } from './profiles.js'
+import { countOf, evaluatePatients, prepareMeasure, type MeasureResource, type Preparation, type TestBundle } from './score.js'
+
+/**
+ * Runs measures over a population: one FHIR Bundle per patient, with no
+ * expected result. This is how a package is used, as opposed to how it is tested.
+ */
+
+export interface GroupScore {
+  /** Totals over all patients, by population code. */
+  counts: Record<string, number>
+  /** Numerator over denominator, after exclusions and exceptions. Absent when nobody is left to count, or for a measure that is not a proportion. */
+  rate?: number
+  /** Patients counted in the rate whose result is the one the measure wants fewer of. */
+  gaps: string[]
+}
+
+export interface PopulationScore extends Preparation {
+  id: string
+  title: string
+  /** Which way the measure wants its rate to move. Without one there are no gaps. */
+  direction?: Direction
+  /** The Measure resource codes the opposite of what CMS publishes (see direction.ts). */
+  directionCorrected: boolean
+  /** Files that do not hold exactly one patient. */
+  skipped: string[]
+  patients: number
+  groups: GroupScore[]
+  /** Patients the CQL could not evaluate, each with why. They are in no count. */
+  failed: { patient: string; reason: string }[]
+}
+
+type Json = Record<string, any>
+
+/**
+ * A patient Bundle as an engine needs it. Synthea and other exporters link
+ * entries by `urn:uuid:`, which logic that follows `Encounter/123` cannot
+ * resolve, and QI-Core logic selects resources by profile (see profiles.ts).
+ */
+export function readPatient(bundle: Json, types: ReadonlySet<string>): { patient: string; bundle: TestBundle } | undefined {
+  const entries = (bundle.entry ?? []) as { fullUrl?: string; resource: Json }[]
+  const patients = entries.filter((e) => e.resource?.resourceType === 'Patient')
+  if (patients.length !== 1 || !patients[0].resource.id) return undefined
+  const local = new Map(entries.filter((e) => e.fullUrl?.startsWith('urn:')).map((e) => [e.fullUrl!, `${e.resource.resourceType}/${e.resource.id}`]))
+  const relink = (node: unknown): unknown => {
+    if (Array.isArray(node)) return node.map(relink)
+    if (!node || typeof node !== 'object') return node
+    return Object.fromEntries(Object.entries(node).map(([key, value]) => [key, key === 'reference' && typeof value === 'string' ? (local.get(value) ?? value) : relink(value)]))
+  }
+  const entry = entries
+    .filter((e) => types.has(e.resource.resourceType))
+    .map((e) => ({ resource: withProfiles(relink(e.resource) as Json) }))
+  return { patient: patients[0].resource.id, bundle: { resourceType: 'Bundle', type: 'collection', entry } as unknown as TestBundle }
+}
+
+/**
+ * The resource types the compiled logic retrieves. The rest of an export, often
+ * most of its size, cannot affect the result.
+ */
+export function retrievedTypes(bundle: { entry?: unknown[] }): Set<string> {
+  const types = new Set(['Patient'])
+  const walk = (node: unknown): void => {
+    if (!node || typeof node !== 'object') return
+    const { type, dataType } = node as Json
+    if (type === 'Retrieve' && typeof dataType === 'string') types.add(dataType.replace(/^\{.*\}/, ''))
+    Object.values(node).forEach(walk)
+  }
+  for (const { resource } of (bundle.entry ?? []) as { resource?: Json }[]) {
+    for (const content of resource?.content ?? []) {
+      if (content.contentType === 'application/elm+json') walk(JSON.parse(Buffer.from(content.data, 'base64').toString('utf8')))
+    }
+  }
+  return types
+}
+
+/** Scores one group from the counts of each patient in it. */
+export function scoreGroup(patients: { patient: string; counts: Record<string, number> }[], direction: Direction | undefined): GroupScore {
+  const counts: Record<string, number> = {}
+  const gaps: string[] = []
+  for (const { patient, counts: own } of patients) {
+    for (const [code, n] of Object.entries(own)) counts[code] = (counts[code] ?? 0) + n
+    const eligible = (own.denominator ?? 0) - (own['denominator-exclusion'] ?? 0) - (own['denominator-exception'] ?? 0)
+    const met = (own.numerator ?? 0) - (own['numerator-exclusion'] ?? 0)
+    if (eligible > 0 && direction && (direction === 'decrease' ? met > 0 : met < eligible)) gaps.push(patient)
+  }
+  if (!('denominator' in counts)) return { counts, gaps: [] }
+  const denominator = counts.denominator - (counts['denominator-exclusion'] ?? 0) - (counts['denominator-exception'] ?? 0)
+  const numerator = (counts.numerator ?? 0) - (counts['numerator-exclusion'] ?? 0)
+  return { counts, gaps, ...(denominator > 0 ? { rate: numerator / denominator } : {}) }
+}
+
+export async function scorePopulation(
+  dir: string,
+  corpus: Map<string, CorpusPackage>,
+  models: Map<string, string>,
+  valueSetDirs: string[],
+  patientsDir: string,
+  period: [string, string],
+): Promise<PopulationScore> {
+  const parsed = parseManifest(await readFile(join(dir, 'openquality.yaml'), 'utf8'))
+  if (!parsed.ok) throw new Error(`${dir}: openquality.yaml does not parse`)
+  const { manifest } = parsed
+  const path = (type: string) => manifest.artifacts.find((a) => a.type === type)?.path
+  const cqlPath = path('cql')
+  const measurePath = path('fhir/Measure')
+  if (!cqlPath || !measurePath) throw new Error(`${manifest.id} has no CQL measure`)
+  const root = parseHeader(await readFile(join(dir, cqlPath), 'utf8'))?.name
+  if (!root) throw new Error(`${cqlPath} declares no library name and version`)
+  const measure = JSON.parse(await readFile(join(dir, measurePath), 'utf8')) as MeasureResource & Json
+  const sources = await sourcesFor(dir, manifest, corpus)
+  const { state, bundle } = await prepareMeasure(measure, root, sources, models, valueSetDirs)
+  const { direction, corrected } = directionOf(manifest.id, measure)
+  const score: PopulationScore = { id: manifest.id, title: manifest.measure?.title ?? manifest.id, ...(direction ? { direction } : {}), directionCorrected: corrected, patients: 0, groups: [], failed: [], skipped: [], ...state }
+  if (!bundle) return score
+
+  const types = retrievedTypes(bundle)
+  const populations: string[][] = (measure.group ?? []).map((g: Json) => (g.population ?? []).map((p: Json) => p.code?.coding?.[0]?.code).filter((c: string) => c && !c.endsWith('-observation')))
+  const perGroup: { patient: string; counts: Record<string, number> }[][] = populations.map(() => [])
+
+  const files = (await readdir(patientsDir)).filter((f) => f.endsWith('.json')).sort()
+  // A few at a time: one export can be tens of megabytes.
+  for (let i = 0; i < files.length; i += 10) {
+    const batch = []
+    for (const file of files.slice(i, i + 10)) {
+      const raw = JSON.parse(await readFile(join(patientsDir, file), 'utf8')) as Json
+      const read = readPatient(raw, types)
+      if (read) batch.push(read)
+      else score.skipped.push(file)
+    }
+    if (batch.length === 0) continue
+    const { results, failed } = await evaluatePatients(bundle, period, batch)
+    for (const { patient } of batch) {
+      const result = results.get(patient)
+      if (!result) {
+        score.failed.push({ patient, reason: failed.get(patient) ?? 'the engine returned no result' })
+        continue
+      }
+      score.patients++
+      populations.forEach((codes, g) =>
+        perGroup[g].push({ patient, counts: Object.fromEntries(codes.map((code) => [code, countOf(result.detailedResults?.[g], code)])) }),
+      )
+    }
+  }
+  score.groups = perGroup.map((patients) => scoreGroup(patients, direction))
+  return score
+}
