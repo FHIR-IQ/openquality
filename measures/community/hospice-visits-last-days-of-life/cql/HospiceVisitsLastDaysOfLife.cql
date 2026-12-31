@@ -70,16 +70,23 @@ define "Hospice Claims":
       and Claim.type ~ "Institutional claim"
       and exists (Claim.item Line where Line.revenue ~ "Hospice level of care")
 
+define "Death Claims":
+  "Hospice Claims" Claim
+    where exists (
+        Claim.supportingInfo Info
+          where Info.category ~ "Discharge status"
+            and Info.code ~ "Died in hospice care"
+      )
+      and "Through Date"(Claim) in day of "Measurement Period Dates"
+
+// Two claims can end on the same day. The lower id is used, so that the result
+// does not depend on the order the claims arrive in. The latest day is found
+// first, because engines differ on whether equal dates in a sort are a tie.
 define "Death Claim":
-  Last(
-    "Hospice Claims" Claim
-      where exists (
-          Claim.supportingInfo Info
-            where Info.category ~ "Discharge status"
-              and Info.code ~ "Died in hospice care"
-        )
-        and "Through Date"(Claim) in day of "Measurement Period Dates"
-      sort by "Through Date"($this)
+  First(
+    "Death Claims" Claim
+      where "Through Date"(Claim) same day as Max("Death Claims" Each return all "Through Date"(Each))
+      sort by id.value
   )
 
 define "Measurement Period Dates":

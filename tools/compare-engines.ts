@@ -1,7 +1,8 @@
 /**
  * Looks for patients on which a package's CQL and its SQL on FHIR query
  * disagree. It makes random changes to the package's synthetic cases (a date
- * moved, a status or code swapped, a resource removed or repeated), counts each
+ * moved, a status or code swapped, a resource removed or repeated), shuffles the
+ * order the resources are listed in, counts each
  * changed patient with the CQL engine, and holds the SQL to those counts.
  *
  *   node --import tsx tools/compare-engines.ts <package-dir> [--count 500] [--seed 1]
@@ -92,7 +93,8 @@ function change(bundle: TestBundle): string {
     return `${name} removed`
   } else if (target.resourceType !== 'Patient') {
     const copy = structuredClone(target)
-    copy.id = `${target.id}-again`
+    // Sorts before or after the original, so that a tie broken by id shows up either way.
+    copy.id = random() < 0.5 ? `${target.id}-again` : `again-${target.id}`
     const dates = places(copy, (_, v) => typeof v === 'string' && DATE.test(v))
     if (dates.length > 0) {
       const [holder, key] = pick(dates)
@@ -109,6 +111,11 @@ for (let n = 0; n < Number(values.count); n++) {
   const index = Math.floor(random() * deck.length)
   const bundle = structuredClone(deck[index])
   const changes = Array.from({ length: 1 + Math.floor(random() * 3) }, () => change(bundle)).filter(Boolean)
+  // Order in the bundle means nothing, so a count that depends on it is an error.
+  for (let i = bundle.entry.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    ;[bundle.entry[i], bundle.entry[j]] = [bundle.entry[j], bundle.entry[i]]
+  }
   // Expecting nothing makes every difference the engine reports its count.
   for (const { resource } of bundle.entry as { resource: Json }[]) {
     if (resource.resourceType === 'Patient') continue

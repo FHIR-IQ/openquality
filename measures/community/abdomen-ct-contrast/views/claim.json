@@ -1,0 +1,20 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/abdomen-ct-contrast-claim",
+  "name": "claim",
+  "description": "One row for each claim (ExplanationOfBenefit).",
+  "status": "draft",
+  "resource": "ExplanationOfBenefit",
+  "select": [
+    {
+      "column": [
+        { "name": "claim_id", "path": "getResourceKey()", "type": "string" },
+        { "name": "patient_id", "path": "patient.getReferenceKey(Patient)", "type": "string" },
+        { "name": "status", "path": "status", "type": "code" },
+        { "name": "claim_use", "path": "use", "type": "code" },
+        { "name": "outcome", "path": "outcome", "type": "code" },
+        { "name": "billable_start", "path": "billablePeriod.start", "type": "dateTime" }
+      ]
+    }
+  ]
+}

@@ -62,6 +62,10 @@ Value sets are referenced, not included. Expanding them needs a free UMLS accoun
 `pnpm oq test` on this directory translates `cql/AbdomenCTContrast.cql` and runs the 63 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
+The same logic is written a second time as SQL on FHIR: views in `views/` turn FHIR resources into
+tables, and the query in `sql/` returns one row per patient. `pnpm oq test-sql` on this directory runs
+it over the same cases in DuckDB and in PostgreSQL.
+
 ## Known Limitations
 
 - Counting claims gives a different number from CMS whenever one claim carries more than one abdomen or abdominopelvic CT. The two study counts in the CQL are not populations, so the test cases do not check them.

@@ -23,7 +23,7 @@ Computes the initial population, denominator, both denominator exclusions and th
 - Claims are read as ExplanationOfBenefit resources in the shape of the CARIN Blue Button Institutional profiles, because the measure is calculated from Medicare claims and QI-Core has no profile for ExplanationOfBenefit.
 - A hospice claim is an active institutional claim with at least one level of care line (revenue code 0651, 0652, 0655 or 0656). The specification starts from Medicare hospice claims without saying how to pick them out. Home health claims use the same visit codes, so the visit codes alone are not enough.
 - The date of death is the end date of the claim that carries discharge status 40, 41 or 42. The claims manual says the last claim of a stay runs through the date of death. If the billing period has no end, the end of the admission period is used.
-- Each patient is counted once. The specification counts stays that ended in death, and a patient has one. If more than one active claim shows a death in the period, the latest is used.
+- Each patient is counted once. The specification counts stays that ended in death, and a patient has one. If more than one active claim shows a death in the period, the latest is used. If two end on the same day, the one with the lower claim id is used. The specification does not cover this, and nothing clinical favors either claim.
 - The measurement period is the eight calendar quarters of 2025 and 2026. The specification pools eight quarters but does not fix which ones in the text, so set the period to match the report you compare with. A stay belongs to the period in which the patient died, even if some of the final three days came before it.
 - Enrollment counts both the day of admission and the day of death, because the specification says calendar days. Admission two days before death is three days and stays in the measure.
 - The admission date is the start of the admission period on the claim that shows the death. The CARIN outpatient profile, which fits hospice claims, does not define an admission period, so without one the package uses the first day billed in the stay. The claims manual says the first claim after an election starts on the admission date. Earlier claims by the same hospice belong to the stay as long as no day is missing between them.
@@ -48,8 +48,12 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/HospiceVisitsLastDaysOfLife.cql` and runs the 58 synthetic
+`pnpm oq test` on this directory translates `cql/HospiceVisitsLastDaysOfLife.cql` and runs the 62 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
+
+The same logic is written a second time as SQL on FHIR: views in `views/` turn FHIR resources into
+tables, and the query in `sql/` returns one row per patient. `pnpm oq test-sql` on this directory runs
+it over the same cases in DuckDB and in PostgreSQL.
 
 ## Known Limitations
 
