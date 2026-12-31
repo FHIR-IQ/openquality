@@ -1,0 +1,1393 @@
+title: "PQI 05: Chronic Obstructive Pulmonary Disease (COPD) or Asthma in Older Adults Admission Rate"
+cmitId: "00578"
+identifiers: [PQI05-AD, PQI 05]
+programs: [Medicaid Adult Core Set]
+steward: Agency for Healthcare Research and Quality
+type: outcome
+improvementNotation: decrease
+domain: [respiratory]
+setting: [hospital]
+scoring: cohort
+basis: ExplanationOfBenefit
+period: { start: "2026-01-01", end: "2026-12-31" }
+description: >-
+  Counts a person's hospital discharges at age 40 and older with chronic obstructive pulmonary disease (COPD) or asthma as the principal diagnosis. Those discharges are the numerator of an admission rate for an area or a Medicaid program, where lower is better.
+rationale: >-
+  Good outpatient care, inhaler treatment and help to stop smoking can prevent many flare-ups of COPD and asthma that end in hospital. A high admission rate in an area points to gaps in that care. It does not show that any one admission was avoidable.
+specification:
+  - title: "AHRQ Prevention Quality Indicator 05 technical specification"
+    url: "https://qualityindicators.ahrq.gov/Downloads/Modules/PQI/V2026/TechSpecs/PQI_05_Chronic_Obstructive_Pulmonary_Disease_COPD_or_Asthma_in_Older_Adults_Admission_Rate.pdf"
+    version: "ICD-10-CM/PCS Specification v2026"
+    retrieved: "2026-12-31"
+  - title: "AHRQ Prevention Quality Indicators, Appendix A: Admission Codes for Incoming Transfers"
+    url: "https://qualityindicators.ahrq.gov/Downloads/Modules/PQI/V2026/TechSpecs/PQI_Appendix_A.pdf"
+    version: "v2026"
+    retrieved: "2026-12-31"
+  - title: "AHRQ Quality Indicators Software Instructions and Data Dictionary, SAS QI"
+    url: "https://qualityindicators.ahrq.gov/Downloads/Software/SAS/V2026/Software_Inst_SASQI_v2026.pdf"
+    version: "v2026"
+    retrieved: "2026-12-31"
+    access: "Source for how age, sex, discharge quarter and point of origin are defined."
+  - title: "2026 Adult Core Set Measurement Periods"
+    url: "https://www.medicaid.gov/medicaid/quality-of-care/downloads/2026-adult-core-set-measurement-periods.pdf"
+    version: "2026 Core Set"
+    retrieved: "2026-12-31"
+    access: "Source of the Core Set measurement period only."
+coverage: >-
+  For one patient, the package gives the number of discharges that count toward the numerator, unadjusted, after removing transfers from another institution, stays with cystic fibrosis or a respiratory system anomaly, stays with an endobronchial valve or lung reduction procedure, ungroupable stays and records with no sex. It gives no denominator and no rate. The rate needs the number of people in the area, or the months of enrollment, from another source.
+decisions:
+  - "Each result is a count of discharges, not of patients. The specification counts every hospital discharge, so a patient admitted twice adds two."
+  - "The package is written as a cohort of claims with one population. The steward's measure is a rate, but its denominator is a count of people in an area, which no patient's record contains. A proportion of patients or of discharges would be a different measure."
+  - "The CQL keeps the specification's terms: Numerator is the discharges that match on age and principal diagnosis, Numerator Exclusions is the ones the specification removes, and Initial Population is what is left."
+  - "Discharges are read from inpatient institutional claims as ExplanationOfBenefit, in the shape of the CARIN Blue Button Inpatient Institutional profile. That profile carries the principal diagnosis, point of origin, DRG and ICD-10-PCS procedures the specification needs, and QI-Core has no profile for ExplanationOfBenefit."
+  - "A final claim is read as status active, use claim and outcome complete."
+  - "A discharge belongs to the period by its discharge date, because the specification counts discharges and the software data dictionary uses the discharge quarter. The date is the end of the admission period on the claim, which the CARIN Blue Button profile defines as the date of discharge or death. If the claim has no admission period, the end of the billing period is used."
+  - "An admission period with a start and no end means the patient has not left, so the claim is not a discharge. The exception is a claim that states a discharge in another way: a discharge status other than 30, or type of bill 0111 (admission through discharge) or 0114 (last bill of a series). The end of the billing period is then the discharge date."
+  - "Age is taken on the day of admission, as the software data dictionary defines it."
+  - "Skilled nursing claims carry the same inpatient subtype as hospital claims. If the claim states a type of bill, it must be 11x, hospital inpatient. A claim with no type of bill is accepted."
+  - "An interim bill is not a discharge. Claims with discharge status 30, still a patient, or type of bill 0112 or 0113, first and continuing interim bills, are left out. The last bill of the series, 0114, counts the stay once."
+  - "A bill of type 0118 cancels an earlier claim and is left out, even if its status is still active. A replacement bill, 0117, counts."
+  - "Transfers are points of origin 4, 5, 6 and F. The text of the measure names 4, 5 and 6 and refers to Appendix A, and Appendix A also lists F, transfer from a hospice facility. The package follows the appendix."
+  - "The specification also excludes admission source 2 and 3. Those belong to an older admission source field that the national uniform bill no longer has. In the current point of origin code set, 2 means a clinic or physician office, so it is not treated as a transfer."
+  - "A claim with no point of origin counts, because nothing on it shows a transfer."
+  - "Sex is missing when the patient has no gender or one other than male or female, because the software accepts only those two values. A discharge with a missing age, discharge date or principal diagnosis cannot meet the numerator."
+  - "A missing county is not tested. The specification drops those discharges because it cannot place them in an area, and this package does not assign areas."
+  - "Obstetric stays need no separate test. The specification says that a principal diagnosis on its list already rules them out."
+  - "The cystic fibrosis and respiratory anomaly codes exclude a discharge from any position on its own claim. A diagnosis marked only as admitting is not a discharge diagnosis and does not exclude. Diagnoses on other claims are ignored."
+  - "The exclusion for endobronchial valves and lung reduction procedures is new in the 2026 version. Results from earlier versions include those stays."
+limitations:
+  - "This is not the admission rate. For AHRQ's observed rate, add up the counts for all residents of an area, divide by the number of residents aged 40 and older and multiply by 100,000. The population figures come from the Census, not from FHIR."
+  - "For the Medicaid Adult Core Set, the CMS inventory describes the denominator as months of enrollment of beneficiaries aged 40 and older. This package does not count those months, does not check Medicaid enrollment, and does not split results by age group."
+  - "The Core Set technical manual sits behind a license agreement on Medicaid.gov and was not opened. Its instructions may differ from the AHRQ specification used here. The 2026 Core Set reports discharges from calendar year 2025, and may use an earlier AHRQ version than v2026."
+  - "The result is unadjusted. AHRQ also publishes rates adjusted for age and sex, and optionally poverty, which this package does not compute."
+  - "Each remaining claim is counted as one discharge. Remove claims that a later claim cancelled or replaced, and merge claims that split one stay in any other way, before running it. An interim bill that has no admission period, no discharge status and no type of bill cannot be recognized and is counted."
+  - "The package does not tell a community hospital from a rehabilitation, psychiatric or long-term care hospital, because all bill as type 11x. AHRQ builds its national figures from community hospitals."
+  - "Codes must be written as FHIR writes them: ICD-10-CM with the decimal point, point of origin, discharge status and type of bill in the National Uniform Billing Committee (NUBC) code systems, and the DRG in the CMS MS-DRG code system. A state that groups with another DRG system has its own ungroupable code, which is not tested."
+  - "The public terminology server used by this repository does not hold the NUBC, MS-DRG or CARIN Blue Button code systems. The transfer points of origin and DRG 999 were checked by hand against the AHRQ documents, point of origin 2 against CMS transmittal R1929CP of 2010, discharge status 30 and bill types 0111 to 0114, 0117 and 0118 against the Medicare Claims Processing Manual, chapter 3, and the CARIN codes against the CARIN Blue Button guide, version 2.2.0."
+  - "The steward's COPD list has no J44.8x code. ICD-10-CM J44.89, other specified chronic obstructive pulmonary disease, and J44.81, bronchiolitis obliterans, are active codes in 2026, so a stay with either as principal diagnosis is not counted. The package follows the published list."
+  - "AHRQ describes the 2026 version as covering codes in effect through September 30, 2026. Discharges from October 1, 2026 can also carry newer codes that the lists do not have."
+dataNeeded:
+  - "Patient: birthDate, gender"
+  - "ExplanationOfBenefit: status, type, subType, use, outcome, billablePeriod"
+  - "ExplanationOfBenefit.supportingInfo: admission period, point of origin, discharge status, type of bill and DRG"
+  - "ExplanationOfBenefit.diagnosis: ICD-10-CM code and type"
+  - "ExplanationOfBenefit.procedure: ICD-10-PCS code"
+groups:
+  - populations:
+      initial-population: { expression: Initial Population, description: "Hospital discharges in the period, at age 40 and older on admission, with a principal diagnosis of chronic obstructive pulmonary disease (COPD) or asthma, less the exclusions: transfers from another institution, stays with cystic fibrosis or a respiratory system anomaly, stays with an endobronchial valve or lung reduction procedure, ungroupable stays and records with no sex." }
+cases:
+  - name: one-admission
+    description: "One discharge with a principal diagnosis of chronic obstructive pulmonary disease (COPD) or asthma."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 1 }
+  - name: two-admissions
+    description: "Two separate discharges in the year. Each one counts."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-08-02", "end": "2026-08-05"}
+        created: "2026-08-05"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-08-02", "end": "2026-08-05"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 2 }
+  - name: no-admission
+    description: "No hospital claim in the record."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    expect:
+      - { initial-population: 0 }
+  - name: other-principal-diagnosis
+    description: "The principal diagnosis is acute bronchitis, which the COPD list leaves out."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J20.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: condition-only-secondary
+    description: "The condition is listed only as an additional diagnosis. It must be the principal one."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "I21.4"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}, {"sequence": 2, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "other"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: age-40-on-admission-day
+    description: "Turns 40 on the day of admission."
+    patient: {"gender": "female", "birthDate": "1986-03-10"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 1 }
+  - name: age-39-on-admission-day
+    description: "Turns 40 the day after admission, during the stay. Age is taken at admission."
+    patient: {"gender": "female", "birthDate": "1986-03-11"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: birth-date-missing
+    description: "No birth date, so the age is missing."
+    patient: {"gender": "female"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: sex-missing
+    description: "No sex recorded. The specification drops the discharge."
+    patient: {"birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: sex-unknown
+    description: "Sex recorded as unknown, which is read as missing."
+    patient: {"gender": "unknown", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: discharged-first-day-of-period
+    description: "Admitted in December 2025 and discharged on January 1, 2026. The discharge date decides."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-12-28", "end": "2026-01-01"}
+        created: "2026-01-01"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2025-12-28", "end": "2026-01-01"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 1 }
+  - name: discharged-day-before-period
+    description: "Discharged on December 31, 2025."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-12-28", "end": "2025-12-31"}
+        created: "2025-12-31"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2025-12-28", "end": "2025-12-31"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: discharged-last-day-of-period
+    description: "Discharged on December 31, 2026."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-12-28", "end": "2026-12-31"}
+        created: "2026-12-31"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-12-28", "end": "2026-12-31"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 1 }
+  - name: discharged-day-after-period
+    description: "Admitted in December 2026 and discharged on January 1, 2027."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-12-28", "end": "2027-01-01"}
+        created: "2027-01-01"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-12-28", "end": "2027-01-01"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: no-admission-period-on-claim
+    description: "The claim has no admission period, so the billing period gives the dates."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 1 }
+  - name: transfer-from-hospital
+    description: "Point of origin 4: transferred from a different hospital."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "4"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: transfer-from-nursing-facility
+    description: "Point of origin 5: transferred from a skilled nursing or intermediate care facility."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "5"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: transfer-from-other-facility
+    description: "Point of origin 6: transferred from another health care facility."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "6"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: transfer-from-hospice
+    description: "Point of origin F: transferred from a hospice facility, which Appendix A lists as a transfer."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "F"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: point-of-origin-clinic
+    description: "Point of origin 2 is a clinic or physician office in the current code set. It is not a transfer."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "2"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 1 }
+  - name: point-of-origin-missing
+    description: "No point of origin on the claim. Nothing shows a transfer, so the discharge counts."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 1 }
+  - name: transfer-and-direct-admission
+    description: "One transfer in and one direct admission. Only the direct admission counts."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "4"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-08-02", "end": "2026-08-05"}
+        created: "2026-08-05"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-08-02", "end": "2026-08-05"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 1 }
+  - name: ungroupable-drg
+    description: "The DRG is 999, ungroupable."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}, {"sequence": 5, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "drg"}]}, "code": {"coding": [{"system": "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/AcuteInpatientPPS/MS-DRG-Classifications-and-Software", "code": "999"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: ordinary-drg
+    description: "The DRG is an ordinary one."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}, {"sequence": 5, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "drg"}]}, "code": {"coding": [{"system": "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/AcuteInpatientPPS/MS-DRG-Classifications-and-Software", "code": "190"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 1 }
+  - name: cystic-fibrosis-secondary
+    description: "Cystic fibrosis is an additional diagnosis on the same discharge."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}, {"sequence": 2, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "E84.0"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "other"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: respiratory-anomaly-secondary
+    description: "A congenital lung malformation is the third diagnosis."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}, {"sequence": 2, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "I10"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "other"}]}]}, {"sequence": 3, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Q33.0"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "other"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: cystic-fibrosis-admitting-only
+    description: "Cystic fibrosis appears only as the admitting diagnosis, which is not a discharge diagnosis."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}, {"sequence": 2, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "E84.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "admitting"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 1 }
+  - name: cystic-fibrosis-on-other-claim
+    description: "Cystic fibrosis is listed on one of two discharges. Only the other one counts."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}, {"sequence": 2, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "E84.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "other"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-08-02", "end": "2026-08-05"}
+        created: "2026-08-05"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-08-02", "end": "2026-08-05"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 1 }
+  - name: asthma-principal
+    description: "The principal diagnosis is asthma, the second qualifying list."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J45.901"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 1 }
+  - name: endobronchial-valve
+    description: "An endobronchial valve was placed during the stay."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        procedure: [{"sequence": 1, "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "0BH38GZ"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: lung-lobe-resection-second-procedure
+    description: "A lung lobe was removed. The code is the second procedure listed."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        procedure: [{"sequence": 1, "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "0BJ08ZZ"}]}}, {"sequence": 2, "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "0BTC4ZZ"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: unrelated-procedure
+    description: "Diagnostic bronchoscopy, which is not on the excluded list."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        procedure: [{"sequence": 1, "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "0BJ08ZZ"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 1 }
+  - name: skilled-nursing-claim
+    description: "A skilled nursing facility bill, type 0211. It is not a hospital discharge."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0211"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: bill-type-without-leading-zero
+    description: "A hospital inpatient bill written as 111."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 1 }
+  - name: bill-type-missing
+    description: "No type of bill. The inpatient subtype is enough."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 1 }
+  - name: still-a-patient
+    description: "An interim bill with discharge status 30. There is no discharge yet."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "30"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0112"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: outpatient-claim
+    description: "The same diagnosis on an outpatient hospital claim."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0131"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: cancelled-claim
+    description: "The only claim was cancelled."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "cancelled"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: claim-in-error
+    description: "Processing of the claim ended in error."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "error"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: preauthorization
+    description: "A request for prior authorization, not a claim."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "preauthorization"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: interim-bill-then-last-bill
+    description: "One stay billed in two parts. The first bill, 0112, has no discharge date and no discharge status. The last bill, 0114, carries the discharge. One discharge."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-31"}
+        created: "2026-03-31"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0112"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-04-01", "end": "2026-04-20"}
+        created: "2026-04-20"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-04-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0114"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 1 }
+  - name: three-part-stay
+    description: "One stay billed as 0112, 0113 and 0114, with no admission period on any bill. Only the last bill is a discharge."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-31"}
+        created: "2026-03-31"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0112"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-04-01", "end": "2026-04-30"}
+        created: "2026-04-30"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0113"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-05-01", "end": "2026-05-06"}
+        created: "2026-05-06"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0114"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 1 }
+  - name: interim-bills-without-leading-zero
+    description: "Interim bills typed 112 and 113 with no admission period and no discharge status. The patient has not left."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-31"}
+        created: "2026-03-31"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "112"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-04-01", "end": "2026-04-30"}
+        created: "2026-04-30"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "113"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: stay-continues-after-period
+    description: "An interim bill in December 2026, then a last bill with discharge on January 10, 2027. The discharge is outside the period."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-12-01", "end": "2026-12-31"}
+        created: "2026-12-31"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-12-01"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0112"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2027-01-01", "end": "2027-01-10"}
+        created: "2027-01-10"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-12-01", "end": "2027-01-10"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0114"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: no-discharge-stated
+    description: "The admission period has a start and no end, and the claim has no discharge status or type of bill. Nothing on it says the patient left."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: still-a-patient-no-admission-end
+    description: "The admission period has no end and the discharge status is 30, still a patient. No type of bill."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "30"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: admission-end-missing-discharge-status
+    description: "The admission period has no end, but discharge status 01 says the patient went home. The end of the billing period is the discharge date."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 1 }
+  - name: admission-end-missing-complete-bill
+    description: "The admission period has no end and there is no discharge status, but bill type 0111 covers the stay through discharge."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 1 }
+  - name: admission-end-missing-last-bill
+    description: "The admission period has no end and there is no discharge status, but bill type 114 is the last bill of the stay."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-04-01", "end": "2026-04-20"}
+        created: "2026-04-20"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "114"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 1 }
+  - name: replacement-bill
+    description: "A replacement bill, type 0117, for a completed stay. The claim it replaced is not in the record."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0117"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 1 }
+  - name: replacement-bill-still-a-patient
+    description: "A replacement bill, type 0117, with discharge status 30 and no end to the admission period. The patient has not left."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "30"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0117"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: voided-bill
+    description: "A bill of type 0118 cancels an earlier claim. It is not a discharge."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0118"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: died-in-hospital
+    description: "Discharge status 20, died. The specification does not exclude deaths, so the discharge counts."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "20"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 1 }
+  - name: draft-claim
+    description: "The claim is a draft, not a final claim."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "draft"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: partly-processed-claim
+    description: "Processing of the claim is only partly complete."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "partial"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: professional-claim-for-the-stay
+    description: "A hospital claim and a physician claim for the same stay. Only the hospital claim is a discharge."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 1 }
+  - name: condition-only-admitting
+    description: "The condition is only the admitting diagnosis. The principal diagnosis is a heart attack."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "I21.4"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}, {"sequence": 2, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "admitting"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: sex-other
+    description: "The recorded gender is other, which the software reads as missing sex."
+    patient: {"gender": "other", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: copd-code-not-on-list
+    description: "Principal diagnosis J44.89, a COPD code that the steward does not list. Discharged in March 2026."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.89"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: anomaly-only-on-last-bill
+    description: "One stay in two bills. Cystic fibrosis is listed only on the last bill, so the stay is excluded."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-31"}
+        created: "2026-03-31"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0112"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-04-01", "end": "2026-04-20"}
+        created: "2026-04-20"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-04-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 4, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0114"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}, {"sequence": 2, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "E84.0"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "other"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: still-a-patient-end-dates-filled
+    description: "Discharge status is 30, still a patient, although the admission period has an end date. No type of bill. The status shows there was no discharge."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "30"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: outpatient-claim-without-bill-type
+    description: "An outpatient institutional claim with no type of bill. The subtype alone shows it is not a hospital stay."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
+  - name: professional-claim-with-inpatient-subtype
+    description: "A physician claim that wrongly carries the inpatient subtype. It is not a hospital claim."
+    patient: {"gender": "female", "birthDate": "1960-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        subType: {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-14"}
+        created: "2026-03-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example Hospital"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10", "end": "2026-03-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "pointoforigin"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PointOfOrigin", "code": "1"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "J44.1"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+    expect:
+      - { initial-population: 0 }
