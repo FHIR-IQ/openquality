@@ -1,0 +1,156 @@
+{
+  "resourceType": "Measure",
+  "id": "DialysisAdequacyAdultPeritoneal",
+  "url": "http://openquality.us/Measure/DialysisAdequacyAdultPeritoneal",
+  "version": "0.1.0",
+  "name": "DialysisAdequacyAdultPeritoneal",
+  "title": "Adult Peritoneal Dialysis Adequacy (Kt/V)",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of patient-months, for adults on peritoneal dialysis, in which the last usable Kt/V was at least 1.7. Kt/V measures the dose of dialysis delivered.",
+  "effectivePeriod": {
+    "start": "2026-03-01",
+    "end": "2026-03-31"
+  },
+  "library": [
+    "http://openquality.us/Library/DialysisAdequacyAdultPeritoneal"
+  ],
+  "rationale": "Regular checks of the peritoneal dialysis dose let the care team adjust treatment. Studies in adults link an adequate dose to better nutrition and survival, and one randomized trial found no added benefit from doses well above the minimum.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "End-Stage Renal Disease Quality Incentive Program (ESRD QIP) Calendar Year 2026 Measure Technical Specifications, last revised April 29, 2026",
+      "url": "https://www.cms.gov/files/document/cy2026-final-rule-tech-specs-revised-04292026.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "CMS ESRD Measures Manual for the 2026 Performance Period, Version 11.0, June 2025",
+      "url": "https://www.cms.gov/files/document/esrd-measures-manual-v110.pdf"
+    },
+    {
+      "type": "citation",
+      "citation": "Paniagua R, et al. Effects of increased peritoneal clearances on mortality rates in peritoneal dialysis: ADEMEX, a prospective, randomized, controlled trial. Journal of the American Society of Nephrology. 2002;13:1307-1320.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/11961019/"
+    },
+    {
+      "type": "citation",
+      "citation": "Lo WK, et al. Minimal and optimal peritoneal Kt/V targets: Results of an anuric peritoneal dialysis patient's survival analysis. Kidney International. 2005;67:2032-2038.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/15840054/"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "boolean"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "intermediate-outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Patient-months for adults with a prescription for peritoneal dialysis on at least one day of the month.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The initial population.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Patient-months not on peritoneal dialysis all month, with fewer than 91 days of ESRD treatment before the month, or not at one facility for the entire month.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Patient-months whose last in-range Kt/V in the four-month study period was at least 1.7.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}

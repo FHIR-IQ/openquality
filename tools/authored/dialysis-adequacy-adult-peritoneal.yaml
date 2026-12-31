@@ -1,0 +1,1439 @@
+title: "Adult Peritoneal Dialysis Adequacy (Kt/V)"
+cmitId: "00534"
+identifiers: [CBE 0318]
+programs: [End-Stage Renal Disease Quality Incentive Program]
+steward: Centers for Medicare & Medicaid Services
+type: intermediate-outcome
+improvementNotation: increase
+domain: [kidney-care]
+setting: [dialysis-facility]
+scoring: proportion
+basis: boolean
+# One reporting month. The CQL answers for one patient-month at a time.
+period: { start: "2026-03-01", end: "2026-03-31" }
+description: >-
+  The share of patient-months, for adults on peritoneal dialysis, in which the last usable Kt/V was at least
+  1.7. Kt/V measures the dose of dialysis delivered.
+rationale: >-
+  Regular checks of the peritoneal dialysis dose let the care team adjust treatment. Studies in adults link an
+  adequate dose to better nutrition and survival, and one randomized trial found no added benefit from doses
+  well above the minimum.
+specification:
+  - title: "End-Stage Renal Disease Quality Incentive Program (ESRD QIP) Calendar Year 2026 Measure Technical Specifications"
+    url: https://www.cms.gov/files/document/cy2026-final-rule-tech-specs-revised-04292026.pdf
+    version: last revised April 29, 2026
+    retrieved: "2026-12-31"
+    access: "Pages 20 and 21. This is the specification of record for 2026 and it decides every rule it states."
+  - title: "CMS ESRD Measures Manual for the 2026 Performance Period"
+    url: https://www.cms.gov/files/document/esrd-measures-manual-v110.pdf
+    version: "Version 11.0, June 2025"
+    retrieved: "2026-12-31"
+    access: "Marked as proposed. Used only for details the technical specifications leave open: how patients are assigned to a facility and a dialysis type, how time on treatment is counted, and which result is selected."
+references:
+  - citation: "Paniagua R, et al. Effects of increased peritoneal clearances on mortality rates in peritoneal dialysis: ADEMEX, a prospective, randomized, controlled trial. Journal of the American Society of Nephrology. 2002;13:1307-1320."
+    url: https://pubmed.ncbi.nlm.nih.gov/11961019/
+  - citation: "Lo WK, et al. Minimal and optimal peritoneal Kt/V targets: Results of an anuric peritoneal dialysis patient's survival analysis. Kidney International. 2005;67:2032-2038."
+    url: https://pubmed.ncbi.nlm.nih.gov/15840054/
+coverage: >-
+  Computes the initial population, denominator, patient-level exclusions and numerator for one patient in one
+  calendar month, from dialysis prescriptions and Kt/V results. It does not read Medicare claims, apply the
+  facility-level exclusions, add months together, or compute the facility score. The measure has no risk
+  adjustment.
+decisions:
+  - "The measure counts patient-months. The package evaluates one reporting month for one patient, so the measurement period must be one calendar month. A period of any other length puts nobody in the population. The test cases use March 2026."
+  - "The technical specifications list no codes for dialysis type or test results, because CMS reads its own ESRD Quality Reporting System (EQRS) and Medicare claims. The dialysis types here are SNOMED CT codes and the results are LOINC codes, chosen for this package by their meaning."
+  - "EQRS treatment records have no FHIR profile. A dialysis prescription (ServiceRequest) holds the same facts: dialysis type, start and end dates, and the facility as performer. A prescription counts if it is active, or completed with an end date. On-hold and revoked prescriptions do not count."
+  - "Age is taken on the first day of the reporting month, as the specification says for EQRS data. The specification gives the age limit in both the denominator and the exclusions. The package applies it in the initial population, which gives the same rate."
+  - "The specification asks for a Kt/V from the past four months and calls this the four-month study period. The package reads that as the reporting month and the three calendar months before it. For March, that is December 1 to March 31."
+  - "The last usable value in the study period decides, so a newer low value replaces an older good one."
+  - "All forms of peritoneal dialysis are one dialysis type. A change between ambulatory and cycler treatment is allowed."
+  - "A Kt/V above 8.5 is out of range. The specification sets it to missing, so the package skips it and uses the last value in range."
+  - "The specification sets no lower limit. A last value of 0 is used like any other number, and the month does not meet the target."
+  - "Only results with status final, amended or corrected count. Only prescriptions whose intent is an order count, not proposals or plans."
+  - "The last result is the one with the latest time, allowing for time zone offsets. A result recorded over a period counts at the end of that period. A result with a date and no time counts as the start of that day. The month is taken from the date as written in the record, with its own time zone offset."
+  - "Time on treatment runs from the earlier of two dates: a recorded date on which chronic dialysis began (LOINC 68358-1, the date asked for on form CMS-2728) and the start of the first dialysis prescription at any facility. The manual also takes the earliest of its sources. A start exactly 91 days before the first day of the month is long enough."
+  - "Prescriptions at one facility may follow each other. Together they must cover every day of the month."
+  - "The specification excludes both a patient who was not at the same facility all month and a patient with more than one facility. Both are one test here: a single facility must be the performer of every dialysis prescription in the month, and no day may be uncovered. A patient who dies during the month is excluded, including on the last day."
+  - "The denominator equals the initial population, and excluded months are reported in the denominator and in the exclusions. Subtract the exclusions to get the denominator the specification uses."
+  - "The technical specifications for calendar year 2027, last revised November 19, 2026, were compared with the 2026 ones. The rules for this measure are the same."
+limitations:
+  - "To get a facility's result, run every month of the year for every patient, then add up the numerators and the denominators after exclusions."
+  - "The facility exclusions are not applied: fewer than 11 eligible patients in the year, months with a granted extraordinary circumstances exception, and the first months of a new facility. They need facility data. Remove those months before adding up."
+  - "CMS falls back to Medicare claims when EQRS has no data. This package does not read claims, so a patient-month documented only on claims is missed or counted as having no result."
+  - "Load each patient's full dialysis history, or the recorded date on which chronic dialysis began. If only recent prescriptions are present, a long-term patient looks new and is wrongly excluded."
+  - "The manual has special rules for start dates that disagree by a long time and for kidney transplants. They are not applied."
+  - "Leave out prescriptions for acute kidney injury. The package cannot tell them from prescriptions for ESRD."
+  - "If your system marks a stopped prescription as revoked, map it to completed with its end date. Otherwise the treatment before the stop is not seen."
+  - "A facility that treats a visiting patient may write its own prescription. That counts as a second facility and excludes the month."
+  - "A facility is matched by its performer reference. Every prescription must name the facility, not only a clinician, and always in the same way."
+  - "A local system may use other codes for dialysis types or results. Map them to the codes in the CQL first; an unmapped code counts as no dialysis or no result."
+  - "The value must be the weekly total of dialysis and residual kidney function. The package cannot check this, and none of the LOINC codes says so."
+  - "If your system stores 0 to mean no result, leave those results out. The package reads 0 as a measured value."
+  - "Two different results with exactly the same time cannot be put in order, and either one may decide."
+dataNeeded:
+  - "Patient: birthDate, deceasedDateTime"
+  - "ServiceRequest: status, intent, code, performer, occurrence"
+  - "Observation (QI-Core simple observation or laboratory result): status, code, effective, valueQuantity with unit {ratio} or 1 for Kt/V"
+  - "Observation (QI-Core simple observation): LOINC 68358-1 with valueDateTime, the date chronic dialysis began, if known"
+groups:
+  - populations:
+      initial-population: { expression: Initial Population, description: "Patient-months for adults with a prescription for peritoneal dialysis on at least one day of the month." }
+      denominator: { expression: Denominator, description: "The initial population." }
+      denominator-exclusion: { expression: Denominator Exclusions, description: "Patient-months not on peritoneal dialysis all month, with fewer than 91 days of ESRD treatment before the month, or not at one facility for the entire month." }
+      numerator: { expression: Numerator, description: "Patient-months whose last in-range Kt/V in the four-month study period was at least 1.7." }
+cases:
+  - name: numerator-met
+    description: "An adult on peritoneal dialysis at one facility for two years, with a Kt/V above 1.7 in the month."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: ktv-at-threshold
+    description: "A Kt/V of exactly 1.7 meets the target."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 1.7, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: ktv-below-threshold
+    description: "A Kt/V of 1.69 does not meet the target."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 1.69, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1 }]
+  - name: ktv-at-upper-limit
+    description: "A Kt/V of exactly 8.5 is still in range."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 8.5, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: ktv-out-of-range
+    description: "A Kt/V of 8.6 is out of range and treated as missing."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 8.6, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1 }]
+  - name: out-of-range-then-in-range
+    description: "The last value is out of range, so the earlier 2.0 is the last usable one."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-05T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-25T10:00:00Z"
+        valueQuantity: { value: 9.9, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: last-value-decides
+    description: "A good value early in the month is followed by 1.69. The last one decides."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-05T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-25T10:00:00Z"
+        valueQuantity: { value: 1.69, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1 }]
+  - name: last-value-meets
+    description: "A low value early in the month is followed by 2.0. The last one decides."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-05T10:00:00Z"
+        valueQuantity: { value: 1.69, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-25T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: no-ktv
+    description: "No Kt/V at all. The month stays in the denominator."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+    expect: [{ initial-population: 1, denominator: 1 }]
+  - name: ktv-last-day
+    description: "A value measured on March 31 is in the month."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-31T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: ktv-day-after-month
+    description: "A value measured on April 1 is too late."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-04-01T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1 }]
+  - name: ktv-first-day-of-study-period
+    description: "A value measured on the first day of the 4-month study period counts."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2025-12-01T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: ktv-before-study-period
+    description: "A value measured one day before the study period is too old."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2025-11-30T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1 }]
+  - name: newer-low-value-replaces-older
+    description: "A good value two months ago is followed by a low one in March. The last one decides."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-01-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 1.69, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1 }]
+  - name: ktv-watson-volume
+    description: "A Kt/V whose code names the Watson volume, stored as a laboratory result, counts."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-lab"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: laboratory }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70964-2" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: ktv-preliminary
+    description: "A preliminary value does not count."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: preliminary
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1 }]
+  - name: turns-18-on-first-day
+    description: "The patient turns 18 on March 1, the day age is measured."
+    patient: { gender: female, birthDate: "2008-03-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: turns-18-after-first-day
+    description: "The patient turns 18 on March 2 and was 17 on the first day of the month."
+    patient: { gender: female, birthDate: "2008-03-02" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 0 }]
+  - name: no-dialysis
+    description: "An adult with a result and no dialysis prescription."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 0 }]
+  - name: hemodialysis-only
+    description: "A patient on hemodialysis is not in a peritoneal dialysis measure."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }
+        occurrenceTiming: { repeat: { boundsPeriod: { start: "2024-01-01" }, frequency: 3, period: 1, periodUnit: wk } }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 0 }]
+  - name: cycler-and-ambulatory
+    description: "A change from ambulatory to cycler peritoneal dialysis at the same facility stays peritoneal dialysis."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: completed
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "238318009" }] }
+        occurrencePeriod: { start: "2024-01-01", end: "2026-03-15" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "238319001" }] }
+        occurrencePeriod: { start: "2026-03-16" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: prescription-on-hold
+    description: "A prescription that is on hold does not show that the patient is on dialysis."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: on-hold
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 0 }]
+  - name: prescription-ended-before-month
+    description: "Treatment ended on February 28."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: completed
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01", end: "2026-02-28" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 0 }]
+  - name: changes-to-hemodialysis
+    description: "Peritoneal dialysis until March 15 and hemodialysis after it."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: completed
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01", end: "2026-03-15" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }
+        occurrenceTiming: { repeat: { boundsPeriod: { start: "2026-03-16" }, frequency: 3, period: 1, periodUnit: wk } }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, denominator-exclusion: 1 }]
+  - name: hemodialysis-alongside-peritoneal
+    description: "Peritoneal dialysis all month with hemodialysis for one week of it."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: ServiceRequest
+        status: completed
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "302497006" }] }
+        occurrenceTiming: { repeat: { boundsPeriod: { start: "2026-03-09", end: "2026-03-15" }, frequency: 3, period: 1, periodUnit: wk } }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, denominator-exclusion: 1 }]
+  - name: esrd-91-days
+    description: "Dialysis began on November 30, 2025, which is 91 days before March 1."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2025-11-30" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: esrd-90-days
+    description: "Dialysis began on December 1, 2025, which is 90 days before March 1."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2025-12-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, denominator-exclusion: 1 }]
+  - name: recent-prescription-older-dialysis
+    description: "The only prescription began in January, and the recorded start of chronic dialysis is in 2023."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2026-01-05" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "68358-1" }] }
+        effectiveDateTime: "2023-06-01"
+        valueDateTime: "2023-06-01"
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: earlier-prescription-than-recorded-date
+    description: "The recorded start of chronic dialysis is in January, and a prescription from 2024 is earlier."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "68358-1" }] }
+        effectiveDateTime: "2026-01-05"
+        valueDateTime: "2026-01-05"
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: starts-second-day
+    description: "The facility's prescription starts on March 2, so one day is missing."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2026-03-02" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "68358-1" }] }
+        effectiveDateTime: "2023-06-01"
+        valueDateTime: "2023-06-01"
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, denominator-exclusion: 1 }]
+  - name: starts-first-day
+    description: "The facility's prescription starts on March 1 and covers every day."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2026-03-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "68358-1" }] }
+        effectiveDateTime: "2023-06-01"
+        valueDateTime: "2023-06-01"
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: ends-day-before-last
+    description: "Treatment at the facility ends on March 30, so one day is missing."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: completed
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01", end: "2026-03-30" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, denominator-exclusion: 1 }]
+  - name: ends-last-day
+    description: "Treatment at the facility ends on March 31 and covers every day."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: completed
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01", end: "2026-03-31" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: transfer-mid-month
+    description: "The patient moves to another facility on March 16."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: completed
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01", end: "2026-03-15" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2026-03-16" }
+        performer: [{ reference: "Organization/facility-b" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, denominator-exclusion: 1 }]
+  - name: new-prescription-same-facility
+    description: "The facility renews the prescription on March 16. No day is missing."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: completed
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01", end: "2026-03-15" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2026-03-16" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: gap-between-prescriptions
+    description: "No prescription covers March 16."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: completed
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01", end: "2026-03-15" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2026-03-17" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, denominator-exclusion: 1 }]
+  - name: second-facility-in-month
+    description: "A second facility treats the patient for one week, so more than one facility is assigned."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: ServiceRequest
+        status: completed
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2026-03-09", end: "2026-03-15" }
+        performer: [{ reference: "Organization/facility-b" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, denominator-exclusion: 1 }]
+  - name: facility-not-recorded
+    description: "The prescription names no facility."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, denominator-exclusion: 1 }]
+  - name: died-in-month
+    description: "The patient died on March 20 and the prescription was left open."
+    patient: { gender: female, birthDate: "1960-05-01", deceasedDateTime: "2026-03-20" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, denominator-exclusion: 1 }]
+  - name: died-last-day
+    description: "The patient died on March 31, still within the month."
+    patient: { gender: female, birthDate: "1960-05-01", deceasedDateTime: "2026-03-31" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, denominator-exclusion: 1 }]
+  - name: died-after-month
+    description: "The patient died on April 1."
+    patient: { gender: female, birthDate: "1960-05-01", deceasedDateTime: "2026-04-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: zero-is-last-value
+    description: "A good value early in the month is followed by 0. The specification sets no lower limit, so the 0 decides."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-05T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-25T10:00:00Z"
+        valueQuantity: { value: 0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1 }]
+  - name: later-by-offset-meets
+    description: "Two results on one day with different time zone offsets. The 2.0 at 09:00-05:00 is 14:00 UTC, later than the 1.5 at 10:00 UTC."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-20T10:00:00Z"
+        valueQuantity: { value: 1.5, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-20T09:00:00-05:00"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: later-by-offset-misses
+    description: "The same two times with the values exchanged. The later result is 1.5."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-20T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-20T09:00:00-05:00"
+        valueQuantity: { value: 1.5, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1 }]
+  - name: offset-crosses-midnight
+    description: "The 1.5 is dated March 21 at 01:00+09:00, which is 16:00 UTC on March 20. The 2.0 at 20:00 UTC on March 20 is later."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-21T01:00:00+09:00"
+        valueQuantity: { value: 1.5, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-20T20:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: two-results-same-day
+    description: "The morning value is 2.0 and the afternoon value is 1.5. The afternoon one decides."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-20T08:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-20T16:00:00Z"
+        valueQuantity: { value: 1.5, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1 }]
+  - name: date-only-value-is-last
+    description: "The last result has a date and no time. It is still later than a result from March 5."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-05T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-25"
+        valueQuantity: { value: 1.5, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1 }]
+  - name: date-only-and-timed-same-day
+    description: "One result has only the date and another has a time on that day. The one with a time counts as later."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-20T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-20"
+        valueQuantity: { value: 1.5, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: preliminary-after-final
+    description: "A final 2.0 is followed by a preliminary 1.5. The preliminary value does not replace it."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-05T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: preliminary
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-25T10:00:00Z"
+        valueQuantity: { value: 1.5, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: ktv-late-evening-last-day
+    description: "A result at 23:30 on March 31, local time, belongs to March, although it is already April in UTC."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-31T23:30:00-05:00"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: ktv-over-period-ends-first-day
+    description: "The collection period ends on the first day that counts, so the result counts."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectivePeriod: { start: "2025-11-30T08:00:00Z", end: "2025-12-01T08:00:00Z" }
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: ktv-over-period-ends-after-month
+    description: "The collection period ends on April 1, after the month."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectivePeriod: { start: "2026-03-31T08:00:00Z", end: "2026-04-01T08:00:00Z" }
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1 }]
+  - name: ktv-amended
+    description: "An amended result counts."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: amended
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: ktv-corrected
+    description: "A corrected result counts."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: corrected
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: ktv-entered-in-error
+    description: "A result entered in error does not count."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: entered-in-error
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1 }]
+  - name: prescription-revoked
+    description: "A revoked prescription does not count."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: revoked
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 0 }]
+  - name: prescription-proposed
+    description: "A proposal for dialysis is not a prescription."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: proposal
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 0 }]
+  - name: prescription-completed-without-end
+    description: "A completed prescription with no end date does not show when treatment stopped."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: completed
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 0 }]
+  - name: prescription-starts-last-day
+    description: "A long-term patient whose prescription starts on March 31 is in the population and excluded, because the rest of the month is not covered."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2026-03-31" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "68358-1" }] }
+        effectiveDateTime: "2026-01-20T10:00:00Z"
+        valueDateTime: "2023-05-01"
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-31T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, denominator-exclusion: 1 }]
+  - name: prescription-starts-after-month
+    description: "The prescription starts on April 1, so there was no dialysis in March."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2026-04-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "68358-1" }] }
+        effectiveDateTime: "2026-01-20T10:00:00Z"
+        valueDateTime: "2023-05-01"
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 0 }]
+  - name: prescription-ends-first-day
+    description: "Treatment ended on March 1, so the patient is in the population and excluded."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: completed
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01", end: "2026-03-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-01T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, denominator-exclusion: 1 }]
+  - name: recorded-start-preliminary
+    description: "The only prescription began in January. A recorded start in 2023 is preliminary and does not count."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2026-01-15" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: preliminary
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "68358-1" }] }
+        effectiveDateTime: "2026-01-20T10:00:00Z"
+        valueDateTime: "2023-05-01"
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, denominator-exclusion: 1 }]
+  - name: ktv-hume-volume
+    description: "A Kt/V whose code names the Hume volume counts."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70963-4" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: ktv-body-weight-volume
+    description: "A Kt/V whose code takes the volume from body weight counts."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "71341-2" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+  - name: hemodialysis-ktv-on-peritoneal
+    description: "A hemodialysis Kt/V does not count for a peritoneal dialysis patient."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70965-9" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1 }]
+  - name: hemodiafiltration-alongside
+    description: "Peritoneal dialysis all month with hemodiafiltration for one week of it."
+    patient: { gender: female, birthDate: "1960-05-01" }
+    resources:
+      - resourceType: ServiceRequest
+        status: active
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "71192002" }] }
+        occurrencePeriod: { start: "2024-01-01" }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: ServiceRequest
+        status: completed
+        intent: order
+        code: { coding: [{ system: "http://snomed.info/sct", code: "233586004" }] }
+        occurrenceTiming: { repeat: { boundsPeriod: { start: "2026-03-09", end: "2026-03-15" }, frequency: 3, period: 1, periodUnit: wk } }
+        performer: [{ reference: "Organization/facility-a" }]
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-simple-observation"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "70960-0" }] }
+        effectiveDateTime: "2026-03-10T10:00:00Z"
+        valueQuantity: { value: 2.0, unit: "{ratio}", system: "http://unitsofmeasure.org", code: "{ratio}" }
+    expect: [{ initial-population: 1, denominator: 1, denominator-exclusion: 1 }]
