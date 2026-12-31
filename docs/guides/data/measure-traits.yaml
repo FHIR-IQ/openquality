@@ -1,0 +1,48 @@
+# Facts about measures that their files do not state as data. Read by tools/site/categories.ts.
+#
+# timing: can care still change the answer once a patient or event is in the denominator?
+#   The default is `prospective` when the measure counts patients and `retrospective` when it
+#   counts events. The packages below differ from that default. Each says why.
+timing:
+  retrospective:
+    children-who-have-dental-decay-or-cavities: Decay found at a visit cannot be undone.
+    endometrial-ablation-workup: The workup must come before the procedure.
+    excessive-radiation-dose-or-inadequate-image-quality-for-diagnostic-computed-tomography-ct-in-adults-clinician-level: The scan is over.
+    excessive-radiation-dose-or-inadequate-image-quality-for-diagnostic-computed-tomography-in-adults-clinician: The scan is over.
+    hospice-visits-last-days-of-life: The patient has died.
+    nursing-home-adl-help-increased-long-stay: It reads assessments already made.
+    nursing-home-antianxiety-hypnotic-long-stay: It reads assessments already made.
+    nursing-home-antipsychotic-long-stay: It reads assessments and claims already made.
+    nursing-home-catheter-long-stay: It reads assessments already made.
+    nursing-home-depressive-symptoms-long-stay: It reads assessments already made.
+    nursing-home-incontinence-long-stay: It reads assessments already made.
+    nursing-home-new-antipsychotic-short-stay: It reads assessments already made.
+    nursing-home-physical-restraints-long-stay: It reads assessments already made.
+    nursing-home-pressure-ulcers-long-stay: It reads assessments already made.
+    nursing-home-urinary-tract-infection-long-stay: It reads assessments already made.
+    nursing-home-walking-worsened-long-stay: It reads assessments already made.
+    nursing-home-weight-loss-long-stay: It reads assessments already made.
+    prostate-cancer-avoidance-of-overuse-of-bone-scan-for-staging-low-risk-prostate-cancer-patients: A scan that was done cannot be undone.
+    use-of-high-risk-medications-in-older-adults: A drug that was ordered stays counted.
+  prospective:
+    continuity-after-medically-managed-withdrawal: Follow-up can still happen in the days after discharge.
+    contraceptive-care-postpartum: Care can still happen in the days after the birth.
+    follow-up-after-psychiatric-hospitalization: Follow-up can still happen in the days after discharge.
+    medication-continuation-after-psychiatric-discharge: A drug can still be dispensed in the 30 days after discharge.
+
+# enrollment: every package whose logic reads Coverage must be listed, or the build stops.
+#   continuous: the patient must stay enrolled for a stated time.
+#   not-required: the logic reads coverage for another reason.
+enrollment:
+  continuous:
+    continuity-after-medically-managed-withdrawal: Enrolled in the month of discharge and the next.
+    contraceptive-care-all-women: Enrolled on the last day of the year, with at most one gap of up to 45 days.
+    contraceptive-care-postpartum: Enrolled from the birth to day 90, or to the end of the year if that comes first.
+    follow-up-after-psychiatric-hospitalization: In Medicare Parts A and B and outside a health plan for the months around the stay.
+    medication-continuation-after-psychiatric-discharge: In Medicare Parts A, B and D and outside a health plan until 30 days after discharge.
+    nursing-home-antipsychotic-long-stay: A gap in enrollment excludes the resident.
+    pharmacotherapy-for-opioid-use-disorder: Enrolled on every day of the year.
+  not-required:
+    core-clinical-data-elements-hw-mortality: Coverage only names the payer.
+    core-clinical-data-elements-hw-readmn: Coverage only names the payer.
+    snp-care-management: Enrollment starts the clock for an assessment. No unbroken year is asked for.
