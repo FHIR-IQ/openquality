@@ -184,7 +184,7 @@ export function buildCase(library: string, source: MeasureSource, test: Case, qi
 
 const list = (items: string[]) => items.map((item) => `- ${line(item)}`).join('\n')
 
-function readme(source: MeasureSource, library: string, valueSets: { name: string; url: string }[]): string {
+function readme(source: MeasureSource, library: string, valueSets: { name: string; url: string }[], hasSql: boolean): string {
   const vsac = (url: string) => `https://vsac.nlm.nih.gov/valueset/${url.slice(VSAC.length)}/expansion`
   return `# ${source.title}
 
@@ -224,7 +224,11 @@ ${valueSets.map((v) => `- [${v.name}](${v.url.startsWith(VSAC) ? vsac(v.url) : v
 
 \`pnpm oq test\` on this directory translates \`cql/${library}.cql\` and runs the ${source.cases.length} synthetic
 cases in \`tests/\`. See [Running measures](../../../docs/running-measures.md).
-
+${hasSql ? `
+The same logic is written a second time as SQL on FHIR: views in \`views/\` turn FHIR resources into
+tables, and the query in \`sql/\` returns one row per patient. \`pnpm oq test-sql\` on this directory runs
+it over the same cases in DuckDB and in PostgreSQL.
+` : ''}
 ## Known Limitations
 
 ${list(source.limitations)}
@@ -245,6 +249,16 @@ async function libraryPackages(): Promise<Map<string, { id: string; version: str
     if (parsed.ok && parsed.manifest.library?.name) found.set(parsed.manifest.library.name, { id: parsed.manifest.id, version: parsed.manifest.version })
   }
   return found
+}
+
+/** The SQL on FHIR version of the logic, when the package has one. */
+async function sqlArtifacts(dir: string): Promise<{ path: string; type: string; dialect?: string }[]> {
+  const named = async (folder: string, extension: string) =>
+    (await readdir(join(dir, folder)).catch(() => [] as string[])).filter((f) => f.endsWith(extension)).sort().map((f) => `${folder}/${f}`)
+  return [
+    ...(await named('sql', '.sql')).map((path) => ({ path, type: 'sql', dialect: 'postgresql' })),
+    ...(await named('views', '.json')).map((path) => ({ path, type: 'sql-on-fhir/ViewDefinition' })),
+  ]
 }
 
 async function build(slug: string, libraries: Map<string, { id: string; version: string }>): Promise<void> {
@@ -279,6 +293,7 @@ async function build(slug: string, libraries: Map<string, { id: string; version:
     artifacts: [
       { path: `fhir/Measure-${header.name}.json`, type: 'fhir/Measure' },
       { path: `cql/${header.name}.cql`, type: 'cql' },
+      ...(await sqlArtifacts(dir)),
     ],
     ...(dependencies.length ? { dependencies } : {}),
     valueSets: valueSets.map(({ url }) => ({ ...(url.startsWith(VSAC) ? { oid: url.slice(VSAC.length) } : {}), url, source: 'vsac' })),
@@ -288,7 +303,7 @@ async function build(slug: string, libraries: Map<string, { id: string; version:
     await mkdir(join(dir, generated), { recursive: true })
   }
   await writeFile(join(dir, 'openquality.yaml'), stringify(manifest, { lineWidth: 0 }))
-  await writeFile(join(dir, 'README.md'), readme(source, header.name, valueSets))
+  await writeFile(join(dir, 'README.md'), readme(source, header.name, valueSets, manifest.artifacts.some((a) => a.type === 'sql')))
   await writeFile(join(dir, 'fhir', `Measure-${header.name}.json`), `${JSON.stringify(buildMeasure(slug, header.name, header.version, source), null, 2)}\n`)
   const names = new Set(source.cases.map((c) => c.name.toLowerCase()))
   if (names.size !== source.cases.length) throw new Error(`${slug}: case names must be unique`)

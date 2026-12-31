@@ -123,3 +123,35 @@ cases:
 A continuous-variable measure uses `measure-population`, `measure-population-exclusion` and
 `measure-observation`, whose `expression` is a CQL function and which takes `aggregate: Median`. The runner
 does not compare observation values, so test them with a boolean or count definition as well.
+
+## A SQL on FHIR version
+
+Optional, and written after the CQL matches every case. It is a second implementation for people who run
+measures in a database. Three parts, all inside the package:
+
+- `views/<name>.json`: [ViewDefinitions](https://hl7.org/fhir/uv/sql-on-fhir/), each with a `url` of
+  `http://openquality.us/ViewDefinition/<slug>-<name>`, so that no two packages share one. Project what the query needs and leave the measure logic
+  to the SQL. Give one row per coding, with `forEach`, where a resource can carry several codes.
+- `sql/<slug>.sql`: one query. It declares its views and value sets with the annotations of the SQL on FHIR
+  `SQLQuery` profile: `-- @relatedDependency: <canonical url> as <table name>`. A value set is a table with
+  the columns `system`, `version`, `code`, `display` and `inactive`. Two parameters are supplied,
+  `:measurement_period_start` and `:measurement_period_end`.
+- The result: one row per patient, with `patient_id` and one integer column per population, named as in the
+  Measure with `_` for `-` (`initial_population`, `denominator_exclusion`). A measure with several groups
+  adds `group_index`, from 0. A patient with no row counts 0 everywhere.
+
+Rules:
+
+- `pnpm oq test-sql measures/community/<slug>` runs the query over the package's cases in DuckDB and in
+  PostgreSQL. Both must match every case. Use only SQL both accept.
+- All cases sit in one database, so join on `patient_id` in every step.
+- Match on `system` and `code` together.
+- Dates arrive as text, because FHIR allows partial dates. CQL `date from` keeps the date as recorded:
+  `CAST(SUBSTRING(x FROM 1 FOR 10) AS DATE)`. A comparison of whole DateTimes converts to one time zone:
+  `CAST(x AS TIMESTAMPTZ)`. Use the one the CQL uses.
+- CQL engines take an excluded patient out of the numerator. Do the same in the query.
+- Name each common table expression after the CQL definition it stands for, so the two can be read side by
+  side.
+- Never copy an expected result into the query, and never change a test case to make the SQL match. If the
+  SQL and the CQL disagree, go back to the specification: either one can be wrong.
+- Run `node --import tsx tools/build-measure.ts <slug>` again, which adds the files to the manifest and README.

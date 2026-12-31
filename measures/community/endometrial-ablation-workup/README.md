@@ -44,6 +44,10 @@ The logic names codes directly and uses no value set.
 `pnpm oq test` on this directory translates `cql/EndometrialAblationWorkup.cql` and runs the 39 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
+The same logic is written a second time as SQL on FHIR: views in `views/` turn FHIR resources into
+tables, and the query in `sql/` returns one row per patient. `pnpm oq test-sql` on this directory runs
+it over the same cases in DuckDB and in PostgreSQL.
+
 ## Known Limitations
 
 - A patient whose biopsy and result are in the record but who has no G9823 is counted as not meeting the numerator. An organization without quality data codes must first map its own evidence to G9823.

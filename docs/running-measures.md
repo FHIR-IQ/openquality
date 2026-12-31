@@ -29,6 +29,24 @@ look like a clinical result, so the runner stops instead.
 A matching test case shows that the logic gives the expected answer for that synthetic patient. It does
 not show that the measure is clinically valid or fit for reporting.
 
+### SQL
+
+Some packages also carry the logic as [SQL on FHIR](https://hl7.org/fhir/uv/sql-on-fhir/): ViewDefinitions in
+`views/` and one query in `sql/`.
+
+```bash
+pnpm oq test-sql measures/community/<package>
+```
+
+This builds the tables from the same test cases, runs the query in DuckDB and in PostgreSQL (as
+[PGlite](https://pglite.dev)), and compares every population count with the expected one. The view evaluator is in
+[`packages/runner/src/views.ts`](../packages/runner/src/views.ts). `tools/sql-on-fhir-suite.ts` runs the
+[standard's shared test suite](https://github.com/FHIR/sql-on-fhir.js) against it. At commit `7fba790`
+it passes 140 of 144 tests. The four it fails are tagged experimental and cover `lowBoundary` and `highBoundary`.
+
+To use a query in your own database, create the tables with any SQL on FHIR view runner, load each value
+set as a table with the columns `system` and `code`, and bind the two date parameters.
+
 ### Value sets
 
 This repository references value sets and does not hold their expansions; see
