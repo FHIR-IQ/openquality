@@ -1,0 +1,964 @@
+title: "Discharge to Community-Post Acute Care (PAC) Skilled Nursing Facility (SNF)"
+cmitId: "00210"
+programs: ["Skilled Nursing Facility Quality Reporting Program", "Skilled Nursing Facility Value-Based Purchasing Program"]
+steward: Centers for Medicare & Medicaid Services
+type: outcome
+improvementNotation: increase
+domain: ["care-coordination"]
+setting: ["skilled-nursing-facility"]
+scoring: proportion
+basis: ExplanationOfBenefit
+period: { start: "2023-10-01", end: "2025-09-30" }
+description: >-
+  The share of skilled nursing stays, for people on Medicare who had been in a hospital, that end with a return
+  to the community and no unplanned hospital readmission or death in the next 31 days.
+rationale: >-
+  Returning home is the goal of most people who enter skilled nursing after a hospital stay. CMS found that
+  about half of these stays end with a successful return to the community. Rehabilitation, training for family
+  caregivers and good discharge planning raise the share.
+specification:
+  - title: "Discharge to Community-Post Acute Care (DTC-PAC) Skilled Nursing Facility (SNF) Measure Technical Specification Report"
+    url: "https://www.cms.gov/files/document/dtc-technicalspecificationreport-snf-pdf.pdf"
+    version: "September 2026"
+    retrieved: "2026-12-31"
+    access: "Published on the CMS website. The rules in this package follow it."
+  - title: "Skilled Nursing Facility Quality Reporting Program: Claims-Based Measures Specifications Manual"
+    url: "https://www.cms.gov/files/document/snf-qrp-claims-based-measures-specifications-manual.pdf"
+    version: "December 2023"
+    retrieved: "2026-12-31"
+    access: "The version before this one, read for comparison."
+  - title: "Supplementary Code Lists: SNF Within-Stay Potentially Preventable Readmission Measure"
+    url: "https://www.cms.gov/files/document/supplementary-code-lists-snf-within-stay-potentially-preventable-readmission-measure.xlsx"
+    version: "Data of fiscal years 2024 and 2025"
+    retrieved: "2026-12-31"
+    access: "Tables PR.1 to PR.5 (planned admissions) and 3 (cancer)."
+  - title: "Skilled Nursing Facility Discharge to Community, Potentially Preventable Readmissions Post-Discharge, and Potentially Preventable Readmissions Within-Stay: Secondary Codes and Covariates"
+    url: "https://www.cms.gov/files/zip/snf-qrp-claims-based-measures-supplemental-files.zip"
+    version: "2023"
+    retrieved: "2026-12-31"
+    access: "A zip file. The workbook with DTC in its name has the surgical categories for this measure in table 3."
+  - title: "2026 CCS to ICD-10 Mappings"
+    url: "https://qualitynet.cms.gov/files/6a0dd165b58870567d26e47e?filename=2026_CCStoICD10_Mappings.xlsx"
+    version: "2026"
+    retrieved: "2026-12-31"
+    access: "Used to expand the clinical categories in the code lists into ICD-10 codes."
+  - title: "State Operations Manual, chapter 2, section 2779"
+    url: "https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/som107c02.pdf"
+    version: "Sections revised 2020 and 2024"
+    retrieved: "2026-12-31"
+    access: "Certification number ranges for kinds of facility, and the state codes."
+coverage: >-
+  The unadjusted patient-level part of the measure: which skilled nursing stays are index stays, which are
+  excluded, and which ended in a successful return to the community. The rate it gives is an observed,
+  unadjusted rate. CMS publishes a risk-standardized rate, which comes from a statistical model fitted to every
+  facility in the country, and this package does not compute it. One exclusion, for people who lived in a
+  nursing home before, needs assessment data and is not applied. Never present the result as the CMS measure
+  rate.
+decisions:
+  - "The unit counted is the skilled nursing stay. Facilities bill by the month, so claims from one facility with the same admission date are one stay. The last claim stands for it and gives the discharge status."
+  - "A stay whose last claim says that the person is still a patient (status 30) has no discharge, so it is not counted. The report selects stays by discharge date and does not name this status. CMS's 2021 report for the measure of infections requiring hospitalization does keep such stays. If CMS keeps them here too, they are stays without a return to the community, and the CMS denominator is larger."
+  - "A skilled nursing stay is recognized by the CMS certification number: last four digits 5000 to 6499, or U, W or Z in the third place for swing beds. Z is a critical access hospital, and those stays are excluded."
+  - "The measure uses two years. The period here is fiscal years 2024 and 2025."
+  - "The initial population is every skilled nursing stay that ends in the period. The report's reasons to remove a stay are denominator exclusions."
+  - "The hospital stay before is the last stay in a short-term, critical access or psychiatric hospital that ended in the 30 days up to the day skilled nursing began. Psychiatric units of hospitals count as psychiatric hospitals."
+  - "The report names discharge destinations and not their status codes, except for the community. The codes used are 65 and 93 for a psychiatric hospital, 03 and 83 for skilled nursing, 61 and 89 for a swing bed, 43 and 88 for a federal hospital, 69 for a disaster care site, 21 and 87 for law enforcement, and 50 and 51 for hospice. A swing bed is read as the same level of care as skilled nursing."
+  - "The report finds hospice care by a benefit period that begins or ends within 31 days of discharge. Claims do not carry the benefit period, so hospice claims stand for it. Any hospice claim that overlaps the 31 days excludes the stay."
+  - "A planned admission on the day of discharge or the day after excludes the stay, whatever the discharge status says. The report counts these from the first date on the hospital claim, and so does this package. A bill that begins before the day of discharge is not read as an admission at discharge."
+  - "The 31 days include the day of discharge. An admission or a death on day 31 counts."
+  - "Enrollment is Part A or Medicare Advantage, from 90 days before admission to 31 days after discharge. After a death it is needed only until the date of death. Otherwise nobody who died could be counted, and the report counts deaths."
+  - "Medical treatment of cancer means a principal diagnosis in the cancer categories (11 to 45) and no surgical procedure in the stay. The report does not list the codes. The surgical procedures are the 99 clinical categories in table 3 of the 2023 CMS workbook for this measure. The cancer categories are the same in that workbook and in the newer one used for planned admissions."
+  - "The newer CMS workbook, made for the within-stay readmission measure, has another list of surgical procedures. It leaves out category 67 (procedures on the lymphatic system) part of category 49 (heart procedures) and most childbirth categories, and adds category 163. This package does not use it. With that list, a person whose only cancer operation was removal of lymph nodes would be excluded."
+  - "Planned admissions follow the CMS Planned Readmission Algorithm version 4.0 with the additions for post-acute care. The shared library PlannedReadmission has the hospital lists. They differ from the lists for skilled nursing, so this package adds and removes the codes that make the result equal to the published tables. The additions include procedures such as feeding tube placement, and pregnancy and delivery care, which is always planned."
+  - "The tables name 35 procedures that count only with an encounter diagnosis for wound closure or stoma care. All 35 are also listed without that condition through a clinical category, so the condition changes nothing and is not written."
+  - "The facility's country is read from the certification number. State codes 56 (Canada), 59 (Mexico) and 99 (other countries) are outside the United States."
+  - "A stay billed in several claims is read as a whole for procedures, because a later claim need not repeat them. The principal diagnosis comes from the last claim. The first day is the earliest one on any of them, because the first day on a later claim is only the start of that bill."
+limitations:
+  - "The result is unadjusted. It must not be used to compare facilities, because residents differ between them."
+  - "A skilled nursing claim is recognized only by the CMS certification number. Claims without the number are not counted."
+  - "MedicareClaims recognizes an acute care hospital only when all six characters of its number are digits. Hospitals with the newer state codes that contain a letter are missed."
+  - "Discharge status codes belong to the National Uniform Billing Committee. The terminology server does not hold them, so they are unchecked there. The report gives the values for discharge to the community. The other values were not checked against the publisher's list, which is licensed."
+  - "CMS excludes people who lived in a nursing home for the long term in the 180 days before the hospital stay. This comes from resident assessments (the Minimum Data Set) and not from claims, so this package does not apply it. The result includes these stays and is likely lower than a rate without them."
+  - "CMS also removes stays with contradictory or overlapping records, missing data, or Medicare benefits that ran out during the stay. The claims used here do not show these reliably, so this package does not remove them."
+  - "Stays in Medicare Advantage are part of the measure. They are found only if the plan's encounter records are supplied as claims."
+  - "The planned admission lists come from the CMS workbook for data of fiscal years 2024 and 2025. Its clinical categories were expanded with the CMS 2026 category maps. Later years need the later lists."
+  - "The surgical categories are from 2023, the latest CMS list for this measure, and were expanded into codes with the CMS 2026 category maps. CMS may expand them differently."
+  - "The planned admission lists in the CMS files made for this measure are from 2023. This package uses the newer lists that CMS published for the skilled nursing within-stay readmission measure, which are built on the same algorithm. Individual codes can differ."
+  - "Twelve femur procedures (codes that begin with XNSA to XNSF) are on the hospital list of planned procedures and not on the skilled nursing list. They are in the CMS 2026 category map, but the terminology server does not know them yet, so no test case uses one."
+  - "The terminology server also does not hold the CARIN Blue Button code systems for claims, or the billing codes for revenue and type of bill that the test cases carry. Those codes are unchecked. The measure logic does not read the billing codes."
+dataNeeded:
+  - "ExplanationOfBenefit for skilled nursing and inpatient hospital claims, in the CARIN Blue Button shape: type, subType, billablePeriod, diagnosis with principal type, procedure, and supportingInfo for the admission period and discharge status"
+  - "The CMS certification number of each facility, on ExplanationOfBenefit.provider.identifier or on the Organization it points to, with system http://terminology.hl7.org/NamingSystem/CCN"
+  - "Coverage for each part of Medicare, with the part (Part A, Part B or Part C) in class.value and the dates in period"
+  - "Claims from hospice providers, for the hospice exclusion"
+  - "Patient.birthDate and Patient.deceasedDateTime"
+groups:
+  - populations:
+      initial-population: { expression: Initial Population, description: "Skilled nursing stays that end in the period." }
+      denominator: { expression: Denominator, description: "The same stays." }
+      denominator-exclusion: { expression: Denominator Exclusions, description: "Age under 18, no hospital stay in the 30 days before, a hospital stay for medical cancer treatment, a discharge that is not a free choice between places (against advice, psychiatric, skilled nursing, federal or disaster site, law enforcement, hospice), hospice care in the 31 days, not enrolled throughout, a planned admission at discharge, a facility abroad, or a critical access hospital swing bed." }
+      numerator: { expression: Numerator, description: "Index stays that ended with a discharge to the community, with no unplanned acute or long-term care hospital admission and no death in the 31 days." }
+cases:
+  - name: home
+    description: "Went home and stayed well for 31 days."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: status-06
+    description: "Discharge status 06, home with home health care. It counts as the community."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "06", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: status-81
+    description: "Discharge status 81, home with a planned readmission. It counts as the community."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "81", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: status-86
+    description: "Discharge status 86, home with home health care and a planned readmission. It counts as the community."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "86", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: status-02
+    description: "Discharge status 02, an acute care hospital. Not the community, and not an exclusion."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "02", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: status-04
+    description: "Discharge status 04, a facility for custodial care. Not the community, and not an exclusion."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "04", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: status-62
+    description: "Discharge status 62, a rehabilitation hospital. Not the community, and not an exclusion."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "62", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: status-63
+    description: "Discharge status 63, a long-term care hospital. Not the community, and not an exclusion."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "63", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: died-in-facility
+    description: "Died during the stay."
+    patient: { gender: "female", birthDate: "1945-06-15", deceasedDateTime: "2025-03-28" }
+    resources:
+      - { medicare: { A: ["2015-01-01", "2025-03-28"] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "20", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: status-07
+    description: "Discharge status 07, left against medical advice. The stay is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "07", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: status-65
+    description: "Discharge status 65, a psychiatric hospital. The stay is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "65", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: status-93
+    description: "Discharge status 93, a psychiatric hospital with a planned readmission. The stay is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "93", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: status-03
+    description: "Discharge status 03, another skilled nursing facility. The stay is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "03", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: status-83
+    description: "Discharge status 83, another skilled nursing facility with a planned readmission. The stay is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "83", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: status-61
+    description: "Discharge status 61, a swing bed. The stay is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "61", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: status-89
+    description: "Discharge status 89, a swing bed with a planned readmission. The stay is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "89", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: status-43
+    description: "Discharge status 43, a federal hospital. The stay is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "43", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: status-88
+    description: "Discharge status 88, a federal hospital with a planned readmission. The stay is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "88", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: status-69
+    description: "Discharge status 69, a disaster care site. The stay is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "69", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: status-21
+    description: "Discharge status 21, law enforcement. The stay is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "21", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: status-87
+    description: "Discharge status 87, law enforcement with a planned readmission. The stay is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "87", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: status-50
+    description: "Discharge status 50, hospice at home. The stay is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "50", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: status-51
+    description: "Discharge status 51, hospice in a facility. The stay is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "51", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: readmitted-same-day
+    description: "Went home and was admitted with pneumonia the same day."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-28", discharge: "2025-03-31", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: readmitted-day-31
+    description: "Went home and was admitted 31 days later."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-04-28", discharge: "2025-05-01", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: readmitted-day-32
+    description: "Went home and was admitted 32 days later."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-04-29", discharge: "2025-05-02", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: readmitted-to-critical-access-hospital
+    description: "Went home and was admitted to a critical access hospital."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "011300", admit: "2025-04-10", discharge: "2025-04-13", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: admitted-to-long-term-care-hospital
+    description: "Went home and was admitted to a long-term care hospital with pneumonia."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "012001", admit: "2025-04-10", discharge: "2025-04-13", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: admitted-to-rehabilitation-hospital
+    description: "Went home and entered a rehabilitation hospital later. Only acute and long-term care hospitals count."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "013025", admit: "2025-04-10", discharge: "2025-04-13", principal: "I63.511" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: admitted-to-psychiatric-hospital-later
+    description: "Went home and entered a psychiatric hospital 13 days later, which counts as planned."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "014001", admit: "2025-04-10", discharge: "2025-04-13", principal: "F20.0" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: planned-admission-later
+    description: "Went home and had a planned hip replacement 13 days later."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-04-10", discharge: "2025-04-13", principal: "M16.11", procedures: ["0SR9019"] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: hip-replacement-with-acute-diagnosis
+    description: "Hip replacement with pneumonia as the principal diagnosis is unplanned."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-04-10", discharge: "2025-04-13", principal: "J18.9", procedures: ["0SR9019"] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: planned-chemotherapy
+    description: "Admitted for chemotherapy, which is always planned."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-04-10", discharge: "2025-04-13", principal: "Z51.11" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: planned-transplant
+    description: "Admitted for a kidney transplant, which is always planned."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-04-10", discharge: "2025-04-13", principal: "N18.6", procedures: ["0TY00Z0"] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: planned-feeding-tube
+    description: "Feeding tube placement for trouble swallowing. Only the post-acute version of the algorithm lists it."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-04-10", discharge: "2025-04-13", principal: "R13.10", procedures: ["0DH63UZ"] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: planned-delivery
+    description: "Admitted for a normal delivery, which the post-acute version always plans."
+    patient: { gender: "female", birthDate: "1990-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-04-10", discharge: "2025-04-13", principal: "O80" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: planned-delivery-procedure
+    description: "Admitted for a cesarean delivery, which the post-acute version always plans."
+    patient: { gender: "female", birthDate: "1990-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-04-10", discharge: "2025-04-13", principal: "O34.211", procedures: ["10D00Z1"] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: ended-in-planned-admission
+    description: "Went to hospital for a planned hip replacement on the day of discharge."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "02", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-28", discharge: "2025-03-31", principal: "M16.11", procedures: ["0SR9019"] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: planned-admission-next-day
+    description: "Planned hip replacement the day after going home."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-29", discharge: "2025-04-01", principal: "M16.11", procedures: ["0SR9019"] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: planned-admission-two-days-later
+    description: "Planned hip replacement two days after going home."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-30", discharge: "2025-04-02", principal: "M16.11", procedures: ["0SR9019"] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: ended-in-unplanned-admission
+    description: "Went to hospital with pneumonia on the day of discharge."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "02", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-28", discharge: "2025-03-31", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: ended-in-planned-long-term-care-hospital
+    description: "Went to a long-term care hospital for a planned procedure."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "63", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "012001", admit: "2025-03-28", discharge: "2025-03-31", principal: "M16.11", procedures: ["0SR9019"] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: ended-in-psychiatric-hospital
+    description: "Entered a psychiatric hospital the day after discharge. The discharge status says home."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "014001", admit: "2025-03-29", discharge: "2025-04-01", principal: "F20.0" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: ended-in-psychiatric-unit
+    description: "Entered the psychiatric unit of a hospital on the day of discharge."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "01S001", admit: "2025-03-28", discharge: "2025-03-31", principal: "F20.0" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: died-day-31
+    description: "Went home and died 31 days later."
+    patient: { gender: "female", birthDate: "1945-06-15", deceasedDateTime: "2025-04-28" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: died-day-32
+    description: "Went home and died 32 days later."
+    patient: { gender: "female", birthDate: "1945-06-15", deceasedDateTime: "2025-04-29" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: died-enrollment-ended
+    description: "Went home and died on April 10. Part A ended that day, and enrollment is needed only until death."
+    patient: { gender: "female", birthDate: "1945-06-15", deceasedDateTime: "2025-04-10" }
+    resources:
+      - { medicare: { A: ["2015-01-01", "2025-04-10"] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: hospice-day-31
+    description: "Hospice care began 31 days after discharge."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { outpatientClaim: { facility: "011501", from: "2025-04-28", through: "2025-05-20", billType: "0811", lines: [{ revenue: "0651", date: "2025-04-28" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: hospice-day-32
+    description: "Hospice care began 32 days after discharge."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { outpatientClaim: { facility: "011501", from: "2025-04-29", through: "2025-05-20", billType: "0811", lines: [{ revenue: "0651", date: "2025-04-29" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: hospice-ended-discharge-day
+    description: "Hospice care ended on the day of discharge."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { outpatientClaim: { facility: "011501", from: "2025-03-06", through: "2025-03-28", billType: "0811", lines: [{ revenue: "0651", date: "2025-03-06" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: hospice-ended-before
+    description: "Hospice care ended the day before discharge."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { outpatientClaim: { facility: "011501", from: "2025-03-06", through: "2025-03-27", billType: "0811", lines: [{ revenue: "0651", date: "2025-03-06" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: no-hospital-stay
+    description: "No hospital stay before."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: hospital-30-days-before
+    description: "The hospital stay ended 30 days before skilled nursing began."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-01-30", discharge: "2025-02-03", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: hospital-31-days-before
+    description: "The hospital stay ended 31 days before skilled nursing began."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-01-30", discharge: "2025-02-02", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: from-psychiatric-hospital
+    description: "The stay before was in a psychiatric hospital, which counts."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "014001", admit: "2025-02-20", discharge: "2025-03-05", principal: "F20.0" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: from-long-term-care-hospital
+    description: "The only stay before was in a long-term care hospital, which does not count."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "012001", admit: "2025-02-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: cancer-medical-treatment
+    description: "The hospital stay was for lung cancer without surgery."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "C34.90" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: cancer-surgery
+    description: "The hospital stay was for lung cancer with a lobe removed."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "C34.11", procedures: ["0BTC0ZZ"] } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: cancer-secondary-only
+    description: "Cancer was a secondary diagnosis."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "J18.9", secondary: ["C34.90"] } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: cancer-earlier-stay
+    description: "A stay for cancer without surgery, then a stay for pneumonia. The last stay decides."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-02-10", discharge: "2025-02-15", principal: "C34.90" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "J18.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: age-18
+    description: "Turned 18 on the day skilled nursing began."
+    patient: { gender: "female", birthDate: "2007-03-05" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: age-17
+    description: "Turned 18 the day after skilled nursing began."
+    patient: { gender: "female", birthDate: "2007-03-06" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: enrolled-90-days
+    description: "Part A began 90 days before skilled nursing."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2024-12-05" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: enrolled-89-days
+    description: "Part A began 89 days before skilled nursing."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2024-12-06" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: enrolled-through-day-31
+    description: "Part A ended 31 days after discharge."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: ["2015-01-01", "2025-04-28"] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: lost-enrollment-day-30
+    description: "Part A ended 30 days after discharge."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: ["2015-01-01", "2025-04-27"] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: medicare-advantage
+    description: "In a Medicare Advantage plan. The measure includes such stays."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { C: "2020-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: changed-to-medicare-advantage
+    description: "Original Medicare until the end of 2024 and Medicare Advantage from the next day."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: ["2015-01-01", "2024-12-31"], C: "2025-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: billed-by-the-month
+    description: "One stay in two claims with the same admission date. The last claim says home."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-31", status: "30", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-04-12", status: "01", principal: "I50.9", billType: "0211", from: "2025-04-01" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: still-a-patient
+    description: "The last claim says that the person is still there, so the stay has not ended."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-31", status: "30", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: moved-to-another-facility
+    description: "Moved to a second skilled nursing facility and then went home. Only the second stay is in the measure."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-15", status: "03", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "015002", admit: "2025-03-15", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 1, numerator: 1 }
+  - name: two-stays
+    description: "Went home, was readmitted, had a second skilled nursing stay and went home for good. Each stay counts by itself."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-15", status: "01", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-20", discharge: "2025-03-23", principal: "J18.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-23", discharge: "2025-04-10", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 0, numerator: 1 }
+  - name: swing-bed
+    description: "A swing bed in a short-term hospital counts."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "01U001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: critical-access-swing-bed
+    description: "A swing bed in a critical access hospital is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "01Z300", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: puerto-rico
+    description: "A facility in Puerto Rico counts."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "405001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: canada
+    description: "A facility in Canada is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "565001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: mexico
+    description: "A facility in Mexico is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "595001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: discharged-first-day-of-period
+    description: "Discharged on the first day of the period."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2023-09-01", discharge: "2023-09-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2023-09-05", discharge: "2023-10-01", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: discharged-day-before-period
+    description: "Discharged the day before the period."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2023-09-01", discharge: "2023-09-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2023-09-05", discharge: "2023-09-30", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: discharged-last-day-of-period
+    description: "Discharged on the last day of the period and readmitted after it. The readmission counts."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-09-01", discharge: "2025-09-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-09-05", discharge: "2025-09-30", status: "01", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-10-20", discharge: "2025-10-23", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: discharged-day-after-period
+    description: "Discharged the day after the period."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-09-01", discharge: "2025-09-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-09-05", discharge: "2025-10-01", status: "01", principal: "I50.9", billType: "0211" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: no-skilled-nursing
+    description: "A hospital stay and no skilled nursing."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: claim-cancelled
+    description: "The skilled nursing claim was cancelled."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211", claimStatus: "cancelled" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: planned-procedure-on-first-claim
+    description: "Went home and had a planned hip replacement 13 days later, in an admission billed in two claims. Only the first claim lists the operation."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", principal: "I50.9", status: "01", billType: "0211" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-04-10", discharge: "2025-04-18", principal: "M16.11", status: "30", procedures: ["0SR9019"] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-04-10", discharge: "2025-04-28", principal: "M16.11", from: "2025-04-19" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: ended-in-planned-admission-billed-twice
+    description: "Went to hospital for a planned hip replacement on the day of discharge. The second claim starts 11 days later, which is not the start of the stay."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", principal: "I50.9", status: "02", billType: "0211" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-28", discharge: "2025-04-07", principal: "M16.11", status: "30", procedures: ["0SR9019"] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-28", discharge: "2025-04-15", principal: "M16.11", from: "2025-04-08" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: cancer-surgery-on-first-claim
+    description: "The hospital stay was for lung cancer and was billed in two claims. Only the first lists the operation, so the stay remains."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-03", principal: "C34.11", status: "30", procedures: ["0BTC0ZZ"] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "C34.11", from: "2025-03-04" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", principal: "I50.9", status: "01", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: cancer-lymph-node-removal
+    description: "The hospital stay was for cancer that had spread to the lymph nodes under the arm, with those nodes removed. The CMS list for this measure counts that as surgery, so the stay remains."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "C77.3", procedures: ["07T50ZZ"] } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", principal: "I50.9", status: "01", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: cancer-drainage-only
+    description: "The hospital stay was for bone cancer, with a drain placed in the upper arm. Another CMS list counts that as surgery and the list for this measure does not, so the stay is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "C40.02", procedures: ["0X9930Z"] } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", principal: "I50.9", status: "01", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: cancer-heart-procedure
+    description: "The hospital stay was for cancer of the heart, with a repair of the wall between the upper chambers. The CMS list for this measure has it."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "C38.0", procedures: ["02U53JZ"] } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", principal: "I50.9", status: "01", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: two-hospital-stays-end-same-day
+    description: "Moved on March 5 from a hospital that treated lung cancer without surgery to a second hospital, for pneumonia, and left it that day. The second is the hospital stay before, so the stay remains."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-02-20", discharge: "2025-03-05", principal: "C34.90" } }
+      - { hospitalStay: { facility: "010002", admit: "2025-03-05", discharge: "2025-03-05", principal: "J18.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", principal: "I50.9", status: "01", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: planned-admission-claim-starts-next-day
+    description: "Planned hip replacement with an admission two days after going home. The hospital claim starts the day before the admission, one day after discharge, so the stay is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", principal: "I50.9", status: "01", billType: "0211" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-30", discharge: "2025-04-02", principal: "M16.11", procedures: ["0SR9019"], from: "2025-03-29" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: other-country
+    description: "A facility with the state code for other countries is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "995001", admit: "2025-03-05", discharge: "2025-03-28", principal: "I50.9", status: "01", billType: "0211" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }

@@ -1,0 +1,166 @@
+{
+  "resourceType": "Measure",
+  "id": "SkilledNursingDischargeToCommunity",
+  "url": "http://openquality.us/Measure/SkilledNursingDischargeToCommunity",
+  "version": "0.1.0",
+  "name": "SkilledNursingDischargeToCommunity",
+  "title": "Discharge to Community-Post Acute Care (PAC) Skilled Nursing Facility (SNF)",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of skilled nursing stays, for people on Medicare who had been in a hospital, that end with a return to the community and no unplanned hospital readmission or death in the next 31 days.",
+  "effectivePeriod": {
+    "start": "2023-10-01",
+    "end": "2025-09-30"
+  },
+  "library": [
+    "http://openquality.us/Library/SkilledNursingDischargeToCommunity"
+  ],
+  "rationale": "Returning home is the goal of most people who enter skilled nursing after a hospital stay. CMS found that about half of these stays end with a successful return to the community. Rehabilitation, training for family caregivers and good discharge planning raise the share.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "Discharge to Community-Post Acute Care (DTC-PAC) Skilled Nursing Facility (SNF) Measure Technical Specification Report, September 2026",
+      "url": "https://www.cms.gov/files/document/dtc-technicalspecificationreport-snf-pdf.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "Skilled Nursing Facility Quality Reporting Program: Claims-Based Measures Specifications Manual, December 2023",
+      "url": "https://www.cms.gov/files/document/snf-qrp-claims-based-measures-specifications-manual.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "Supplementary Code Lists: SNF Within-Stay Potentially Preventable Readmission Measure, Data of fiscal years 2024 and 2025",
+      "url": "https://www.cms.gov/files/document/supplementary-code-lists-snf-within-stay-potentially-preventable-readmission-measure.xlsx"
+    },
+    {
+      "type": "derived-from",
+      "display": "Skilled Nursing Facility Discharge to Community, Potentially Preventable Readmissions Post-Discharge, and Potentially Preventable Readmissions Within-Stay: Secondary Codes and Covariates, 2023",
+      "url": "https://www.cms.gov/files/zip/snf-qrp-claims-based-measures-supplemental-files.zip"
+    },
+    {
+      "type": "derived-from",
+      "display": "2026 CCS to ICD-10 Mappings, 2026",
+      "url": "https://qualitynet.cms.gov/files/6a0dd165b58870567d26e47e?filename=2026_CCStoICD10_Mappings.xlsx"
+    },
+    {
+      "type": "derived-from",
+      "display": "State Operations Manual, chapter 2, section 2779, Sections revised 2020 and 2024",
+      "url": "https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/som107c02.pdf"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Skilled nursing stays that end in the period.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The same stays.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Age under 18, no hospital stay in the 30 days before, a hospital stay for medical cancer treatment, a discharge that is not a free choice between places (against advice, psychiatric, skilled nursing, federal or disaster site, law enforcement, hospice), hospice care in the 31 days, not enrolled throughout, a planned admission at discharge, a facility abroad, or a critical access hospital swing bed.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Index stays that ended with a discharge to the community, with no unplanned acute or long-term care hospital admission and no death in the 31 days.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}
