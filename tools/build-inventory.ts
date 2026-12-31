@@ -92,7 +92,7 @@ export async function buildInventory(): Promise<string> {
     '| Status | Measures |',
     '|---|---|',
     `| [Has a package](#has-a-package) | ${packaged.length} |`,
-    ...Object.entries(status.reasons).map(([key, { title }]) => `| [${title}](#${title.toLowerCase().replace(/[^a-z0-9 -]/g, '').replace(/ /g, '-')}) | ${without.get(key)!.length} |`),
+    ...Object.entries(status.reasons).filter(([key]) => without.get(key)!.length > 0).map(([key, { title }]) => `| [${title}](#${title.toLowerCase().replace(/[^a-z0-9 -]/g, '').replace(/ /g, '-')}) | ${without.get(key)!.length} |`),
     `| Total | ${measures.length} |`,
     '',
     '## Has a package',

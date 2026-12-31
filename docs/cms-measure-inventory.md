@@ -11,7 +11,6 @@ made and what it leaves out.
 | Status | Measures |
 |---|---|
 | [Has a package](#has-a-package) | 128 |
-| [Not written yet](#not-written-yet) | 0 |
 | [Needs a national statistical model](#needs-a-national-statistical-model) | 64 |
 | [Specification behind a license agreement](#specification-behind-a-license-agreement) | 9 |
 | [No single published specification](#no-single-published-specification) | 2 |
