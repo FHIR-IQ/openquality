@@ -140,7 +140,8 @@ describe('get_bundle', () => {
       const expected = buildPackageBundle(own.manifest, own.cql, own.resources, { license: own.manifest.license }, dependencies)
       expect(json(await getBundle(source, { id: pkg.id })), pkg.id).toEqual(expected)
     }
-  })
+  // Builds every package twice, so the time grows with the corpus.
+  }, 60_000)
 
   it('carries the shared libraries a measure depends on, as depends-on', async () => {
     const bundle = json(await getBundle(source, { id: DERIVED }))
