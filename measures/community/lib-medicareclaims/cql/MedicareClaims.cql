@@ -27,24 +27,30 @@ context Patient
 
 // ---- Claims ----
 
+// "return all" spares the engine from comparing every claim with every other to find duplicates.
+// "Acute Care Stays" leaves it out, so a stay that was sent twice counts once.
 define "Active Claims":
   [ExplanationOfBenefit] Claim
     where Claim.status = 'active'
       and Claim.use = 'claim'
+    return all Claim
 
 define "Inpatient Claims":
   "Active Claims" Claim
     where Claim.type ~ "Institutional claim"
       and Claim.subType ~ "Inpatient claim"
+    return all Claim
 
 define "Outpatient Institutional Claims":
   "Active Claims" Claim
     where Claim.type ~ "Institutional claim"
       and Claim.subType ~ "Outpatient claim"
+    return all Claim
 
 define "Professional Claims":
   "Active Claims" Claim
     where Claim.type ~ "Professional claim"
+    return all Claim
 
 // ---- Stays in a short-term acute care hospital ----
 
@@ -68,6 +74,7 @@ define "Acute Care Claims":
       and "Discharge Date"(Claim) is not null
       and "Discharge Date"(Claim) on or after "Admission Date"(Claim)
       and difference in days between "Admission Date"(Claim) and "Discharge Date"(Claim) <= 365
+    return all Claim
 
 // The last four digits of the CMS certification number name the kind of facility: 0001 to 0879 is
 // a short-term hospital and 1300 to 1399 is a critical access hospital. A letter in the third
@@ -80,13 +87,16 @@ define function "Is Short-Term Acute Care Hospital"(claim FHIR.ExplanationOfBene
           or ( Substring(Number, 2) >= '1300' and Substring(Number, 2) <= '1399' ) )
   )
 
+define "Organizations":
+  [Organization]
+
 // The number is on the claim itself or on the Organization the claim points to.
 define function "Certification Numbers"(claim FHIR.ExplanationOfBenefit):
   ( ({ claim.provider.identifier }) Id
       where Id.system.value = 'http://terminology.hl7.org/NamingSystem/CCN'
       return Id.value.value )
     union flatten (
-      [Organization] Facility
+      "Organizations" Facility
         where EndsWith(claim.provider.reference.value, 'Organization/' + Facility.id.value)
         return Facility.identifier Id
           where Id.system.value = 'http://terminology.hl7.org/NamingSystem/CCN'
@@ -208,11 +218,14 @@ define "Date Of Death":
 
 // ---- Medicare enrollment ----
 
+define "Coverages":
+  [Coverage]
+
 // Blue Button writes one Coverage per part of Medicare and names the part in the plan class.
 // A part that has ended is 'cancelled' and still shows what the patient had.
 define function "Enrolled Periods"(part String):
   collapse (
-    [Coverage] Plan
+    "Coverages" Plan
       where Plan.status in { 'active', 'cancelled' }
         and exists (Plan.class Class where Class.type ~ "Plan class" and Class.value.value = part)
         and Plan.period."start" is not null
