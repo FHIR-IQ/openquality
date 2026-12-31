@@ -94,7 +94,9 @@ describe('sex', () => {
 describe('direction', () => {
   it('corrects only packages that are here and do code the opposite', async () => {
     for (const id of Object.keys(PUBLISHED_DIRECTION)) {
-      const dir = new URL(`../../../measures/cms-fhir-2026/${id.replace('cms/', '')}/fhir/`, import.meta.url)
+      const [namespace, slug] = id.split('/')
+      const collection = namespace === 'cms-dqm' ? 'cms-dqm-2026' : 'cms-fhir-2026'
+      const dir = new URL(`../../../measures/${collection}/${slug}/fhir/`, import.meta.url)
       const [file] = await readdir(dir)
       expect(directionOf(id, JSON.parse(await readFile(new URL(file, dir), 'utf8'))).corrected, id).toBe(true)
     }
