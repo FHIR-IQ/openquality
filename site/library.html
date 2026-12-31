@@ -157,11 +157,11 @@
       already found, or ask something nobody has answered yet.
     </p>
     <div class="counts">
-      <div><b>54</b> measures</div>
-      <div><b>17</b> shared libraries</div>
-      <div><b>23</b> knowledge entries</div>
-      <div><b>15</b> stewards</div>
-      <div><b>46</b> verified unmodified</div>
+      <div><b>142</b> measures</div>
+      <div><b>30</b> shared libraries</div>
+      <div><b>31</b> knowledge entries</div>
+      <div><b>25</b> stewards</div>
+      <div><b>38</b> verified unmodified</div>
     </div>
   </header>
 
@@ -246,6 +246,41 @@
         <p><a class="elink" href="/knowledge/corpus-2026-010">The seeded measures carry their own copyright and disclaimer text</a></p>
         <p>Until 2026-12-24 this repository labelled all 52 imported measure packages CC0-1.0, the license of the upstream repository. Every one of the 52 Measure resources also carries its own copyright and disclaimer text, and 19 of them limit use to noncommercial purposes. The packages now reproduce both texts and assert no license over the measure content. Which terms govern is unresolved, and this entry takes no position on it.</p>
       </div>
+      <div class="entry">
+        <div class="eh"><span class="et">defect</span>
+        <span class="es mono">corpus-2026-011</span>
+        <span class="es">open</span></div>
+        <p><a class="elink" href="/knowledge/corpus-2026-011">Fifteen seeded measures code their improvement direction backwards</a></p>
+        <p>Fifteen seeded Measure resources code their improvement direction backwards. A scorecard that trusts improvementNotation would call good care bad for these measures, and list the wrong patients as care gaps.</p>
+      </div>
+      <div class="entry">
+        <div class="eh"><span class="et">implementation note</span>
+        <span class="es mono">corpus-2026-012</span>
+        <span class="es">open</span></div>
+        <p><a class="elink" href="/knowledge/corpus-2026-012">Four measures read sex from the us-core-sex extension only</a></p>
+        <p>CMS124, CMS125, CMS153 and CMS832 test Patient.sex, which QI-Core maps to the us-core-sex extension. A patient who has gender and us-core-birthsex but not that extension fails every such test. No error is raised. For the first three, the whole population can come back empty.</p>
+      </div>
+      <div class="entry">
+        <div class="eh"><span class="et">defect</span>
+        <span class="es mono">corpus-2026-013</span>
+        <span class="es">open</span></div>
+        <p><a class="elink" href="/knowledge/corpus-2026-013">Forty-five published value sets hold only their first page of codes</a></p>
+        <p>The upstream repository dqm-content-qicore-2025 ships expanded value sets. In 45 of 1,529 files the expansion stops at about 1,000 codes, while expansion.total says there are more. An engine that loads such a file treats every code past the first page as not in the set, and gives no error.</p>
+      </div>
+      <div class="entry">
+        <div class="eh"><span class="et">interpretation issue</span>
+        <span class="es mono">corpus-2026-014</span>
+        <span class="es">open</span></div>
+        <p><a class="elink" href="/knowledge/corpus-2026-014">A condition with an unknown start can count as present for all time</a></p>
+        <p>When a condition gives its onset as a period with an end and no start, the shared function prevalenceInterval() in QICoreCommon can return an interval that covers all time. The condition then overlaps any visit.</p>
+      </div>
+      <div class="entry">
+        <div class="eh"><span class="et">defect</span>
+        <span class="es mono">corpus-2026-015</span>
+        <span class="es">open</span></div>
+        <p><a class="elink" href="/knowledge/corpus-2026-015">One heart failure function has two meanings that an engine cannot tell apart</a></p>
+        <p>AHAOverall defines isOrderedDuringHeartFailureOutpatientEncounter twice: once for MedicationRequest and once for MedicationNotRequested. Both QI-Core types are the same FHIR resource type, so the two look identical in translated logic. The CQL translator (5.10.0) reports this as an error.</p>
+      </div>
     </div>
     <div class="scope">
       <div class="scope-name mono">cql</div>
@@ -256,6 +291,13 @@
         <p><a class="elink" href="/knowledge/cql-2026-001">Prefer defines, because function caching is not guaranteed</a></p>
         <p>Engines in common use evaluate a define once per patient and reuse the result. They do not reliably do the same for a function call. Logic written as functions therefore tends to re-run its retrieves on every invocation, which turns one pass over a patient's data into repeated full scans of the bundle.</p>
       </div>
+      <div class="entry">
+        <div class="eh"><span class="et">implementation note</span>
+        <span class="es mono">cql-2026-002</span>
+        <span class="es">open</span></div>
+        <p><a class="elink" href="/knowledge/cql-2026-002">Two equal dates never tie when one engine sorts them</a></p>
+        <p>cql-execution 3.3.3 compares sort keys with JavaScript's ===. Two equal Date or DateTime values are different objects, so they never count as equal. The rows come back in reverse input order, and any second sort key is ignored.</p>
+      </div>
     </div>
   </section>
 
@@ -264,19 +306,29 @@
     <select id="steward">
       <option value="">All stewards</option>
       <option value="Academy of Nutrition and Dietetics">Academy of Nutrition and Dietetics</option>
+      <option value="Agency for Healthcare Research and Quality">Agency for Healthcare Research and Quality</option>
       <option value="Alara Imaging, Inc.">Alara Imaging, Inc.</option>
       <option value="American Academy of Neurology">American Academy of Neurology</option>
       <option value="American Academy of Ophthalmology">American Academy of Ophthalmology</option>
       <option value="American Heart Association">American Heart Association</option>
       <option value="American Institutes for Research (AIR)">American Institutes for Research (AIR)</option>
+      <option value="American Medical Association (AMA)">American Medical Association (AMA)</option>
       <option value="American Society of Clinical Oncology">American Society of Clinical Oncology</option>
+      <option value="Brigham and Womens Health">Brigham and Womens Health</option>
+      <option value="Centers for Disease Control and Prevention">Centers for Disease Control and Prevention</option>
       <option value="Centers for Disease Control and Prevention (CDC)">Centers for Disease Control and Prevention (CDC)</option>
+      <option value="Centers for Medicare &amp; Medicaid Services">Centers for Medicare &amp; Medicaid Services</option>
       <option value="Centers for Medicare &amp; Medicaid Services (CMS)">Centers for Medicare &amp; Medicaid Services (CMS)</option>
+      <option value="HHS Office of Population Affairs">HHS Office of Population Affairs</option>
+      <option value="Health Resources &amp; Services Administration">Health Resources &amp; Services Administration</option>
       <option value="Large Urology Group Practice Association (LUGPA)">Large Urology Group Practice Association (LUGPA)</option>
       <option value="MN Community Measurement">MN Community Measurement</option>
+      <option value="Mathematica">Mathematica</option>
       <option value="National Committee for Quality Assurance">National Committee for Quality Assurance</option>
+      <option value="National Kidney Foundation">National Kidney Foundation</option>
       <option value="Not stated">Not stated</option>
       <option value="Oregon Urology">Oregon Urology</option>
+      <option value="Substance Abuse and Mental Health Services Administration">Substance Abuse and Mental Health Services Administration</option>
       <option value="The Joint Commission">The Joint Commission</option>
     </select>
     <select id="only">
@@ -298,19 +350,32 @@
       package built from it carries them, so a measure still loads on its own.
     </p>
     <div class="people">
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-advancedillnessandfrailty"><b>AdvancedIllnessandFrailty</b> <span>1.27.0, used directly by 1 measure</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-ahaoverall"><b>AHAOverall</b> <span>4.1.0, used directly by 3 measures</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-alaracommonfunctions"><b>AlaraCommonFunctions</b> <span>1.10.0, used directly by 1 measure</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-antibiotic"><b>Antibiotic</b> <span>1.11.0, used directly by 1 measure</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-cqmcommon"><b>CQMCommon</b> <span>4.1.0, used directly by 10 measures</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-cumulativemedicationduration"><b>CumulativeMedicationDuration</b> <span>6.0.0, used directly by 5 measures</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-fhirhelpers"><b>FHIRHelpers</b> <span>4.4.0, used directly by 26 measures</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-hospice"><b>Hospice</b> <span>6.18.0, used directly by 11 measures</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-nhsnhelpers"><b>NHSNHelpers</b> <span>0.1.0, used directly by 1 measure</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-palliativecare"><b>PalliativeCare</b> <span>1.18.0, used directly by 4 measures</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-qicorecommon"><b>QICoreCommon</b> <span>4.0.0, used directly by 26 measures</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-status"><b>Status</b> <span>1.15.0, used directly by 9 measures</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-supplementaldataelements"><b>SupplementalDataElements</b> <span>5.1.0, used directly by 25 measures</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-adultoutpatientencounters"><b>AdultOutpatientEncounters</b> <span>4.19.0, used directly by 3 measures</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-advancedillnessandfrailty"><b>AdvancedIllnessandFrailty</b> <span>1.27.0, used directly by 4 measures</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-ahaoverall"><b>AHAOverall</b> <span>3.0.0, used directly by 3 measures</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-alaracommonfunctions"><b>AlaraCommonFunctions</b> <span>1.10.0, used directly by 3 measures</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-antibiotic"><b>Antibiotic</b> <span>1.9.0, used directly by 1 measure</span></a>
-      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-cqmcommon"><b>CQMCommon</b> <span>4.1.0, used directly by 25 measures</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-cqmcommon"><b>CQMCommon</b> <span>4.1.0, used directly by 26 measures</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-cumulativemedicationduration"><b>CumulativeMedicationDuration</b> <span>6.0.0, used directly by 5 measures</span></a>
-      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-fhirhelpers"><b>FHIRHelpers</b> <span>4.4.0, used directly by 52 measures</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-fhirhelpers"><b>FHIRHelpers</b> <span>4.4.0, used directly by 114 measures</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-hospice"><b>Hospice</b> <span>6.18.0, used directly by 13 measures</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-hospitalharm"><b>HospitalHarm</b> <span>2.5.0, used directly by 1 measure</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-palliativecare"><b>PalliativeCare</b> <span>1.18.0, used directly by 6 measures</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-pcmaternal"><b>PCMaternal</b> <span>5.25.0, used directly by 2 measures</span></a>
-      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-qicorecommon"><b>QICoreCommon</b> <span>4.0.0, used directly by 52 measures</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-qicorecommon"><b>QICoreCommon</b> <span>4.0.0, used directly by 59 measures</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-status"><b>Status</b> <span>1.15.0, used directly by 14 measures</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-supplementaldataelements"><b>SupplementalDataElements</b> <span>5.1.0, used directly by 52 measures</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-tjcoverall"><b>TJCOverall</b> <span>8.24.0, used directly by 5 measures</span></a>
@@ -327,10 +392,10 @@
     </p>
     <div class="people">
       <span class="person"><b>aks129</b> <span>9 entries</span></span>
+      <span class="person"><b>claude</b> <span>9 entries</span></span>
       <span class="person"><b>codex</b> <span>6 entries</span></span>
       <span class="person"><b>anonymous</b> <span>4 entries</span></span>
       <span class="person"><b>paulocandre</b> <span>2 entries</span></span>
-      <span class="person"><b>claude</b> <span>1 entry</span></span>
       <span class="person"><b>evan-machusak</b> <span>1 entry</span></span>
     </div>
   </section>
