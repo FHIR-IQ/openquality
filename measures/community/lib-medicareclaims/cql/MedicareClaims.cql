@@ -10,6 +10,7 @@ codesystem "ClaimType": 'http://terminology.hl7.org/CodeSystem/claim-type'
 codesystem "DiagnosisType": 'http://terminology.hl7.org/CodeSystem/ex-diagnosistype'
 codesystem "CoverageClass": 'http://terminology.hl7.org/CodeSystem/coverage-class'
 codesystem "C4BBInstitutionalClaimSubType": 'http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType'
+codesystem "C4BBClaimDiagnosisType": 'http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType'
 codesystem "C4BBSupportingInfoType": 'http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType'
 codesystem "PresentOnAdmission": 'https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/HospitalAcqCond/Coding'
 
@@ -22,6 +23,8 @@ code "Discharge status": 'discharge-status' from "C4BBSupportingInfoType"
 code "Principal diagnosis": 'principal' from "DiagnosisType"
 code "Plan class": 'plan' from "CoverageClass"
 code "Present on admission": 'Y' from "PresentOnAdmission"
+code "Admitting diagnosis": 'admitting' from "DiagnosisType"
+code "Patient reason for visit": 'patientreasonforvisit' from "C4BBClaimDiagnosisType"
 
 context Patient
 
@@ -172,17 +175,25 @@ define function "Principal Diagnosis Codes"(claim FHIR.ExplanationOfBenefit):
       where exists (Diagnosis.type Type where Type ~ "Principal diagnosis")
   )
 
+// The diagnosis given at admission and the patient's reason for the visit are separate entries on a
+// claim. They are not discharge diagnoses, so they do not count here unless they have another type too.
+define function "Secondary Diagnoses"(claim FHIR.ExplanationOfBenefit):
+  claim.diagnosis Diagnosis
+    where not exists (Diagnosis.type Type where Type ~ "Principal diagnosis")
+      and ( not exists Diagnosis.type
+        or exists (
+          Diagnosis.type Type
+            where not (Type ~ "Admitting diagnosis")
+              and not (Type ~ "Patient reason for visit")
+        ) )
+
 define function "Secondary Diagnosis Codes"(claim FHIR.ExplanationOfBenefit):
-  "ICD-10-CM Codes"(
-    claim.diagnosis Diagnosis
-      where not exists (Diagnosis.type Type where Type ~ "Principal diagnosis")
-  )
+  "ICD-10-CM Codes"("Secondary Diagnoses"(claim))
 
 define function "Secondary Diagnosis Codes Present On Admission"(claim FHIR.ExplanationOfBenefit):
   "ICD-10-CM Codes"(
-    claim.diagnosis Diagnosis
-      where not exists (Diagnosis.type Type where Type ~ "Principal diagnosis")
-        and Diagnosis.onAdmission ~ "Present on admission"
+    ("Secondary Diagnoses"(claim)) Diagnosis
+      where Diagnosis.onAdmission ~ "Present on admission"
   )
 
 define function "ICD-10-CM Codes"(diagnoses List<FHIR.ExplanationOfBenefit.Diagnosis>):
@@ -259,6 +270,12 @@ define "Fee-For-Service A And B Periods":
           return PartA intersect PartB
     )
   )
+
+// Someone in a Medicare Advantage plan keeps Part A and Part B, so those two alone do not show
+// fee-for-service coverage.
+define function "Was Fee-For-Service Throughout"(window Interval<Date>):
+  "Covers"("Fee-For-Service A And B Periods", window)
+    and not exists (("Enrolled Periods"('Part C')) PartC where PartC overlaps window)
 
 define function "Covers"(periods List<Interval<Date>>, window Interval<Date>):
   exists (periods Period where Period includes window)
