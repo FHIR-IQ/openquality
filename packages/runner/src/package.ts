@@ -12,7 +12,7 @@ export const TESTS_DIR = 'tests'
  * manifest depends on. Followed by package id rather than by library name,
  * because two collections can publish different content under one name and version.
  */
-async function sourcesFor(dir: string, manifest: Manifest, corpus: Map<string, CorpusPackage>): Promise<LibrarySources> {
+export async function sourcesFor(dir: string, manifest: Manifest, corpus: Map<string, CorpusPackage>): Promise<LibrarySources> {
   const sources: LibrarySources = new Map()
   const { resolved } = resolveDependencies(manifest, (id, version) => corpus.get(`${id}@${version}`))
   for (const dependency of resolved) await addSources(dependency.dir, sources)

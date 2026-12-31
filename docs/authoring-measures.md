@@ -154,4 +154,7 @@ Rules:
   side.
 - Never copy an expected result into the query, and never change a test case to make the SQL match. If the
   SQL and the CQL disagree, go back to the specification: either one can be wrong.
+- `node --import tsx tools/compare-engines.ts measures/community/<slug> --count 600` changes the synthetic
+  patients at random and reports any that the CQL and the SQL count differently. Work out who is right from
+  the specification, fix that one, and add the patient as a test case.
 - Run `node --import tsx tools/build-measure.ts <slug>` again, which adds the files to the manifest and README.
