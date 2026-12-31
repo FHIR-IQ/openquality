@@ -3651,19 +3651,23 @@ define function "Left Against Medical Advice"(stay FHIR.ExplanationOfBenefit):
 define function "Died During Follow-Up"(stay FHIR.ExplanationOfBenefit):
   "Is Within Days After Discharge"(date from (Patient.deceased as FHIR.dateTime).value, stay, 30)
 
+define "Claims In The Performance Period":
+  "Active Claims" Claim
+    where Interval[date from Claim.billablePeriod."start".value,
+        Coalesce(date from Claim.billablePeriod."end".value, date from Claim.billablePeriod."start".value)]
+        overlaps "Performance Period"
+    return all Claim
+
 define "Used Hospice":
   exists (
-    "Active Claims" Claim
-      where Interval[date from Claim.billablePeriod."start".value,
-          Coalesce(date from Claim.billablePeriod."end".value, date from Claim.billablePeriod."start".value)]
-          overlaps "Performance Period"
-        and ( "Bill Type"(Claim) in "Hospice Bill Types"
-          or exists (
-            Claim.item Line
-              where Line.productOrService ~ "Hospice CPT"
-                or Line.productOrService ~ "Hospice HCPCS"
-                or Line.revenue ~ "Hospice revenue"
-          ) )
+    "Claims In The Performance Period" Claim
+      where "Bill Type"(Claim) in "Hospice Bill Types"
+        or exists (
+          Claim.item Line
+            where Line.productOrService ~ "Hospice CPT"
+              or Line.productOrService ~ "Hospice HCPCS"
+              or Line.revenue ~ "Hospice revenue"
+        )
   )
 
 // ---- Follow-up visits ----
@@ -3675,6 +3679,7 @@ define "Follow-Up Claims":
           where "Has Qualifying Diagnosis"(Diagnosis.diagnosis as FHIR.CodeableConcept)
       )
       and not "Is Emergency"(Claim)
+    return all Claim
 
 define function "Had Follow-Up Within"(stay FHIR.ExplanationOfBenefit, maxDays Integer):
   exists (
@@ -3743,16 +3748,19 @@ define "Active Claims":
   [ExplanationOfBenefit] Claim
     where Claim.status = 'active'
       and Claim.use = 'claim'
+    return all Claim
 
 define "Inpatient Claims":
   "Active Claims" Claim
     where Claim.type ~ "Institutional claim"
       and Claim.subType ~ "Inpatient claim"
+    return all Claim
 
 define "Outpatient And Professional Claims":
   "Active Claims" Claim
     where Claim.type ~ "Professional claim"
       or ( Claim.type ~ "Institutional claim" and Claim.subType ~ "Outpatient claim" )
+    return all Claim
 
 // CMS names a psychiatric hospital by the last four digits of its certification number,
 // and a psychiatric unit by the letter in the third place.
@@ -3764,13 +3772,16 @@ define function "Is Inpatient Psychiatric Facility"(claim FHIR.ExplanationOfBene
           or Substring(Number, 2, 1) in { 'S', 'M' } )
   )
 
+define "Organizations":
+  [Organization]
+
 // The number is on the claim itself or on the Organization the claim points to.
 define function "Certification Numbers"(claim FHIR.ExplanationOfBenefit):
   ( ({ claim.provider.identifier }) Id
       where Id.system.value = 'http://terminology.hl7.org/NamingSystem/CCN'
       return Id.value.value )
     union flatten (
-      [Organization] Facility
+      "Organizations" Facility
         where EndsWith(claim.provider.reference.value, 'Organization/' + Facility.id.value)
         return Facility.identifier Id
           where Id.system.value = 'http://terminology.hl7.org/NamingSystem/CCN'
@@ -3816,14 +3827,18 @@ define function "Line Date"(claim FHIR.ExplanationOfBenefit, line FHIR.Explanati
 
 // ---- Medicare enrollment ----
 
+define "Reporting Coverage":
+  [Coverage] Plan
+    where Plan.status in { 'active', 'cancelled' }
+      and Plan.period."start" is not null
+    return all Plan
+
 // Blue Button writes one Coverage per part of Medicare and names the part in the plan class.
 // A part that has ended is 'cancelled' and still shows what the patient had.
 define function "Enrolled Periods"(part String):
   collapse (
-    [Coverage] Plan
-      where Plan.status in { 'active', 'cancelled' }
-        and exists (Plan.class Class where Class.type ~ "Plan class" and Class.value.value = part)
-        and Plan.period."start" is not null
+    "Reporting Coverage" Plan
+      where exists (Plan.class Class where Class.type ~ "Plan class" and Class.value.value = part)
       return all Interval[
         date from Plan.period."start".value,
         Coalesce(date from Plan.period."end".value, @9999-12-31)

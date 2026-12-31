@@ -389,30 +389,49 @@ define "Initial Population":
 define "Final Lab Results":
   [LaboratoryResultObservation] Result
     where Result.status in { 'final', 'amended', 'corrected' }
+    return all Result
+
+define "Specimens":
+  [USCoreSpecimenProfile]
+
+// The few results that can show MRSA, from any specimen. The definitions after this one look only at these.
+define "Staphylococcus Aureus Results":
+  "Final Lab Results" Result
+    where Coalesce(Result.value as Concept ~ "Methicillin resistant Staphylococcus aureus", false)
+      or Coalesce(Result.value as Concept ~ "Staphylococcus aureus", false)
+      or Result.code ~ "Tests For MRSA"
+    return all Result
 
 // MRSA is named as the organism, or found by a test for MRSA, or is Staphylococcus aureus
 // that tested resistant to oxacillin, cefoxitin or methicillin.
+define "Positive MRSA Results":
+  "Staphylococcus Aureus Results" Result
+    where Coalesce(Result.value as Concept ~ "Methicillin resistant Staphylococcus aureus", false)
+      or ( Result.code ~ "Tests For MRSA" and "Has Finding"(Result, "Positive Findings") )
+      or ( Coalesce(Result.value as Concept ~ "Staphylococcus aureus", false) and "Has Methicillin Resistance"(Result) )
+    return all Result
+
 define "Positive MRSA Blood Results":
-  "Final Lab Results" Result
+  "Positive MRSA Results" Result
     where "Is From Blood"(Result)
-      and ( Coalesce(Result.value as Concept ~ "Methicillin resistant Staphylococcus aureus", false)
-          or ( Result.code ~ "Tests For MRSA" and "Has Finding"(Result, "Positive Findings") )
-          or ( Coalesce(Result.value as Concept ~ "Staphylococcus aureus", false) and "Has Methicillin Resistance"(Result) )
-      )
+    return all Result
 
 define function "Is From Blood"(result LaboratoryResultObservation):
   result.code ~ "Blood Cultures"
     or Coalesce("Specimen Of"(result).type ~ "Blood Specimens", false)
 
+define "Methicillin Resistant Results":
+  "Final Lab Results" Susceptibility
+    where Susceptibility.code ~ "Oxacillin, Cefoxitin Or Methicillin Susceptibility Tests"
+      and "Has Finding"(Susceptibility, "Resistant Findings")
+    return all Susceptibility
+
 // The susceptibility result must be tied to this organism, because one culture can grow two.
 define function "Has Methicillin Resistance"(organism LaboratoryResultObservation):
   exists (
-    "Final Lab Results" Susceptibility
-      where Susceptibility.code ~ "Oxacillin, Cefoxitin Or Methicillin Susceptibility Tests"
-        and "Has Finding"(Susceptibility, "Resistant Findings")
-        and ( exists (organism.hasMember Member where Last(Split(Member.reference, '/')) = Susceptibility.id)
-            or exists (Susceptibility.derivedFrom Source where Last(Split(Source.reference, '/')) = organism.id)
-        )
+    "Methicillin Resistant Results" Susceptibility
+      where exists (organism.hasMember Member where Last(Split(Member.reference, '/')) = Susceptibility.id)
+        or exists (Susceptibility.derivedFrom Source where Last(Split(Source.reference, '/')) = organism.id)
   )
 
 define function "Has Finding"(result LaboratoryResultObservation, findings Concept):
@@ -421,7 +440,7 @@ define function "Has Finding"(result LaboratoryResultObservation, findings Conce
 
 define function "Specimen Of"(result LaboratoryResultObservation):
   singleton from (
-    [USCoreSpecimenProfile] Sample
+    "Specimens" Sample
       where Sample.id = Last(Split(result.specimen.reference, '/'))
   )
 
@@ -457,6 +476,9 @@ define "Hospital Visits":
       }
   )
 
+define "Locations":
+  [Location]
+
 // One result for each unit of a visit. A unit with no Location record, or with a type that is
 // not listed above, is kept: the patient was somewhere, but no event can be placed there.
 // A visit's only unit may take its start from the visit. When one of several units has no
@@ -471,7 +493,7 @@ define "Unit Stays":
           let
             begins: Coalesce(Stay.period.low, if Count(Visit.stays) = 1 then Visit.begins else null),
             place: singleton from (
-              [Location] Place
+              "Locations" Place
                 where Place.id = Last(Split(Stay.location.reference, '/'))
             )
           where begins is not null

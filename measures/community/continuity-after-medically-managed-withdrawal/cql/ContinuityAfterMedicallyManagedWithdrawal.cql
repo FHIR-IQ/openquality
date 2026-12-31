@@ -2924,6 +2924,7 @@ define "Days Of Listed Treatment Services":
 define "Claims For Care":
   "Claims" Claim
     where not "Is Pharmacy"(Claim)
+    return all Claim
 
 // Lines for withdrawal management, laboratory tests and ambulances do not count. Other lines on the same
 // claim do. A claim without lines is dated on its first day.
@@ -3010,17 +3011,21 @@ define "Claims":
   [ExplanationOfBenefit] Claim
     where Claim.status = 'active'
       and Claim.use = 'claim'
+    return all Claim
 
 define function "Is Pharmacy"(claim FHIR.ExplanationOfBenefit):
   exists (claim.type.coding Coding
     where Coding.system.value = 'http://terminology.hl7.org/CodeSystem/claim-type'
       and Coding.code.value = 'pharmacy')
 
+// "Is any of these codes in the list?" The second part is for a code whose system address starts with
+// https (see the next function). It goes through the list code by code, so it looks only at such codes.
 define function "Is In"(claimed FHIR.CodeableConcept, listed Concept):
-  exists (claimed.coding Coding
-    where exists (listed.codes Listed
-      where Listed.code = Coding.code.value
-        and "Is Same Code System"(Listed.system, Coding.system.value)))
+  claimed ~ listed
+    or exists ((claimed.coding Coding
+      where Coding.system.value in { 'https://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets', 'https://www.cms.gov/Medicare/Coding/ICD10' }) Billed
+      where exists ((listed.codes Listed where Listed.code = Billed.code.value) SameCode
+        where "Is Same Code System"(SameCode.system, Billed.system.value)))
 
 // CARIN Blue Button writes the HCPCS and ICD-10-PCS addresses with https. Both forms are accepted.
 define function "Is Same Code System"(listed String, claimed String):

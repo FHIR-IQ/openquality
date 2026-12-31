@@ -2576,12 +2576,15 @@ define function "Recorded Departure Time"(EDEncounter Encounter):
   if "Last ED Location Is Open"(EDEncounter) then EDEncounter.period.high
     else Coalesce("End Of Last ED Location"(EDEncounter), EDEncounter.period.high)
 
+define "Observation Orders":
+  [ServiceRequest: "Observation Services"] ObservationOrder
+    where ObservationOrder.status in { 'active', 'completed' }
+      and ObservationOrder.intent = 'order'
+
 define function "First Observation Order Time"(EDEncounter Encounter):
   Min(
-    [ServiceRequest: "Observation Services"] ObservationOrder
-      where ObservationOrder.status in { 'active', 'completed' }
-        and ObservationOrder.intent = 'order'
-        and ObservationOrder.authoredOn during EDEncounter.period
+    "Observation Orders" ObservationOrder
+      where ObservationOrder.authoredOn during EDEncounter.period
       return ObservationOrder.authoredOn
   )
 
@@ -2595,25 +2598,29 @@ define function "Has Usable Times"(EDEncounter Encounter):
 
 // ---- Principal diagnosis ----
 
+define "Submitted Claims":
+  [Claim] VisitClaim
+    where VisitClaim.status = 'active'
+      and VisitClaim.use = 'claim'
+    return all VisitClaim
+
 // QI-Core 6 records the principal diagnosis on the claim, on an item that names the encounter.
 define function "Has Mental Disorder Principal Diagnosis"(EDEncounter Encounter):
   exists (
-    [Claim] VisitClaim
-      where VisitClaim.status = 'active'
-        and VisitClaim.use = 'claim'
-        and exists (
-          VisitClaim.diagnosis ClaimDiagnosis
-            where ClaimDiagnosis.type.includesCode("Principal diagnosis")
-              and exists (
-                VisitClaim.item ClaimItem
-                  where ClaimItem.encounter.references(EDEncounter)
-                    and ClaimDiagnosis.sequence in ClaimItem.diagnosisSequence
-              )
-              and (
-                Coalesce(ClaimDiagnosis.diagnosis as Concept ~ "OP Table 7.01", false)
-                  or Coalesce((ClaimDiagnosis.diagnosis as Reference).getCondition().code ~ "OP Table 7.01", false)
-              )
-        )
+    "Submitted Claims" VisitClaim
+      where exists (
+        VisitClaim.diagnosis ClaimDiagnosis
+          where ClaimDiagnosis.type.includesCode("Principal diagnosis")
+            and exists (
+              VisitClaim.item ClaimItem
+                where ClaimItem.encounter.references(EDEncounter)
+                  and ClaimDiagnosis.sequence in ClaimItem.diagnosisSequence
+            )
+            and (
+              Coalesce(ClaimDiagnosis.diagnosis as Concept ~ "OP Table 7.01", false)
+                or Coalesce((ClaimDiagnosis.diagnosis as Reference).getCondition().code ~ "OP Table 7.01", false)
+            )
+      )
   )
 
 // ---- Discharge setting ----

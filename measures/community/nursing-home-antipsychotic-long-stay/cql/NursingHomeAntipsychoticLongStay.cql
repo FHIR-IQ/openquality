@@ -572,15 +572,22 @@ define "Is Recently Admitted At 65 Or Older":
       and "Admission Date" on or after day of ("Target Period End" - 1 year), false
   )
 
+// The three windows are null for a person without the date they are built on. That person has no
+// target assessment, so is not in the denominator. An interval with a null end would instead run to
+// the last date CQL knows, and enrollment would be checked for every month up to it.
+
 // From the start of the target period to the end of the episode
 define "Reporting Window":
-  Interval[date from start of "Measurement Period", "Episode End Date"]
+  if "Episode End Date" is null then null
+    else Interval[date from start of "Measurement Period", "Episode End Date"]
 
 define "Exclusion Lookback Window":
-  Interval["Target Date" - 1 year, "Target Date"]
+  if "Target Date" is null then null
+    else Interval["Target Date" - 1 year, "Target Date"]
 
 define "Pre-Admission Window":
-  Interval[("Admission Date" - 1 day) - 1 year, "Admission Date" - 1 day]
+  if "Admission Date" is null then null
+    else Interval[("Admission Date" - 1 day) - 1 year, "Admission Date" - 1 day]
 
 define "Has Enrollment Gap":
   not "Is Enrolled Each Month"("Reporting Window", true)
@@ -595,6 +602,7 @@ define "Program Claims":
     where Bill.status = 'active'
       and Bill.use = 'claim'
       and ( "Is Paid By Medicare"(Bill) or "Is Paid By Medicaid"(Bill) )
+    return all Bill
 
 define "Pharmacy Claims":
   "Program Claims" Bill
@@ -1853,15 +1861,17 @@ define function "Programs Of"(plan Coverage):
     union ( if "Is Any Of"(plan.type, "Medicaid Payers") then { 'Medicaid' } else List<String>{ } )
 
 define function "Is Enrolled Each Month"(window Interval<Date>, needsDrugPlan Boolean):
-  not exists ( ("Months Of"(window)) MonthDates
+  window is not null
+    and not exists ( ("Months Of"(window)) MonthDates
       where not ( "Has Medicare"(MonthDates, needsDrugPlan) or "Has Medicaid Only"(MonthDates) )
-  )
+    )
 
 // Whole calendar months, from the month of the first day to the month of the last
 define function "Months Of"(window Interval<Date>):
-  ( "Positions"((difference in months between start of window and end of window) + 1) ) Position
-    let first: Date(year from start of window, month from start of window, 1) + System.Quantity { value: Position, unit: 'months' }
-    return all Interval[first, first + 1 month - 1 day]
+  if window is null then List<Interval<Date>>{ }
+    else ( "Positions"((difference in months between start of window and end of window) + 1) ) Position
+      let first: Date(year from start of window, month from start of window, 1) + System.Quantity { value: Position, unit: 'months' }
+      return all Interval[first, first + 1 month - 1 day]
 
 // Any day in the month counts.
 define function "Is Enrolled In"(program String, monthDates Interval<Date>):

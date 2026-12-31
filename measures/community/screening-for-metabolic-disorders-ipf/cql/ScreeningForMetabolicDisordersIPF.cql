@@ -622,19 +622,22 @@ define "Initial Population":
 define function "At A Psychiatric Facility"(Stay Encounter):
   exists "Psychiatric Locations"(Stay)
 
+define "Psychiatric Units":
+  [Location] Unit
+    where exists (
+      Unit.type Type
+        where Type ~ "Psychiatric hospital unit"
+          or Type ~ "Psychiatric care facility"
+    )
+
 // The parts of the Encounter that were spent at a psychiatric hospital or on a psychiatric unit.
 // A planned or reserved location was never used.
 define function "Psychiatric Locations"(Stay Encounter):
   Stay.location Place
     where (Place.status is null or not (Place.status in { 'planned', 'reserved' }))
       and exists (
-        [Location] Unit
+        "Psychiatric Units" Unit
           where Last(Split(Place.location.reference, '/')) = Unit.id
-            and exists (
-              Unit.type Type
-                where Type ~ "Psychiatric hospital unit"
-                  or Type ~ "Psychiatric care facility"
-            )
       )
 
 // The specification asks for the dates of inpatient psychiatric care. On a unit of a general hospital
@@ -668,10 +671,13 @@ define "Scheduled Antipsychotic Discharge Orders":
       and "Medication Code"(Prescription) ~ "Routinely scheduled antipsychotic"
       and not "Taken Only As Needed"(Prescription)
 
+define "Medications":
+  [Medication]
+
 define function "Medication Code"(Prescription MedicationRequest):
   if Prescription.medication is Concept then Prescription.medication as Concept
   else First(
-    [Medication] Drug
+    "Medications" Drug
       where Last(Split((Prescription.medication as Reference).reference, '/')) = Drug.id
       return Drug.code
   )
@@ -700,14 +706,17 @@ define "Denominator Exclusions":
       )
 
 // The specification accepts only this exact wording, so it is matched as text, ignoring capital letters.
+define "Screenings Not Completed":
+  [ObservationCancelled] Missed
+    where Missed.status = 'cancelled'
+      and ( PositionOf('enduring unstable medical condition', Lower(Missed.notDoneReason.display)) >= 0
+          or PositionOf('enduring unstable psychological condition', Lower(Missed.notDoneReason.display)) >= 0
+      )
+
 define function "Screening Could Not Be Completed"(Stay Encounter):
   exists (
-    [ObservationCancelled] Missed
-      where Missed.status = 'cancelled'
-        and date from Missed.issued during day of Interval["Admission Date"(Stay), "Discharge Date"(Stay)]
-        and ( PositionOf('enduring unstable medical condition', Lower(Missed.notDoneReason.display)) >= 0
-            or PositionOf('enduring unstable psychological condition', Lower(Missed.notDoneReason.display)) >= 0
-        )
+    "Screenings Not Completed" Missed
+      where date from Missed.issued during day of Interval["Admission Date"(Stay), "Discharge Date"(Stay)]
   )
 
 // ---- Numerator ----

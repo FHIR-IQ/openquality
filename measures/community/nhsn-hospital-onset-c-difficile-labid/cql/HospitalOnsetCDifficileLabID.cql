@@ -352,6 +352,9 @@ define "Final Lab Results":
   [LaboratoryResultObservation] Result
     where Result.status in { 'final', 'amended', 'corrected' }
 
+define "Specimens":
+  [USCoreSpecimenProfile]
+
 define "Toxin Test Results":
   "Final Lab Results" Result
     where Result.code ~ "C. difficile Toxin Tests"
@@ -377,7 +380,7 @@ define function "Has Finding"(result LaboratoryResultObservation, findings Conce
 
 define function "Specimen Of"(result LaboratoryResultObservation):
   singleton from (
-    [USCoreSpecimenProfile] Sample
+    "Specimens" Sample
       where Sample.id = Last(Split(result.specimen.reference, '/'))
   )
 
@@ -413,6 +416,9 @@ define "Hospital Visits":
       }
   )
 
+define "Locations":
+  [Location]
+
 // One result for each unit of a visit. A unit with no Location record, or with a type that is
 // not listed above, is kept: the patient was somewhere, but no event can be placed there.
 // A visit's only unit may take its start from the visit. When one of several units has no
@@ -427,7 +433,7 @@ define "Unit Stays":
           let
             begins: Coalesce(Stay.period.low, if Count(Visit.stays) = 1 then Visit.begins else null),
             place: singleton from (
-              [Location] Place
+              "Locations" Place
                 where Place.id = Last(Split(Stay.location.reference, '/'))
             )
           where begins is not null

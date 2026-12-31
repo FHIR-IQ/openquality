@@ -4244,16 +4244,14 @@ define "Still Pregnant At End Of Year":
 // ---- Delivery dates ----
 
 define "Live Birth Dates":
-  "Claims" Claim
-    let birth: "Live Birth Date"(Claim)
-    where birth in day of "Measurement Period Dates"
-    return birth
+  "Live Birth Claims" Birth
+    where Birth.birthDate in day of "Measurement Period Dates"
+    return Birth.birthDate
 
 define "Delivery Procedure Dates":
-  "Claims" Claim
-    let procedure: "Delivery Procedure Date"(Claim)
-    where procedure in day of "Measurement Period Dates"
-    return procedure
+  "Live Birth Claims" Birth
+    where Birth.procedureDate in day of "Measurement Period Dates"
+    return Birth.procedureDate
 
 define "First Delivery Date":
   "Delivery Date"(Min("Live Birth Dates"))
@@ -4307,6 +4305,7 @@ define "Claims":
   [ExplanationOfBenefit] Claim
     where Claim.status = 'active'
       and Claim.use = 'claim'
+    return all Claim
 
 // Every diagnosis, procedure and drug on a claim, with the days it can belong to. "dated" is true
 // when the code has a date of its own; otherwise it has only the dates of the whole claim.
@@ -4336,18 +4335,24 @@ define function "Services"(claim FHIR.ExplanationOfBenefit):
         dated: "First Day"(Line) is not null,
         dates: "Line Days"(claim, Line) }))
 
+define "Claims With Services":
+  "Claims" Claim
+    return all Tuple { claim: Claim, services: "Services"(Claim) }
+
 // A claim with no codes is left out, so that it cannot hide the others.
 define "All Services":
-  flatten ("Claims" Claim
-    let services: "Services"(Claim)
-    where services is not null
-    return all services)
+  flatten ("Claims With Services" Billed
+    where Billed.services is not null
+    return all Billed.services)
 
+// "Is any of these codes in the list?" The second part is for a code whose system address starts with
+// https (see the next function). It goes through the list code by code, so it looks only at such codes.
 define function "Is In"(claimed FHIR.CodeableConcept, listed Concept):
-  exists (claimed.coding Coding
-    where exists (listed.codes Listed
-      where Listed.code = Coding.code.value
-        and "Is Same Code System"(Listed.system, Coding.system.value)))
+  claimed ~ listed
+    or exists ((claimed.coding Coding
+      where Coding.system.value = 'https://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets') Billed
+      where exists ((listed.codes Listed where Listed.code = Billed.code.value) SameCode
+        where "Is Same Code System"(SameCode.system, Billed.system.value)))
 
 // CARIN Blue Button writes the HCPCS code system address with https. Both forms are accepted.
 define function "Is Same Code System"(listed String, claimed String):
@@ -4379,22 +4384,27 @@ define function "Days Between"(first Date, last Date):
     else if last is null or last before day of first then Interval[first, first]
     else Interval[first, last]
 
-// A delivery procedure that falls on one known day gives the delivery date. A diagnosis has no date
-// of its own, and a line that covers several days does not say which one was the delivery.
-define function "Delivery Procedure Date"(claim FHIR.ExplanationOfBenefit):
-  Min((("Services"(claim)) Service
-    where "Is In"(Service.code, "Live birth")
-      and Service.dated
-      and start of Service.dates same day as end of Service.dates
-    return start of Service.dates))
+// Only a claim with a service that starts in the year can date a birth in the year.
+define "Claims In The Year":
+  "Claims With Services" Billed
+    where exists (Billed.services Service where (start of Service.dates) in day of "Measurement Period Dates")
+    return all Billed
 
-define function "Live Birth Date"(claim FHIR.ExplanationOfBenefit):
-  Coalesce(
-    "Delivery Procedure Date"(claim),
-    Min((("Services"(claim)) Service
-      where "Is In"(Service.code, "Live birth")
-      return start of Service.dates))
-  )
+// A delivery procedure that falls on one known day gives the delivery date. A diagnosis has no date
+// of its own, and a line that covers several days does not say which one was the delivery. Without
+// such a procedure, the first day of any live birth code on the claim is used. Both dates are null
+// for a claim without a live birth code.
+define "Live Birth Claims":
+  "Claims In The Year" Billed
+    let births: (Billed.services Service where "Is In"(Service.code, "Live birth") return all Service),
+      procedureDate: Min((births Birth
+        where Birth.dated
+          and start of Birth.dates same day as end of Birth.dates
+        return start of Birth.dates))
+    return all Tuple {
+      claim: Billed.claim,
+      procedureDate: procedureDate,
+      birthDate: Coalesce(procedureDate, Min((births Birth return start of Birth.dates))) }
 
 define function "Is Most Or Moderately Effective"(code FHIR.CodeableConcept):
   "Is In"(code, "Sterilization")
