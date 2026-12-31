@@ -130,7 +130,8 @@ This is a single repository, laid out so the intent is legible at a glance.
 | [`knowledge/`](knowledge/) | The interpretation-issue corpus — questions, defects, and test cases per measure |
 | [`TERMINOLOGY.md`](TERMINOLOGY.md) | Which code systems may be redistributed, and with or without display text |
 | `packages/` | The tooling: `@openquality/core`, the `oq` CLI, the importer, and the MCP server (`@openquality/mcp`) |
-| `site/` | The openquality.us front end, and the hosted MCP endpoint (`site/api/mcp.ts`) |
+| `site/` | The openquality.us front end: measure explorer, library and guides, plus the hosted MCP endpoint (`site/api/mcp.ts`) and sign in with GitHub |
+| `docs/guides/` | The text of the guides at openquality.us/learn, and the program, enrollment and guideline facts the explorer sorts by |
 | `docs/` | Design specs, implementation plans, and the [connectathon scenario](docs/connectathon-clinical-reasoning.md) |
 
 ## Try it
