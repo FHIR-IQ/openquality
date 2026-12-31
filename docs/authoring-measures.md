@@ -14,6 +14,7 @@ cannot disagree.
 ```bash
 node --import tsx tools/build-measure.ts <slug>     # generate
 node --import tsx tools/check-codes.ts <slug>       # look up every code on a terminology server
+node --import tsx tools/check-order.ts measures/community/<slug>   # the result must not depend on resource order
 pnpm oq validate measures/community/<slug>          # must reach Level 1
 pnpm oq test measures/community/<slug>
 ```
@@ -123,6 +124,33 @@ cases:
 A continuous-variable measure uses `measure-population`, `measure-population-exclusion` and
 `measure-observation`, whose `expression` is a CQL function and which takes `aggregate: Median`. The runner
 does not compare observation values, so test them with a boolean or count definition as well.
+
+## Measures from Medicare claims
+
+Two shared libraries hold what claims-based outcome measures have in common. Read their READMEs before you use them,
+and do not write the same logic again.
+
+- [MedicareClaims](../measures/community/lib-medicareclaims/README.md): acute care stays, transfers, codes and discharge
+  status on a claim, date of death, and Medicare enrollment.
+- [PlannedReadmission](../measures/community/lib-plannedreadmission/README.md): the first admission within 30 days, the
+  CMS Planned Readmission Algorithm, and the rule for stays within 30 days of an index stay.
+
+[Readmission after heart failure](../measures/community/readmission-30-day-heart-failure/) uses both and is the example
+to follow. Include them as `MedicareClaims version '0.1.0'` and `PlannedReadmission version '0.1.0'`.
+
+A claim is long in FHIR, so a test case may use a short form in `resources`. [tools/claims.ts](../tools/claims.ts) lists
+every key.
+
+```yaml
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-03-01", discharge: "2024-03-05", principal: I50.9 } }
+      - { outpatientClaim: { facility: "010001", date: "2024-03-15", principal: R07.9, lines: [{ cpt: "99284", revenue: "0450" }] } }
+      - { professionalClaim: { date: "2024-03-20", principal: I50.9, lines: [{ cpt: "99213", place: "11" }] } }
+```
+
+These measures are risk-adjusted by CMS. What is written here is the unadjusted patient-level part, and the coverage
+statement must say so.
 
 ## A SQL on FHIR version
 

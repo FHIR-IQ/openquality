@@ -10,6 +10,7 @@
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parse, stringify } from 'yaml'
+import { expandClaims } from './claims.js'
 import { findPackages, parseHeader, parseIncludes, parseManifest } from '../packages/core/src/index.js'
 
 const SOURCES = 'tools/authored'
@@ -145,7 +146,7 @@ export function buildCase(library: string, source: MeasureSource, test: Case, qi
   const patient = `${test.name}-patient`.toLowerCase()
   if (!/^[a-z0-9-]{1,64}$/.test(patient)) throw new Error(`case "${test.name}": use letters, digits and hyphens, at most 56 characters`)
   if (test.expect.length !== source.groups.length) throw new Error(`case "${test.name}": expect needs one entry per group`)
-  const resources = (test.resources ?? []).map((resource, i) => {
+  const resources = (test.resources ?? []).flatMap(expandClaims).map((resource, i) => {
     const type = String(resource.resourceType)
     const element = PATIENT_ELEMENT[type] ?? 'subject'
     const { resourceType, id, ...rest } = resource
