@@ -4,6 +4,16 @@
 
 Percentage of patients 18-85 years of age who had a diagnosis of essential hypertension starting before and continuing into, or starting during the first six months of the measurement period, and whose most recent blood pressure was adequately controlled (<140/90 mmHg) during the measurement period
 
+## Test Cases
+
+`tests/` holds the 68 synthetic test cases upstream publishes for this measure. Each file
+is a FHIR Bundle with one patient and the MeasureReport upstream expects for it.
+Licensed display text was removed from: CPT 90999, CPT 99386, CPT 99395, CPT 99457, CPT 99509. The files that held it
+were rewritten, so a number such as `1.0` reads `1` in them. The others are as published.
+
+Run them with `pnpm oq test <this directory>`. Value set expansions are not in this
+repository; [`docs/running-measures.md`](../../../docs/running-measures.md) says how to get them.
+
 ## Known Limitations
 
 None recorded yet. This section is deliberately empty rather than filled in
@@ -19,7 +29,9 @@ in [`knowledge/`](../../../knowledge/). It needs a GitHub account and nothing el
 Redistributed from [https://github.com/cqframework/ecqm-content-qicore-2025](https://github.com/cqframework/ecqm-content-qicore-2025) at commit
 `d4e0edd01b7da2a3b43d5360156b43761438190a`, retrieved 2026-08-01.
 
-Redistributed unmodified.
+Modified from the upstream content:
+
+- removed licensed display text from the test cases: CPT 90999, CPT 99386, CPT 99395, CPT 99457, CPT 99509
 
 Measure steward: National Committee for Quality Assurance. The steward is not the publisher of this
 package, and Open Quality is not a measure steward. See

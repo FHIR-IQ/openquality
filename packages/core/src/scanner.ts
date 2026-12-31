@@ -21,6 +21,15 @@ const COPYRIGHT_CLAIMS = [
  */
 type ExpansionScan = 'found' | 'absent' | 'unparseable'
 
+/** The parsed document, or undefined when the content is not JSON. */
+function parseJson(content: string): unknown {
+  try {
+    return JSON.parse(content)
+  } catch {
+    return undefined
+  }
+}
+
 function scanForExpansion(content: string): ExpansionScan {
   let doc: unknown
   try {
@@ -28,7 +37,10 @@ function scanForExpansion(content: string): ExpansionScan {
     // detection must not depend on the file extension. Gating on `.json` let an
     // author bypass the one error-severity check in this scanner by renaming
     // the file, which is the licensing risk the registry cannot host.
-    doc = parseYaml(content)
+    // JSON is tried first only because it is much faster on large files, and
+    // only when the text shows no expansion, so that a duplicated key still
+    // reaches the YAML parser, which rejects it.
+    doc = (looksLikeExpansion(content) ? undefined : parseJson(content)) ?? parseYaml(content)
   } catch {
     return 'unparseable'
   }

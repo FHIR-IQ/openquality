@@ -5,6 +5,7 @@ import { emitLibraryManifest, emitLibraryReadme, emitManifest, emitReadme, type 
 import { readMeasure } from './measure.js'
 import { normalizeVersion, packageId, slugFor } from './naming.js'
 import { directDependencies, planLibrary, planPackage, resolveLibraries, type ImportContext, type Skip } from './plan.js'
+import { readTestDeck, type TestCase } from './tests.js'
 import { UPSTREAM, fetchUpstream, listCqlFiles, listMeasureFiles, readText } from './upstream.js'
 
 export const MEASURES_DIR = 'measures/cms-fhir-2026'
@@ -75,18 +76,20 @@ function toLf(text: string): string {
 }
 
 /**
- * Writes one measure package: the manifest, the README, the Measure resource
- * and the measure's own CQL. The shared libraries it includes are not copied in;
+ * Writes one measure package: the manifest, the README, the Measure resource,
+ * the measure's own CQL and its upstream test cases. The shared libraries it includes are not copied in;
  * the manifest names them as dependencies, and each is written once by
  * writeLibraryPackage.
  */
-async function writePackage(dir: string, plan: PackagePlan, cql: string, measureJson: string): Promise<void> {
+async function writePackage(dir: string, plan: PackagePlan, cql: string, measureJson: string, tests: TestCase[]): Promise<void> {
   await mkdir(join(dir, 'cql'), { recursive: true })
   await mkdir(join(dir, 'fhir'), { recursive: true })
   await writeFile(join(dir, 'fhir', plan.measureFileName), toLf(measureJson))
   await writeFile(join(dir, 'openquality.yaml'), emitManifest(plan))
   await writeFile(join(dir, 'README.md'), emitReadme(plan))
   await writeFile(join(dir, 'cql', plan.cqlFileName), toLf(cql))
+  if (tests.length > 0) await mkdir(join(dir, 'tests'), { recursive: true })
+  for (const test of tests) await writeFile(join(dir, 'tests', `${test.name}.json`), toLf(test.json))
 }
 
 /** Writes one shared library package: manifest, README and the library's CQL. */
@@ -130,6 +133,7 @@ export async function runImport(retrieved: string, ref: string = UPSTREAM.ref): 
 
   const skipped: Skip[] = []
   const planned: {
+    measureName: string
     plan: PackagePlan
     cql: string
     resource: string
@@ -172,7 +176,7 @@ export async function runImport(retrieved: string, ref: string = UPSTREAM.ref): 
       })
       continue
     }
-    planned.push({ plan, cql, resource: resource ?? '', source, libraries: resolved })
+    planned.push({ measureName: measure.name, plan, cql, resource: resource ?? '', source, libraries: resolved })
   }
 
   // Each shared library any measure reaches, planned once. A library that
@@ -201,7 +205,17 @@ export async function runImport(retrieved: string, ref: string = UPSTREAM.ref): 
       continue
     }
     p.plan.dependencies = directDependencies(p.source, cqlByLibrary)
-    await writePackage(join(MEASURES_DIR, p.plan.slug), p.plan, p.cql, p.resource)
+    const deck = await readTestDeck(root, p.measureName)
+    p.plan.tests = { cases: deck.cases.length, removed: deck.removed }
+    if (deck.removed.length > 0) {
+      const { provenance } = p.plan
+      provenance.relationship = 'derived'
+      provenance.modifications = [
+        ...(provenance.modifications ?? []),
+        `removed licensed display text from the test cases: ${deck.removed.join(', ')}`,
+      ]
+    }
+    await writePackage(join(MEASURES_DIR, p.plan.slug), p.plan, p.cql, p.resource, deck.cases)
     imported.push(p.plan.id)
     for (const name of p.libraries) writtenLibraries.add(name)
   }

@@ -4,6 +4,16 @@
 
 The percentage of episodes for patients 3 years and older with a diagnosis of pharyngitis that resulted in an antibiotic order on or three days after the episode date and a group A streptococcus (strep) test in the seven-day period from three days prior to the episode date through three days after the episode date
 
+## Test Cases
+
+`tests/` holds the 10 synthetic test cases upstream publishes for this measure. Each file
+is a FHIR Bundle with one patient and the MeasureReport upstream expects for it.
+Licensed display text was removed from: CPT 99383, CPT 99385, CPT 99393, CPT 99395, CPT 99401, CPT 99411, CPT 99429, CPT 99457. The files that held it
+were rewritten, so a number such as `1.0` reads `1` in them. The others are as published.
+
+Run them with `pnpm oq test <this directory>`. Value set expansions are not in this
+repository; [`docs/running-measures.md`](../../../docs/running-measures.md) says how to get them.
+
 ## Known Limitations
 
 None recorded yet. This section is deliberately empty rather than filled in
@@ -23,6 +33,7 @@ Modified from the upstream content:
 
 - removed licensed display text from 1 code declaration in the CQL: CPT 99429
 - removed licensed display text from 1 coding in the Measure resource: CPT 99429
+- removed licensed display text from the test cases: CPT 99383, CPT 99385, CPT 99393, CPT 99395, CPT 99401, CPT 99411, CPT 99429, CPT 99457
 
 Measure steward: National Committee for Quality Assurance. The steward is not the publisher of this
 package, and Open Quality is not a measure steward. See

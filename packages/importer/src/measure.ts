@@ -1,4 +1,4 @@
-import { noticesIn, policyFor, type RightsNotice } from '@openquality/core'
+import { noticesIn, policyFor, type CodeSystemPolicy, type RightsNotice } from '@openquality/core'
 
 export interface UpstreamMeasure {
   name: string
@@ -134,8 +134,10 @@ export interface MeasureStripResult {
  * reserialised. That is what keeps `relationship: unmodified` a true statement
  * about bytes: a package that claims to carry the upstream resource untouched
  * carries it untouched, whitespace and key order included.
+ *
+ * `also` names systems to strip beyond the terminology policy.
  */
-export function stripMeasureDisplays(raw: string): MeasureStripResult {
+export function stripMeasureDisplays(raw: string, also: CodeSystemPolicy[] = []): MeasureStripResult {
   let doc: unknown
   try {
     doc = JSON.parse(raw)
@@ -158,7 +160,8 @@ export function stripMeasureDisplays(raw: string): MeasureStripResult {
       seen.add(node)
       const obj = node as Record<string, unknown>
       if (typeof obj.system === 'string' && typeof obj.display === 'string') {
-        const policy = policyFor(obj.system)
+        const { system } = obj
+        const policy = policyFor(system) ?? also.find((p) => p.match.test(system))
         if (policy && !policy.displayAllowed) {
           removed.add(`${policy.name} ${typeof obj.code === 'string' ? obj.code : '?'}`)
           delete obj.display

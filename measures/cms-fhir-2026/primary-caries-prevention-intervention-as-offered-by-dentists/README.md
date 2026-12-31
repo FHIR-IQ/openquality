@@ -4,6 +4,16 @@
 
 Percentage of children, 1-20 years of age, who received two fluoride varnish applications during the measurement period as determined by a dentist
 
+## Test Cases
+
+`tests/` holds the 20 synthetic test cases upstream publishes for this measure. Each file
+is a FHIR Bundle with one patient and the MeasureReport upstream expects for it.
+Licensed display text was removed from: CDT D0120. The files that held it
+were rewritten, so a number such as `1.0` reads `1` in them. The others are as published.
+
+Run them with `pnpm oq test <this directory>`. Value set expansions are not in this
+repository; [`docs/running-measures.md`](../../../docs/running-measures.md) says how to get them.
+
 ## Known Limitations
 
 None recorded yet. This section is deliberately empty rather than filled in
@@ -19,7 +29,9 @@ in [`knowledge/`](../../../knowledge/). It needs a GitHub account and nothing el
 Redistributed from [https://github.com/cqframework/ecqm-content-qicore-2025](https://github.com/cqframework/ecqm-content-qicore-2025) at commit
 `d4e0edd01b7da2a3b43d5360156b43761438190a`, retrieved 2026-08-01.
 
-Redistributed unmodified.
+Modified from the upstream content:
+
+- removed licensed display text from the test cases: CDT D0120
 
 Measure steward: Centers for Medicare & Medicaid Services (CMS). The steward is not the publisher of this
 package, and Open Quality is not a measure steward. See
