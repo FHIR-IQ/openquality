@@ -1,0 +1,161 @@
+{
+  "resourceType": "Measure",
+  "id": "SepsisReadmission30Day",
+  "url": "http://openquality.us/Measure/SepsisReadmission30Day",
+  "version": "0.1.0",
+  "name": "SepsisReadmission30Day",
+  "title": "Unplanned Readmission Within 30 Days of a Sepsis Hospitalization",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of hospital stays for sepsis, for people aged 65 and over with Medicare, that are followed by an unplanned admission to an acute care hospital for any reason within 30 days of discharge.",
+  "effectivePeriod": {
+    "start": "2024-07-01",
+    "end": "2026-06-30"
+  },
+  "library": [
+    "http://openquality.us/Library/SepsisReadmission30Day"
+  ],
+  "rationale": "Between 18 and 26 percent of people who survive sepsis are back in the hospital within 30 days, according to studies cited in the methodology report. Planning of the discharge, a check of medicines, and early follow-up can prevent some of these readmissions.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "Hospital-Level, Risk-Standardized 30-day All-Cause Readmission Following Hospitalization for Sepsis: Measure Methodology Report, February 2026, revised November 2026",
+      "url": "https://qualitynet.cms.gov/files/6b0ed865523556c46d6f04b0?filename=Sepsis_Readm_Method_Report_11052026.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "CMS Measures Inventory Tool, measure 01858, Hospital Readmissions Reduction Program, Revision 6, December 14, 2026",
+      "url": "https://cmit.cms.gov/cmit/"
+    },
+    {
+      "type": "derived-from",
+      "display": "2026 Pneumonia Readmission Measure Code Specifications, 2026, v0.1",
+      "url": "https://qualitynet.cms.gov/files/6a03786b0bc8b455c239e35d?filename=2026_PN_Readmission_v0.1.xlsx"
+    },
+    {
+      "type": "derived-from",
+      "display": "2026 Condition-Specific Readmission Measures Updates and Specifications Report (AMI, COPD, HF, Pneumonia), 2026",
+      "url": "https://qualitynet.cms.gov/files/6a03778f0bc8b455c239e213?filename=2026_CSR_AUS_Report.pdf_v2.0"
+    },
+    {
+      "type": "derived-from",
+      "display": "MLN Matters SE21001: Review of Hospital Compliance with Medicare’s Transfer Policy, SE21001",
+      "url": "https://www.cms.gov/files/document/se21001-review-hospital-compliance-medicares-transfer-policy-resumption-home-health-services-other.pdf"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays with a principal diagnosis of sepsis in an acute care hospital with discharge in the period, aged 65 or over, discharged alive, not transferred out, and enrolled in Medicare for the 12 months before admission.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The same stays.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "No 30 days of enrollment after discharge, left against medical advice, discharged to hospice, counted in the pneumonia readmission measure, or admitted within 30 days of an earlier index stay.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Index stays whose first admission within 30 days of discharge was unplanned.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}
