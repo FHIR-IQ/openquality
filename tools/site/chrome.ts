@@ -120,6 +120,7 @@ export const STYLE = `  @font-face{font-family:"Inter Tight";font-style:normal;f
   footer{border-top:1px solid var(--hairline); margin-top:40px; padding:34px 0 60px;
     font-size:13px; color:var(--muted)}
   footer a{color:var(--ink)}
+  body{overflow-wrap:break-word} select{max-width:100%}
   @media(max-width:640px){.nav-in{gap:14px} .nav-links{gap:14px; font-size:13px} .nav-links a[href^="http"]{display:none} .nav-in .btn{padding:7px 11px; font-size:13px} .wrap{padding:0 18px} h1{font-size:32px}}
 `
 
