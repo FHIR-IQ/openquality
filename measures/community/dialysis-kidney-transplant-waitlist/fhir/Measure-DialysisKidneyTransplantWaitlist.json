@@ -1,0 +1,169 @@
+{
+  "resourceType": "Measure",
+  "id": "DialysisKidneyTransplantWaitlist",
+  "url": "http://openquality.us/Measure/DialysisKidneyTransplantWaitlist",
+  "version": "0.1.0",
+  "name": "DialysisKidneyTransplantWaitlist",
+  "title": "Dialysis Patients on the Kidney Transplant Waitlist (PPPW)",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of patient-months, for people under 75 who are with a dialysis facility on the last day of the month, in which the patient is on the waitlist for a kidney or kidney-pancreas transplant on that day.",
+  "effectivePeriod": {
+    "start": "2026-03-01",
+    "end": "2026-03-31"
+  },
+  "library": [
+    "http://openquality.us/Library/DialysisKidneyTransplantWaitlist"
+  ],
+  "rationale": "A patient must be on the waitlist to receive a kidney from a deceased donor. Dialysis facilities can explain transplantation, refer patients for evaluation, and help them stay healthy enough to remain listed. Rates differ widely between regions and facilities, which suggests that many could do better.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "End-Stage Renal Disease Quality Incentive Program (ESRD QIP) Calendar Year 2026 Measure Technical Specifications, last revised April 29, 2026",
+      "url": "https://www.cms.gov/files/document/cy2026-final-rule-tech-specs-revised-04292026.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "CMS ESRD Measures Manual for the 2026 Performance Period, Version 11.2, April 2026",
+      "url": "https://www.cms.gov/files/document/esrd-measures-manual-v11-2.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "CMS ESRD Measures Manual for the 2027 Performance Period, Version 12.1, November 2026",
+      "url": "https://www.cms.gov/files/document/esrd-measures-manual-v12-1.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "End Stage Renal Disease Medical Evidence Report, form CMS-2728-U3, June 2025",
+      "url": "https://www.cms.gov/medicare/cms-forms/cms-forms/downloads/cms2728.pdf"
+    },
+    {
+      "type": "citation",
+      "citation": "Ashby VB, et al. Geographic variability in access to primary kidney transplantation in the United States, 1996-2005. American Journal of Transplantation. 2007;7(5 Pt 2):1412-1423."
+    },
+    {
+      "type": "citation",
+      "citation": "Patzer RE, et al. Dialysis facility and network factors associated with low kidney transplantation rates among United States dialysis facilities. American Journal of Transplantation. 2014;14(7):1562-1572."
+    },
+    {
+      "type": "citation",
+      "citation": "Grams ME, et al. Trends in the inactive kidney transplant waitlist and implications for candidate survival. American Journal of Transplantation. 2013;13(4):1012-1018."
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "boolean"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Observed and unadjusted. This is not the CMS measure rate.",
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Patient-months for people under 75 on the last day of the month who have a dialysis prescription from a facility on that day.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The initial population.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Patient-months with nursing home or hospice care in the month, or for a patient who was in a nursing home when dialysis began or before.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Patient-months in which the patient is on a kidney or kidney-pancreas transplant waitlist on the last day.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}

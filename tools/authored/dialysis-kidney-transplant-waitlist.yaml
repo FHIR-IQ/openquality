@@ -1,0 +1,542 @@
+title: "Dialysis Patients on the Kidney Transplant Waitlist (PPPW)"
+cmitId: "00546"
+identifiers: [CBE 3695]
+programs: [End-Stage Renal Disease Quality Incentive Program]
+steward: Centers for Medicare & Medicaid Services
+type: outcome
+improvementNotation: increase
+domain: [kidney-care, transplant]
+setting: [dialysis-facility]
+scoring: proportion
+basis: boolean
+# One reporting month. The CQL answers for one patient-month at a time.
+period: { start: "2026-03-01", end: "2026-03-31" }
+description: >-
+  The share of patient-months, for people under 75 who are with a dialysis facility on the last day of the month,
+  in which the patient is on the waitlist for a kidney or kidney-pancreas transplant on that day.
+rationale: >-
+  A patient must be on the waitlist to receive a kidney from a deceased donor. Dialysis facilities can explain
+  transplantation, refer patients for evaluation, and help them stay healthy enough to remain listed. Rates differ
+  widely between regions and facilities, which suggests that many could do better.
+specification:
+  - title: "End-Stage Renal Disease Quality Incentive Program (ESRD QIP) Calendar Year 2026 Measure Technical Specifications"
+    url: https://www.cms.gov/files/document/cy2026-final-rule-tech-specs-revised-04292026.pdf
+    version: last revised April 29, 2026
+    retrieved: "2026-12-31"
+    access: "Pages 31 and 32. This is the specification of record for 2026 and it decides every rule it states."
+  - title: "CMS ESRD Measures Manual for the 2026 Performance Period"
+    url: https://www.cms.gov/files/document/esrd-measures-manual-v11-2.pdf
+    version: "Version 11.2, April 2026"
+    retrieved: "2026-12-31"
+    access: "Section 2.16, for data sources and details the technical specifications leave open."
+  - title: "CMS ESRD Measures Manual for the 2027 Performance Period"
+    url: https://www.cms.gov/files/document/esrd-measures-manual-v12-1.pdf
+    version: "Version 12.1, November 2026"
+    retrieved: "2026-12-31"
+    access: "Section 2.16, compared with version 11.2. It words one exclusion differently. For a patient who was in a skilled nursing facility when dialysis began or before, according to form CMS-2728, it says that the patient is excluded from that month. The package keeps the 2026 reading, which excludes every month of such a patient. The other patient-level rules are the same."
+  - title: "End Stage Renal Disease Medical Evidence Report, form CMS-2728-U3"
+    url: https://www.cms.gov/medicare/cms-forms/cms-forms/downloads/cms2728.pdf
+    version: "June 2025"
+    retrieved: "2026-12-31"
+    access: "Read for its items on nursing homes and on the dialysis setting."
+references:
+  - citation: "Ashby VB, et al. Geographic variability in access to primary kidney transplantation in the United States, 1996-2005. American Journal of Transplantation. 2007;7(5 Pt 2):1412-1423."
+  - citation: "Patzer RE, et al. Dialysis facility and network factors associated with low kidney transplantation rates among United States dialysis facilities. American Journal of Transplantation. 2014;14(7):1562-1572."
+  - citation: "Grams ME, et al. Trends in the inactive kidney transplant waitlist and implications for candidate survival. American Journal of Transplantation. 2013;13(4):1012-1018."
+coverage: >-
+  The observed, unadjusted, patient-level part of the measure: for one patient in one calendar month, whether the
+  month is in the denominator, whether it is excluded, and whether the patient was on the waitlist on the last day.
+  CMS adjusts each facility's percentage for age with a national statistical model, and this package does not. It
+  also does not apply the facility exclusions or add months together. Never present the result as the CMS measure
+  rate. Waitlist status must be supplied: it is not in claims.
+decisions:
+  - "The measure counts patient-months. The package evaluates one reporting month for one patient, so the measurement period must be one calendar month. A period of any other length puts nobody in the population. The test cases use March 2026."
+  - "Waitlist status is not in claims or in any nursing home or dialysis assessment. CMS takes it from the registry of the Organ Procurement and Transplantation Network (OPTN). No FHIR profile for that registry was found, so the package uses a plain Condition with SNOMED CT 49201000175103, on waiting list for renal transplant. It was chosen because a Condition holds what the measure needs: the date of listing (onsetDateTime), the date of removal (abatementDateTime) and whether it still holds (clinicalStatus)."
+  - "One Condition is one registration. A patient registered at several centers has several, and any one of them is enough."
+  - "The specification counts any kidney or kidney-pancreas listing. A kidney-pancreas listing is written with the same code, because that patient waits for a kidney too."
+  - "The measure does not ask for active status. A registration that is on hold (inactive on the OPTN list) counts, and must be sent as a Condition that is still active in FHIR."
+  - "The day of removal still counts as a day on the waitlist, so a patient removed on the last day of the month is in the numerator. The specification asks, as of the last day, both who is with the facility and who is on the waitlist, and does not say how to read a date that ends on that day. The package reads both end dates the same way. Otherwise a patient transplanted on the last day would be with the facility but not on the waitlist, and the transplant would count against the facility."
+  - "A listing whose Condition is no longer active and has no removal date is not counted, because it is not known to last to the end of the month."
+  - "EQRS, the CMS system that places patients at facilities, has no FHIR profile. A dialysis prescription (ServiceRequest) stands for a treatment record, as in the other dialysis packages here: dialysis type, dates, and the facility as performer. It counts if it is active, or completed with an end date."
+  - "The patient must have a prescription that covers the last day of the month and names a performer. The facility at the start of the month does not matter."
+  - "The specification asks for no minimum time on dialysis or at the facility and no minimum age, so neither is tested."
+  - "Hemodialysis, hemodiafiltration and peritoneal dialysis all count, in a center or at home."
+  - "A patient who died before the last day of the month is not with a facility on that day. A death on the last day keeps the month, because the manual removes only data dated after the death."
+  - "The specification excludes patients admitted to a skilled nursing facility in the month. The manual names nursing home status in the current month as the data element, so any day in a nursing home in the month excludes it, also for a resident who entered earlier. The stays come from MDS records, which do not separate skilled care from other nursing home care."
+  - "The day of discharge from a nursing home is not a day there, as the shared library NursingHomeStays reads it. A patient discharged on the first day of the month is not excluded."
+  - "Hospice care is read from hospice claims, by type of bill. Any day of the claim in the month excludes it. That is the source the manual names."
+  - "Patients who were in a nursing home when dialysis began or before are excluded, according to form CMS-2728. The form has two items for this. The dialysis setting has a LOINC code (68442-3) and is read directly. The other item asks about a nursing home now or in the last 10 years. No published code was found for it, so the package reads the MDS records instead: any day in a nursing home from 10 years before dialysis began through the day it began."
+  - "The date dialysis began is the earlier of a recorded date (LOINC 68358-1, an item of the same form) and the start of the first dialysis prescription in the data."
+  - "The denominator equals the initial population, and excluded months are reported in the denominator and in the exclusions. Subtract the exclusions to get the denominator the specification uses."
+limitations:
+  - "National registry data is needed. Without OPTN waitlist records, or the same facts from the transplant centers, this package cannot give a useful answer: every patient looks as if not listed."
+  - "A problem-list entry made by a clinic is not a registration. It can stay after the patient was removed, or stand for a patient who was only referred. Load the listings from the registry or a transplant center."
+  - "The result is unadjusted. Do not use it to compare facilities, because patients differ in age, and do not compare it with the published CMS percentage. The version CMS uses for its public dialysis facility measures also adjusts, in the 2027 manual, for other conditions, area deprivation, dual eligibility and transplant center."
+  - "To get an observed percentage, run every month of the year for every patient, then add up the numerators and the denominators after exclusions."
+  - "The facility exclusions are not applied: fewer than 11 eligible patients in the year, and months with a granted extraordinary circumstances exception."
+  - "The package does not say which facility the month belongs to. When prescriptions from two facilities both cover the last day, it counts the month once."
+  - "CMS also uses dialysis claims to place patients at facilities. This package reads only prescriptions."
+  - "A kidney transplant does not end the month by itself. The dialysis prescription must be completed with its end date and the listing must have its removal date. If the listing ended before the last day and the prescription is still open, the month counts as not listed."
+  - "A nursing home box ticked on form CMS-2728 for a stay that is not in the MDS records is missed. MDS records from up to 10 years before dialysis began are needed."
+  - "If the data hold no recorded start date and only recent prescriptions, dialysis seems to begin later than it did, and a nursing home stay from the years between can exclude a patient wrongly."
+  - "No published FHIR profile for MDS records was used. MDS submissions have to be converted first, to the shape the library NursingHomeStays describes."
+  - "The terminology server does not hold the bill type, revenue or CARIN Blue Button code systems, so those codes could not be looked up. They are read by the shared libraries or used in test claims, as code values only."
+dataNeeded:
+  - "Patient: birthDate, deceasedDateTime"
+  - "Condition, one per waitlist registration: code (SNOMED CT 49201000175103), onsetDateTime (listed), abatementDateTime (removed), clinicalStatus, verificationStatus"
+  - "ServiceRequest: status, intent, code, performer, occurrence, for every dialysis prescription"
+  - "Observation: LOINC 68358-1 with valueDateTime, the date chronic dialysis began, and LOINC 68442-3 with a coded value, the dialysis setting, both from form CMS-2728"
+  - "Observation, one per MDS record, with its items as components, as in the library NursingHomeStays"
+  - "ExplanationOfBenefit for hospice claims: type of bill and billablePeriod"
+groups:
+  - description: "Observed and unadjusted. This is not the CMS measure rate."
+    populations:
+      initial-population: { expression: Initial Population, description: "Patient-months for people under 75 on the last day of the month who have a dialysis prescription from a facility on that day." }
+      denominator: { expression: Denominator, description: "The initial population." }
+      denominator-exclusion: { expression: Denominator Exclusions, description: "Patient-months with nursing home or hospice care in the month, or for a patient who was in a nursing home when dialysis began or before." }
+      numerator: { expression: Numerator, description: "Patient-months in which the patient is on a kidney or kidney-pancreas transplant waitlist on the last day." }
+cases:
+  - name: listed
+    description: "On hemodialysis at one facility since 2024 and on the waitlist since June 2025."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: not-listed
+    description: "The same patient without a listing. The month stays in the denominator."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: listed-on-last-day
+    description: "Listed on March 31, so on the waitlist as of the last day."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2026-03-31"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: listed-day-after
+    description: "Listed on April 1, which is after the last day of the month."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2026-04-01"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: removed-on-last-day
+    description: "Removed on March 31. The day of removal is still a day on the waitlist, as the end date of a prescription is a day with the facility."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "resolved"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01", "abatementDateTime": "2026-03-31"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: removed-day-before-last
+    description: "Removed on March 30, so not on the waitlist on the last day."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "resolved"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01", "abatementDateTime": "2026-03-30"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: transplanted-on-last-day
+    description: "A transplant on March 31 ended both the prescription and the listing. The month counts, and the patient was on the waitlist."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "completed", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01", "end": "2026-03-31"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "resolved"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01", "abatementDateTime": "2026-03-31"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: transplanted-day-before-last
+    description: "A transplant on March 30 ended both. No facility had the patient on the last day."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "completed", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01", "end": "2026-03-30"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "resolved"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01", "abatementDateTime": "2026-03-30"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: removed-day-after
+    description: "Removed on April 1, so still listed on March 31."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "resolved"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01", "abatementDateTime": "2026-04-01"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: listed-and-removed-in-month
+    description: "Listed on March 5 and removed on March 20. Only the last day counts."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "resolved"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2026-03-05", "abatementDateTime": "2026-03-20"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: ended-without-date
+    description: "The listing is inactive and has no removal date, so it is not known to last to March 31."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "inactive"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: second-listing-open
+    description: "Removed at one center in February and still listed at another."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "resolved"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01", "abatementDateTime": "2026-02-10"}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-09-01"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: listing-refuted
+    description: "A refuted listing does not count."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "refuted"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: listing-entered-in-error
+    description: "A listing entered in error does not count."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "entered-in-error"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: age-75-on-last-day
+    description: "Turns 75 on March 31, so not under 75 on the last day."
+    patient: {"gender": "female", "birthDate": "1951-03-31"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: age-74-on-last-day
+    description: "Turns 75 on April 1, so still 74 on the last day."
+    patient: {"gender": "female", "birthDate": "1951-04-01"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: child
+    description: "A child of 10. The measure has no lower age limit."
+    patient: {"gender": "female", "birthDate": "2015-08-01"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: no-dialysis
+    description: "On the waitlist without dialysis, so not assigned to a facility."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: dialysis-ended-last-day
+    description: "The prescription ended on March 31 and still covers the last day."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "completed", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01", "end": "2026-03-31"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: dialysis-ended-day-before
+    description: "The prescription ended on March 30, so no facility had the patient on the last day."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "completed", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01", "end": "2026-03-30"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: dialysis-began-last-day
+    description: "Dialysis began on March 31. The measure asks for no minimum time on dialysis."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2026-03-31"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: dialysis-began-day-after
+    description: "Dialysis began on April 1."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2026-04-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: moved-in-month
+    description: "Moved from one facility to another on March 11. The second one has the patient on the last day."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "completed", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01", "end": "2026-03-10"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2026-03-11"}}}, "performer": [{"reference": "Organization/facility-b"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: no-facility-named
+    description: "The prescription does not name who gives the dialysis."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: order-is-a-plan
+    description: "A plan is not an order."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "plan", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: order-completed-without-end
+    description: "A completed prescription without an end date does not show dialysis on the last day."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "completed", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: peritoneal-dialysis
+    description: "On peritoneal dialysis and listed."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "71192002"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: hemodiafiltration
+    description: "On hemodiafiltration and listed."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "233586004"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: died-day-before-last
+    description: "Died on March 30."
+    patient: {"gender": "female", "birthDate": "1970-06-15", "deceasedDateTime": "2026-03-30"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: died-on-last-day
+    description: "Died on March 31. Data up to the date of death still count."
+    patient: {"gender": "female", "birthDate": "1970-06-15", "deceasedDateTime": "2026-03-31"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: nursing-home-all-month
+    description: "In a nursing home since January and still there."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2026-01-10", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12627-8"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2026-01-10"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: nursing-home-entry-last-day
+    description: "Entered a nursing home on March 31."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2026-03-31", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12627-8"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2026-03-31"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: nursing-home-entry-day-after
+    description: "Entered a nursing home on April 1, after the month."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2026-04-01", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12627-8"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2026-04-01"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: nursing-home-left-second-day
+    description: "Left the nursing home on March 2, so March 1 was a day there."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2026-01-10", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12627-8"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2026-01-10"}]}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2026-03-02", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12628-6"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2026-01-10"}, {"code": {"coding": [{"system": "http://loinc.org", "code": "52525-3"}]}, "valueDateTime": "2026-03-02"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: nursing-home-left-first-day
+    description: "Left the nursing home on March 1. The day of discharge is not a day there."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2026-01-10", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12627-8"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2026-01-10"}]}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2026-03-01", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12628-6"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2026-01-10"}, {"code": {"coding": [{"system": "http://loinc.org", "code": "52525-3"}]}, "valueDateTime": "2026-03-01"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: hospice-in-month
+    description: "A hospice claim for March 10 to March 31."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+      - {"outpatientClaim": {"from": "2026-03-10", "through": "2026-03-31", "billType": "0811", "principal": "N18.6", "lines": [{"revenue": "0651"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: hospice-first-day
+    description: "Hospice care ended on March 1, which is in the month."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+      - {"outpatientClaim": {"from": "2026-02-10", "through": "2026-03-01", "billType": "0811", "principal": "N18.6", "lines": [{"revenue": "0651"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: hospice-ended-before
+    description: "Hospice care ended on February 28."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+      - {"outpatientClaim": {"from": "2026-02-10", "through": "2026-02-28", "billType": "0811", "principal": "N18.6", "lines": [{"revenue": "0651"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: hospice-began-after
+    description: "Hospice care began on April 1."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+      - {"outpatientClaim": {"from": "2026-04-01", "through": "2026-04-30", "billType": "0811", "principal": "N18.6", "lines": [{"revenue": "0651"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: form-setting-nursing-facility
+    description: "Form CMS-2728 gives a nursing facility as the dialysis setting."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68442-3"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA17838-6"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: form-setting-entered-in-error
+    description: "The item that gives a nursing facility was entered in error."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+      - {"resourceType": "Observation", "status": "entered-in-error", "code": {"coding": [{"system": "http://loinc.org", "code": "68442-3"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA17838-6"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: listing-relapse
+    description: "An open listing with clinical status relapse counts."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "relapse"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: listing-recurrence
+    description: "An open listing with clinical status recurrence counts."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "recurrence"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: listing-without-statuses
+    description: "A listing with neither clinical nor verification status counts as open and confirmed."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: order-original-with-period
+    description: "An original order whose dates are a period and not a timing."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "original-order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "performer": [{"reference": "Organization/facility-a"}], "occurrencePeriod": {"start": "2024-01-01"}}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: form-setting-home
+    description: "Form CMS-2728 gives home as the dialysis setting."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68442-3"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA14084-0"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: nursing-home-when-dialysis-began
+    description: "In a nursing home from December 2023 to February 2024. Dialysis began on January 1, 2024."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2023-12-10", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12627-8"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2023-12-10"}]}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2024-02-15", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12628-6"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2023-12-10"}, {"code": {"coding": [{"system": "http://loinc.org", "code": "52525-3"}]}, "valueDateTime": "2024-02-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: nursing-home-long-before
+    description: "The last day in the nursing home was January 1, 2014, ten years to the day before dialysis began."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2013-11-01", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12627-8"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2013-11-01"}]}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2014-01-02", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12628-6"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2013-11-01"}, {"code": {"coding": [{"system": "http://loinc.org", "code": "52525-3"}]}, "valueDateTime": "2014-01-02"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: nursing-home-over-ten-years-before
+    description: "The last day in the nursing home was one day earlier, outside the ten years the form asks about."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2013-11-01", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12627-8"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2013-11-01"}]}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2014-01-01", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12628-6"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2013-11-01"}, {"code": {"coding": [{"system": "http://loinc.org", "code": "52525-3"}]}, "valueDateTime": "2014-01-01"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: nursing-home-after-dialysis-began
+    description: "In a nursing home only in 2025, after dialysis began and before the month."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2025-02-01", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12627-8"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2025-02-01"}]}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2025-04-01", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12628-6"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2025-02-01"}, {"code": {"coding": [{"system": "http://loinc.org", "code": "52525-3"}]}, "valueDateTime": "2025-04-01"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: recorded-start-date-in-error
+    description: "The recorded date was entered in error, so the first prescription in 2024 gives the start. The nursing home stay of 2021 was before it."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+      - {"resourceType": "Observation", "status": "entered-in-error", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2020-01-01"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2021-02-01", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12627-8"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2021-02-01"}]}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2021-04-01", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12628-6"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2021-02-01"}, {"code": {"coding": [{"system": "http://loinc.org", "code": "52525-3"}]}, "valueDateTime": "2021-04-01"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: recorded-start-date-used
+    description: "Dialysis began in 2020 by the recorded date. The nursing home stay of 2021 came after it, although before the first prescription in the data."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "ServiceRequest", "status": "active", "intent": "order", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "302497006"}]}, "occurrenceTiming": {"repeat": {"boundsPeriod": {"start": "2024-01-01"}}}, "performer": [{"reference": "Organization/facility-a"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-01"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2020-01-01"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2021-02-01", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12627-8"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2021-02-01"}]}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2021-04-01", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12628-6"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2021-02-01"}, {"code": {"coding": [{"system": "http://loinc.org", "code": "52525-3"}]}, "valueDateTime": "2021-04-01"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
