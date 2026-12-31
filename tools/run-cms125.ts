@@ -1,6 +1,6 @@
 /**
- * One command for the connectathon: run CMS125 against the 66 test cases its
- * authors published, then against three patients who differ only in how the
+ * One command for the connectathon: run CMS125 against the 66 test cases
+ * published with it, then against three patients who differ only in how the
  * same mammogram was sent.
  *
  *   pnpm run-cms125
@@ -10,6 +10,7 @@
  */
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { describeResult } from '../packages/cli/src/commands/test.js'
 import { readCorpus } from '../packages/core/src/index.js'
 import { addValueSets, fetchExpansions, isWhole, loadModelInfo, scorePopulation, terminologyServer, testPackage, writeValueSets, type ValueSetStore } from '../packages/runner/src/index.js'
 
@@ -17,8 +18,8 @@ const PACKAGE = 'measures/cms-fhir-2026/breast-cancer-screening'
 const PATIENTS = 'knowledge/cms125/test-cases'
 const CASES = 66
 
-// The expansions are read from the measure publisher's repository when the
-// command runs, and kept in .cache. This repository does not hold them
+// The expansions are read from the repository below when the command
+// runs, and kept in .cache. This repository does not hold them
 // (TERMINOLOGY.md). The commit is fixed because one version of the Mammography
 // set has two published code lists; this one has the 2026 list (cms125-2026-004).
 const REPO = 'cqframework/dqm-content-qicore-2025'
@@ -65,12 +66,9 @@ const dir = await valueSets()
 const [corpus, models] = await Promise.all([readCorpus(['measures/cms-fhir-2026']), loadModelInfo()])
 
 const deck = await testPackage(PACKAGE, corpus, models, [dir])
-for (const error of deck.compileErrors) console.log(`  translator: ${error}`)
-for (const url of deck.missingValueSets) console.log(`  value set missing: ${url}`)
-if (deck.blocked) console.log(`  not run: ${deck.blocked}`)
-for (const m of deck.mismatched) console.log(`  ${m.name}: ${m.differences.map((d) => `${d.population} expected ${d.expected}, got ${d.actual}`).join('; ')}`)
-console.log(`\nCMS125 test cases from the measure's authors: ${deck.matched} of ${deck.cases} match`)
+console.log(`\nCMS125 published test cases: ${deck.matched} of ${deck.cases} match`)
 let ok = !deck.blocked && deck.compileErrors.length === 0 && deck.cases === CASES && deck.matched === CASES
+if (!ok) describeResult(deck, console.log)
 
 const score = await scorePopulation(PACKAGE, corpus, models, [dir], PATIENTS, ['2026-01-01', '2026-12-31'])
 const group = score.groups[0]
@@ -79,6 +77,7 @@ if (score.blocked || !group) {
   console.log(`  not run: ${score.blocked}`)
   ok = false
 } else {
+  for (const f of score.failed) console.log(`  ${f.patient}: not scored, ${f.reason}`)
   const patients = Object.entries(EXPECTED)
   // Everyone must reach the denominator, or a missing patient would look like a patient without a gap.
   ok &&= score.patients === patients.length && score.failed.length === 0 && group.counts.denominator === patients.length && !group.counts['denominator-exclusion']

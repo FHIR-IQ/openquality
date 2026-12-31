@@ -164,7 +164,7 @@ export function emitReadme(plan: PackagePlan): string {
     lines.push('## Test Cases', '')
     lines.push(
       `\`tests/\` holds the ${plan.tests.cases} synthetic test cases upstream publishes for this measure. Each file`,
-      'is a FHIR Bundle with one patient and the MeasureReport upstream expects for it.',
+      'is a FHIR Bundle with one patient and the result upstream expects, as a MeasureReport.',
       ...(plan.tests.removed.length > 0
         ? [
             `Licensed display text was removed from: ${plan.tests.removed.join(', ')}. The files that held it`,

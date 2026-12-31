@@ -7,7 +7,7 @@ Percentage of patients with referrals, regardless of age, for which the referrin
 ## Test Cases
 
 `tests/` holds the 33 synthetic test cases upstream publishes for this measure. Each file
-is a FHIR Bundle with one patient and the MeasureReport upstream expects for it.
+is a FHIR Bundle with one patient and the result upstream expects, as a MeasureReport.
 Licensed display text was removed from: CPT 90792, CPT 90839, CPT 96112, CPT 96116, CPT 96136, CPT 96138, CPT 96156, CPT 99381, CPT 99385, CPT 99391, CPT 99395. The files that held it
 were rewritten, so a number such as `1.0` reads `1` in them. The others are as published.
 
@@ -34,6 +34,7 @@ Modified from the upstream content:
 - removed licensed display text from 5 code declarations in the CQL: CPT 96112, CPT 96156, CPT 96136, CPT 96138, CPT 90839
 - removed licensed display text from 5 codings in the Measure resource: CPT 90839, CPT 96112, CPT 96136, CPT 96138, CPT 96156
 - removed licensed display text from the test cases: CPT 90792, CPT 90839, CPT 96112, CPT 96116, CPT 96136, CPT 96138, CPT 96156, CPT 99381, CPT 99385, CPT 99391, CPT 99395
+- rewrote each test case that held such text, so a number such as 1.0 is written 1
 
 Measure steward: Centers for Medicare & Medicaid Services (CMS). The steward is not the publisher of this
 package, and Open Quality is not a measure steward. See

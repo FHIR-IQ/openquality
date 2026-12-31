@@ -213,6 +213,7 @@ export async function runImport(retrieved: string, ref: string = UPSTREAM.ref): 
       provenance.modifications = [
         ...(provenance.modifications ?? []),
         `removed licensed display text from the test cases: ${deck.removed.join(', ')}`,
+        'rewrote each test case that held such text, so a number such as 1.0 is written 1',
       ]
     }
     await writePackage(join(MEASURES_DIR, p.plan.slug), p.plan, p.cql, p.resource, deck.cases)

@@ -117,6 +117,8 @@ export interface MeasureStripResult {
   json: string
   /** One entry per removed display, as "<system name> <code>", sorted and deduplicated. */
   removed: string[]
+  /** The wording that was removed, mapped to its entry in `removed`. */
+  wording: Map<string, string>
 }
 
 /**
@@ -145,10 +147,11 @@ export function stripMeasureDisplays(raw: string, also: CodeSystemPolicy[] = [])
     // Not parseable, so not modifiable. The caller has already rejected a
     // measure this shape via readMeasure; returning the input unchanged keeps
     // this function total rather than throwing on a path that cannot happen.
-    return { json: raw, removed: [] }
+    return { json: raw, removed: [], wording: new Map() }
   }
 
   const removed = new Set<string>()
+  const wording = new Map<string, string>()
   const stack: unknown[] = [doc]
   const seen = new Set<object>()
   while (stack.length) {
@@ -163,7 +166,9 @@ export function stripMeasureDisplays(raw: string, also: CodeSystemPolicy[] = [])
         const { system } = obj
         const policy = policyFor(system) ?? also.find((p) => p.match.test(system))
         if (policy && !policy.displayAllowed) {
-          removed.add(`${policy.name} ${typeof obj.code === 'string' ? obj.code : '?'}`)
+          const label = `${policy.name} ${typeof obj.code === 'string' ? obj.code : '?'}`
+          removed.add(label)
+          wording.set(obj.display, label)
           delete obj.display
         }
       }
@@ -171,6 +176,6 @@ export function stripMeasureDisplays(raw: string, also: CodeSystemPolicy[] = [])
     }
   }
 
-  if (removed.size === 0) return { json: raw, removed: [] }
-  return { json: `${JSON.stringify(doc, null, 2)}\n`, removed: [...removed].sort() }
+  if (removed.size === 0) return { json: raw, removed: [], wording }
+  return { json: `${JSON.stringify(doc, null, 2)}\n`, removed: [...removed].sort(), wording }
 }

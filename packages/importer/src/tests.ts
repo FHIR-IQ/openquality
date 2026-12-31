@@ -20,6 +20,15 @@ export interface TestDeck {
 // has no rule for CDT yet, so the importer leaves the wording out of the test cases.
 const CDT = { name: 'CDT', match: /ada\.org\/cdt/i, displayAllowed: false }
 
+/** Upstream also copies the wording into some case descriptions. Each becomes the code, such as "CPT 97804". */
+function replaceWording(json: string, wording: Map<string, string>): string {
+  for (const [text, label] of wording) {
+    const inJson = JSON.stringify(text).slice(1, -1).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    json = json.replace(new RegExp(inJson, 'gi'), label)
+  }
+  return json
+}
+
 /** `CMS125FHIR-v0.4.000-DENEXPass-Hospice.json` to `DENEXPass-Hospice`. */
 export function scenarioName(fileName: string): string {
   return fileName
@@ -50,7 +59,7 @@ export async function readTestDeck(root: string, measureName: string): Promise<T
       if (JSON.parse(raw).resourceType !== 'Bundle') continue
       const stripped = stripMeasureDisplays(raw, [CDT])
       for (const code of stripped.removed) removed.add(code)
-      cases.push({ name: scenarioName(file), json: stripped.json })
+      cases.push({ name: scenarioName(file), json: replaceWording(stripped.json, stripped.wording) })
       found = true
     }
     if (!found) throw new Error(`${measureName}: no Bundle in test case ${entry.name}`)

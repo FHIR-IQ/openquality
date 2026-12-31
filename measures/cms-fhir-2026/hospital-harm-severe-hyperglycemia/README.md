@@ -7,7 +7,7 @@ This measure assesses the number of inpatient hospital days for patients age 18 
 ## Test Cases
 
 `tests/` holds the 10 synthetic test cases upstream publishes for this measure. Each file
-is a FHIR Bundle with one patient and the MeasureReport upstream expects for it.
+is a FHIR Bundle with one patient and the result upstream expects, as a MeasureReport.
 They are as published.
 
 Run them with `pnpm oq test <this directory>`. Value set expansions are not in this

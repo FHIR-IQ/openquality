@@ -7,7 +7,7 @@ Ischemic stroke patients administered antithrombotic therapy by the end of hospi
 ## Test Cases
 
 `tests/` holds the 159 synthetic test cases upstream publishes for this measure. Each file
-is a FHIR Bundle with one patient and the MeasureReport upstream expects for it.
+is a FHIR Bundle with one patient and the result upstream expects, as a MeasureReport.
 They are as published.
 
 Run them with `pnpm oq test <this directory>`. Value set expansions are not in this

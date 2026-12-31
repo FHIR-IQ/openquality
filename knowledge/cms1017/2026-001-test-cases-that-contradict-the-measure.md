@@ -21,8 +21,8 @@ not change the measure to make them pass.
 | Case | What is wrong in it |
 |---|---|
 | `DENEXFail-MajorInjuryPOAandNPOA` | The claim lists an injury but no fall, and the numerator needs both on the claim |
-| `DENEXPass-Enc1FallPOAEnc2FallNPOA…` | Claims reference an encounter that is not there, an ICD-10-CM code is labelled SNOMED CT, and conditions are linked through the wrong element and profile |
-| `NUMERPass-MajorInjuryPOAandModInjNPOA`, `NUMERPass-TwoInjuriesOnePOAOneNPOAOneFallNPOA` | The encounter carries the profile `qicore-encounter-condition-diagnosis`, so a retrieve of encounters does not see it |
+| `DENEXPass-Enc1FallPOAEnc2FallNPOA…` | Claims reference an encounter that is not there, an ICD-10-CM code is labelled SNOMED CT, and conditions are linked through `Encounter.diagnosis`, where the CQL reads `reasonReference`, and carry a profile it does not read |
+| `NUMERPass-MajorInjuryPOAandModInjNPOA`, `NUMERPass-TwoInjuriesOnePOAOneNPOAOneFallNPOA` | The encounter carries the profile `qicore-encounter-condition-diagnosis`, so an engine that filters by profile, as this one does, does not see it |
 | `NUMEXPass-1stEncExcluded2ndEncNumHit`, `OBSERVFail-MOFailDueToFallPOA` | They expect a numerator exclusion for an encounter that is not in the numerator. Four other cases in the same deck have the same state and expect 0 |
 | `OBSERVFail-DenomMOFailsLT12HrIPStayWithFall` | Two different conditions share one id, so `singleton from` meets two items and the engine stops |
 

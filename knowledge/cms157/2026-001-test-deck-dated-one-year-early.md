@@ -28,6 +28,7 @@ conditions carry a profile the CQL does not read.
   in 2026.
 - **Profile.** The conditions carry `qicore-condition`. The CQL reads
   `ConditionProblemsHealthConcerns`, which is `qicore-condition-problems-health-concerns`.
+  An engine that filters by profile, as the one used here does, does not see them.
 
 The other seven cases match, but they prove little here. Each expects nobody to be counted,
 and with these dates nobody can be.

@@ -21,9 +21,10 @@ commit pinned in every package's `provenance` block and restated in its README. 
 is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or any other
 steward named on these packages.
 
-Six packages are marked `relationship: derived` rather than `unmodified`. In each, licensed
-CPT display descriptors were removed from the CQL, keeping the code and the code system. The
-`modifications` list in the manifest names every code affected. See
+22 of the 52 measure packages are marked `relationship: derived` rather than `unmodified`,
+because licensed wording for CPT or CDT codes was removed. The code and the code system are
+kept. In 6 of the 22 it was removed from the CQL and the Measure resource. In the other 16
+only test cases changed. The `modifications` list in the manifest names every code affected. See
 [TERMINOLOGY](../../TERMINOLOGY.md).
 
 ## Rights

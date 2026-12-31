@@ -34,10 +34,13 @@ look like a clinical result, so the runner stops instead.
 
 On 2026-12-31, 2,625 of the 2,653 imported test cases matched. Of the 52 measures, 41 matched fully. Seven had
 a case that differs or could not be scored, three matched but have a translator error, and one is blocked because its
-CQL does not translate. The cases are kept as published, so these show up in your run too. The reasons we have
+CQL does not translate. The cases are kept as published, so these show up in your run too. Those counts used
+value sets from more than one source. With only the expansions `cqframework/dqm-content-qicore-2025` publishes,
+11 of the 52 are blocked. The reasons we have
 worked out are in [CMS157](../knowledge/cms157/2026-001-test-deck-dated-one-year-early.md),
 [CMS1017](../knowledge/cms1017/2026-001-test-cases-that-contradict-the-measure.md) and
-[CMS1028](../knowledge/cms1028/2026-001-exclusion-criterion-names-no-definition.md). The value sets you load can change
+[CMS1028](../knowledge/cms1028/2026-001-exclusion-criterion-names-no-definition.md). Four other CMS1028 cases
+also differ, and we have not worked out why. The value sets you load can change
 the result: see [corpus-2026-013](../knowledge/corpus/2026-013-value-sets-published-with-one-page-of-codes.md).
 
 A matching test case shows that the logic gives the expected answer for that synthetic patient. It does

@@ -19,7 +19,7 @@ as not in the set, and gives no error.
 ## Detail
 
 Counted on 2026-12-31 at commit `c0d733412bcc868feaba91d0f87b2e6e607e57a7`, in
-`input/vocabulary/valueset/external/`. The CQL in this repository refers to 20 of the
+`input/vocabulary/valueset/external/`. The CQL in this repository refers to 17 of the
 45. Some of them:
 
 | Value set | OID | Codes in the file | Total stated | Used by |

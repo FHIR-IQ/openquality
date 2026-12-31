@@ -16,7 +16,7 @@ npx pnpm@10.28.2 run-cms125
 ## What you should see
 
 ```text
-CMS125 test cases from the measure's authors: 66 of 66 match
+CMS125 published test cases: 66 of 66 match
 
 The same mammogram, sent three ways:
   Observation       counts as screened
@@ -37,10 +37,10 @@ We have not heard from the measure's developers whether they intend this.
 1. Downloads the value set expansions the measure needs (17 MB) into `.cache/`, which git ignores. The
    next run uses them again. This repository does not hold expansions; see [TERMINOLOGY](../TERMINOLOGY.md).
 2. Translates the [published CQL](../measures/cms-fhir-2026/breast-cancer-screening/) to ELM.
-3. Runs the 66 cases the measure's authors published and compares every population count.
+3. Runs the 66 test cases published with the measure and compares every population count.
 4. Runs the three mammogram patients.
 
-The expansions come from the measure publisher's repository,
+The expansions come from the public repository
 [`cqframework/dqm-content-qicore-2025`](https://github.com/cqframework/dqm-content-qicore-2025/tree/c0d733412bcc868feaba91d0f87b2e6e607e57a7),
 at a fixed commit. Its Advanced Illness list stops at 1,000 of 1,997 codes, so the command gets that list
 from HL7's public test server, `tx.fhir.org`, which returned 1,993 codes on 2026-12-31. For anything you
@@ -51,13 +51,15 @@ UMLS account. The code systems in a value set have their own license terms.
 
 Two things gave wrong answers with no error:
 
-- **End of the period.** Set it to `2026-12-31T23:59:59.999Z`. With the date alone, fqm-execution missed
-  events on December 31 and two of the 66 cases failed.
+- **End of the period.** Set it to `2026-12-31T23:59:59.999Z`. With midnight at the start of that day
+  (`2026-12-31T00:00:00.000Z`), events on December 31 are missed and two of the 66 cases fail. fqm-execution
+  1.8.6 extends a plain date to the end of the day. Check whether your engine does.
 - **Short value sets.** Compare the number of codes with `expansion.total`. All 66 cases also pass with the
   1,000-code Advanced Illness list, so a full match does not show that your value sets are complete.
 
 `pnpm oq fhir-bundle measures/cms-fhir-2026/breast-cancer-screening` writes the measure and its libraries as
-one FHIR Bundle. If your engine gives a different count, please
+one FHIR Bundle. It holds CQL text, not ELM, and no value set expansions, so an engine that needs ELM has to
+translate it first. If your engine gives a different count, please
 [tell us](https://github.com/FHIR-IQ/openquality/issues): that is the most useful result there is.
 
 A match here shows that the logic gives the expected answer for these patients. It does not show that a

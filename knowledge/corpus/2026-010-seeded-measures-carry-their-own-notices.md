@@ -56,9 +56,11 @@ No measure was removed and no upstream text was edited.
 
 1. Whether the repository's CC0 dedication or the text inside each file governs the measure
    content. Asking upstream and the stewards would settle it; reading the files does not.
-2. Six packages had CPT display text removed (see `modifications` in each manifest and
-   [TERMINOLOGY](../../TERMINOLOGY.md)). Fourteen notices describe distribution "without
-   modification", and three of the six packages (CMS117, CMS146, CMS157) carry one. Whether removing display text matters under any of these notices has not
+2. 22 packages had CPT or CDT display text removed (see `modifications` in each manifest and
+   [TERMINOLOGY](../../TERMINOLOGY.md)). In 6 it was removed from the CQL and the Measure
+   resource, and in 16 only from the test cases. Fourteen notices describe distribution "without
+   modification". Eight of the 22 packages carry one: CMS117, CMS146 and CMS157 among the 6, and
+   CMS128, CMS135, CMS143, CMS144 and CMS145 among the 16. Whether removing display text matters under any of these notices has not
    been determined.
 3. `community/glycemic-status-assessment-sql-on-fhir` is this project's own SQL
    implementation of CMS122, declared CC0-1.0. The CMS122 Measure resource carries NCQA's

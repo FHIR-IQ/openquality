@@ -7,7 +7,7 @@ Percentage of adults 45-75 years of age who had appropriate screening for colore
 ## Test Cases
 
 `tests/` holds the 64 synthetic test cases upstream publishes for this measure. Each file
-is a FHIR Bundle with one patient and the MeasureReport upstream expects for it.
+is a FHIR Bundle with one patient and the result upstream expects, as a MeasureReport.
 Licensed display text was removed from: CPT 98970, CPT 99385, CPT 99395, CPT 99504. The files that held it
 were rewritten, so a number such as `1.0` reads `1` in them. The others are as published.
 
@@ -32,6 +32,7 @@ Redistributed from [https://github.com/cqframework/ecqm-content-qicore-2025](htt
 Modified from the upstream content:
 
 - removed licensed display text from the test cases: CPT 98970, CPT 99385, CPT 99395, CPT 99504
+- rewrote each test case that held such text, so a number such as 1.0 is written 1
 
 Measure steward: National Committee for Quality Assurance. The steward is not the publisher of this
 package, and Open Quality is not a measure steward. See

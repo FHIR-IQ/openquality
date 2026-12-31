@@ -7,7 +7,7 @@ Percentage of patients aged 18 years and older with a diagnosis of primary open-
 ## Test Cases
 
 `tests/` holds the 31 synthetic test cases upstream publishes for this measure. Each file
-is a FHIR Bundle with one patient and the MeasureReport upstream expects for it.
+is a FHIR Bundle with one patient and the result upstream expects, as a MeasureReport.
 Licensed display text was removed from: CPT 99315. The files that held it
 were rewritten, so a number such as `1.0` reads `1` in them. The others are as published.
 
@@ -32,6 +32,7 @@ Redistributed from [https://github.com/cqframework/ecqm-content-qicore-2025](htt
 Modified from the upstream content:
 
 - removed licensed display text from the test cases: CPT 99315
+- rewrote each test case that held such text, so a number such as 1.0 is written 1
 
 Measure steward: American Academy of Ophthalmology. The steward is not the publisher of this
 package, and Open Quality is not a measure steward. See

@@ -7,7 +7,7 @@ Percentage of patient visits, regardless of patient age, with a diagnosis of can
 ## Test Cases
 
 `tests/` holds the 10 synthetic test cases upstream publishes for this measure. Each file
-is a FHIR Bundle with one patient and the MeasureReport upstream expects for it.
+is a FHIR Bundle with one patient and the result upstream expects, as a MeasureReport.
 Licensed display text was removed from: CPT 77427. The files that held it
 were rewritten, so a number such as `1.0` reads `1` in them. The others are as published.
 
@@ -34,6 +34,7 @@ Modified from the upstream content:
 - removed licensed display text from 1 code declaration in the CQL: CPT 77427
 - removed licensed display text from 1 coding in the Measure resource: CPT 77427
 - removed licensed display text from the test cases: CPT 77427
+- rewrote each test case that held such text, so a number such as 1.0 is written 1
 
 Measure steward: American Society of Clinical Oncology. The steward is not the publisher of this
 package, and Open Quality is not a measure steward. See
