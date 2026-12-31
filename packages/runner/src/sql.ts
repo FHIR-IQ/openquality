@@ -213,10 +213,11 @@ async function runDeck(engine: SqlEngine, query: SqlQuery, views: Map<string, Vi
   return found
 }
 
-/** Runs a package's SQL over its test cases, once per engine. */
+/** Runs a package's SQL over the test cases in `testsFrom`, once per engine. */
 export async function testSqlPackage(
   dir: string,
   valueSetDirs: string[],
+  testsFrom: string = dir,
 ): Promise<SqlDeckResult[]> {
   const parsed = parseManifest(await readFile(join(dir, 'openquality.yaml'), 'utf8'))
   if (!parsed.ok) throw new Error('openquality.yaml does not parse')
@@ -235,14 +236,14 @@ export async function testSqlPackage(
   if (unknown.length > 0) throw new Error(`the package has no ViewDefinition for ${unknown.join(', ')}`)
   const { store, fallback } = await resolveValueSets(urls, valueSetDirs)
 
-  const files = (await readdir(join(dir, TESTS_DIR)).catch(() => [] as string[])).filter((f) => f.endsWith('.json')).sort()
+  const files = (await readdir(join(testsFrom, TESTS_DIR)).catch(() => [] as string[])).filter((f) => f.endsWith('.json')).sort()
   const cases: TestCase[] = []
   const base: PackageResult = {
     ...emptyDeck(), dir, id: manifest.id, cases: files.length,
     missingValueSets: urls.filter((url) => !store.has(url)), fallbackValueSets: fallback,
   }
   for (const file of files) {
-    const read = readCase(file.replace(/\.json$/, ''), JSON.parse(await readFile(join(dir, TESTS_DIR, file), 'utf8')))
+    const read = readCase(file.replace(/\.json$/, ''), JSON.parse(await readFile(join(testsFrom, TESTS_DIR, file), 'utf8')))
     if ('reason' in read) base.unscored.push(read)
     else cases.push(read)
   }
