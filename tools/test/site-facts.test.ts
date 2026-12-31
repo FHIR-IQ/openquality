@@ -2,8 +2,9 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { readFileSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { readCorpus } from '@openquality/core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { readFacts, type Facts } from '../site/facts.js'
+import { corpusCptNames, readFacts, type Facts } from '../site/facts.js'
 
 const population = (code: string, rest: object) => ({ code: { coding: [{ code }] }, ...rest })
 const setting = (name: string, value: string) => ({ url: `http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-${name}`, valueCode: value })
@@ -73,6 +74,13 @@ describe('the published measure pages', () => {
       return [...table.matchAll(/<tr><td>([^<]*)<\/td>/g)].filter((m) => !RECORD.test(m[1])).map((m) => `${file}: ${m[1]}`)
     })
     expect([...new Set(odd)]).toEqual([])
+  })
+  it('carry no CPT wording that the corpus uses as a code name', async () => {
+    const corpus = await readCorpus(['cms-fhir-2026', 'cms-dqm-2026', 'community'].map((c) => join(import.meta.dirname, '../../measures', c)))
+    const worded = [...(await corpusCptNames(corpus))].filter(([name, number]) => name !== `CPT ${number}`).map(([name]) => name.toLowerCase())
+    expect(worded.length).toBeGreaterThan(0)
+    const plain = (html: string) => html.replace(/&quot;/g, '"').replace(/&amp;/g, '&').toLowerCase()
+    expect(pages.flatMap(([file, html]) => worded.filter((name) => plain(html).includes(name)).map((name) => `${file}: ${name}`))).toEqual([])
   })
   it('say that the package is a draft', () => {
     expect(pages.length).toBeGreaterThan(0)

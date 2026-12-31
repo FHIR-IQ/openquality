@@ -3,7 +3,7 @@ import { mkdir, rm, writeFile } from 'node:fs/promises'
 import type { CorpusPackage } from '@openquality/core'
 import { FACETS, categorizer, type Categories, type Facet } from './categories.js'
 import { ENTRY_STYLE, REPO, SITE, esc, pageOpen } from './chrome.js'
-import { readFacts, type Facts, type Group } from './facts.js'
+import { corpusCptNames, readFacts, type Facts, type Group } from './facts.js'
 import { RELATIONS, type Guidelines, type Recommendation } from './guides.js'
 import { outside as elsewhere, reach, type Need } from './logic.js'
 
@@ -18,7 +18,8 @@ export async function readMeasures(corpus: Map<string, CorpusPackage>): Promise<
   const pages: MeasurePage[] = []
   const taken = new Set<string>()
   // Two CMS collections carry some measures under one directory name. The first keeps the short URL.
-  const read = await Promise.all([...corpus.values()].map(({ dir }) => readFacts(dir, corpus)))
+  const cpt = await corpusCptNames(corpus)
+  const read = await Promise.all([...corpus.values()].map(({ dir }) => readFacts(dir, corpus, cpt)))
   for (const facts of read) {
     if (!facts) continue
     const slug = taken.has(facts.slug) ? `${facts.slug}-${facts.dir.split('/')[1]}` : facts.slug

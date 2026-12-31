@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nameCptByNumber, reach, readLibrary } from '../site/logic.js'
+import { nameCptByNumber, reach, readLibrary, withoutCptNames } from '../site/logic.js'
 
 const COMMON = readLibrary('Common', `library Common version '1.0.0'
 using QICore version '6.0.0'
@@ -99,6 +99,11 @@ define "Stays": [Encounter]
     expect(found.needs.map((n) => n.type)).toEqual(['Claim', 'Encounter'])
   })
   it('do not take in an indented definition that comes after them', () => expect(claims.definitions.get('first')!.needs).toEqual([]))
+})
+
+describe('withoutCptNames', () => {
+  it('replaces the longest name first, in any letter case', () =>
+    expect(withoutCptNames('Has SOME visit (long), then some visit', new Map([['Some visit', '1'], ['Some visit (long)', '2']]))).toBe('Has CPT 2, then CPT 1'))
 })
 
 describe('nameCptByNumber', () => {

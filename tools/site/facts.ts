@@ -2,7 +2,7 @@
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parseHeader, parseManifest, resolveDependencies, type CorpusPackage, type Manifest } from '@openquality/core'
-import { nameCptByNumber, reach, readLibrary, type Library, type Need } from './logic.js'
+import { cptNames, nameCptByNumber, reach, readLibrary, withoutCptNames, type Library, type Need } from './logic.js'
 
 export interface Population { code: string; label: string; expression: string; description: string; cases: number; stated: boolean }
 export interface Group { description: string; scoring: string; basis: string; populations: Population[] }
@@ -39,7 +39,18 @@ const setting = (measure: Json, group: Json, name: string): string => {
   return found?.valueCode ?? code(found?.valueCodeableConcept)
 }
 
-export async function readFacts(dir: string, corpus: Map<string, CorpusPackage>): Promise<Facts | undefined> {
+/** Every CPT code name in the corpus. A test case can repeat one that its own package does not declare. */
+export async function corpusCptNames(corpus: Map<string, CorpusPackage>): Promise<Map<string, string>> {
+  const names = new Map<string, string>()
+  for (const { dir } of corpus.values()) {
+    for (const file of await readdir(join(dir, 'cql')).catch(() => [] as string[])) {
+      if (file.endsWith('.cql')) for (const [name, number] of cptNames(await readFile(join(dir, 'cql', file), 'utf8'))) names.set(name, number)
+    }
+  }
+  return names
+}
+
+export async function readFacts(dir: string, corpus: Map<string, CorpusPackage>, cpt = new Map<string, string>()): Promise<Facts | undefined> {
   const parsed = parseManifest(await readFile(join(dir, 'openquality.yaml'), 'utf8'))
   if (!parsed.ok || parsed.manifest.library) return undefined
   const { manifest } = parsed
@@ -89,7 +100,7 @@ export async function readFacts(dir: string, corpus: Map<string, CorpusPackage>)
       if (n !== undefined) population.stated = true
       if (n) population.cases++
     }))
-    cases.push({ name: file.replace(/\.json$/, ''), description: String(extensions(report, 'testCaseDescription')[0]?.valueMarkdown ?? ''), counts })
+    cases.push({ name: file.replace(/\.json$/, ''), description: withoutCptNames(String(extensions(report, 'testCaseDescription')[0]?.valueMarkdown ?? ''), cpt), counts })
   }
 
   const needs = new Map<string, Need & { url: string }>()

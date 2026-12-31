@@ -35,15 +35,27 @@ export interface Library {
 const NAME = `(?:"((?:[^"\\\\]|\\\\.)+)"|([A-Za-z_][A-Za-z0-9_]*))`
 const START = new RegExp(`^define\\s+(?:(?:private|public)\\s+)?(?:fluent\\s+)?(?:function\\s+)?${NAME}`)
 
+/** Codes that CQL text takes from CPT, as `[name, number]`. */
+export function cptNames(cql: string): [string, string][] {
+  const systems = [...cql.matchAll(/^\s*codesystem\s+"([^"]+)"\s*:\s*'http:\/\/www\.ama-assn\.org\/go\/cpt'/gm)].map((m) => m[1])
+  return [...cql.matchAll(/^\s*code\s+"((?:[^"\\]|\\.)+)"\s*:\s*'([^']+)'\s+from\s+"([^"]+)"/gm)]
+    .filter(([, , , system]) => systems.includes(system))
+    .map(([, name, number]): [string, string] => [name, number])
+}
+
 /**
  * Some upstream CQL names a code with its CPT descriptor, which TERMINOLOGY.md says
  * this project may not publish. The pages show the code number in its place.
  */
-export function nameCptByNumber(cql: string): string {
-  const systems = [...cql.matchAll(/^\s*codesystem\s+"([^"]+)"\s*:\s*'http:\/\/www\.ama-assn\.org\/go\/cpt'/gm)].map((m) => m[1])
-  return [...cql.matchAll(/^\s*code\s+("(?:[^"\\]|\\.)+")\s*:\s*'([^']+)'\s+from\s+"([^"]+)"/gm)]
-    .filter(([, , , system]) => systems.includes(system))
-    .reduce((text, [, name, number]) => text.replaceAll(name, `"CPT ${number}"`), cql)
+export const nameCptByNumber = (cql: string): string =>
+  cptNames(cql).reduce((text, [name, number]) => text.replaceAll(`"${name}"`, `"CPT ${number}"`), cql)
+
+/** The same for prose, such as a test case description, which repeats the wording without quotes and in any letter case. */
+export function withoutCptNames(text: string, names: Map<string, string>): string {
+  for (const [name, number] of [...names].sort((a, b) => b[0].length - a[0].length)) {
+    text = text.replace(new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), () => `CPT ${number}`)
+  }
+  return text
 }
 
 export function readLibrary(name: string, cql: string): Library {
@@ -122,7 +134,7 @@ function retrieves(code: string): Need[] {
   return found
 }
 
-/** What a definition refers to in other libraries. A fluent function is matched by name alone, so an overload can add too much but nothing is missed. */
+/** What a definition refers to in other libraries. A fluent function is matched by name alone, so an overload can add too much. A call that this library also defines is taken as its own. */
 export function outside(definition: Definition, library: Library, libraries: Map<string, Library>): Outside[] {
   const fluent = definition.calls.flatMap((name) => library.includes.filter((l) => libraries.get(l)?.fluent.has(name)).map((l) => ({ library: l, name })))
   return [...definition.imports.filter((i) => libraries.get(i.library)?.definitions.has(i.name)), ...fluent]

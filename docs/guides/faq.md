@@ -52,7 +52,7 @@ Most measures refer to lists of codes, called value sets. Some of those codes ar
 
 ### Why are CPT codes shown without descriptions?
 
-The American Medical Association licenses the CPT descriptions. The library keeps the code number and removes the text. See the [terminology policy](https://github.com/FHIR-IQ/openquality/blob/main/TERMINOLOGY.md) and [Code systems](/learn/code-systems).
+The American Medical Association licenses the CPT descriptions. The library keeps the code number and removes the display text. Some imported CQL still uses the wording as a code name, and these pages show the number instead ([details](/knowledge/corpus-2026-016)). See the [terminology policy](https://github.com/FHIR-IQ/openquality/blob/main/TERMINOLOGY.md) and [Code systems](/learn/code-systems).
 
 ## Running measures
 

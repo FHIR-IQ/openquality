@@ -160,7 +160,7 @@ This is the hardest to see. The code exists, the label beside it looks right, an
 
 - Packages name value sets by OID or URL and do not carry the lists.
 - LOINC and SNOMED CT names may be shown.
-- CPT codes may be cited by number. A CPT description in a file is an error, and the package fails Level 1.
+- CPT codes may be cited by number. A CPT description given as display text is an error, and the package fails Level 1. The check does not see a description used as a code's name in CQL, and [nine imported packages](/knowledge/corpus-2026-016) have one.
 
 For packages written here, a tool looks up every code in the CQL and the test cases:
 
