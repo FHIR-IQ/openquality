@@ -1,11 +1,10 @@
 import { fork } from 'node:child_process'
 import { availableParallelism, totalmem } from 'node:os'
 import { fileURLToPath } from 'node:url'
-import { findPackages } from '@openquality/core'
+import { findPackages, readCorpus } from '@openquality/core'
 import {
   VALUESET_DIR,
   loadModelInfo,
-  readLibrarySources,
   testPackage,
   type PackageResult,
 } from '@openquality/runner'
@@ -20,7 +19,12 @@ export interface TestOptions {
 /** One line of outcome, then the detail that explains anything short of a full match. */
 export function describeResult(result: PackageResult, write: Writer): void {
   const { matched, cases, mismatched, unscored, blocked, compileErrors, missingValueSets, fallbackValueSets, rebound } = result
-  const status = blocked ? 'BLOCKED' : mismatched.length > 0 || unscored.length > 0 ? 'DIFFERS' : cases > 0 ? 'MATCHES' : 'NO CASES'
+  // Cases can match while the translator still objects. Another engine may
+  // refuse such CQL, so it is never reported as a plain match.
+  const status = blocked ? 'BLOCKED'
+    : mismatched.length > 0 || unscored.length > 0 ? 'DIFFERS'
+    : compileErrors.length > 0 ? 'INVALID'
+    : cases > 0 ? 'MATCHES' : 'NO CASES'
   write(`${status.padEnd(8)} ${result.id}  ${matched}/${cases} cases match${blocked ? `; ${blocked}` : ''}`)
   for (const { name, differences } of mismatched) {
     const detail = differences.map((d) => `${d.population} expected ${d.expected}, got ${d.actual}`).join('; ')
@@ -39,13 +43,13 @@ export function describeResult(result: PackageResult, write: Writer): void {
 }
 
 async function runOne(dir: string, options: TestOptions): Promise<PackageResult> {
-  const [sources, models] = await Promise.all([readLibrarySources(options.corpus), loadModelInfo()])
-  return testPackage(dir, sources, models, options.valuesets ?? [VALUESET_DIR])
+  const [corpus, models] = await Promise.all([readCorpus(options.corpus), loadModelInfo()])
+  return testPackage(dir, corpus, models, options.valuesets ?? [VALUESET_DIR])
 }
 
-/** Exit code 0 only when every case was run and matched. */
+/** Exit code 0 only when the CQL is valid and every case was run and matched. */
 function passed(result: PackageResult): boolean {
-  return !result.blocked && result.matched === result.cases
+  return !result.blocked && result.compileErrors.length === 0 && result.matched === result.cases
 }
 
 export async function runTest(dir: string, options: TestOptions, write: Writer): Promise<number> {
@@ -75,12 +79,14 @@ export async function runTestAll(
         silent: true,
       })
       let result: PackageResult | undefined
+      let stderr = ''
+      child.stderr?.on('data', (chunk) => (stderr = `${stderr}${chunk}`.slice(-2000)))
       child.on('message', (message) => (result = message as PackageResult))
       child.on('close', (code) =>
         resolve(
           result ?? {
             dir, id: dir, cases: 0, matched: 0, mismatched: [], unscored: [], missingValueSets: [], fallbackValueSets: [], rebound: [],
-            compileErrors: [], blocked: `the runner exited with code ${code} and no result`,
+            compileErrors: [], blocked: `the runner exited with code ${code} and no result: ${/^\w*Error.*$/m.exec(stderr)?.[0] ?? 'no error text'}`,
           },
         ),
       )
@@ -98,7 +104,8 @@ export async function runTestAll(
   const ran = measures.filter((r) => !r.blocked)
   write('')
   write(`${measures.length} packages with test cases: ${ran.filter(passed).length} match fully, ` +
-    `${ran.filter((r) => !passed(r)).length} differ, ${measures.length - ran.length} blocked`)
+    `${ran.filter((r) => r.matched !== r.cases).length} differ, ` +
+    `${ran.filter((r) => r.matched === r.cases && !passed(r)).length} match but have translator errors, ${measures.length - ran.length} blocked`)
   write(`${sum((r) => r.cases)} cases: ${sum((r) => r.matched)} match, ${sum((r) => r.mismatched.length)} differ, ` +
     `${sum((r) => r.unscored.length)} not scored, ${sum((r) => (r.blocked ? r.cases : 0))} in blocked packages`)
   if (options.json) {

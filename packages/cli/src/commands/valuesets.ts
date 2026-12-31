@@ -1,7 +1,7 @@
 import { readdir, readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { findPackages, parseManifest } from '@openquality/core'
-import { VALUESET_DIR, addValueSets, fetchFromVsac, hasCodes, readValueSetDir, writeValueSets } from '@openquality/runner'
+import { VALUESET_DIR, addValueSets, fetchExpansions, hasCodes, readValueSetDir, terminologyServer, vsac, writeValueSets } from '@openquality/runner'
 import type { Writer } from './validate.js'
 
 /** Every value set URL the packages under these roots reference, sorted. */
@@ -31,10 +31,11 @@ async function* upstreamFiles(root: string): AsyncGenerator<string> {
 
 /**
  * Fills the local value set store, which is outside every package and
- * gitignored. Reads an upstream checkout when given one, then asks VSAC for
- * whatever is still missing when UMLS_API_KEY is set.
+ * gitignored. Reads an upstream checkout when given one, then asks for whatever is
+ * still missing: from the given terminology server, or from VSAC when
+ * UMLS_API_KEY is set.
  */
-export async function runValueSets(roots: string[], options: { upstream?: string; out?: string }, write: Writer): Promise<number> {
+export async function runValueSets(roots: string[], options: { upstream?: string; server?: string; out?: string }, write: Writer): Promise<number> {
   const out = options.out ?? VALUESET_DIR
   const store = await readValueSetDir(out)
   const wanted = await referenced(roots)
@@ -48,13 +49,14 @@ export async function runValueSets(roots: string[], options: { upstream?: string
   }
   let missing = wanted.filter((url) => !hasCodes(store.get(url)))
   const key = process.env.UMLS_API_KEY
-  if (missing.length > 0 && key) {
-    const { fetched, failed } = await fetchFromVsac(missing, key, out)
-    write(`${fetched.length} value sets downloaded from VSAC`)
+  const source = options.server ? terminologyServer(options.server) : key ? vsac(key) : undefined
+  if (missing.length > 0 && source) {
+    const { fetched, failed } = await fetchExpansions(missing, source, out)
+    write(`${fetched.length} value sets downloaded from ${options.server ?? 'VSAC'}`)
     for (const f of failed) write(`  failed: ${f.url} (${f.reason})`)
     missing = failed.map((f) => f.url)
   }
   write(`${wanted.length - missing.length} of ${wanted.length} referenced value sets are in ${out}`)
-  if (missing.length > 0 && !key) write('Set UMLS_API_KEY to download the rest from VSAC. A UMLS licence is free: https://uts.nlm.nih.gov/uts/signup-login')
+  if (missing.length > 0 && !source) write('Set UMLS_API_KEY to download the rest from VSAC. A UMLS licence is free: https://uts.nlm.nih.gov/uts/signup-login')
   return missing.length === 0 ? 0 : 1
 }

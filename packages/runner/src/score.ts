@@ -115,6 +115,12 @@ export async function scoreDeck(
   if (compiled.elm.size < closureOf(root, sources).names.length || compiled.elm.size === 0) {
     return { ...result, blocked: 'the CQL does not translate' }
   }
+  // A definition with an error in it is left out of the ELM, and the engine then
+  // answers for a measure nobody wrote. The one error it can still run with is
+  // overload ambiguity, which describes a choice the engine makes at run time.
+  if (compiled.errors.some((error) => !error.includes('indistinguishable at runtime'))) {
+    return { ...result, blocked: 'the translator reports errors in the CQL' }
+  }
   const needed = new Set<string>()
   for (const document of compiled.elm.values()) for (const v of document.library.valueSets?.def ?? []) needed.add(v.id)
   const { store: valueSets, fallback } = await resolveValueSets([...needed], valueSetDirs)
@@ -152,18 +158,33 @@ export async function scoreDeck(
 
   for (const [key, batch] of batches) {
     const [measurementPeriodStart, measurementPeriodEnd] = key.split('|')
-    const { results } = await Calculator.calculate(bundle, batch.map((c) => c.bundle as unknown as EngineBundle), {
-      measurementPeriodStart,
-      measurementPeriodEnd,
-      calculateHTML: false,
-      calculateSDEs: false,
-      calculateClauseCoverage: false,
+    const evaluate = async (some: typeof batch) =>
+      (await Calculator.calculate(bundle, some.map((c) => c.bundle as unknown as EngineBundle), {
+        measurementPeriodStart,
+        measurementPeriodEnd,
+        calculateHTML: false,
+        calculateSDEs: false,
+        calculateClauseCoverage: false,
+      })).results
+    // One patient the CQL cannot evaluate stops the engine for the whole batch.
+    // Then each case is run alone, so that only that patient goes unscored.
+    const failed = new Map<string, string>()
+    const results = await evaluate(batch).catch(async () => {
+      const alone = []
+      for (const testCase of batch) {
+        try {
+          alone.push(...(await evaluate([testCase])))
+        } catch (err) {
+          failed.set(testCase.patient, String((err as Error)?.message ?? err).split('\n')[0])
+        }
+      }
+      return alone
     })
     const byPatient = new Map(results.map((r) => [r.patientId, r]))
     for (const testCase of batch) {
       const actual = byPatient.get(testCase.patient)
       if (!actual) {
-        result.unscored.push({ name: testCase.name, reason: 'the engine returned no result' })
+        result.unscored.push({ name: testCase.name, reason: failed.has(testCase.patient) ? `the engine stopped: ${failed.get(testCase.patient)}` : 'the engine returned no result' })
         continue
       }
       const differences: Difference[] = []
@@ -171,7 +192,8 @@ export async function scoreDeck(
         for (const population of group.population ?? []) {
           const code = population.code?.coding?.[0]?.code
           // An observation is a value, not a membership count, and is not compared.
-          if (!code || code === 'measure-observation') continue
+          // MADiE writes it under several codes, all ending the same way.
+          if (!code || code.endsWith('-observation')) continue
           const expected = population.count ?? 0
           const got = countOf(actual.detailedResults?.[i], code)
           if (got !== expected) differences.push({ group: i, population: code, expected, actual: got })

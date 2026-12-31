@@ -59,7 +59,7 @@ program
     process.exitCode = await runFhirBundle(dir, opts.out, write, opts.corpus)
   })
 
-const COLLECTIONS = ['measures/cms-fhir-2026', 'measures/community']
+const COLLECTIONS = ['measures/cms-fhir-2026', 'measures/cms-dqm-2026', 'measures/community']
 
 program
   .command('test')
@@ -88,6 +88,7 @@ program
   .description('Fill the local value set store from an upstream checkout and from VSAC (needs UMLS_API_KEY)')
   .argument('<roots...>', 'collection directories whose value sets are wanted')
   .option('--upstream <dir>', 'an extracted upstream checkout to read expansions from')
+  .option('--server <url>', 'FHIR terminology server to ask instead of VSAC, for example https://tx.fhir.org/r4')
   .option('--out <dir>', 'where to keep them (default: .cache/valuesets)')
   .action(async (roots: string[], opts: { upstream?: string; out?: string }) => {
     process.exitCode = await runValueSets(roots, opts, write)

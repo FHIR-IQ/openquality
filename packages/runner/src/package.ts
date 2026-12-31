@@ -1,18 +1,22 @@
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { findPackages, parseHeader, parseManifest } from '@openquality/core'
+import { parseHeader, parseManifest, resolveDependencies, type CorpusPackage, type Manifest } from '@openquality/core'
 import { ELM_CACHE_DIR, compile, type LibrarySources } from './compile.js'
 import { scoreDeck, type DeckResult, type MeasureResource, type TestBundle } from './score.js'
 
 /** Directory inside a package that holds its test cases, one Bundle per file. */
 export const TESTS_DIR = 'tests'
 
-/** Every CQL library in the packages under these roots, by library name. */
-export async function readLibrarySources(roots: string[]): Promise<LibrarySources> {
+/**
+ * The CQL a package runs with: its own files, and those of the packages its
+ * manifest depends on. Followed by package id rather than by library name,
+ * because two collections can publish different content under one name and version.
+ */
+async function sourcesFor(dir: string, manifest: Manifest, corpus: Map<string, CorpusPackage>): Promise<LibrarySources> {
   const sources: LibrarySources = new Map()
-  for (const root of roots) {
-    for (const dir of await findPackages(root)) await addSources(dir, sources)
-  }
+  const { resolved } = resolveDependencies(manifest, (id, version) => corpus.get(`${id}@${version}`))
+  for (const dependency of resolved) await addSources(dependency.dir, sources)
+  await addSources(dir, sources)
   return sources
 }
 
@@ -33,7 +37,7 @@ export interface PackageResult extends DeckResult {
 /** Runs one package's test deck. A library package has no measure to run, so only its translation is checked. */
 export async function testPackage(
   dir: string,
-  sources: LibrarySources,
+  corpus: Map<string, CorpusPackage>,
   models: Map<string, string>,
   valueSetDirs: string[],
 ): Promise<PackageResult> {
@@ -43,12 +47,11 @@ export async function testPackage(
   const parsed = parseManifest(await readFile(join(dir, 'openquality.yaml'), 'utf8'))
   if (!parsed.ok) return { ...empty, dir, id: dir, blocked: 'openquality.yaml does not parse' }
   const { manifest } = parsed
-  // The package under test wins over a corpus copy with the same library name.
-  const own: LibrarySources = new Map(sources)
-  await addSources(dir, own)
+  const own = await sourcesFor(dir, manifest, corpus)
 
   const cqlPath = manifest.artifacts.find((a) => a.type === 'cql')?.path
-  if (!cqlPath) return { ...empty, dir, id: manifest.id, blocked: 'the package has no CQL' }
+  // A package of SQL views, for example. There is nothing here for a CQL engine to run.
+  if (!cqlPath) return { ...empty, dir, id: manifest.id }
   const root = parseHeader(await readFile(join(dir, cqlPath), 'utf8'))?.name
   if (!root) return { ...empty, dir, id: manifest.id, blocked: `${cqlPath} declares no library name and version` }
 

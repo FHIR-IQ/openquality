@@ -14,7 +14,6 @@ import {
 } from '@cqframework/cql/cql-to-elm'
 import { parseHeader, parseIncludes } from '@openquality/core'
 import ucum from '@lhncbc/ucum-lhc'
-import { MODELINFO } from './modelinfo.js'
 
 /** CQL source by library name. A corpus publishes one version of each library. */
 export type LibrarySources = Map<string, string>
@@ -108,7 +107,7 @@ function ucumService() {
 }
 
 /** Bump when the translator version or the options below change, so old translations are not reused. */
-const TRANSLATION = `cql 5.10.0, options 1, models ${MODELINFO.ref}`
+const TRANSLATION = 'cql 5.10.0, options 1'
 
 /** Where translations are kept between runs. */
 export const ELM_CACHE_DIR = join('.cache', 'elm')
@@ -119,8 +118,8 @@ interface Translation {
 }
 
 /** A translation is a pure function of these inputs, so their hash names it. */
-function translationKey(name: string, prepared: LibrarySources): string {
-  const hash = createHash('sha256').update(TRANSLATION)
+function translationKey(name: string, prepared: LibrarySources, models: string): string {
+  const hash = createHash('sha256').update(TRANSLATION).update(models)
   for (const library of closureOf(name, prepared).names) hash.update(`\0${library}\0${prepared.get(library)}`)
   return hash.digest('hex')
 }
@@ -157,8 +156,11 @@ export function compile(
 
   const elm = new Map<string, ElmDocument>()
   let libraryManager: LibraryManager | undefined
+  const modelsHash = createHash('sha256')
+  for (const [id, xml] of models) modelsHash.update(`\0${id}\0${xml}`)
+  const modelsKey = modelsHash.digest('hex')
   for (const name of names) {
-    const cached = options.cacheDir && join(options.cacheDir, `${name}-${translationKey(name, prepared)}.json`)
+    const cached = options.cacheDir && join(options.cacheDir, `${name}-${translationKey(name, prepared, modelsKey)}.json`)
     let translation = cached ? readTranslation(cached) : undefined
     if (!translation) {
       try {

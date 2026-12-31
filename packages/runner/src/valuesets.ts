@@ -93,36 +93,51 @@ export async function writeValueSets(store: ValueSetStore, dir: string = VALUESE
   }
 }
 
-/**
- * Downloads expansions from VSAC with the caller's own UMLS API key. The key is
- * sent only to cts.nlm.nih.gov and never logged.
- */
-export async function fetchFromVsac(
+/** Where expansions are asked for: VSAC with a UMLS key, or any FHIR terminology server that holds the sets. */
+export interface ExpansionSource {
+  /** The `$expand` request for one value set, starting at `offset`. */
+  request(url: string, offset: number): { url: string; headers?: Record<string, string> }
+}
+
+export const vsac = (apiKey: string): ExpansionSource => ({
+  request: (url, offset) => ({
+    url: `${VSAC_FHIR}${url.split('/').pop()}/$expand?offset=${offset}`,
+    headers: { authorization: `Basic ${Buffer.from(`apikey:${apiKey}`).toString('base64')}` },
+  }),
+})
+
+export const terminologyServer = (base: string): ExpansionSource => ({
+  request: (url, offset) => ({ url: `${base.replace(/\/$/, '')}/ValueSet/$expand?${new URLSearchParams({ url, offset: String(offset) })}` }),
+})
+
+/** Downloads expansions into `dir`, page by page. A set that cannot be read whole is reported and not written. */
+export async function fetchExpansions(
   urls: string[],
-  apiKey: string,
+  source: ExpansionSource,
   dir: string = VALUESET_DIR,
 ): Promise<{ fetched: string[]; failed: { url: string; reason: string }[] }> {
   await mkdir(dir, { recursive: true })
-  const authorization = `Basic ${Buffer.from(`apikey:${apiKey}`).toString('base64')}`
   const fetched: string[] = []
   const failed: { url: string; reason: string }[] = []
   for (const url of urls) {
     const oid = url.split('/').pop() as string
     try {
       const contains: unknown[] = []
+      let total = 0
       let first: ExpandedValueSet | undefined
       for (;;) {
-        const response = await fetch(`${VSAC_FHIR}${oid}/$expand?offset=${contains.length}`, {
-          headers: { authorization, accept: 'application/fhir+json' },
-        })
+        const { url: address, headers } = source.request(url, contains.length)
+        const response = await fetch(address, { headers: { ...headers, accept: 'application/fhir+json' }, signal: AbortSignal.timeout(60_000) })
         if (!response.ok) throw new Error(`HTTP ${response.status}`)
         const page = (await response.json()) as ExpandedValueSet
         first ??= page
         const codes = page.expansion?.contains ?? []
         contains.push(...codes)
-        if (codes.length === 0 || contains.length >= (page.expansion?.total ?? 0)) break
+        total = page.expansion?.total ?? contains.length
+        if (codes.length === 0 || contains.length >= total) break
       }
       if (contains.length === 0) throw new Error('expansion is empty')
+      if (contains.length < total) throw new Error(`only ${contains.length} of ${total} codes were returned`)
       const whole = { ...first, url, expansion: { ...first?.expansion, contains } }
       const path = join(dir, `${oid}.json`)
       await writeFile(`${path}.partial`, JSON.stringify(whole))
