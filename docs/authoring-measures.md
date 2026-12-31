@@ -47,7 +47,9 @@ pnpm oq test measures/community/<slug>
   `include FHIRHelpers version '4.4.000' called FHIRHelpers`. Include other shared libraries only when used,
   at the version packaged in `measures/cms-fhir-2026/lib-*`. Use `FHIR version '4.0.1'` when the data has no
   QI-Core profile (for example `ExplanationOfBenefit`, or `QuestionnaireResponse` items).
-- Write CQL 1.5. The published CQL standard is 1.5.3; 2.0 is a ballot version and engines do not run it.
+- Write CQL 1.5. HL7 published [CQL 2.0.0](https://cql.hl7.org/) for trial use on 2026-07-29 and says it has no
+  breaking changes, so 1.5 logic stays valid. Leave out what 2.0 adds (such as `~in`, `Slice` and directives)
+  until the engines you target run it.
 - Name definitions as the specification does: `Initial Population`, `Denominator`, `Denominator Exclusions`,
   `Denominator Exceptions`, `Numerator`. Break complex criteria into named definitions a clinician can read.
 - `parameter "Measurement Period" Interval<DateTime>` with no default, `context Patient`.

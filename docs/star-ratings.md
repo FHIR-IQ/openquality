@@ -12,7 +12,7 @@ It is for quality directors and analysts. It says what drives each CMS star rati
 |---|---|---|
 | Medicare Advantage or Part D plan | Part C and D Star Ratings | Same topics, different measures. One draft package follows a real star measure |
 | Hospital | Overall Hospital Quality Star Rating | Small |
-| Nursing home | Five-Star Quality Rating System | Six draft packages, in one of three domains |
+| Nursing home | Five-Star Quality Rating System | Seven draft packages, in one of three domains |
 | Home health agency | Quality of Patient Care Star Rating | Six draft packages, for six of seven measures |
 | Dialysis facility | Quality of Patient Care Star Rating | Draft Kt/V packages, in the lowest-weighted domain |
 
@@ -22,7 +22,7 @@ The tables use three labels:
 - **Same topic**: a different specification. The rate will differ from the one behind your star.
 - **Nothing here**: no package.
 
-**Draft** marks a package AI agents wrote from a public CMS specification. It is awaiting human clinical review, and its README says not to use it for reporting or care. On 2026-12-31 the drafts for nursing homes, home health, dialysis and Special Needs Plans were on the `measures/executable-decks` branch, not on this one. Draft names below have no link for that reason.
+**Draft** marks a package AI agents wrote from a public CMS specification. It is awaiting human clinical review, and its README says not to use it for reporting or care.
 
 ## Medicare Advantage and Part D
 
@@ -49,7 +49,7 @@ Source: [2027 Star Ratings Technical Notes](https://www.cms.gov/files/document/2
 | Statin Therapy for Patients with Cardiovascular Disease (1); Statin Use in Persons with Diabetes (1) | [statin-therapy-for-the-prevention-and-treatment-of-cardiovascular-disease](../measures/cms-dqm-2026/statin-therapy-for-the-prevention-and-treatment-of-cardiovascular-disease/) | Same topic |
 | Reducing the Risk of Falling (1) | [falls-screening-for-future-fall-risk](../measures/cms-dqm-2026/falls-screening-for-future-fall-risk/) | Same topic; the star measure is a member survey |
 | Concurrent Use of Opioids and Benzodiazepines (1) | [safe-use-of-opioids-concurrent-prescribing](../measures/cms-fhir-2026/safe-use-of-opioids-concurrent-prescribing/) | Same topic; the package looks at hospital discharge |
-| Special Needs Plan (SNP) Care Management (1) | `community/snp-care-management` | Same measure, draft |
+| Special Needs Plan (SNP) Care Management (1) | [snp-care-management](../measures/community/snp-care-management/) | Same measure, draft |
 | Adherence for diabetes, hypertension and cholesterol drugs (3 each); Plan All-Cause Readmissions (3); Improving or Maintaining Physical and Mental Health (3 each) | None | Nothing here |
 | CAHPS, complaints, appeals, call center, improvement and all other star measures | None | Nothing here |
 
@@ -57,9 +57,9 @@ SNP Care Management is the exception to the HEDIS rule. CMS owns it, and plans r
 
 **What changes next** ([final rule, 91 FR 17384](https://www.govinfo.gov/content/pkg/FR-2026-04-06/html/2026-06600.htm), April 2026):
 
-- 2028 ratings: the call center measures and Statin Therapy for Patients with Cardiovascular Disease leave.
+- 2028 ratings: the call center measures and Statin Therapy for Patients with Cardiovascular Disease leave. The three drug adherence measures become case-mix adjusted and drop from weight 3 to 1 for that year.
 - 2029 ratings: SNP Care Management, appeals, complaints, Members Choosing to Leave the Plan, Customer Service, Rating of Health Care Quality and MPF Price Accuracy leave. The health risk assessment itself is still required.
-- 2029 ratings: a Depression Screening and Follow-Up measure arrives. The [eCQM on that topic](../measures/cms-fhir-2026/preventive-care-and-screening-screening-for-depression-and-follow-up-plan/) is a different specification.
+- 2029 ratings: the medication therapy management review measure returns, and a Depression Screening and Follow-Up measure arrives. The [eCQM on that topic](../measures/cms-fhir-2026/preventive-care-and-screening-screening-for-depression-and-follow-up-plan/) is a different specification.
 
 ## Hospitals
 
@@ -76,8 +76,8 @@ Sources: [42 CFR 412.190](https://www.ecfr.gov/current/title-42/section-412.190)
 |---|---|---|
 | Safe Use of Opioids, Concurrent Prescribing (Timely and Effective Care) | [safe-use-of-opioids-concurrent-prescribing](../measures/cms-fhir-2026/safe-use-of-opioids-concurrent-prescribing/) | Same measure; upstream calls this FHIR translation a draft |
 | Abdomen CT, Use of Contrast Material (Timely and Effective Care) | [abdomen-ct-contrast](../measures/community/abdomen-ct-contrast/) | Same measure, draft; counts claims where CMS counts studies |
-| Median emergency department time (Timely and Effective Care) | `community/median-time-ed-arrival-to-departure` | Same topic, draft; leaves out OP-18b, the rate used for reporting |
-| MRSA and C. difficile infection (Safety of Care) | `community/nhsn-hospital-onset-mrsa-bacteremia-labid`, `community/nhsn-hospital-onset-c-difficile-labid` | Part of the measure, draft; observed events only, not the ratio CMS scores |
+| Median emergency department time (Timely and Effective Care) | [median-time-ed-arrival-to-departure](../measures/community/median-time-ed-arrival-to-departure/) | Same topic, draft; has all four rates, OP-18b (the one used for reporting) among them, but no median or sampling |
+| MRSA and C. difficile infection (Safety of Care) | [nhsn-hospital-onset-mrsa-bacteremia-labid](../measures/community/nhsn-hospital-onset-mrsa-bacteremia-labid/), [nhsn-hospital-onset-c-difficile-labid](../measures/community/nhsn-hospital-onset-c-difficile-labid/) | Part of the measure, draft; observed events only, not the ratio CMS scores |
 | Hybrid Hospital-Wide Mortality (Mortality) | [core-clinical-data-elements-hw-mortality](../measures/cms-dqm-2026/core-clinical-data-elements-hw-mortality/) | Input data only; it produces no rate |
 | Other mortality, readmission, PSI-90 and complication measures; patient surveys; sepsis bundle | None | Nothing here |
 
@@ -99,13 +99,14 @@ So a home with three inspection stars needs five in both other domains to reach 
 
 | Star measure (maximum points) | Package | Label |
 |---|---|---|
-| Ability to walk independently worsened, long stay (150) | `community/nursing-home-walking-worsened-long-stay` | Same measure, draft; no risk adjustment |
-| Need for help with daily activities increased, long stay (150) | `community/nursing-home-adl-help-increased-long-stay` | Same measure, draft |
-| Pressure ulcers, long stay (100) | `community/nursing-home-pressure-ulcers-long-stay` | Same measure, draft; no risk adjustment |
-| Catheter left in bladder, long stay (100) | `community/nursing-home-catheter-long-stay` | Same measure, draft; no risk adjustment |
-| Urinary tract infection, long stay (100) | `community/nursing-home-urinary-tract-infection-long-stay` | Same measure, draft |
-| New antipsychotic, short stay (100) | `community/nursing-home-new-antipsychotic-short-stay` | Same measure, draft |
-| Antipsychotic use and falls with major injury, long stay; discharge function and pressure injury, short stay | None | Nothing here; the long-term care hospital drafts cover a different setting |
+| Ability to walk independently worsened, long stay (150) | [nursing-home-walking-worsened-long-stay](../measures/community/nursing-home-walking-worsened-long-stay/) | Same measure, draft; no risk adjustment |
+| Need for help with daily activities increased, long stay (150) | [nursing-home-adl-help-increased-long-stay](../measures/community/nursing-home-adl-help-increased-long-stay/) | Same measure, draft |
+| Pressure ulcers, long stay (100) | [nursing-home-pressure-ulcers-long-stay](../measures/community/nursing-home-pressure-ulcers-long-stay/) | Same measure, draft; no risk adjustment |
+| Catheter left in bladder, long stay (100) | [nursing-home-catheter-long-stay](../measures/community/nursing-home-catheter-long-stay/) | Same measure, draft; no risk adjustment |
+| Urinary tract infection, long stay (100) | [nursing-home-urinary-tract-infection-long-stay](../measures/community/nursing-home-urinary-tract-infection-long-stay/) | Same measure, draft |
+| New antipsychotic, short stay (100) | [nursing-home-new-antipsychotic-short-stay](../measures/community/nursing-home-new-antipsychotic-short-stay/) | Same measure, draft |
+| Antipsychotic use, long stay | [nursing-home-antipsychotic-long-stay](../measures/community/nursing-home-antipsychotic-long-stay/) | Same measure, draft |
+| Falls with major injury, long stay; discharge function and pressure injury, short stay | None | Nothing here; the long-term care hospital drafts cover a different setting |
 | Five claims measures; health inspections; staffing | None | Nothing here |
 
 The restraint, vaccine, weight loss, incontinence, depressive symptom and antianxiety drafts are not among the 15 rated measures.
@@ -120,7 +121,7 @@ Sources: [methodology](https://www.cms.gov/files/document/quality-patient-care-s
 
 | Star measure | Package | Label |
 |---|---|---|
-| Timely Initiation of Care | `community/home-health-timely-initiation-of-care` | Same measure, draft |
+| Timely Initiation of Care | [home-health-timely-initiation-of-care](../measures/community/home-health-timely-initiation-of-care/) | Same measure, draft |
 | Improvement in Ambulation, Bed Transferring, Bathing, Dyspnea, and Management of Oral Medications | `community/home-health-improvement-` followed by `ambulation`, `bed-transferring`, `bathing`, `dyspnea` or `oral-medications` | Same measures, draft; no risk adjustment |
 | Within-Stay Potentially Preventable Hospitalization | None | Nothing here |
 
@@ -137,7 +138,7 @@ Sources: [Guide to the Quarterly Dialysis Facility Care Compare Report](https://
 | 1 (2/7) | Mortality, hospitalization, readmission and transfusion ratios | None | Nothing here |
 | 2 (2/7) | Fistula rate, long-term catheter rate | None | Nothing here |
 | 3 (1/7) | Total Kt/V | `community/dialysis-adequacy-` followed by `adult-hemodialysis`, `adult-peritoneal`, `pediatric-hemodialysis` or `pediatric-peritoneal` | Same measures, draft; follow the ESRD Quality Incentive Program text, one patient-month at a time |
-| 3 (1/7) | Hypercalcemia | `community/dialysis-hypercalcemia` | **Same topic only**, draft |
+| 3 (1/7) | Hypercalcemia | [dialysis-hypercalcemia](../measures/community/dialysis-hypercalcemia/) | **Same topic only**, draft |
 | 4 (2/7) | Two transplant waitlist measures | None | Nothing here |
 
 The hypercalcemia draft asks whether a calcium value was reported. The star measure asks whether average calcium was above 10.2 mg/dL. A perfect rate on the draft says nothing about the star.
