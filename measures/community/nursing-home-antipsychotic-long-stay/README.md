@@ -27,7 +27,7 @@ The whole measure for one resident, one facility and one calendar quarter: stays
 - Item codes. The LOINC code of every MDS item and answer was checked against the membership of the MDS 3.0 panels in the LOINC forms service of the National Library of Medicine (item sets NC, NQ and ND, versions 1.19.1 and 1.20.1).
 - Record status. Only final, amended and corrected Observations are read. An inactivated MDS record is entered-in-error, and a modified record replaces the one it corrects.
 - Target period. The measurement period is the long-stay target period, one calendar quarter. Records with a target date after it are ignored, so a resident discharged later counts as still there.
-- Target date. It is the entry date for an entry record, the discharge date for a discharge or death record and the assessment reference date for the rest. It is read from the items, not from Observation.effective. A record with no target date, or with no A0310F answer, cannot be placed and is ignored.
+- Target date. It is the entry date for an entry record, the discharge date for a discharge or death record and the assessment reference date for the rest. It is read from the items, not from Observation.effective. A record with no target date, or with no A0310F answer, cannot be placed and is ignored. A date without a day, such as 2026-02, counts as no date. That holds for the entry date on an assessment too.
 - Facility. The first performer of the Observation is the facility. The specification builds episodes within one facility, so when a resident has records from several, only those of the facility with the latest record count.
 - Long stay. The logic counts the days of every stay in the latest episode and requires 101 or more. The day of entry counts and the day of discharge does not. The specification does not say whether the last day of the target period counts for a resident who is still there. It is counted, because only a day of discharge is excepted.
 - Reentry. The dates decide, as Chapter 4 says: a return within 30 days of a discharge with return anticipated continues the episode, and any other return starts a new one. A1700 is read only when the discharge record before the entry is missing. If A1700 is then missing too, the entry is taken as an admission.
@@ -41,7 +41,7 @@ The whole measure for one resident, one facility and one calendar quarter: stays
 - Antipsychotic on the assessment. It counts only when the target assessment is dated in the target period. The target assessment can be up to 120 days older than the end of the episode, so an earlier one is still the target but its drug item does not count. A claim can still put the resident in the numerator.
 - Missing drug item. The specification gives no exclusion for a dash on N0415A1, so the resident stays in the denominator.
 - Days in the facility. A fill or a service counts when its date is in the target period and in a stay of the episode, from the day of entry to the day of discharge. The specification for 2026 does not say whether the day of discharge counts. The next version of the manual (version 19.1) says it does, and that reading is used here.
-- Date of a claim line. The fill date or the first day of service on the line decides. A line without a date takes the first day of the claim.
+- Date of a claim line. The fill date or the first day of service on the line decides. A line without a date takes the first day of the claim. So does a line whose servicedPeriod has an end and no start.
 - Claims that count. Only active claims with use "claim" that name a Medicare or Medicaid coverage are read. Drugs given by a clinician are read from professional claims and from institutional claims with the subtype outpatient, not from inpatient claims.
 - Continuous enrollment. The specification asks for enrollment in each month and does not say how many days a month needs. One day is enough here. The condition is tested month by month, so a resident who changes from Medicaid only to Medicare, or from Original Medicare to Medicare Advantage, stays in when no month is missed.
 - Medicaid only means Medicaid and no part of Medicare in that month.
@@ -73,8 +73,12 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/NursingHomeAntipsychoticLongStay.cql` and runs the 155 synthetic
+`pnpm oq test` on this directory translates `cql/NursingHomeAntipsychoticLongStay.cql` and runs the 158 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
+
+The same logic is written a second time as SQL on FHIR: views in `views/` turn FHIR resources into
+tables, and the query in `sql/` returns one row per patient. `pnpm oq test-sql` on this directory runs
+it over the same cases in DuckDB and in PostgreSQL.
 
 ## Known Limitations
 

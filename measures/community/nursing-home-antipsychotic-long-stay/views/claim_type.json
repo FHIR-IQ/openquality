@@ -1,0 +1,35 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/nursing-home-antipsychotic-long-stay-claim_type",
+  "name": "claim_type",
+  "description": "One row for each code of the type and subtype of each Claim. The column field says which.",
+  "status": "draft",
+  "resource": "Claim",
+  "select": [
+    {
+      "column": [
+        { "name": "claim_id", "path": "getResourceKey()", "type": "string" }
+      ]
+    },
+    {
+      "unionAll": [
+        {
+          "forEach": "type.coding",
+          "column": [
+            { "name": "field", "path": "'type'", "type": "string" },
+            { "name": "system", "path": "system", "type": "uri" },
+            { "name": "code", "path": "code", "type": "code" }
+          ]
+        },
+        {
+          "forEach": "subType.coding",
+          "column": [
+            { "name": "field", "path": "'subtype'", "type": "string" },
+            { "name": "system", "path": "system", "type": "uri" },
+            { "name": "code", "path": "code", "type": "code" }
+          ]
+        }
+      ]
+    }
+  ]
+}

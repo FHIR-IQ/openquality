@@ -3651,9 +3651,13 @@ define function "Left Against Medical Advice"(stay FHIR.ExplanationOfBenefit):
 define function "Died During Follow-Up"(stay FHIR.ExplanationOfBenefit):
   "Is Within Days After Discharge"(date from (Patient.deceased as FHIR.dateTime).value, stay, 30)
 
+// A claim with an end and no start is taken to have begun earlier. A claim with neither is left out,
+// because nothing shows that it falls in the period, and an interval with two null ends would cover all time.
 define "Claims In The Performance Period":
   "Active Claims" Claim
-    where Interval[date from Claim.billablePeriod."start".value,
+    where ( Claim.billablePeriod."start".value is not null
+        or Claim.billablePeriod."end".value is not null )
+      and Interval[date from Claim.billablePeriod."start".value,
         Coalesce(date from Claim.billablePeriod."end".value, date from Claim.billablePeriod."start".value)]
         overlaps "Performance Period"
     return all Claim

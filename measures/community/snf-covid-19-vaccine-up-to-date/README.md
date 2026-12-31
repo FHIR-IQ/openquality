@@ -22,7 +22,7 @@ The whole measure for one resident and one calendar quarter: Type 1 and Type 2 s
 
 - Version. The measure is in version 7.0 of the manual and was removed from version 8.0. This package follows version 7.0. The period is one quarter, as that version says, and the example is the first quarter of 2026.
 - MDS record. One Observation (QI-Core Screening Assessment) holds one MDS record. Its code is the LOINC panel code for the MDS version, and each MDS item is a component with the item's LOINC code. This is the shape used by the nursing-home-physical-restraints-long-stay package. A QuestionnaireResponse was not used because its items carry no code in FHIR R4.
-- MDS answers. A coded answer is the LOINC answer code, not the MDS digit. A dash is a component with dataAbsentReason and no value. A date item is a valueDateTime with a date only.
+- MDS answers. A coded answer is the LOINC answer code, not the MDS digit. A dash is a component with dataAbsentReason and no value. A date item is a valueDateTime with a date only. A date without a day, such as 2026-02, counts as no date, in every date item.
 - Items with a shared code. LOINC gives several MDS items one code. The codes for A0310B, A0310F, A0310H, A2000 and A2300 are also those of X0600B, X0600F, X0600H, X0700B and X0700A, which repeat what a corrected record said at first. In a comprehensive assessment, V0100B and V0100C, about the prior assessment, share the codes of A0310B and A2300. The logic takes the first component with the code, and the manual uses only the section A items. X0600, X0700 and V0100 must therefore be left out of the Observation.
 - Panel codes. LOINC has one panel for the whole instrument in each MDS version and one for each item set. Either is a correct code for one record, so both are accepted, for versions 1.19.1 and 1.20.1. Swing bed item sets are included, because the manual counts swing beds. The interim payment item set is not. The panel code only finds the record; A0310 says what kind it is.
 - Item O0350. LOINC gives it one code in the panels for MDS 1.20.1 (103568-2, whose LOINC name mentions version 1.19.1) and another in those for 1.19.1 (103569-0), each with its own answer codes. Both are read.
@@ -58,7 +58,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/SNFCOVID19VaccineUpToDate.cql` and runs the 52 synthetic
+`pnpm oq test` on this directory translates `cql/SNFCOVID19VaccineUpToDate.cql` and runs the 54 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 The same logic is written a second time as SQL on FHIR: views in `views/` turn FHIR resources into

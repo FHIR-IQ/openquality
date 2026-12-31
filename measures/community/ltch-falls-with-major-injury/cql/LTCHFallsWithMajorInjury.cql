@@ -204,8 +204,12 @@ define function "Is Dash"(record ObservationScreeningAssessment, item Code):
         and Component.value is null
   )
 
+// A date without a day, such as 2026-11, cannot place a record in time, so it counts as no date.
 define function "Date Answer"(record ObservationScreeningAssessment, item Code):
-  date from First(record.component Component
+  "Date With Day"(date from First(record.component Component
       where Component.code ~ item
       return all Component.value as DateTime
-  )
+  ))
+
+define function "Date With Day"(value Date):
+  if day from value is null then null else value

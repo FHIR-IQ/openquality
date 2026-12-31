@@ -1,0 +1,20 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/nhsn-hospital-onset-mrsa-bacteremia-labid-lab_result",
+  "name": "lab_result",
+  "description": "One row for each Observation.",
+  "status": "draft",
+  "resource": "Observation",
+  "select": [
+    {
+      "column": [
+        { "name": "result_id", "path": "getResourceKey()", "type": "string" },
+        { "name": "patient_id", "path": "subject.getReferenceKey(Patient)", "type": "string" },
+        { "name": "status", "path": "status", "type": "code" },
+        { "name": "effective_date_time", "path": "effective.ofType(dateTime)", "type": "dateTime" },
+        { "name": "effective_start", "path": "effective.ofType(Period).start", "type": "dateTime" },
+        { "name": "specimen_id", "path": "specimen.getReferenceKey(Specimen)", "type": "string" }
+      ]
+    }
+  ]
+}

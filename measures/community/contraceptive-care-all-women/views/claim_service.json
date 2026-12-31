@@ -1,0 +1,87 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/contraceptive-care-all-women-claim_service",
+  "name": "claim_service",
+  "description": "One row for each code of each diagnosis, procedure, claim line and line detail (a drug in a compound, or a drug under a procedure line). The column field says which. The dates are those of the procedure or line itself, and are null for a diagnosis. A diagnosis, procedure or line without a code has a row too, because the date of a line can date its claim.",
+  "status": "draft",
+  "resource": "ExplanationOfBenefit",
+  "select": [
+    {
+      "column": [
+        { "name": "claim_id", "path": "getResourceKey()", "type": "string" }
+      ]
+    },
+    {
+      "unionAll": [
+        {
+          "forEach": "diagnosis",
+          "column": [
+            { "name": "field", "path": "'diagnosis'", "type": "string" },
+            { "name": "service_start", "path": "{}", "type": "dateTime" },
+            { "name": "service_end", "path": "{}", "type": "dateTime" }
+          ],
+          "select": [
+            {
+              "forEachOrNull": "diagnosis.ofType(CodeableConcept).coding",
+              "column": [
+                { "name": "system", "path": "system", "type": "uri" },
+                { "name": "code", "path": "code", "type": "code" }
+              ]
+            }
+          ]
+        },
+        {
+          "forEach": "procedure",
+          "column": [
+            { "name": "field", "path": "'procedure'", "type": "string" },
+            { "name": "service_start", "path": "date", "type": "dateTime" },
+            { "name": "service_end", "path": "{}", "type": "dateTime" }
+          ],
+          "select": [
+            {
+              "forEachOrNull": "procedure.ofType(CodeableConcept).coding",
+              "column": [
+                { "name": "system", "path": "system", "type": "uri" },
+                { "name": "code", "path": "code", "type": "code" }
+              ]
+            }
+          ]
+        },
+        {
+          "forEach": "item",
+          "column": [
+            { "name": "field", "path": "'line'", "type": "string" },
+            { "name": "service_start", "path": "serviced.ofType(date) | serviced.ofType(Period).start", "type": "dateTime" },
+            { "name": "service_end", "path": "serviced.ofType(Period).end", "type": "dateTime" }
+          ],
+          "select": [
+            {
+              "forEachOrNull": "productOrService.coding",
+              "column": [
+                { "name": "system", "path": "system", "type": "uri" },
+                { "name": "code", "path": "code", "type": "code" }
+              ]
+            }
+          ]
+        },
+        {
+          "forEach": "item",
+          "column": [
+            { "name": "field", "path": "'line_detail'", "type": "string" },
+            { "name": "service_start", "path": "serviced.ofType(date) | serviced.ofType(Period).start", "type": "dateTime" },
+            { "name": "service_end", "path": "serviced.ofType(Period).end", "type": "dateTime" }
+          ],
+          "select": [
+            {
+              "forEach": "detail.productOrService.coding",
+              "column": [
+                { "name": "system", "path": "system", "type": "uri" },
+                { "name": "code", "path": "code", "type": "code" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

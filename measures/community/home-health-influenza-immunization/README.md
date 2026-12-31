@@ -24,7 +24,7 @@ The measure for one patient: quality episodes, age and payer limits, exclusions 
 - OASIS answers. A coded answer is the LOINC answer code (M0100 = 01 is LA6390-4), not the OASIS digit. An item that allows several answers, such as M0150, is one component per answer. A date item is a valueDateTime with a date only.
 - Panel codes. LOINC has one panel for each OASIS version and one for each time point in it. Either is a correct code for one record, so both are accepted, for versions C2, D, D1, E, E1 and E2. The manual accepts episodes that started since January 1, 2017, so the older versions are needed. The panel code only finds the record; M0100 says what kind it is.
 - Quality episode. Records are grouped by agency and start of care date (M0030) and sorted by effective date and then by M0100. An episode is a start (01) or resumption (03) of care whose next record in the group is a transfer (06, 07), death (08) or discharge (09). This gives the same pairs as the manual's step-by-step search: a start followed by another start is dropped, and so is an end with no start before it. Follow-up records (04, 05) are left out first.
-- Effective date. It is M0030 for a start of care, M0032 for a resumption and M0906 for an end record. It is read from the items, not from Observation.effective. A record without its effective date or without M0030 cannot be placed and is ignored.
+- Effective date. It is M0030 for a start of care, M0032 for a resumption and M0906 for an end record. It is read from the items, not from Observation.effective. A record without its effective date or without M0030 cannot be placed and is ignored. A date without a day, such as 2026-06, counts as no date.
 - Records with the same date and the same reason. The manual gives no rule for them. The OASIS manual has an agency correct a record by sending a modified one, and does not let it change key fields that way. So when records share the agency, M0030, reason and effective date, only the one with the latest Observation.issued is used, for start and end records alike. A record without issued counts as the oldest. When the times are equal or all missing, which one is used is not defined, so send issued on every record.
 - Agency. The manual groups by CMS Certification Number. Here the first performer of the Observation stands for the agency.
 - Unit counted. The measure counts quality episodes and one patient can have several in a year. FHIR has no resource for a quality episode, so each one is counted by its end record, the Observation that also decides the reporting period.
@@ -53,7 +53,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/HomeHealthInfluenzaImmunization.cql` and runs the 64 synthetic
+`pnpm oq test` on this directory translates `cql/HomeHealthInfluenzaImmunization.cql` and runs the 66 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 The same logic is written a second time as SQL on FHIR: views in `views/` turn FHIR resources into

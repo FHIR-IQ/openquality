@@ -1,0 +1,30 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/follow-up-after-psychiatric-hospitalization-claim",
+  "name": "claim",
+  "description": "One row for each ExplanationOfBenefit.",
+  "status": "draft",
+  "resource": "ExplanationOfBenefit",
+  "constant": [
+    { "name": "info_type", "valueUri": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType" },
+    { "name": "ccn", "valueUri": "http://terminology.hl7.org/NamingSystem/CCN" },
+    { "name": "bill_type", "valueUri": "https://www.nubc.org/CodeSystem/TypeOfBill" }
+  ],
+  "select": [
+    {
+      "column": [
+        { "name": "claim_id", "path": "getResourceKey()", "type": "string" },
+        { "name": "patient_id", "path": "patient.getReferenceKey(Patient)", "type": "string" },
+        { "name": "status", "path": "status", "type": "code" },
+        { "name": "claim_use", "path": "use", "type": "code" },
+        { "name": "provider_id", "path": "provider.getReferenceKey(Organization)", "type": "string" },
+        { "name": "provider_ccn", "description": "CMS Certification Number, when it is on the claim itself.", "path": "provider.identifier.where(system = %ccn).value", "type": "string" },
+        { "name": "billable_start", "path": "billablePeriod.start", "type": "dateTime" },
+        { "name": "billable_end", "path": "billablePeriod.end", "type": "dateTime" },
+        { "name": "admission_start", "path": "supportingInfo.where(category.coding.where(system = %info_type and code = 'admissionperiod').exists()).first().timing.ofType(Period).start", "type": "dateTime" },
+        { "name": "admission_end", "path": "supportingInfo.where(category.coding.where(system = %info_type and code = 'admissionperiod').exists()).first().timing.ofType(Period).end", "type": "dateTime" },
+        { "name": "bill_type", "path": "supportingInfo.where(category.coding.where(system = %info_type and code = 'typeofbill').exists()).code.coding.where(system = %bill_type).code.first()", "type": "code" }
+      ]
+    }
+  ]
+}

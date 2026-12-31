@@ -28,7 +28,7 @@ The whole measure for one resident, one facility and one influenza season: stays
 - Record status. Only final, amended and corrected Observations are read. An inactivated MDS record is entered-in-error, and a modified record replaces the one it corrects.
 - Measurement period. The measure is calculated once for each influenza season, so the period is the season, July 1 to June 30. The logic takes the year in which the period starts and derives the three dates the specification uses: October 1 and March 31 for the stays, and October 1 to June 30 for the assessment.
 - Days in the facility. An episode still open on March 31 ends on that day for this measure, so later days do not count toward the 100-day line.
-- Target date. It is the entry date for an entry record, the discharge date for a discharge or death record and the assessment reference date for the rest. It is read from the items, not from Observation.effective. A record with no target date, or with no A0310F answer, cannot be placed and is ignored.
+- Target date. It is the entry date for an entry record, the discharge date for a discharge or death record and the assessment reference date for the rest. It is read from the items, not from Observation.effective. A record with no target date, or with no A0310F answer, cannot be placed and is ignored. A date without a day, such as 2026-02, counts as no date. That holds for the entry date on an assessment too.
 - Facility. The first performer of the Observation is the facility. The specification builds episodes within one facility, so when a resident has records from several, only those of the facility with the latest record up to March 31 count.
 - Short stay. The logic counts the days of every stay in the latest episode and requires 100 or fewer. The day of entry counts and the day of discharge does not. The specification does not say whether the last day of the target period counts for a resident who is still there. It is counted, because only a day of discharge is excepted.
 - Reentry. The dates decide, as Chapter 4 says: a return within 30 days of a discharge with return anticipated continues the episode, and any other return starts a new one. A1700 is read only when the discharge record before the entry is missing. If A1700 is then missing too, the entry is taken as an admission.
@@ -58,7 +58,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/NursingHomeInfluenzaVaccineShortStay.cql` and runs the 60 synthetic
+`pnpm oq test` on this directory translates `cql/NursingHomeInfluenzaVaccineShortStay.cql` and runs the 61 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 The same logic is written a second time as SQL on FHIR: views in `views/` turn FHIR resources into

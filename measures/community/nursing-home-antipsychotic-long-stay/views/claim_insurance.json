@@ -1,0 +1,21 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/nursing-home-antipsychotic-long-stay-claim_insurance",
+  "name": "claim_insurance",
+  "description": "One row for each coverage that a Claim names.",
+  "status": "draft",
+  "resource": "Claim",
+  "select": [
+    {
+      "column": [
+        { "name": "claim_id", "path": "getResourceKey()", "type": "string" }
+      ]
+    },
+    {
+      "forEach": "insurance",
+      "column": [
+        { "name": "coverage_id", "path": "coverage.getReferenceKey(Coverage)", "type": "string" }
+      ]
+    }
+  ]
+}

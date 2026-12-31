@@ -1809,11 +1809,15 @@ define function "Coded Answer"(record ObservationScreeningAssessment, item Code)
       return all Component.value as Concept
   )
 
+// A date without a day, such as 2026-11, cannot place a record in time, so it counts as no date.
 define function "Date Answer"(record ObservationScreeningAssessment, item Code):
-  date from First(record.component Component
+  "Date With Day"(date from First(record.component Component
       where Component.code ~ item
       return all Component.value as DateTime
-  )
+  ))
+
+define function "Date With Day"(value Date):
+  if day from value is null then null else value
 
 define function "Is Any Of"(answer Concept, choices List<Code>):
   answer is not null
@@ -1925,11 +1929,12 @@ define function "Is Antipsychotic Product"(product Concept):
         and Product.code in "Antipsychotic NDCs"
   )
 
-// Fill date or first day of service. A line without a date takes the first day of the claim.
+// Fill date or first day of service. A line without a date takes the first day of the claim, and so
+// does a line whose period has an end and no start.
 define function "Line Date"(bill Claim, line QICore.Claim.Item):
   case
     when line.serviced is Date then line.serviced as Date
-    when line.serviced is Interval<DateTime> then date from (line.serviced as Interval<DateTime>).low
+    when line.serviced is Interval<DateTime> then Coalesce(date from (line.serviced as Interval<DateTime>).low, date from bill.billablePeriod.low)
     else date from bill.billablePeriod.low
   end
 
