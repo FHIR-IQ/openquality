@@ -1,0 +1,21 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/screening-for-metabolic-disorders-ipf-observation_performer",
+  "name": "observation_performer",
+  "description": "One row for each performer of each Observation. The patient is named only where the patient is the performer.",
+  "status": "draft",
+  "resource": "Observation",
+  "select": [
+    {
+      "column": [
+        { "name": "observation_id", "path": "getResourceKey()", "type": "string" }
+      ]
+    },
+    {
+      "forEach": "performer",
+      "column": [
+        { "name": "performer_patient_id", "path": "getReferenceKey(Patient)", "type": "string" }
+      ]
+    }
+  ]
+}

@@ -56,6 +56,10 @@ The logic names codes directly and uses no value set.
 `pnpm oq test` on this directory translates `cql/HospiceComprehensiveAssessmentAtAdmission.cql` and runs the 82 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
+The same logic is written a second time as SQL on FHIR: views in `views/` turn FHIR resources into
+tables, and the query in `sql/` returns one row per patient. `pnpm oq test-sql` on this directory runs
+it over the same cases in DuckDB and in PostgreSQL.
+
 ## Known Limitations
 
 - No published FHIR profile for HOPE records was used. The shape described above is this package's own, and HOPE submissions must be converted to it first.

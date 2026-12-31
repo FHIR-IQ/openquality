@@ -1,0 +1,22 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/screening-for-metabolic-disorders-ipf-medication_code",
+  "name": "medication_code",
+  "description": "One row for each coding of each Medication.",
+  "status": "draft",
+  "resource": "Medication",
+  "select": [
+    {
+      "column": [
+        { "name": "medication_id", "path": "getResourceKey()", "type": "string" }
+      ]
+    },
+    {
+      "forEach": "code.coding",
+      "column": [
+        { "name": "system", "path": "system", "type": "uri" },
+        { "name": "code", "path": "code", "type": "code" }
+      ]
+    }
+  ]
+}

@@ -55,6 +55,10 @@ The logic names codes directly and uses no value set.
 `pnpm oq test` on this directory translates `cql/PQI01DiabetesShortTermComplications.cql` and runs the 55 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
+The same logic is written a second time as SQL on FHIR: views in `views/` turn FHIR resources into
+tables, and the query in `sql/` returns one row per patient. `pnpm oq test-sql` on this directory runs
+it over the same cases in DuckDB and in PostgreSQL.
+
 ## Known Limitations
 
 - This is not the admission rate. For AHRQ's observed rate, add up the counts for all residents of an area, divide by the number of residents aged 18 and older and multiply by 100,000. The population figures come from the Census, not from FHIR.
