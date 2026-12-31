@@ -17,6 +17,8 @@ This page sorts measures in five ways. Each one answers a different question:
 
 The filters on the website follow these ideas, with two differences. The payment tags sit in the Program filter. The Enrollment filter says only whether continuous enrollment is required, and a separate Counts filter tells patients from stays, visits or records.
 
+**Timing is partly a guess.** A measure that counts patients is filed as prospective, and one that counts events as retrospective, unless its logic was read and says otherwise. The measure page gives the reason where it was read. The list is in [measure-traits.yaml](https://github.com/FHIR-IQ/openquality/blob/main/docs/guides/data/measure-traits.yaml).
+
 A measure can sit in several families. Breast cancer screening is used for clinicians, ACOs and health plans, under different specifications. The grouping is this project's own, not a CMS list. The program data is in [program-families.yaml](https://github.com/FHIR-IQ/openquality/blob/main/docs/guides/data/program-families.yaml), and it uses the program codes of the CMS Measures Inventory Tool (CMIT).
 
 **Versions matter.** CMS programs can use the same measure under different specifications. A package follows one of them. Its tags are the programs that use that version, and its page lists the programs that use other versions separately.

@@ -28,11 +28,7 @@ The tables use three labels:
 
 Source: [2027 Star Ratings Technical Notes](https://www.cms.gov/files/document/2027-star-ratings-technical-notes.pdf) (updated 2026-11-04), unless another link is given.
 
-**How it works.** CMS turns each measure score into 1 to 5 stars. The overall rating is the weighted average of those stars, plus a reward for high and stable results and an adjustment for low-income, dual-eligible and disabled members. It is rounded to the nearest half star, so 5 stars needs 4.75.
-
-- Most cut points come from clustering all contracts' scores. A cut point can move at most 5 points a year on a 0 to 100 scale. CAHPS survey measures use percentiles and significance tests instead.
-- Weights: improvement 5; outcomes and intermediate outcomes 3; experience, complaints and access 2; process 1.
-- A contract rated on every measure carries a total weight of 81 (our sum of the tables in Attachment G). Experience, complaints and access make up 28 of it, the two improvement measures 10, and the three drug adherence measures 9.
+The [star ratings guide](guides/star-ratings.md) explains cut points, weights, a worked example and what changes through 2029.
 
 **Data and timing.** The 2027 ratings mostly use care given in 2025, plus surveys from 2025 and 2026. So the 2026 year mostly feeds the 2028 ratings. Plans preview data in August and stars in September, and CMS publishes in October ([2027 Rate Announcement](https://www.cms.gov/files/document/2027-announcement.pdf), April 2026).
 
@@ -54,12 +50,6 @@ Source: [2027 Star Ratings Technical Notes](https://www.cms.gov/files/document/2
 | CAHPS, complaints, appeals, call center, improvement and all other star measures | None | Nothing here |
 
 SNP Care Management is the exception to the HEDIS rule. CMS owns it, and plans report it through the Part C Reporting Requirements. The draft gives two rates. CMS adds both numerators and divides by both denominators.
-
-**What changes next** ([final rule, 91 FR 17384](https://www.govinfo.gov/content/pkg/FR-2026-04-06/html/2026-06600.htm), April 2026):
-
-- 2028 ratings: the call center measures and Statin Therapy for Patients with Cardiovascular Disease leave. The three drug adherence measures become case-mix adjusted and drop from weight 3 to 1 for that year.
-- 2029 ratings: SNP Care Management, appeals, complaints, Members Choosing to Leave the Plan, Customer Service, Rating of Health Care Quality and MPF Price Accuracy leave. The health risk assessment itself is still required.
-- 2029 ratings: the medication therapy management review measure returns, and a Depression Screening and Follow-Up measure arrives. The [eCQM on that topic](../measures/cms-fhir-2026/preventive-care-and-screening-screening-for-depression-and-follow-up-plan/) is a different specification.
 
 ## Hospitals
 

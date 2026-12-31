@@ -160,7 +160,7 @@ Scoring decides which populations a measure may have. This is the [rule table in
 |---|---|---|---|
 | Proportion | A share, 0 to 100% | Initial population, denominator, numerator | [Breast cancer screening](/measures/breast-cancer-screening) |
 | Ratio | One count over another | Initial population, denominator, numerator; exceptions not allowed | [Falls with injury](/measures/hospital-harm-falls-with-injury) |
-| Continuous variable | A mean, median or similar | Initial population, measure population | [Median ED time](/measures/median-time-ed-arrival-to-departure) |
+| Continuous variable | A mean, median or similar | Initial population, measure population, measure observation | [Median ED time](/measures/median-time-ed-arrival-to-departure) |
 | Cohort | A list or count | Initial population only | [PQI 08, heart failure](/measures/pqi-08-heart-failure) |
 
 ### Population basis
