@@ -63,7 +63,7 @@ function summary(pkg: PackageEntry) {
     dataModel: pkg.dataModel,
     license: pkg.license,
     ...(pkg.rights
-      ? { rights: 'Files in this package carry their own copyright or disclaimer text. get_measure returns it verbatim. Read it before reuse.' }
+      ? { rights: !pkg.rights.notices?.length ? pkg.rights.statement : 'Files in this package carry their own copyright or disclaimer text. get_measure returns it verbatim. Read it before reuse.' }
       : {}),
     level: pkg.level,
     relationship: pkg.relationship,

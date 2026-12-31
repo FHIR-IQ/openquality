@@ -1,0 +1,288 @@
+{
+  "resourceType": "Measure",
+  "id": "ClinicianMonthlyDialysisWaitlist",
+  "url": "http://openquality.us/Measure/ClinicianMonthlyDialysisWaitlist",
+  "version": "0.1.0",
+  "name": "ClinicianMonthlyDialysisWaitlist",
+  "title": "Dialysis Patients on the Kidney Waitlist Each Month, and in Active Status, Clinician Group (PPPW and aPPPW)",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of patient-months, for dialysis patients under 75 in a practitioner group, in which the patient is on the waitlist for a kidney or kidney-pancreas transplant on the last day of the month. A second rate counts only patients whose listing is active on that day.",
+  "effectivePeriod": {
+    "start": "2026-03-01",
+    "end": "2026-03-31"
+  },
+  "library": [
+    "http://openquality.us/Library/ClinicianMonthlyDialysisWaitlist"
+  ],
+  "rationale": "Most patients wait years for a kidney from a deceased donor, and only a patient in active status can be offered one. Practitioners who manage dialysis can help patients stay healthy enough, and complete the tests they need, to remain listed and active.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "2026 MIPS Clinical Quality Measure 511, Percentage of Prevalent Patients Waitlisted for Kidney Transplant (PPPW) and in Active Status (aPPPW), Version 10.0, December 2025",
+      "url": "https://qpp.cms.gov/docs/QPP_quality_measure_specifications/CQM-Measures/2026_Measure_511_MIPSCQM.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "Percentage of Prevalent Patients Waitlisted (PPPW) and Percentage of Prevalent Patients Waitlisted in Active Status (aPPPW) Measures Calculation Descriptions, Version 3, April 4, 2024",
+      "url": "https://dialysisdata.org/sites/default/files/content/MIPS/PPPW_aPPPW_Measures_Calculation_Description_04042024.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "January 2026 Alpha-Numeric HCPCS File, January 12, 2026",
+      "url": "https://www.cms.gov/files/zip/january-2026-alpha-numeric-hcpcs-file.zip"
+    },
+    {
+      "type": "derived-from",
+      "display": "Medicare Claims Processing Manual, chapter 8, sections 140 to 140.4, Revision 13740, April 17, 2026",
+      "url": "https://www.cms.gov/regulations-and-guidance/guidance/manuals/downloads/clm104c08.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "List of Medicare Telehealth Services, calendar year 2026, CY 2026 final list",
+      "url": "https://www.cms.gov/files/zip/list-telehealth-services-calendar-year-2026.zip"
+    },
+    {
+      "type": "derived-from",
+      "display": "End Stage Renal Disease Medical Evidence Report, form CMS-2728-U3, June 2025",
+      "url": "https://www.cms.gov/medicare/cms-forms/cms-forms/downloads/cms2728.pdf"
+    },
+    {
+      "type": "citation",
+      "citation": "Tonelli M, et al. Systematic review: kidney transplantation compared with dialysis in clinically relevant outcomes. American Journal of Transplantation. 2011;11:2093-2109."
+    },
+    {
+      "type": "citation",
+      "citation": "Grams ME, et al. Trends in the inactive kidney transplant waitlist and implications for candidate survival. American Journal of Transplantation. 2013;13(4):1012-1018."
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "boolean"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "On the waitlist (PPPW). Observed and unadjusted. This is not the CMS measure rate.",
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Patient-months for people under 75 on the last day of the month who receive dialysis care under the monthly capitation payment.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The initial population.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "A nursing home in the month or in the year before dialysis began, hospice care in the calendar year up to the month, or dementia.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Patient-months in which the patient is on a kidney or kidney-pancreas waitlist on the last day.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Is On The Waitlist"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_2",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "boolean"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "On the waitlist in active status (aPPPW). Observed and unadjusted. This is not the CMS measure rate.",
+      "population": [
+        {
+          "id": "InitialPopulation_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "The same patient-months.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The same patient-months.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "The same exclusions.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Patient-months in which at least one listing is in active status on the last day.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Is Active On The Waitlist"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,901 @@
+title: "Dialysis Patients on the Kidney Waitlist Each Month, and in Active Status, Clinician Group (PPPW and aPPPW)"
+cmitId: "01702"
+identifiers: [MIPS 511]
+programs: [MIPS]
+steward: Centers for Medicare & Medicaid Services
+type: process
+improvementNotation: increase
+domain: [kidney-care, transplant]
+setting: [ambulatory, dialysis-facility]
+scoring: proportion
+basis: boolean
+# One reporting month. The CQL answers for one patient-month at a time.
+period: { start: "2026-03-01", end: "2026-03-31" }
+description: >-
+  The share of patient-months, for dialysis patients under 75 in a practitioner group, in which the patient is on the
+  waitlist for a kidney or kidney-pancreas transplant on the last day of the month. A second rate counts only patients
+  whose listing is active on that day.
+rationale: >-
+  Most patients wait years for a kidney from a deceased donor, and only a patient in active status can be offered one.
+  Practitioners who manage dialysis can help patients stay healthy enough, and complete the tests they need, to remain
+  listed and active.
+rights: >-
+  The files in this package are offered under CC0-1.0. They are an independent implementation: the logic, the
+  descriptions and the synthetic test cases were written for Open Quality from the facts of what the measure counts.
+  The Centers for Medicare & Medicaid Services (CMS) is the steward of the measure. The University of Michigan Kidney
+  Epidemiology and Cost Center developed it under contract to CMS, and the published specification reserves all rights.
+  The specification is not copied or redistributed here, and CC0-1.0 does not cover it. Neither CMS nor the University
+  of Michigan has reviewed or endorsed this package.
+specification:
+  - title: "2026 MIPS Clinical Quality Measure 511, Percentage of Prevalent Patients Waitlisted for Kidney Transplant (PPPW) and in Active Status (aPPPW)"
+    url: https://qpp.cms.gov/docs/QPP_quality_measure_specifications/CQM-Measures/2026_Measure_511_MIPSCQM.pdf
+    version: "Version 10.0, December 2025"
+    retrieved: "2026-12-31"
+    access: "This decides every rule it states."
+  - title: "Percentage of Prevalent Patients Waitlisted (PPPW) and Percentage of Prevalent Patients Waitlisted in Active Status (aPPPW) Measures Calculation Descriptions"
+    url: https://dialysisdata.org/sites/default/files/content/MIPS/PPPW_aPPPW_Measures_Calculation_Description_04042024.pdf
+    version: "Version 3, April 4, 2024"
+    retrieved: "2026-12-31"
+    access: "The specification sends users to it for the calculation. Used for what places a patient-month in the measure and for what the model adjusts."
+  - title: "January 2026 Alpha-Numeric HCPCS File"
+    url: https://www.cms.gov/files/zip/january-2026-alpha-numeric-hcpcs-file.zip
+    version: "January 12, 2026"
+    retrieved: "2026-12-31"
+    access: "The meaning of each quality code was read in this file, which CMS publishes separately from the specification."
+  - title: "Medicare Claims Processing Manual, chapter 8, sections 140 to 140.4"
+    url: https://www.cms.gov/regulations-and-guidance/guidance/manuals/downloads/clm104c08.pdf
+    version: "Revision 13740, April 17, 2026"
+    retrieved: "2026-12-31"
+    access: "For what the monthly capitation payment covers and which dates of service its claims carry."
+  - title: "List of Medicare Telehealth Services, calendar year 2026"
+    url: https://www.cms.gov/files/zip/list-telehealth-services-calendar-year-2026.zip
+    version: "CY 2026 final list"
+    retrieved: "2026-12-31"
+    access: "For the code values CPT 90951 to 90970."
+  - title: "End Stage Renal Disease Medical Evidence Report, form CMS-2728-U3"
+    url: https://www.cms.gov/medicare/cms-forms/cms-forms/downloads/cms2728.pdf
+    version: "June 2025"
+    retrieved: "2026-12-31"
+    access: "Read for its items on nursing homes and on the dialysis setting."
+references:
+  - citation: "Tonelli M, et al. Systematic review: kidney transplantation compared with dialysis in clinically relevant outcomes. American Journal of Transplantation. 2011;11:2093-2109."
+  - citation: "Grams ME, et al. Trends in the inactive kidney transplant waitlist and implications for candidate survival. American Journal of Transplantation. 2013;13(4):1012-1018."
+coverage: >-
+  The observed, unadjusted, patient-level part of the measure: for one patient in one calendar month, whether the
+  month is in the denominator, whether it is excluded, whether the patient was on the waitlist on the last day, and
+  whether in active status. CMS adjusts both percentages with national statistical models, and this package does not.
+  It also does not add months together. Never present either rate as the CMS measure rate. Waitlist status must be
+  supplied: it is not in claims.
+decisions:
+  - "The measure counts patient-months. The package evaluates one reporting month for one patient, so the measurement period must be one calendar month. A period of any other length puts nobody in the population. The test cases use March 2026."
+  - "The first rate counts every listing, active or on hold. The second counts only active ones, and it is the one MIPS scores. Both use the same denominator and exclusions."
+  - "This measure is not the facility measure with the same name (CMIT 00546). That one places patients by dialysis facility, has other exclusions and does not ask for active status. It has its own package, dialysis-kidney-transplant-waitlist."
+  - "Waitlist status is not in claims. The specification names the transplant program or the Organ Procurement and Transplantation Network (OPTN) as the source. No FHIR profile for that registry was found, so the package uses a plain Condition with SNOMED CT 49201000175103, on waiting list for renal transplant, as the other waitlist packages here do. One Condition is one registration: onsetDateTime is the date of listing and abatementDateTime the date of removal. A kidney-pancreas listing uses the same code."
+  - "A registration that is on hold stays a Condition that is active in FHIR, as in the other packages. So clinicalStatus cannot say whether the registration is active on the OPTN list, and it does not keep the dates of changes. No published code for that status was found either. The package reads it from an Observation with the same SNOMED CT code, a value of 55561003 (active) or 73425007 (inactive), and the date of the change in effectiveDateTime. This is a choice made here and not a published profile."
+  - "The latest status dated from the day of listing to the last day of the month holds. If the records of that date disagree, active counts. A listing with no status in the data is on the waitlist but not in active status."
+  - "The Observation names its registration in focus. Without a focus it speaks for all of the patient's registrations. A patient registered at several centers is active when one of the registrations is."
+  - "M1272, reported in the month, also shows that the patient is on the waitlist, and M1268 that the patient is there in active status. M1268 meets both rates. M1270 and M1267 say the opposite and are not read, because without the other codes or a listing the answer is no anyway."
+  - "The day of removal still counts as a day on the waitlist, as in the facility package. Otherwise a transplant on the last day of the month would count against the group."
+  - "Dialysis under the monthly capitation payment is shown by M1269, or by a professional claim with CPT 90951 to 90970. The specification allows other codes with the same meaning. The calculation document leaves out months without a bill for that payment, so a month needs one of them. The range has the monthly codes and the daily codes for less than a full month of care."
+  - "A service counts in the month of the first date on its claim line. The claims manual has a separate claim for each calendar month."
+  - "The specification asks about the last day of the month, and a claim speaks of the month. A patient who died before the last day is not counted, and neither is one who had a kidney transplant on or after the date of the service and before the last day. A death or transplant on the last day keeps the month. M1269 speaks of the last day itself, so an earlier transplant does not cancel it."
+  - "The specification does not allow telehealth. A monthly service or M1269 at place of service 02 or 10 does not put the month in the population. Another service in person does."
+  - "Age is taken on the last day of the month. The specification has no minimum age, so children count."
+  - "Skilled nursing care in the month is shown by M1274 or by a nursing home stay in MDS records with any day in the month, also for a resident who entered earlier. The day of discharge is not a day there."
+  - "The specification also excludes patients who were in a skilled nursing facility within one year of starting dialysis, according to form CMS-2728. It does not say before or after. The form is filled in when dialysis begins, so the package reads it as the year up to and including that day. The sources are M1273, the dialysis setting on the form (LOINC 68442-3), and MDS records compared with the recorded start of dialysis (LOINC 68358-1). The exclusion holds for every month, so M1273 counts whatever its date."
+  - "Form CMS-2728 also has an item about living in a nursing home now or in the last 10 years. No published code was found for it, and its time span is not the one the specification asks for, so it is not read."
+  - "Hospice care excludes its month and the rest of the reporting period. The package takes that period to be the calendar year. Any hospice care from January 1 to the last day of the month excludes the month. The calculation document says from the month of admission forward and names no end. Hospice care that ended in an earlier year does not exclude."
+  - "Dementia is shown only by M1271, dated on or before the last day of the month in any year. The calculation document says diagnosed in the prior calendar year instead, and the specification decides. Neither document lists diagnosis codes for it, and neither does the workbook that comes with the calculation document."
+limitations:
+  - "National registry data is needed. Without OPTN waitlist records with their status changes, or the same facts from the transplant centers, every patient looks as if not listed or not active."
+  - "The CMS result cannot be computed here. It divides the observed months by an adjusted number of months from a national model with age, many other conditions, dual eligibility, area deprivation and transplant center."
+  - "The result is unadjusted. Do not use it to compare groups."
+  - "To get an observed percentage, run every month of the year for every patient, then add up the numerators and the denominators after exclusions."
+  - "The group is not known to the package. It must be given the patients and claims of one practitioner group. A patient who left the group during the month has to be removed first."
+  - "The rule that a group with fewer than 11 patients does not report is not applied."
+  - "Quality codes do not have to be sent on claims. A group that keeps this information elsewhere must map it to the codes first. Otherwise dementia is never excluded."
+  - "A dementia diagnosis on a claim, a problem list or form CMS-2728 is not recognized. Report M1271 or remove those patients first."
+  - "A patient who stopped dialysis during the month, for a reason other than death or transplant, is still counted when there is a claim for the month."
+  - "A transplant that failed within the same month is missed unless a later service in the month shows dialysis again."
+  - "A transplant that is coded only on a hospital claim, with CPT or ICD-10-PCS, is not seen."
+  - "A problem-list entry made by a clinic is not a registration. Load the listings from the registry or a transplant center."
+  - "If the start of dialysis is not recorded, an earlier nursing home stay cannot be compared with it and does not exclude."
+  - "No published FHIR profile for MDS records was used. MDS submissions have to be converted first, to the shape the library NursingHomeStays describes. They do not separate skilled care from other nursing home care."
+  - "The specification reserves all rights for its text. This package states the rules in its own words and does not reproduce that text, its flow charts or the tables of the national model. No CPT descriptor is copied either."
+  - "The terminology server does not hold the bill type, revenue or CARIN Blue Button code systems, so those codes could not be looked up. They are read by the shared libraries or used in test claims, as code values only."
+dataNeeded:
+  - "Patient: birthDate, deceasedDateTime"
+  - "ExplanationOfBenefit for professional claims: type, billablePeriod, and item with productOrService, servicedDate or servicedPeriod, and locationCodeableConcept"
+  - "ExplanationOfBenefit for hospice claims in the calendar year: type of bill and billablePeriod"
+  - "Condition, one per waitlist registration: id, code (SNOMED CT 49201000175103), onsetDateTime (listed), abatementDateTime (removed), clinicalStatus, verificationStatus"
+  - "Observation for each change of waitlist status: status, code (SNOMED CT 49201000175103), effectiveDateTime, valueCodeableConcept (55561003 active or 73425007 inactive), focus (the Condition)"
+  - "Procedure for each kidney transplant: status, code (SNOMED CT), performed"
+  - "Observation with LOINC 68358-1 and valueDateTime, the date chronic dialysis began, and LOINC 68442-3 with a coded value, the dialysis setting, both from form CMS-2728"
+  - "Observation, one per MDS record, with its items as components, as in the library NursingHomeStays"
+groups:
+  - description: "On the waitlist (PPPW). Observed and unadjusted. This is not the CMS measure rate."
+    populations:
+      initial-population: { expression: Initial Population, description: "Patient-months for people under 75 on the last day of the month who receive dialysis care under the monthly capitation payment." }
+      denominator: { expression: Denominator, description: "The initial population." }
+      denominator-exclusion: { expression: Denominator Exclusions, description: "A nursing home in the month or in the year before dialysis began, hospice care in the calendar year up to the month, or dementia." }
+      numerator: { expression: Is On The Waitlist, description: "Patient-months in which the patient is on a kidney or kidney-pancreas waitlist on the last day." }
+  - description: "On the waitlist in active status (aPPPW). Observed and unadjusted. This is not the CMS measure rate."
+    populations:
+      initial-population: { expression: Initial Population, description: "The same patient-months." }
+      denominator: { expression: Denominator, description: "The same patient-months." }
+      denominator-exclusion: { expression: Denominator Exclusions, description: "The same exclusions." }
+      numerator: { expression: Is Active On The Waitlist, description: "Patient-months in which at least one listing is in active status on the last day." }
+cases:
+  - name: active-on-waitlist
+    description: "On the waitlist since May 2025 and active since the day of listing."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-05-20"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2025-05-20", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "55561003"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: inactive-on-waitlist
+    description: "On the waitlist, and put on hold in February."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-05-20"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2025-05-20", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "55561003"}]}}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2026-02-10", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "73425007"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: not-on-waitlist
+    description: "Dialysis patient who is not on the waitlist."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: listed-status-unknown
+    description: "On the waitlist with no record of active or inactive status."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-05-20"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: reactivated-last-day
+    description: "On hold since January and active again on March 31."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-05-20"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2026-01-05", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "73425007"}]}}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2026-03-31", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "55561003"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: reactivated-day-after
+    description: "On hold since January and active again on April 1."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-05-20"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2026-01-05", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "73425007"}]}}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2026-04-01", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "55561003"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: put-on-hold-last-day
+    description: "Active until put on hold on March 31. The status at the end of the month is inactive."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-05-20"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2025-05-20", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "55561003"}]}}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2026-03-31", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "73425007"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: put-on-hold-day-after
+    description: "Active until put on hold on April 1."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-05-20"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2025-05-20", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "55561003"}]}}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2026-04-01", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "73425007"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: two-statuses-one-day
+    description: "Two records of the same date give both statuses. Active counts."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-05-20"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2026-03-10", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "55561003"}]}}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2026-03-10", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "73425007"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: status-entered-in-error
+    description: "The only record of active status was entered in error."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-05-20"}
+      - {"resourceType": "Observation", "status": "entered-in-error", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2025-05-20", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "55561003"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: status-from-earlier-listing
+    description: "The active status belongs to a listing that ended. The new listing has no status yet."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "inactive"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2023-06-01", "abatementDateTime": "2024-06-01"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2023-06-01", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "55561003"}]}}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-05-20"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: status-without-listing
+    description: "A status record alone does not show a listing."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2025-05-20", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "55561003"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: active-at-second-center
+    description: "Registered at two centers, on hold at one and active at the other."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Condition", "id": "active-at-second-center-a", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-05-20"}
+      - {"resourceType": "Condition", "id": "active-at-second-center-b", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-20"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2025-05-20", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "55561003"}]}, "focus": [{"reference": "Condition/active-at-second-center-a"}]}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2026-03-05", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "73425007"}]}, "focus": [{"reference": "Condition/active-at-second-center-a"}]}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2025-06-20", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "55561003"}]}, "focus": [{"reference": "Condition/active-at-second-center-b"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: active-center-ended
+    description: "Active at a center whose registration ended in February, and on hold at the center that remains."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Condition", "id": "active-center-ended-a", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "inactive"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-05-20", "abatementDateTime": "2026-02-15"}
+      - {"resourceType": "Condition", "id": "active-center-ended-b", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-06-20"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2025-07-20", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "55561003"}]}, "focus": [{"reference": "Condition/active-center-ended-a"}]}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2025-06-20", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "73425007"}]}, "focus": [{"reference": "Condition/active-center-ended-b"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: listed-last-day
+    description: "Listed and active on March 31."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2026-03-31"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2026-03-31", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "55561003"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: listed-day-after
+    description: "Listed on April 1, after the month."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2026-04-01"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2026-04-01", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "55561003"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: removed-last-day
+    description: "Removed from the waitlist on March 31. The day of removal still counts."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "inactive"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-05-20", "abatementDateTime": "2026-03-31"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2025-05-20", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "55561003"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: removed-day-before
+    description: "Removed from the waitlist on March 30."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "inactive"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-05-20", "abatementDateTime": "2026-03-30"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2025-05-20", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "55561003"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: listing-ended-without-date
+    description: "The listing is no longer current and has no removal date."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "inactive"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-05-20"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2025-05-20", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "55561003"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: listing-refuted
+    description: "The listing was entered and then refuted."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "refuted"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-05-20"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2025-05-20", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "55561003"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: listing-without-statuses
+    description: "The Condition gives neither a clinical nor a verification status."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Condition", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-05-20"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2025-05-20", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "55561003"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: waitlist-reported
+    description: "The group reported M1272 and the data hold no listing."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"professionalClaim": {"date": "2026-03-31", "principal": "N18.6", "lines": [{"hcpcs": "M1272"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: active-reported
+    description: "The group reported M1268. Active on the waitlist also means on the waitlist."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"professionalClaim": {"date": "2026-03-31", "principal": "N18.6", "lines": [{"hcpcs": "M1268"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: not-listed-reported
+    description: "The group reported M1270 and M1267, which say that the patient was not on the waitlist."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"professionalClaim": {"date": "2026-03-31", "principal": "N18.6", "lines": [{"hcpcs": "M1270"}]}}
+      - {"professionalClaim": {"date": "2026-03-31", "principal": "N18.6", "lines": [{"hcpcs": "M1267"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: active-reported-month-before
+    description: "M1268 and M1272 are dated on February 28 and speak of that month."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"professionalClaim": {"date": "2026-02-28", "principal": "N18.6", "lines": [{"hcpcs": "M1268"}]}}
+      - {"professionalClaim": {"date": "2026-02-28", "principal": "N18.6", "lines": [{"hcpcs": "M1272"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: active-reported-month-after
+    description: "M1268 and M1272 are dated on April 1."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"professionalClaim": {"date": "2026-04-01", "principal": "N18.6", "lines": [{"hcpcs": "M1268"}]}}
+      - {"professionalClaim": {"date": "2026-04-01", "principal": "N18.6", "lines": [{"hcpcs": "M1272"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: age-74
+    description: "Turns 75 on April 1."
+    patient: {"gender": "male", "birthDate": "1951-04-01"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: age-75
+    description: "Turned 75 on March 31."
+    patient: {"gender": "male", "birthDate": "1951-03-31"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: child
+    description: "A child of 9. There is no minimum age."
+    patient: {"gender": "male", "birthDate": "2016-09-01"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-05-20"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2025-05-20", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "55561003"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: quality-code-for-dialysis
+    description: "M1269 shows the dialysis services."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-31", "principal": "N18.6", "lines": [{"hcpcs": "M1269"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: no-monthly-service
+    description: "No capitated service in the data."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-05-20"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: monthly-service-month-before
+    description: "The only capitated service is dated February 28."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-02-28", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: monthly-service-last-day
+    description: "The capitated service is dated on March 31."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-31", "principal": "N18.6", "lines": [{"cpt": "90966"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: monthly-service-month-after
+    description: "The only capitated service is dated April 1."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-04-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: visit-is-not-a-monthly-service
+    description: "An office visit is not a capitated dialysis service."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-10", "principal": "N18.6", "lines": [{"cpt": "99213"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: cancelled-claim
+    description: "The claim was cancelled."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-10", "principal": "N18.6", "lines": [{"cpt": "90960"}], "claimStatus": "cancelled"}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: telehealth-at-home
+    description: "The only capitated service was by telehealth, place of service 10."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-10", "principal": "N18.6", "lines": [{"cpt": "90960", "place": "10"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: telehealth-elsewhere
+    description: "M1269 was reported for telehealth, place of service 02."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-31", "principal": "N18.6", "lines": [{"hcpcs": "M1269", "place": "02"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: telehealth-and-in-person
+    description: "One service by telehealth and one at a dialysis facility."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-10", "principal": "N18.6", "lines": [{"cpt": "90960", "place": "10"}]}}
+      - {"professionalClaim": {"date": "2026-03-20", "principal": "N18.6", "lines": [{"cpt": "90970", "place": "65"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: died-day-before
+    description: "Died on March 30."
+    patient: {"gender": "female", "birthDate": "1970-06-15", "deceasedDateTime": "2026-03-30"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: died-last-day
+    description: "Died on March 31, the day the measure asks about."
+    patient: {"gender": "female", "birthDate": "1970-06-15", "deceasedDateTime": "2026-03-31"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: transplant-in-month
+    description: "A deceased donor transplant on March 12 ended dialysis."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "inactive"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-05-20", "abatementDateTime": "2026-03-12"}
+      - {"resourceType": "Procedure", "status": "completed", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "175902000"}]}, "performedDateTime": "2026-03-12"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: transplant-on-day-of-service
+    description: "The transplant is dated on the day of the only capitated service."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-12", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Procedure", "status": "completed", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "175901007"}]}, "performedDateTime": "2026-03-12"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: transplant-day-before-last
+    description: "A transplant on March 30."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Procedure", "status": "completed", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "175901007"}]}, "performedDateTime": "2026-03-30"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: transplant-last-day
+    description: "A transplant and removal from the waitlist on March 31. The month still counts, and as waitlisted."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "inactive"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-05-20", "abatementDateTime": "2026-03-31"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2025-05-20", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "55561003"}]}}
+      - {"resourceType": "Procedure", "status": "completed", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "175902000"}]}, "performedDateTime": "2026-03-31"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: back-on-dialysis-after-transplant
+    description: "A transplant on March 2 failed, and a capitated service is dated March 20."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Procedure", "status": "completed", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "175901007"}]}, "performedDateTime": "2026-03-02"}
+      - {"professionalClaim": {"date": "2026-03-20", "principal": "N18.6", "lines": [{"cpt": "90970"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: transplant-years-ago
+    description: "A transplant in 2015 failed. The patient is on dialysis again."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Procedure", "status": "completed", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "175901007"}]}, "performedDateTime": "2015-04-01"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: transplant-and-quality-code
+    description: "A transplant on March 12, and M1269 says that the patient was on dialysis on the last day."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Procedure", "status": "completed", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "175901007"}]}, "performedDateTime": "2026-03-12"}
+      - {"professionalClaim": {"date": "2026-03-31", "principal": "N18.6", "lines": [{"hcpcs": "M1269"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: transplant-not-completed
+    description: "The transplant planned for March 12 did not take place."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Procedure", "status": "not-done", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "175901007"}]}, "performedDateTime": "2026-03-12"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: nursing-facility-in-month-reported
+    description: "The group reported M1274 in the month."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"professionalClaim": {"date": "2026-03-31", "principal": "N18.6", "lines": [{"hcpcs": "M1274"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: nursing-facility-month-before-reported
+    description: "M1274 is dated in February."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"professionalClaim": {"date": "2026-02-28", "principal": "N18.6", "lines": [{"hcpcs": "M1274"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: nursing-home-all-month
+    description: "In a nursing home since January and still there. Being listed does not matter."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2026-01-10", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12627-8"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2026-01-10"}]}
+      - {"resourceType": "Condition", "clinicalStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active"}]}, "verificationStatus": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}]}, "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "onsetDateTime": "2025-05-20"}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://snomed.info/sct", "code": "49201000175103"}]}, "effectiveDateTime": "2025-05-20", "valueCodeableConcept": {"coding": [{"system": "http://snomed.info/sct", "code": "55561003"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: nursing-home-entry-last-day
+    description: "Entered a nursing home on March 31."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2026-03-31", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12627-8"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2026-03-31"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: nursing-home-entry-day-after
+    description: "Entered a nursing home on April 1."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2026-04-01", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12627-8"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2026-04-01"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: nursing-home-left-first-day
+    description: "Left the nursing home on March 1. The day of discharge is not a day there."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2026-01-10", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12627-8"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2026-01-10"}]}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2026-03-01", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12628-6"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2026-01-10"}, {"code": {"coding": [{"system": "http://loinc.org", "code": "52525-3"}]}, "valueDateTime": "2026-03-01"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: nursing-home-left-second-day
+    description: "Left the nursing home on March 2, so March 1 was a day there."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2026-01-10", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12627-8"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2026-01-10"}]}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2026-03-02", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12628-6"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2026-01-10"}, {"code": {"coding": [{"system": "http://loinc.org", "code": "52525-3"}]}, "valueDateTime": "2026-03-02"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: nursing-facility-at-start-reported
+    description: "The group reported M1273 in 2024. It concerns the start of dialysis, so it still holds."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"professionalClaim": {"date": "2024-01-10", "principal": "N18.6", "lines": [{"hcpcs": "M1273"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: nursing-facility-on-form
+    description: "The dialysis setting on the form is a skilled nursing facility."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68442-3"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA17838-6"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: nursing-home-year-before-dialysis
+    description: "The last day in a nursing home was May 1, 2022, one year before dialysis began."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2022-02-01", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12627-8"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2022-02-01"}]}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2022-05-02", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12628-6"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2022-02-01"}, {"code": {"coding": [{"system": "http://loinc.org", "code": "52525-3"}]}, "valueDateTime": "2022-05-02"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: nursing-home-more-than-year-before
+    description: "The last day in a nursing home was April 30, 2022, more than a year before dialysis began."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2022-02-01", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12627-8"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2022-02-01"}]}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2022-05-01", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12628-6"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2022-02-01"}, {"code": {"coding": [{"system": "http://loinc.org", "code": "52525-3"}]}, "valueDateTime": "2022-05-01"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: nursing-home-entry-day-dialysis-began
+    description: "Entered a nursing home on the day dialysis began, and left in June 2023."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2023-05-01", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12627-8"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2023-05-01"}]}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2023-06-01", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12628-6"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2023-05-01"}, {"code": {"coding": [{"system": "http://loinc.org", "code": "52525-3"}]}, "valueDateTime": "2023-06-01"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: nursing-home-after-dialysis-began
+    description: "Entered a nursing home on the day after dialysis began, and left in June 2023."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2023-05-02", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12627-8"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2023-05-02"}]}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2023-06-01", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12628-6"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2023-05-02"}, {"code": {"coding": [{"system": "http://loinc.org", "code": "52525-3"}]}, "valueDateTime": "2023-06-01"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: nursing-home-start-not-recorded
+    description: "An earlier nursing home stay cannot be compared with the start of dialysis, because none is recorded."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2022-02-01", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12627-8"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2022-02-01"}]}
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "101104-8"}]}, "effectiveDateTime": "2022-06-01", "performer": [{"reference": "Organization/nursing-home-a"}], "component": [{"code": {"coding": [{"system": "http://loinc.org", "code": "54583-0"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA9-3"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "58108-2"}]}, "valueCodeableConcept": {"coding": [{"system": "http://loinc.org", "code": "LA12628-6"}]}}, {"code": {"coding": [{"system": "http://loinc.org", "code": "50786-3"}]}, "valueDateTime": "2022-02-01"}, {"code": {"coding": [{"system": "http://loinc.org", "code": "52525-3"}]}, "valueDateTime": "2022-06-01"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: hospice-reported-in-month
+    description: "The group reported M1275 in the month."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"professionalClaim": {"date": "2026-03-31", "principal": "N18.6", "lines": [{"hcpcs": "M1275"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: hospice-reported-january-1
+    description: "M1275 is dated January 1. It excludes the rest of the year."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"professionalClaim": {"date": "2026-01-01", "principal": "N18.6", "lines": [{"hcpcs": "M1275"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: hospice-reported-year-before
+    description: "M1275 is dated on December 31, 2025."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"professionalClaim": {"date": "2025-12-31", "principal": "N18.6", "lines": [{"hcpcs": "M1275"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: hospice-reported-after-month
+    description: "M1275 is dated April 1."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"professionalClaim": {"date": "2026-04-01", "principal": "N18.6", "lines": [{"hcpcs": "M1275"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: hospice-earlier-in-year
+    description: "Hospice care ended on January 1, 2026."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"outpatientClaim": {"from": "2025-12-01", "through": "2026-01-01", "billType": "0811", "principal": "N18.6", "lines": [{"revenue": "0651"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: hospice-year-before
+    description: "Hospice care ended on December 31, 2025."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"outpatientClaim": {"from": "2025-12-01", "through": "2025-12-31", "billType": "0811", "principal": "N18.6", "lines": [{"revenue": "0651"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: hospice-from-last-day
+    description: "Hospice care began on March 31."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"outpatientClaim": {"from": "2026-03-31", "through": "2026-04-10", "billType": "0811", "principal": "N18.6", "lines": [{"revenue": "0651"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: hospice-from-day-after
+    description: "Hospice care began on April 1."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"outpatientClaim": {"from": "2026-04-01", "through": "2026-04-10", "billType": "0811", "principal": "N18.6", "lines": [{"revenue": "0651"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: dementia-reported
+    description: "The group reported dementia with M1271 in the month."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"professionalClaim": {"date": "2026-03-31", "principal": "N18.6", "lines": [{"hcpcs": "M1271"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: dementia-reported-years-before
+    description: "M1271 is dated in 2024. Dementia at any earlier time excludes the month."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"professionalClaim": {"date": "2024-06-01", "principal": "N18.6", "lines": [{"hcpcs": "M1271"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: dementia-reported-after-month
+    description: "M1271 is dated April 1."
+    patient: {"gender": "female", "birthDate": "1970-06-15"}
+    resources:
+      - {"resourceType": "Observation", "status": "final", "code": {"coding": [{"system": "http://loinc.org", "code": "68358-1"}]}, "valueDateTime": "2023-05-01"}
+      - {"professionalClaim": {"date": "2026-03-01", "principal": "N18.6", "lines": [{"cpt": "90960"}]}}
+      - {"professionalClaim": {"date": "2026-04-01", "principal": "N18.6", "lines": [{"hcpcs": "M1271"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}

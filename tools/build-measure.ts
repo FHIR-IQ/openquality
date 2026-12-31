@@ -52,6 +52,8 @@ export interface MeasureSource {
   period: { start: string; end: string }
   description: string
   rationale: string
+  /** Who owns what, when the specification reserves rights. Goes into the manifest and the README. */
+  rights?: string
   specification: { title: string; url: string; version: string; retrieved: string; access?: string }[]
   references?: { citation: string; url?: string }[]
   coverage: string
@@ -233,7 +235,11 @@ it over the same cases in DuckDB and in PostgreSQL.
 ## Known Limitations
 
 ${list(source.limitations)}
+${source.rights ? `
+## Rights
 
+${line(source.rights)}
+` : ''}
 ## Provenance
 
 Original CQL and synthetic test cases. The measure definition comes from:
@@ -283,6 +289,7 @@ async function build(slug: string, libraries: Map<string, { id: string; version:
     id: `community/${slug}`,
     version: header.version,
     license: 'CC0-1.0',
+    ...(source.rights ? { rights: { statement: line(source.rights) } } : {}),
     measurementPeriod: Number(source.period.end.slice(0, 4)),
     measure: {
       title: source.title,

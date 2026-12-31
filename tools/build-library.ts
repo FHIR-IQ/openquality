@@ -636,7 +636,7 @@ function render(){
       '<div class="meta">' +
         '<span>' + esc(p.steward) + '</span>' +
         '<span class="mono">v' + esc(p.version) + '</span>' +
-        '<span>' + (p.rights ? 'Terms: see notices' : esc(p.license)) + '</span>' +
+        '<span>' + (p.license === 'NOASSERTION' ? 'Terms: see notices' : esc(p.license)) + '</span>' +
         '<span>' + p.artifacts.length + ' artifacts</span>' +
         '<span>' + p.valueSets + ' value sets</span>' +
       '</div>' +
@@ -653,7 +653,7 @@ function render(){
               '</div>').join('')
           : '<p class="none">Nothing recorded yet. If you have implemented this measure, you know something this corpus does not.</p>') +
         (p.rights
-          ? '<h3>Rights</h3><p>' + esc(p.rights) + ' <a class="elink" href="' + REPO + '/blob/main/' + p.dir + '/README.md#rights" target="_blank" rel="noopener">Read the notices</a></p>'
+          ? '<h3>Rights</h3><p>' + esc(p.rights) + ' <a class="elink" href="' + REPO + '/blob/main/' + p.dir + '/README.md#rights" target="_blank" rel="noopener">' + (p.license === 'NOASSERTION' ? 'Read the notices' : 'Read the README') + '</a></p>'
           : '') +
         '<h3>Artifacts</h3>' +
         '<div class="files">' + p.artifacts.map(a => '<span class="file">' + esc(a) + '</span>').join('') + '</div>' +
@@ -760,7 +760,8 @@ async function renderIndex(packages: Pkg[], entries: Entry[]): Promise<string> {
         '`license` is NOASSERTION where a package redistributes files that carry their own ' +
         'copyright notice. `rights` then gives the licence the upstream repository is offered ' +
         'under and the text of each notice, verbatim. Which governs is unresolved, and Open ' +
-        'Quality takes no position on it.',
+        'Quality takes no position on it. Where `license` is an open licence, `rights` says what ' +
+        'that licence does not cover.',
       counts: {
         packages: packages.length,
         measures: packages.filter((p) => p.kind === 'measure').length,

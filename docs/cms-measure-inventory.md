@@ -14,10 +14,10 @@ made and what it leaves out. Where CMS fits a national statistical model to adju
 
 | Status | Measures |
 |---|---|
-| [Has a package](#has-a-package) | 179 |
+| [Has a package](#has-a-package) | 181 |
 | [Specification behind a license agreement](#specification-behind-a-license-agreement) | 17 |
 | [No single published specification](#no-single-published-specification) | 5 |
-| [Rights in the logic are unclear](#rights-in-the-logic-are-unclear) | 5 |
+| [Rights in the logic are unclear](#rights-in-the-logic-are-unclear) | 3 |
 | [Needs a reviewer's judgment](#needs-a-reviewers-judgment) | 5 |
 | [Reported about an organization](#reported-about-an-organization) | 31 |
 | [Comes from a survey](#comes-from-a-survey) | 30 |
@@ -204,6 +204,8 @@ made and what it leaves out. Where CMS fits a national statistical model to adju
 | 01633 | Severe Obstetric Complications (eCQM) | The Joint Commission | [cms-fhir-2026/severe-obstetric-complications](../measures/cms-fhir-2026/severe-obstetric-complications/) |
 | 01698 | Discharge Function Score | Centers for Medicare & Medicaid Services (CMS) | [community/irf-discharge-function-score](../measures/community/irf-discharge-function-score/) |
 | 01699 | COVID-19 Vaccine: Percent of Patients/Residents Who Are Up to Date | Centers for Medicare & Medicaid Services (CMS) | [community/snf-covid-19-vaccine-up-to-date](../measures/community/snf-covid-19-vaccine-up-to-date/) |
+| 01701 | First Year Standardized Kidney Transplant Waitlist Ratio (FYSWR) | Centers for Medicare & Medicaid Services (CMS) | [community/clinician-first-year-dialysis-waitlist](../measures/community/clinician-first-year-dialysis-waitlist/) |
+| 01702 | Percentage of Prevalent Patients Waitlisted for Kidney Transplant (PPPW) and Percentage of Prevalent Patients Waitlisted for Kidney Transplant in Active Status (aPPPW) | Centers for Medicare & Medicaid Services (CMS) | [community/clinician-monthly-dialysis-waitlist](../measures/community/clinician-monthly-dialysis-waitlist/) |
 | 01788 | Hospital Harm - Postoperative Respiratory Failure | Centers for Medicare & Medicaid Services (CMS) | [cms-fhir-2026/hospital-harm-postoperative-respiratory-failure](../measures/cms-fhir-2026/hospital-harm-postoperative-respiratory-failure/) |
 | 01811 | Prevalent Standardized Kidney Transplant Waitlist Ratio (PSWR) | Centers for Medicare & Medicaid Services (CMS) | [community/clinician-prevalent-dialysis-waitlist](../measures/community/clinician-prevalent-dialysis-waitlist/) |
 | 01812 | Diagnostic Delay of Venous Thromboembolism in Primary Care | Brigham and Womens Health | [cms-dqm-2026/diagnostic-delay-of-venous-thromboembolism-in-primary-care](../measures/cms-dqm-2026/diagnostic-delay-of-venous-thromboembolism-in-primary-care/) |
@@ -256,8 +258,6 @@ The specification reserves rights for an organization other than the federal ste
 | 00313 | Hemodialysis Vascular Access: Practitioner Level Long-term Catheter Rate | Centers for Medicare & Medicaid Services (CMS) | ESRDQIP, MIPS | The 2026 specification reserves rights in a measure developed by the University of Michigan. |
 | 00454 | MTM Program Completion Rate for CMR | Centers for Medicare & Medicaid Services (CMS) | PARTD | The specification follows a Pharmacy Quality Alliance measure. |
 | 01146 | Preventive Care and Wellness (Composite) | Centers for Medicare & Medicaid Services (CMS) | MIPS | The 2026 specification says NCQA owns the logic of component measures, such as influenza immunization and pneumococcal vaccination. |
-| 01701 | First Year Standardized Kidney Transplant Waitlist Ratio (FYSWR) | Centers for Medicare & Medicaid Services (CMS) | MIPS | The MIPS specification reserves rights for the University of Michigan. |
-| 01702 | Percentage of Prevalent Patients Waitlisted for Kidney Transplant (PPPW) and Percentage of Prevalent Patients Waitlisted for Kidney Transplant in Active Status (aPPPW) | Centers for Medicare & Medicaid Services (CMS) | MIPS | The MIPS specification reserves rights for the University of Michigan. |
 
 ## Needs a reviewer's judgment
 
