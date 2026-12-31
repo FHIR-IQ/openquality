@@ -19,7 +19,7 @@ import { parse } from 'yaml'
 import { Marked, Renderer } from 'marked'
 import { validatePackage, type Rights } from '@openquality/core'
 
-const MEASURE_ROOTS = ['measures/cms-fhir-2026', 'measures/community']
+const MEASURE_ROOTS = ['measures/cms-fhir-2026', 'measures/cms-dqm-2026', 'measures/community']
 const KNOWLEDGE_ROOT = 'knowledge'
 const OUT = 'site/library.html'
 /**

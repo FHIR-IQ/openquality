@@ -48,7 +48,7 @@ describe('search_measures', () => {
     const byDefault = json(await searchMeasures(source, { query: 'fhirhelpers' }))
     expect(byDefault.results).toEqual([])
     const libraries = json(await searchMeasures(source, { query: 'fhirhelpers', kind: 'library' }))
-    expect(libraries.results.map((r: any) => r.id)).toEqual(['cms/lib-fhirhelpers'])
+    expect(libraries.results.map((r: any) => r.id)).toEqual(['cms-dqm/lib-fhirhelpers', 'cms/lib-fhirhelpers'])
     expect(libraries.results[0].kind).toBe('library')
   })
 

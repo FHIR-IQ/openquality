@@ -108,7 +108,8 @@ Pre-launch.
 | Package format | shipped | Manifest schema, conformance levels, license policy, content scanning, provenance |
 | Validation core | shipped | Validates a package directory and computes its level |
 | `oq` CLI | shipped | `oq validate`, `oq validate-all`, `oq pack`, `oq fhir-package`, `oq fhir-bundle` |
-| Seed corpus | shipped | 52 eCQM packages imported from cqframework, each with the copyright and disclaimer text its Measure carries, plus the 17 shared CQL libraries they depend on as packages of their own, with a CI drift check |
+| Measure runner | draft | `oq test` runs a package's synthetic patients through its CQL with an existing open source engine and compares the result with the expected one; see [Running measures](docs/running-measures.md) |
+| Seed corpus | shipped | 78 CMS-program measure packages imported from two cqframework repositories, each with the copyright and disclaimer text its Measure carries, plus the shared CQL libraries they depend on as packages of their own, with a CI drift check |
 | MCP server | shipped | Read-only, five tools, at `https://openquality.us/mcp`; see [below](#connecting-an-agent-or-ide-mcp) |
 | Deep validators | next | CQL to ELM, FHIR profile validation, SQL parsing, VSAC resolution |
 | Registry | planned | Publish, search, install |
@@ -358,7 +359,7 @@ package.
 The tooling is MIT. See [LICENSE](LICENSE). Measure content is under the terms
 its manifest states.
 
-The 52 imported CMS eCQMs come from an upstream repository offered under CC0-1.0, and each
+The 78 imported CMS-program measures come from two upstream repositories offered under CC0-1.0, and each
 Measure resource also carries its own copyright and disclaimer text. Some of those notices
 limit use to noncommercial purposes. Which governs is unresolved, and Open Quality takes no
 position on it. Each package's manifest and README reproduce the text in full; read it before

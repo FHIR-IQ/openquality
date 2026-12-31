@@ -1,0 +1,77 @@
+# Coronary Artery Disease (CAD): Beta-Blocker Therapy-Prior Myocardial Infarction (MI) or Left Ventricular Systolic Dysfunction (LVEF less than or equal to 40%)
+
+## Intent
+
+Percentage of patients aged 18 years and older with a diagnosis of coronary artery disease seen within a 12-month period who also have a prior MI or a current or prior left ventricular ejection fraction (LVEF) \<=40% who were prescribed beta-blocker therapy
+
+
+## Test Cases
+
+`tests/` holds the 53 synthetic test cases upstream publishes for this measure. Each file
+is a FHIR Bundle with one patient and the MeasureReport upstream expects for it.
+Upstream content, re-serialized onto one line per file.
+Licensed display text was removed from: CPT 99202, CPT 99212.
+
+Run them with `pnpm oq test <this directory>`. Value set expansions are not in this
+repository; [`docs/running-measures.md`](../../../docs/running-measures.md) says how to get them.
+
+## Known Limitations
+
+None recorded yet. This section is deliberately empty rather than filled in
+automatically: known limitations are exactly the knowledge that is not written
+down anywhere, and inventing them would be worse than leaving the gap visible.
+
+If you have implemented this measure and hit something a future implementer
+should know, that is the most useful contribution you can make here. File it
+in [`knowledge/`](../../../knowledge/). It needs a GitHub account and nothing else.
+
+## Provenance
+
+Redistributed from [https://github.com/cqframework/dqm-content-qicore-2025](https://github.com/cqframework/dqm-content-qicore-2025) at commit
+`c0d733412bcc868feaba91d0f87b2e6e607e57a7`, retrieved 2026-12-31.
+
+Modified from the upstream content:
+
+- removed licensed display text from the test cases: CPT 99202, CPT 99212
+
+Measure steward: American Heart Association. The steward is not the publisher of this
+package, and Open Quality is not a measure steward. See
+[`measures/cms-dqm-2026/README.md`](../README.md) for what the steward line means
+on this collection.
+
+Upstream describes this content as draft, translated from the QDM eCQMs as they
+existed in MADiE. The package version is the upstream version and reflects that.
+
+## Rights
+
+The upstream repository is offered under CC0-1.0. The Measure resource in this package carries its own copyright and disclaimer text, reproduced verbatim with this statement. Which of these governs the measure content is unresolved, and Open Quality takes no position on it. Read the notice before you reuse this package.
+
+From `fhir/Measure-CMS145FHIRCADBBlockerTPMIorLVSD.json`, element `copyright`:
+
+```text
+Copyright 2025 American College of Cardiology and American Heart Association. All Rights Reserved.
+
+```
+
+From `fhir/Measure-CMS145FHIRCADBBlockerTPMIorLVSD.json`, element `disclaimer`:
+
+```text
+The Measure is not a clinical guideline, does not establish a standard of medical care, and has not been tested for all potential applications.
+
+The Measure, while copyrighted, can be reproduced and distributed, without modification, for noncommercial purposes, e.g., use by health care providers in connection with their practices. Commercial use is defined as the sale, license, or distribution of the Measure for commercial gain, or incorporation of the Measure into a product or service that is sold, licensed or distributed for commercial gain.
+
+Commercial uses of the Measure require a license agreement between the user and the American College of Cardiology (ACC) or the American Heart Association (AHA). Neither the ACC, nor AHA, nor their members shall be responsible for any use of the Measure.
+
+ACC and AHA encourage use of the Measure by other health care professionals, where appropriate.
+
+THE MEASURE AND SPECIFICATIONS ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND.
+
+Limited proprietary coding is contained in the Measure specifications for convenience. Users of the proprietary code sets should obtain all necessary licenses from the owners of these code sets. The ACC and AHA and their members disclaim all liability for use or accuracy of any Current Procedural Terminology (CPT\[R\]) or other coding contained in the specifications.
+
+CPT(R) contained in the Measure specifications is copyright 2004-2024 American Medical Association. LOINC(R) is copyright 2004-2024 Regenstrief Institute, Inc. This material contains SNOMED Clinical Terms(R) (SNOMED CT\[R\]) copyright 2004-2024 International Health Terminology Standards Development Organisation. ICD-10 is copyright 2024 World Health Organization. All Rights Reserved.
+
+The American Medical Association's and the PCPI(R) Foundation's significant past efforts and contributions to the performance measure are gratefully acknowledged.
+
+Due to technical limitations, registered trademarks are indicated by (R) or \[R\].
+
+```

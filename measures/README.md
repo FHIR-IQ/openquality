@@ -14,6 +14,7 @@ the community finds the conventions that work.
 | Collection | Description | Status |
 |------------|-------------|--------|
 | [`cms-fhir-2026/`](cms-fhir-2026/) | CMS eCQMs for the 2026 reporting year, redistributed from the cqframework QI-Core content, with provenance and the Measure's own copyright and disclaimer text on each package. Seed content. | Draft |
+| [`cms-dqm-2026/`](cms-dqm-2026/) | 26 more CMS-program measures from the later cqframework dQM content: 22 that `cms-fhir-2026` lacks and later versions of four that it has. | Draft |
 | [`community/`](community/) | Contributed measures across clinical and functional areas, not tied to a single program. | Draft |
 
 More collections get added as content arrives — a `sql-on-fhir` collection for
@@ -21,7 +22,7 @@ ViewDefinition-based measures, additional program and year collections, and so o
 collections earn their place when there is content to fill them, not before.
 
 [`TEMPLATE/`](TEMPLATE/) is not a collection and not a measure. It is a package skeleton to
-copy, annotated field by field, and it reaches Level 1 as it stands. It sits outside both
+copy, annotated field by field, and it reaches Level 1 as it stands. It sits outside the
 collections on purpose, so it is never counted in the corpus and never appears in the
 library. CI validates it on every pull request so it cannot drift from the rules.
 
@@ -39,6 +40,7 @@ Every collection carries one of three statuses, with the same meanings cqframewo
 Collections are named `<program-or-source>-<data-model>-<year>`:
 
 - `cms-fhir-2026` — CMS-sourced, FHIR R4, 2026 measurement year.
+- `cms-dqm-2026` — CMS-sourced, from the cqframework dQM content repository.
 - `community` — no single source or year; contributed measures live here until a more
   specific collection exists for them.
 
@@ -52,7 +54,7 @@ terminology out of the repository.
 Where measures share logic, prefer reusing a published cqframework common library such as
 `FHIRHelpers` or `QICoreCommon` over writing a new one.
 
-Shared libraries are published once, as packages of their own. In `cms-fhir-2026` the 52
+Shared libraries are published once per collection, as packages of their own. In `cms-fhir-2026` the 52
 measures depend on 17 library packages (`lib-fhirhelpers`, `lib-qicorecommon` and so on),
 and each measure's manifest lists the ones its CQL includes directly under `dependencies`.
 A library package declares `library` (its CQL name and header version) in place of

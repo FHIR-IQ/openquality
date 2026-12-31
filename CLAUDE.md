@@ -10,7 +10,8 @@ pnpm test                          # vitest run, whole workspace
 pnpm test:watch
 pnpm typecheck                     # tsc -p tsconfig.json
 pnpm oq validate <package-dir>     # one package, prints findings and level
-pnpm oq validate-all measures/cms-fhir-2026 measures/community
+pnpm oq validate-all measures/cms-fhir-2026 measures/cms-dqm-2026 measures/community
+pnpm oq test <package-dir>         # run its synthetic patients through its CQL
 pnpm oq pack <package-dir>
 pnpm oq fhir-package <package-dir>   # emit a FHIR NPM .tgz for CQL Studio et al
 pnpm oq fhir-bundle <package-dir>    # emit the CRMI artifact Bundle ($package shape)
@@ -99,7 +100,8 @@ package sits at Level 1. This is deliberate and documented; do not fake it.
 ### `packages/importer` — the seed corpus generator
 
 Generates `measures/cms-fhir-2026/` from a pinned upstream commit of
-`cqframework/ecqm-content-qicore-2025`. That repository is offered under CC0-1.0, and each
+`cqframework/ecqm-content-qicore-2025`, and `measures/cms-dqm-2026/` (26 named measures) from one of
+`cqframework/dqm-content-qicore-2025`; both are listed in `SOURCES` in `upstream.ts`. Each repository is offered under CC0-1.0, and each
 Measure resource in it carries its own `copyright` and `disclaimer`. The importer copies both
 into `rights.notices` verbatim (no entity decoding, no typo fixes) and writes
 `license: NOASSERTION`. Never describe the measures themselves as CC0. Only `upstream.ts` touches the network;
@@ -209,7 +211,7 @@ as the loop. Labels: `ready` (maintainer demand), `loop`, `needs-maintainer`,
 
 ## Repository layout notes
 
-- `measures/cms-fhir-2026/` is **generated**. `measures/community/` is
+- `measures/cms-fhir-2026/` and `measures/cms-dqm-2026/` are **generated**, except their `README.md`. `measures/community/` is
   hand-authored.
 - `knowledge/` holds typed interpretation issues, defects, and test cases keyed
   to a measure and version. Format is in `knowledge/README.md`. Nothing
