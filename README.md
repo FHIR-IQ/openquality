@@ -223,7 +223,9 @@ pnpm oq fhir-package measures/cms-fhir-2026/diabetes-glycemic-status-assessment-
 Each CQL file becomes a `Library` resource carrying the CQL as a `text/cql`
 attachment, with its `include` statements stated as `depends-on`. FHIR resources
 the package already holds, such as a SQL-on-FHIR `ViewDefinition`, are packaged
-as they are.
+as they are. A `Measure` is the exception: its `library` is pointed at the
+`Library` in the package, and the copy gets its own canonical URL and names the
+original as `derived-from`.
 
 The resources are marked `experimental` and their canonical URLs point at
 `openquality.us` rather than at the measure steward, because a repackaged copy is

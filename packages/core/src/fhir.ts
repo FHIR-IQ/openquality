@@ -188,6 +188,55 @@ export function packagedResource(file: FhirResourceFile): Record<string, unknown
   return { ...file.resource, id: fhirId(fallback) }
 }
 
+/**
+ * A packaged copy of a Measure, pointed at the Library that ships beside it.
+ *
+ * The upstream Measure names its logic by the steward's canonical, while the
+ * Library in the package has one of ours, so a tool that resolves
+ * `Measure.library` inside the package finds nothing. The reference is moved to
+ * our Library, matched by name and, where the reference pins one, by version.
+ *
+ * That makes the copy differ from the original, so it stops using the original's
+ * canonical and records it as `derived-from`. A Measure whose Library is not in
+ * the package, or already resolves, is returned as it is.
+ */
+export function packagedMeasure(
+  measure: Record<string, unknown>,
+  libraries: Record<string, unknown>[],
+): Record<string, unknown> {
+  if (!Array.isArray(measure.library)) return measure
+  const shipped = new Set(libraries.map((l) => l.url))
+
+  const library = measure.library.map((reference: unknown) => {
+    if (typeof reference !== 'string') return reference
+    const [url, version] = reference.split('|')
+    if (shipped.has(url)) return reference
+    const name = url.split('/').pop()
+    const match = libraries.find((l) => l.name === name && (version === undefined || l.version === version))
+    if (!match) return reference
+    return version === undefined ? match.url : `${String(match.url)}|${version}`
+  })
+  if (library.every((reference, i) => reference === (measure.library as unknown[])[i])) return measure
+
+  const copy: Record<string, unknown> = {
+    ...measure,
+    url: `${CANONICAL_BASE}/Measure/${String(measure.id)}`,
+    library,
+  }
+  if (typeof measure.url === 'string') {
+    const related = Array.isArray(measure.relatedArtifact) ? measure.relatedArtifact : []
+    copy.relatedArtifact = [
+      ...related,
+      {
+        type: 'derived-from',
+        display: 'The original Measure. This copy differs in its url, its library reference and this entry.',
+        resource: typeof measure.version === 'string' ? `${measure.url}|${measure.version}` : measure.url,
+      },
+    ]
+  }
+  return copy
+}
+
 export interface IndexedFile {
   filename: string
   resource: Record<string, unknown>
@@ -282,9 +331,12 @@ function packageMembers(
 
   // Resources the package already holds go in as they are. A ViewDefinition is
   // a FHIR resource, so a SQL-on-FHIR package needs no conversion to become a
-  // FHIR package: it only needed someone to put it in the format.
+  // FHIR package: it only needed someone to put it in the format. The exception
+  // is a Measure, whose library reference has to resolve in here.
+  const libraries = [...fromCql, ...fromDependencies].map((m) => m.resource)
   const fromJson: Member[] = resources.map((file) => {
-    const resource = packagedResource(file)
+    const packaged = packagedResource(file)
+    const resource = packaged.resourceType === 'Measure' ? packagedMeasure(packaged, libraries) : packaged
     return { filename: `${String(resource.resourceType)}-${String(resource.id)}.json`, resource, own: true }
   })
 
