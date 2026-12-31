@@ -1,0 +1,1533 @@
+title: Special Needs Plan (SNP) Care Management
+cmitId: "00685"
+programs: [Medicare Part C Star Ratings]
+steward: Centers for Medicare & Medicaid Services
+type: process
+improvementNotation: increase
+domain: [care-coordination]
+setting: [health-plan]
+scoring: proportion
+basis: boolean
+period: { start: "2026-01-01", end: "2026-12-31" }
+description: >-
+  Whether a member of a Medicare Advantage Special Needs Plan had the health risk assessment that was due in the
+  year: an initial one within 90 days of joining, and a new one within 365 days of the last. A higher rate is better.
+rationale: >-
+  Federal rules require these plans to assess the physical, psychosocial and functional needs of every member, first
+  around the time of enrollment and then every year (42 CFR 422.101(f)). A plan uses the answers to build the member's
+  care plan. The measure shows how often the assessment took place on time. The specification itself gives no rationale.
+specification:
+  - title: Medicare Part C Technical Specifications, Contract Year 2026
+    url: https://www.cms.gov/files/document/cy2026-part-c-technical-specifications-12-01-2025.pdf
+    version: "December 1, 2025"
+    retrieved: "2026-12-31"
+    access: Section IV defines who and what each data element counts
+  - title: Medicare Part C Reporting Requirements, Contract Year 2026
+    url: https://www.cms.gov/files/document/cy2026-part-c-reporting-requirements-12-01-2025.pdf
+    version: "December 1, 2025"
+    retrieved: "2026-12-31"
+    access: Lists the data elements
+  - title: Medicare 2027 Part C and D Star Ratings Technical Notes
+    url: https://www.cms.gov/files/document/2027-star-ratings-technical-notes.pdf
+    version: "updated November 4, 2026"
+    retrieved: "2026-12-31"
+    access: Measure C07 and Attachment E give the formula. This edition applies it to data for 2025
+references:
+  - { citation: "42 CFR 422.101(f), Special needs plan model of care", url: "https://www.ecfr.gov/current/title-42/section-422.101" }
+coverage: >-
+  The two counts behind the rate, for one member, one contract and one calendar year. The first group is the initial
+  assessment (data elements A and C) and the second is the annual reassessment (elements B and F). CMS publishes one
+  rate per contract: add the two numerators, add the two denominators, then divide. The package does not do that sum.
+  It also leaves out the refusal and unable-to-reach counts (D, E, G and H), which the rate does not use, and the
+  contract-level rules on data validation, contract termination and a minimum of 30 members.
+decisions:
+  - >-
+    Two groups. A member can be due for an initial assessment and a reassessment in the same year and then counts
+    twice in the CMS denominator. One yes-or-no result per member cannot show that, so each part is a group.
+  - >-
+    Year. The logic follows the 2026 technical specifications. The Star Ratings notes for data collected in 2026 are
+    not published yet, so the formula comes from the 2027 notes, which use 2025 data.
+  - >-
+    Enrollment. A Coverage resource is one enrollment span, and its class of type plan holds the contract number
+    (such as H1234). Spans of one contract that overlap or follow each other without a day between are one enrollment.
+    The Star Rating is given to a contract, so a move between benefit packages of one contract is not a new enrollment.
+  - >-
+    Coverage status. Only active records are read. A cancelled record is an enrollment that never took effect. A
+    member who left has an active record with an end date.
+  - >-
+    Several contracts. CMS counts a member once in each contract. The result here is for the contract joined last.
+  - >-
+    Assessment. The specification gives no code. SNOMED CT 710824005 was chosen because the regulation asks for an
+    assessment of physical, psychosocial and functional needs, which is wider than any single screening tool. CPT 96160
+    is not read, because it is also used for narrow questionnaires.
+  - >-
+    Assessment date. The end of Procedure.performed is used, because the specification counts the completion date.
+  - >-
+    Counting days. The effective date is day 0 and the date of an assessment is day 0 of the next 365, as the
+    specification says. "Enrolled for at least 90 days" is read the same way: day 90 must be reached, by the end of
+    the year. Counting the first day as day 1 would put a member who joined on October 3 in two years.
+  - >-
+    Leaving. The last day of coverage is a day of enrollment. An assessment after it does not count.
+  - >-
+    Joining late in the year. When day 90 falls in the next year, the member counts in the year of joining if the
+    assessment was done by December 31, and otherwise in the next year.
+  - >-
+    Returning to the same contract. Every return is handled as a new enrollment. The specification says to include a
+    returning member who had no initial assessment before leaving, and to credit an assessment from the earlier
+    enrollment that is no more than 365 days old on the date of return. It does not say how to count a member whose
+    earlier assessment is older than that. This package counts that member as a new enrollee who is due, under the
+    general rule for an effective date in the year, and starts the clock on the date of return.
+  - >-
+    Assessed before an earlier enrollment. An assessment in the 90 days before the earlier enrollment began was the
+    initial one for it, so it is carried over like one made during it. The specification mentions only assessments
+    made during the earlier enrollment, but also says that a member with an initial assessment before leaving is not
+    due for another.
+  - >-
+    Reassessment after a return. A credited earlier assessment also sets the reassessment deadline, 365 days after it.
+    A reassessment by then counts, and a later one does not. A missed reassessment is counted only when 365 days
+    of enrollment have passed since the return, because the specification excludes members who were not continuously
+    enrolled for 365 days after the last assessment. Until then, a member reassessed late is in neither
+    count of the second group.
+  - >-
+    Assessed again within 90 days of a return. The specification calls an assessment within 90 days of re-enrollment an
+    initial one. When the return is in the year, that assessment is taken as the initial one even if an earlier one
+    could be credited, so the member is not eligible for reassessment in that year. When the return was in the year
+    before and the earlier assessment was credited then, it is a reassessment.
+  - >-
+    Eligible for reassessment. A member counts when a reassessment was done on time in the year, or when 365 days
+    passed during enrollment without one. A member who left before day 365 and was not reassessed does not count.
+  - >-
+    Joining on January 1. The specification can be read two ways for a member who joins on January 1, stays all year and
+    is never assessed. It includes a new enrollee who missed both deadlines and was enrolled for all 365 days of the
+    year. It also excludes one whose 365-day deadline falls in the next calendar year. With the effective date as
+    day 0, day 365 is January 1 of the next year (December 31 in a leap year), so the exclusion is followed and the
+    member is not in the second group for that year. This gives a smaller denominator, and so a higher rate, than the
+    other reading. The member counts in the next year if still enrolled on January 1.
+  - >-
+    Overdue members. Someone whose deadline passed in an earlier year still counts as eligible each year until
+    assessed, because the specification includes anyone enrolled for 365 days or more since the last assessment.
+    A late assessment does not meet the measure. It starts a new 365 days.
+  - >-
+    Initial assessment in the year. A new member whose initial assessment was completed in the year is not eligible
+    for reassessment in it, even if assessed twice. One whose initial assessment was done before the year began can be.
+limitations:
+  - >-
+    The package does not check that coverage is a Special Needs Plan. No code for it could be confirmed for all three
+    kinds of plan (chronic condition, dual eligible, institutional). Load only Special Needs Plan enrollment records. Any other coverage
+    with a contract number will be counted.
+  - >-
+    The package cannot tell which organization did an assessment. Load only those the contract may report: its own
+    and, for dual eligible plans, a Medicaid assessment by the same parent organization that meets 42 CFR 422.101(f).
+  - >-
+    The assessment code is this package's choice and is a general one. A plan has to map its health risk assessments to
+    it, and should check that nothing else in its data uses it. An assessment made only from claims, without the
+    member or caregiver, does not count under the specification and must not be mapped.
+  - >-
+    Plans that merged or were moved to a new contract number look like a new enrollment here. The specification treats
+    those members as continuously enrolled. Give both spans the same contract number.
+  - >-
+    The history must reach back to the last assessment before the year. Without it, a member seems never assessed, and
+    the clock is taken from the effective date.
+  - >-
+    If a member left one contract and joined another in the year, only the later one is measured. For the earlier
+    contract, run the package again with that contract's records alone.
+  - >-
+    Two contracts that start on the same date cannot be ordered, and either may be chosen.
+dataNeeded:
+  - "Coverage: status, period, class of type plan with the contract number"
+  - "Procedure: code, status, performed"
+groups:
+  - description: Initial health risk assessment of new enrollees (data elements A and C).
+    populations:
+      initial-population: { expression: Initial Population, description: "Enrolled in the contract on at least one day of the year." }
+      denominator: { expression: Denominator Initial, description: "New enrollee whose initial assessment was due in the year, or who had it in the year." }
+      numerator: { expression: Numerator Initial, description: "Initial assessment completed within 90 days before or after the effective date, or carried over from an earlier enrollment." }
+  - description: Annual reassessment (data elements B and F).
+    populations:
+      initial-population: { expression: Initial Population, description: "Enrolled in the contract on at least one day of the year." }
+      denominator: { expression: Denominator Reassessment, description: "Reassessed on time in the year, or enrolled for 365 days without one since the last assessment, the effective date or the return." }
+      numerator: { expression: Numerator Reassessment, description: "Reassessed in the year, no more than 365 days after the last assessment or, for a first assessment, the effective date." }
+cases:
+  - name: initial-done
+    description: >-
+      New enrollee from March 1, assessed 40 days later. The reassessment is not due in 2026.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-03-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-04-10"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: initial-not-done
+    description: >-
+      New enrollee from March 1, enrolled all year and never assessed. The 365-day deadline is in 2027.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-03-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: initial-on-day-90
+    description: >-
+      Assessed on May 30, day 90 after the effective date of March 1. This is the last day that counts.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-03-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-05-30"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: initial-on-day-91
+    description: >-
+      Assessed on May 31, day 91. Too late for the initial assessment, but a first assessment within 365 days of enrollment is a reassessment done on time.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-03-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-05-31"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: initial-90-days-before
+    description: >-
+      Assessed on December 1, 2025, 90 days before the effective date of March 1, 2026. Counts for 2026. The reassessment was due on December 1, 2026 and was not done.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-03-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-12-01"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: initial-91-days-before
+    description: >-
+      Assessed on November 30, 2025, 91 days before the effective date, so it is not an initial assessment.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-03-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-11-30"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: two-assessments-before-enrollment
+    description: >-
+      Effective February 1, 2026, assessed on December 1, 2025 and again on January 10, 2026. Neither is a reassessment, because she was not yet enrolled, and the next one is due in 2027.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-02-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-12-01"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-01-10"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: both-rates-met
+    description: >-
+      Effective date January 1, assessed on November 10, 2025 and again on November 10, 2026, day 365. Counted once in each rate, as in the example in the specification.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-01-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-11-10"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-11-10"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: reassessed-on-day-366
+    description: >-
+      As in the previous case, but reassessed on November 11, 2026, one day late.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-01-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-11-10"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-11-11"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: left-before-day-90
+    description: >-
+      New enrollee from March 1 whose last day is May 29, day 89, and who was not assessed. Not counted.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-03-01", end: "2026-05-29" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: left-on-day-90
+    description: >-
+      New enrollee from March 1 whose last day is May 30, day 90, and who was not assessed. Counted.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-03-01", end: "2026-05-30" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: left-early-but-assessed
+    description: >-
+      Left after 45 days and was assessed before that. Counted in both the denominator and the numerator.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-03-01", end: "2026-04-15" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-03-20"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: assessed-after-leaving
+    description: >-
+      Left on April 15 and was assessed on April 20. An assessment of someone no longer enrolled does not count.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-03-01", end: "2026-04-15" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-04-20"
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: deadline-on-december-31
+    description: >-
+      Effective October 2, 2026, so day 90 is December 31. Not assessed. Due in 2026.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-10-02" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: deadline-on-january-1
+    description: >-
+      Effective October 3, 2026, so day 90 is January 1, 2027. Not assessed. Due in 2027, not in 2026.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-10-03" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: late-year-assessed-in-year
+    description: >-
+      Effective October 3, 2026 and assessed on December 20, 2026. Counts in 2026 because the assessment was done.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-10-03" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-12-20"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: late-year-assessed-next-year
+    description: >-
+      Effective November 15, 2026 and assessed on January 10, 2027. Belongs to 2027.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-11-15" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2027-01-10"
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: prior-year-deadline-in-year
+    description: >-
+      Effective October 3, 2025, so day 90 is January 1, 2026. Never assessed. The initial assessment and the reassessment both fall due in 2026.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2025-10-03" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: prior-year-deadline-in-prior-year
+    description: >-
+      Effective October 2, 2025, so day 90 is December 31, 2025. The initial assessment belongs to 2025. The reassessment fell due on October 2, 2026.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2025-10-02" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: prior-year-assessed-in-prior-year
+    description: >-
+      Effective November 15, 2025 and assessed on December 10, 2025, so the initial assessment belongs to 2025. Reassessed on December 1, 2026, within 365 days.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2025-11-15" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-12-10"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-12-01"
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: prior-year-assessed-in-year
+    description: >-
+      Effective November 15, 2025 and assessed on January 20, 2026. The initial assessment counts in 2026, and the reassessment is not due until 2027.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2025-11-15" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-01-20"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: second-assessment-same-year
+    description: >-
+      Effective January 5, 2026, assessed on February 1 and again on September 1. A new enrollee whose initial assessment was done in the year is not eligible for a reassessment in it.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-01-05" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-02-01"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-09-01"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: reassessed-on-day-365
+    description: >-
+      Long-standing enrollee assessed on May 15, 2025 and on May 15, 2026, day 365.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2020-01-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-05-15"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-05-15"
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: long-standing-day-366
+    description: >-
+      Long-standing enrollee assessed on May 15, 2025 and on May 16, 2026, one day late.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2020-01-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-05-15"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-05-16"
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: long-standing-not-reassessed
+    description: >-
+      Long-standing enrollee assessed on May 15, 2025 and not since.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2020-01-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-05-15"
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: left-day-before-reassessment-due
+    description: >-
+      Last assessed on May 15, 2025. Coverage ended on May 14, 2026, before 365 days had passed. Not eligible.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2020-01-01", end: "2026-05-14" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-05-15"
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: left-day-reassessment-due
+    description: >-
+      Last assessed on May 15, 2025. Coverage ended on May 15, 2026, day 365. Eligible and not reassessed.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2020-01-01", end: "2026-05-15" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-05-15"
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: reassessed-early-then-left
+    description: >-
+      Last assessed on May 15, 2025, reassessed on February 1, 2026 and left on April 1. Eligible because the reassessment was done.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2020-01-01", end: "2026-04-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-05-15"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-02-01"
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: early-reassessment-moves-deadline
+    description: >-
+      Assessed on March 1 and December 1, 2025, and left on June 30, 2026. The deadline had moved to December 1, 2026, so nothing was due.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2020-01-01", end: "2026-06-30" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-03-01"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-12-01"
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: first-assessment-on-day-365
+    description: >-
+      Effective June 1, 2025 with no initial assessment. First assessed on June 1, 2026, day 365 after the effective date.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2025-06-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-06-01"
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: first-assessment-on-day-366
+    description: >-
+      Effective June 1, 2025 with no initial assessment. First assessed on June 2, 2026, one day late.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2025-06-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-06-02"
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: overdue-since-earlier-year
+    description: >-
+      Last assessed on May 15, 2024, so overdue since May 2025, and still not assessed. Still eligible in 2026.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2020-01-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2024-05-15"
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: late-assessment-only
+    description: >-
+      Last assessed on May 15, 2024 and next on February 2, 2026, long after the deadline. Eligible, not met.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2020-01-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2024-05-15"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-02-02"
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: late-assessment-resets-clock
+    description: >-
+      As in the previous case, and assessed again on May 1, 2026. The late assessment started a new clock, and the next one is within it.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2020-01-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2024-05-15"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-02-02"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-05-01"
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: refused
+    description: >-
+      New enrollee who refused the assessment. A refusal stays in the denominator and is not in the numerator.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-03-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedurenotdone"] }
+        status: not-done
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-04-10"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: assessment-entered-in-error
+    description: >-
+      New enrollee whose only assessment record was entered in error.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-03-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: entered-in-error
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-04-10"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: other-assessment
+    description: >-
+      New enrollee with a fall risk assessment only. It is not a comprehensive health risk assessment.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-03-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "414191008" }] }
+        performedDateTime: "2026-04-10"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: completion-date-decides
+    description: >-
+      The assessment began on May 29, day 89, and was completed on May 31, day 91. The completion date counts, so it is not an initial assessment.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-03-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedPeriod: { start: "2026-05-29", end: "2026-05-31" }
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: coverage-ended-before-year
+    description: >-
+      Coverage ended on December 31, 2025.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2024-01-01", end: "2025-12-31" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-03-01"
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+  - name: coverage-ended-first-day
+    description: >-
+      Coverage ended on January 1, 2026. Enrolled for one day of the year, with nothing due.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2024-01-01", end: "2026-01-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-03-01"
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: coverage-starts-after-year
+    description: >-
+      Coverage starts on January 1, 2027.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2027-01-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+  - name: enrollment-cancelled
+    description: >-
+      The enrollment was cancelled before it took effect.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: cancelled
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-03-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-03-20"
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+  - name: no-contract-number
+    description: >-
+      The coverage names no contract, so it cannot be placed.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-03-01" }
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+  - name: adjoining-records-one-enrollment
+    description: >-
+      One coverage record ends on December 31, 2025 and the next starts on January 1, 2026 with the same contract. This is one enrollment, so she is not a new enrollee.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2024-06-01", end: "2025-12-31" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-01-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-03-01"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-02-15"
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: returned-with-recent-assessment
+    description: >-
+      Left on December 31, 2025 and returned to the same contract on January 2, 2026. The assessment of January 2, 2025, exactly 365 days before the return, still counts.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2024-01-01", end: "2025-12-31" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-01-02" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-01-02"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: returned-with-old-assessment
+    description: >-
+      As in the previous case, but the assessment was on January 1, 2025, 366 days before the return.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2024-01-01", end: "2025-12-31" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-01-02" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-01-01"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: returned-in-same-year
+    description: >-
+      Enrolled January 1 to March 10 without an assessment, back on June 1 and assessed on July 1. The clock starts at the return, and she is counted once.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-01-01", end: "2026-03-10" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-06-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-07-01"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: moved-to-other-contract
+    description: >-
+      Moved on January 1, 2026 to a different contract, which has not assessed her. The assessment made under the old contract does not count.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2023-01-01", end: "2025-12-31" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-01-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0002 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-06-01"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: two-contracts-in-year
+    description: >-
+      With one contract until June 30, 2026 and another from July 1, assessed on July 15. The contract joined last is the one measured.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2020-01-01", end: "2026-06-30" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-07-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0002 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-03-01"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-07-15"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: returned-reassessed-late
+    description: >-
+      Left on December 31, 2025 and returned on February 1, 2026. The assessment of June 1, 2025 is credited. The next, on December 1, 2026, came 548 days later, and she had not been back for 365 days, so she is not in the second group.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2024-01-01", end: "2025-12-31" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-02-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-06-01"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-12-01"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: returned-reassessed-on-day-365
+    description: >-
+      As in the previous case, but reassessed on June 1, 2026, day 365 after the credited assessment.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2024-01-01", end: "2025-12-31" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-02-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-06-01"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-06-01"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: returned-reassessed-on-day-366
+    description: >-
+      As in the previous case, but reassessed on June 2, 2026, one day late.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2024-01-01", end: "2025-12-31" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-02-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-06-01"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-06-02"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: returned-assessed-within-90-days
+    description: >-
+      Assessed on June 1, 2025, returned on March 1, 2026 and assessed on May 15, day 75. The assessment after the return is the initial one, so no reassessment is counted in 2026.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2024-01-01", end: "2025-12-31" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-03-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-06-01"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-05-15"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: returned-last-year-assessed-in-year
+    description: >-
+      Returned on December 1, 2025 with an assessment of June 1, 2025, which was credited in 2025. The assessment on January 15, 2026 is a reassessment within 365 days.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2024-01-01", end: "2025-09-30" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2025-12-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-06-01"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-01-15"
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: returned-last-year-365-days-enrolled
+    description: >-
+      Returned on March 1, 2025 with an assessment of October 1, 2024 and not assessed since. Coverage ended on March 1, 2026, day 365 after the return. Eligible and not reassessed.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2023-01-01", end: "2024-12-31" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2025-03-01", end: "2026-03-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2024-10-01"
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: returned-last-year-364-days-enrolled
+    description: >-
+      As in the previous case, but coverage ended on February 28, 2026, day 364 after the return. Not eligible.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2023-01-01", end: "2024-12-31" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2025-03-01", end: "2026-02-28" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2024-10-01"
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: returned-last-year-late-after-365-days
+    description: >-
+      As in the previous cases, but still enrolled and assessed on April 15, 2026. The deadline was October 1, 2025, and 365 days had passed since the return. Eligible, not met.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2023-01-01", end: "2024-12-31" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2025-03-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2024-10-01"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-04-15"
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: returned-assessed-before-first-enrollment
+    description: >-
+      Assessed on July 3, 2025, 90 days before an enrollment of October 1 to December 31, 2025, and back on March 1, 2026. It was the initial assessment of the first enrollment, so it is carried over.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2025-10-01", end: "2025-12-31" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-03-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-07-03"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: returned-assessed-91-days-before-first-enrollment
+    description: >-
+      As in the previous case, but assessed on July 2, 2025, 91 days before. It never was an initial assessment, so none is carried over.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2025-10-01", end: "2025-12-31" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-03-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-07-02"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: returned-same-year-assessed-again
+    description: >-
+      Enrolled January 1 to March 10, 2026 and assessed on February 1. Back on June 1 and assessed on December 1. The initial assessment was done in the year, so no reassessment is counted in it.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-01-01", end: "2026-03-10" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-06-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-02-01"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-12-01"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: assessed-between-enrollments
+    description: >-
+      Assessed on June 1, 2025, left on July 31, assessed on August 15 while not enrolled, back on February 1, 2026 and reassessed on June 1. The August assessment belongs to no enrollment and is ignored.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2024-01-01", end: "2025-07-31" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-02-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-06-01"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-08-15"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-06-01"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: returned-with-old-assessment-then-assessed
+    description: >-
+      Returned on January 2, 2026 with an assessment 366 days old, and assessed on May 1, day 119. Too late for the initial assessment. The clock starts at the return, so it is a reassessment done on time.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2024-01-01", end: "2025-12-31" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-01-02" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-01-01"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-05-01"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: joined-january-1-not-assessed
+    description: >-
+      Effective January 1, 2026, enrolled all year and never assessed. The initial assessment was missed. Day 365 is January 1, 2027, so the reassessment belongs to 2027.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-01-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: joined-january-1-last-year-not-assessed
+    description: >-
+      Effective January 1, 2025, never assessed, and coverage ended on January 1, 2026, which is day 365. The missed reassessment counts in 2026.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2025-01-01", end: "2026-01-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: reassessment-due-december-31
+    description: >-
+      Long-standing enrollee last assessed on December 31, 2025. Day 365 is December 31, 2026, and no reassessment was done.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2020-01-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-12-31"
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+  - name: reassessed-on-january-1
+    description: >-
+      Long-standing enrollee assessed on June 1, 2025 and on January 1, 2026, the first day of the year.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2020-01-01", end: "2026-01-31" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-06-01"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-01-01"
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: reassessed-on-december-31-before
+    description: >-
+      As in the previous case, but reassessed on December 31, 2025. That reassessment belongs to 2025, and the next was not due before she left.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2020-01-01", end: "2026-01-31" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-06-01"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-12-31"
+    expect:
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: assessed-before-year-and-within-90-days
+    description: >-
+      Effective January 1, 2026, assessed on November 10, 2025 and on February 15, 2026. The first is the initial assessment, done before the year began, and the second is a reassessment.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-01-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2025-11-10"
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-02-15"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+  - name: assessed-on-last-day-of-coverage
+    description: >-
+      New enrollee from March 1 who was assessed on April 15, the last day of coverage. She was still enrolled, so it counts.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-03-01", end: "2026-04-15" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-04-15"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 1 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: assessment-in-progress
+    description: >-
+      New enrollee whose assessment was started and not completed.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-03-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: in-progress
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-04-10"
+    expect:
+      - { initial-population: 1, denominator: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: coverage-entered-in-error
+    description: >-
+      The coverage record was entered in error, so there is no enrollment.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: entered-in-error
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-03-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: plan }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-03-20"
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+  - name: number-of-another-class
+    description: >-
+      The coverage has a group number and no plan contract number, so it cannot be placed.
+    patient: { gender: female, birthDate: "1950-04-12" }
+    resources:
+      - resourceType: Coverage
+        status: active
+        payor: [{ display: Synthetic Medicare Advantage organization }]
+        period: { start: "2026-03-01" }
+        class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: group }] }, value: H0001 }]
+      - resourceType: Procedure
+        status: completed
+        code: { coding: [{ system: "http://snomed.info/sct", code: "710824005" }] }
+        performedDateTime: "2026-03-20"
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+      - { initial-population: 0, denominator: 0, numerator: 0 }

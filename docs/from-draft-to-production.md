@@ -15,6 +15,7 @@ Not every package has passed every row. The package README says which ones.
 | Test cases | `pnpm oq test <package>` | The CQL translates, and every population count matches the expected one | The expected counts are right, or the cases cover your data |
 | SQL version | `pnpm oq test-sql <package>` | The SQL gives the expected counts in DuckDB and in PostgreSQL | It runs unchanged in your warehouse |
 | CQL against SQL | `node --import tsx tools/compare-engines.ts <package>` | The two versions agree on randomly altered patients | Both could share the same misreading of the measure |
+| Record order | `node --import tsx tools/check-order.ts <package>` | Reversing the order of the records changed no count, on randomly altered patients | No order can change a result |
 | Clinical review by an AI agent | README | An AI agent compared the logic with the published specification, and its findings were handled | A clinician has approved it |
 
 No package written in this repository has been approved by a human clinician
@@ -66,7 +67,7 @@ explanation, and none of the explanations is a defect in the logic.
 
 ### 5. Release
 
-- Run the four test commands above on the exact commit you will deploy, on your own
+- Run the test commands above on the exact commit you will deploy, on your own
   engine if it is not the one used here.
 - Keep the previous version ready to run.
 - Name the person who can stop a report from going out.

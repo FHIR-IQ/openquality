@@ -50,16 +50,21 @@ The one community package with a warning is a separate case:
 `community/hospital-at-home-eligibility` includes FHIRHelpers 4.0.1 and neither carries
 nor depends on any FHIRHelpers. The corpus has only FHIRHelpers 4.4.000.
 
-## What is not known
+## What the translator does
 
-Whether this matters to a consumer. That depends on how each tool resolves a library
-include, and nothing here has tested it: the repository has no CQL translator, so
-`cql.translate` is unimplemented. A tool that resolves by name will load these bundles.
-A tool that requires the exact included version will not find the library for 17
-measures. Which tools do which is the question for Scenario 2 of
-[the connectathon scenario](../../docs/connectathon-clinical-reasoning.md).
+Update, 2026-12-31. The CQL translator (5.10.0) rejects every one of these includes: "Library
+Status was included with version 1.13.000, but id: Status and version 1.15.000 of the library
+was found." All 18 packages fail to translate as published.
 
-Also unknown: whether upstream intends the mismatch (the measures were authored against
+`oq test` changes the included version in memory to the published one and says so. Seventeen of
+the 18 then translate. The other does not: CMS1056 at the clinician level includes
+AlaraCommonFunctions 1.6.000, and 1.10.000 takes `ObservationClinicalResult` where the measure
+passes `LaboratoryResultObservation`. Its deck cannot run here.
+
+Other tools are untested. A tool that matches a library by name alone may still load these
+bundles.
+
+Not known: whether upstream intends the mismatch (the measures were authored against
 the older libraries and not yet re-pointed) or would treat it as a defect.
 
 ## Consequences in this corpus

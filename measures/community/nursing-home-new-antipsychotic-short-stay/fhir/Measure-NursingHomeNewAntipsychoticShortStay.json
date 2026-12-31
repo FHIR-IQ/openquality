@@ -1,0 +1,141 @@
+{
+  "resourceType": "Measure",
+  "id": "NursingHomeNewAntipsychoticShortStay",
+  "url": "http://openquality.us/Measure/NursingHomeNewAntipsychoticShortStay",
+  "version": "0.1.0",
+  "name": "NursingHomeNewAntipsychoticShortStay",
+  "title": "Percent of Residents Who Newly Received an Antipsychotic Medication (Short Stay)",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of short-stay nursing home residents with no antipsychotic on their first MDS 3.0 assessment who have one on a later assessment of the same episode. Residents with schizophrenia, Tourette syndrome or Huntington disease are left out. A lower rate is better.",
+  "effectivePeriod": {
+    "start": "2026-01-01",
+    "end": "2026-06-30"
+  },
+  "library": [
+    "http://openquality.us/Library/NursingHomeNewAntipsychoticShortStay"
+  ],
+  "rationale": "Federal rules say that a nursing home resident who has not used psychotropic drugs, a group that includes antipsychotics, may not be given them unless they are necessary for a specific condition that is diagnosed and documented (42 CFR 483.45(e)). Counting residents who start one during a short stay shows where to look at prescribing. The specification itself gives no rationale.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "MDS 3.0 Quality Measures User's Manual, v18.0, effective January 1, 2026, March 2026 errata release",
+      "url": "https://www.cms.gov/files/zip/mds-qm-users-manual-v18-0-effective-1-1-2026-associated-user-manuals-march-2026.zip"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "boolean"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Residents whose latest episode ends in the target period, or is ongoing at its end, with 100 or fewer days in the facility.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "Short-stay residents with a target assessment and a separate initial assessment no more than 130 days before it.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Residents whose initial assessment shows an antipsychotic or leaves it unknown, whose later assessments all leave it unknown, or who have schizophrenia, Tourette syndrome or Huntington disease on any assessment of the scan.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Residents with an antipsychotic on at least one assessment of the look-back scan after the initial one.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}

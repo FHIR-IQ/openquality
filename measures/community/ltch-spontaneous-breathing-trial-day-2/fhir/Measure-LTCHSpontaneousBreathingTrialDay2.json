@@ -1,0 +1,241 @@
+{
+  "resourceType": "Measure",
+  "id": "LTCHSpontaneousBreathingTrialDay2",
+  "url": "http://openquality.us/Measure/LTCHSpontaneousBreathingTrialDay2",
+  "version": "0.1.0",
+  "name": "LTCHSpontaneousBreathingTrialDay2",
+  "title": "Compliance with Spontaneous Breathing Trial (SBT) by Day 2 of the LTCH Stay",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "Two rates for long-term care hospital stays of patients who arrive on invasive mechanical ventilation and are expected to wean. The first is the share assessed by day 2 for readiness for a spontaneous breathing trial. The second is the share of the ready patients who had the trial by day 2. Higher rates are better.",
+  "effectivePeriod": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "library": [
+    "http://openquality.us/Library/LTCHSpontaneousBreathingTrialDay2"
+  ],
+  "rationale": "The risks of a ventilator, such as pneumonia and lung injury, grow with the time spent on it, and many patients are sent to a long-term care hospital to be weaned. When CMS adopted the measure, it reasoned that checking readiness at the start of the stay leads to earlier weaning. In 2012 about 16 percent of long-term care hospital discharges had received prolonged ventilation.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "LTCH QRP Measure Calculations and Reporting User's Manual, V8.0, effective October 1, 2026",
+      "url": "https://www.cms.gov/files/zip/ltch-qm-calculationsandreporting-usersmanual-v8-0-zip.zip-0"
+    },
+    {
+      "type": "derived-from",
+      "display": "LTCH QRP Measure Calculations and Reporting User's Manual, V7.0, effective October 1, 2025 to September 30, 2026",
+      "url": "https://www.cms.gov/files/document/ltch-qm-calculations-reporting-users-manual-v7-0.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "LTCH CARE Data Set (LCDS) Version 5.3 item sets, Version 5.3, effective October 1, 2026",
+      "url": "https://www.cms.gov/files/zip/ltch-care-data-set-version-5-3-effective-10-01-26.zip-0"
+    },
+    {
+      "type": "derived-from",
+      "display": "LCDS Manual, Chapter 3, Section O, Version 5.3, effective October 1, 2026",
+      "url": "https://www.cms.gov/files/zip/lcds-manual-version-5-3-effective-10-2026.zip"
+    },
+    {
+      "type": "citation",
+      "citation": "Medicare Program; Hospital Inpatient Prospective Payment Systems and Long-Term Care Hospital Prospective Payment System, Fiscal Year 2018 final rule. 82 FR 37990, at 38439 to 38443. August 14, 2017.",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2017-08-14/html/2017-16434.htm"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "Observation"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Assessed for readiness for a spontaneous breathing trial by day 2",
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Eligible LTCH stays that ended in the measurement period, by discharge or by death.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "Stays of patients who were on invasive mechanical ventilation at admission and expected to wean.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator 1"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Stays with an assessment for readiness by day 2 that found the patient ready, or not ready for a documented reason.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator 1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_2",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "Observation"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Spontaneous breathing trial by day 2 in patients who were ready",
+      "population": [
+        {
+          "id": "InitialPopulation_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Eligible LTCH stays that ended in the measurement period, by discharge or by death.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "Stays in the first numerator in which the patient was ready for the trial by day 2.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator 2"
+          }
+        },
+        {
+          "id": "Numerator_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Stays in which the trial was done by day 2.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator 2"
+          }
+        }
+      ]
+    }
+  ]
+}

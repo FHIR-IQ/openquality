@@ -1,0 +1,275 @@
+{
+  "resourceType": "Measure",
+  "id": "ContraceptiveCareAllWomen",
+  "url": "http://openquality.us/Measure/ContraceptiveCareAllWomen",
+  "version": "0.1.0",
+  "name": "ContraceptiveCareAllWomen",
+  "title": "Contraceptive Care - All Women (CCW)",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of women ages 15 to 44 at risk of unintended pregnancy who were provided contraception during the year. Rate 1 counts a most or moderately effective method: sterilization, IUD, implant, injection, pill, patch or ring. Rate 2 counts a long-acting reversible method: IUD or implant.",
+  "effectivePeriod": {
+    "start": "2025-01-01",
+    "end": "2025-12-31"
+  },
+  "library": [
+    "http://openquality.us/Library/ContraceptiveCareAllWomen"
+  ],
+  "rationale": "The steward uses the measure to show where women may lack access to effective contraception, and to help states and plans find room for improvement. Rate 2 is an access measure: very low use of IUDs and implants can point to barriers. Neither rate has a target, because the right method depends on what each patient wants.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "Contraceptive Care - All Women Ages 15 to 44, measure specification, 2025",
+      "url": "https://opa.hhs.gov/sites/default/files/2026-08/2025-CCW-Measure-Specs.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "2025 Claims Code Sets, 2025",
+      "url": "https://opa.hhs.gov/sites/default/files/2026-08/2025%20Claims%20Code%20Sets.zip"
+    },
+    {
+      "type": "derived-from",
+      "display": "SAS programs for the contraceptive care measures, v5.02",
+      "url": "https://opa.hhs.gov/sites/default/files/2025-06/SAS%20programs_v5.02.zip"
+    },
+    {
+      "type": "citation",
+      "citation": "HHS Office of Population Affairs. Contraceptive Care Measures.",
+      "url": "https://opa.hhs.gov/research-evaluation/title-x-services-research/contraceptive-care-measures"
+    },
+    {
+      "type": "citation",
+      "citation": "HHS Office of Population Affairs. Interpreting rates for the contraceptive care measures.",
+      "url": "https://opa.hhs.gov/sites/default/files/2020-07/interpreting-rates-for-contraceptive-care-measures.pdf"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "boolean"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "intermediate-outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Rate 1: most or moderately effective method",
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Women ages 15 to 44 on December 31 who were enrolled all year, with at most one gap of up to 45 days.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The initial population.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Women who were infecund for a reason other than contraception, had a live birth after September 30, or were still pregnant at the end of the year.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Women with a claim in the year for sterilization, an IUD, an implant, an injection, pills, a patch or a ring, including surveillance of one.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator 1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_2",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "boolean"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "intermediate-outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Rate 2: long-acting reversible method",
+      "population": [
+        {
+          "id": "InitialPopulation_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Women ages 15 to 44 on December 31 who were enrolled all year, with at most one gap of up to 45 days.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The initial population.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Women who were infecund for a reason other than contraception, had a live birth after September 30, or were still pregnant at the end of the year.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Women with a claim in the year for provision of an IUD or implant.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator 2"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "resourceType": "Measure",
+  "id": "HomeHealthTimelyInitiationOfCare",
+  "url": "http://openquality.us/Measure/HomeHealthTimelyInitiationOfCare",
+  "version": "0.1.0",
+  "name": "HomeHealthTimelyInitiationOfCare",
+  "title": "Timely Initiation of Care",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of home health quality episodes in which care started or resumed on the date the physician ordered. If no date was ordered, care must begin within two days of the referral, or within two days of an inpatient discharge that came after the referral. A higher rate is better.",
+  "effectivePeriod": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "library": [
+    "http://openquality.us/Library/HomeHealthTimelyInitiationOfCare"
+  ],
+  "rationale": "Federal rules require a home health agency to make its first assessment visit within 48 hours of the referral or of the patient's return home, or on the ordered start date (42 CFR 484.55(a)(1)). The measure shows how often care begins in that time. The user's manual gives no rationale. The CMS inventory entry cites one study of delays after hospital discharge, whose findings it calls mixed (Nuccio and Richard, Home Healthc Nurse 2010;28(8):500-507).",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "Home Health Quality Reporting Program Measure Calculations and Reporting User's Manual, Version 3.1, effective January 2026",
+      "url": "https://www.cms.gov/files/document/hh-qrp-qm-manual-v3-1.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "Home Health Process Measures Table, Updated April 1, 2026",
+      "url": "https://www.cms.gov/files/document/home-health-process-measures-table-2026-pdf.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "OASIS-E2 Guidance Manual, OASIS-E2, effective April 1, 2026",
+      "url": "https://www.cms.gov/files/document/final-oasis-e2-manual-04-01-2026.pdf"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "Observation"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Home health quality episodes that ended in the period, with a Medicare or Medicaid payer and a patient aged 18 or over at the start.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "All episodes in the initial population.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Episodes with no ordered date that began more than two days after the referral, where an inpatient stay is recorded and its discharge date is unknown.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Episodes that began on the ordered date or, if none was ordered, within two days of the referral or of an inpatient discharge later than the referral.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}
