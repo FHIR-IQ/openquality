@@ -1,0 +1,40 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/home-health-improvement-lower-body-dressing-oasis_item",
+  "name": "oasis_item",
+  "description": "One row for each OASIS item of each record, and more where an item or its answer has several codes. An item that allows several answers is repeated, once for each answer.",
+  "status": "draft",
+  "resource": "Observation",
+  "select": [
+    {
+      "column": [
+        { "name": "record_id", "path": "getResourceKey()", "type": "string" },
+        { "name": "patient_id", "path": "subject.getReferenceKey(Patient)", "type": "string" }
+      ]
+    },
+    {
+      "forEach": "component",
+      "column": [
+        { "name": "item_position", "path": "%rowIndex", "type": "integer" },
+        { "name": "answer_date", "path": "value.ofType(dateTime)", "type": "dateTime" },
+        { "name": "has_coded_answer", "path": "value.ofType(CodeableConcept).exists()", "type": "boolean" }
+      ],
+      "select": [
+        {
+          "forEach": "code.coding",
+          "column": [
+            { "name": "item_system", "path": "system", "type": "uri" },
+            { "name": "item_code", "path": "code", "type": "code" }
+          ]
+        },
+        {
+          "forEachOrNull": "value.ofType(CodeableConcept).coding",
+          "column": [
+            { "name": "answer_system", "path": "system", "type": "uri" },
+            { "name": "answer_code", "path": "code", "type": "code" }
+          ]
+        }
+      ]
+    }
+  ]
+}

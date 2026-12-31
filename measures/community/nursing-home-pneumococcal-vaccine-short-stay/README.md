@@ -33,7 +33,7 @@ The whole measure for one resident, one facility and one six-month target period
 - Reentry. The dates decide, as Chapter 4 says: a return within 30 days of a discharge with return anticipated continues the episode, and any other return starts a new one. A1700 is read only when the discharge record before the entry is missing. If A1700 is then missing too, the entry is taken as an admission.
 - Missing entry record. The entry date is taken from the first record of the stay when it lies within 7 days (PPS 5-day), 13 days (OBRA admission) or 106 days (other OBRA) before that record, and otherwise set to that limit. The specification gives no limit for a record with none of these reasons, such as an interim payment assessment. Its own entry date is used, or its assessment date if it has none.
 - Missing discharge record. The stay ends on the date of its last assessment, as the specification says. That day stands in for a discharge date, so it is not counted as a day in the facility.
-- Records on the same date. The specification orders them by record type and then by the assessment ID that the CMS system assigns. The item subset that sets the record type is derived from A0310A and A0310B. Observation.issued replaces the ID; the specification calls the processing time a slightly better field for the purpose. It is compared to the second.
+- Records on the same date. The specification orders them by record type and then by the assessment ID that the CMS system assigns. The item subset that sets the record type is derived from A0310A and A0310B. Observation.issued replaces the ID; the specification calls the processing time a slightly better field for the purpose. It is compared to the second. When that is equal too, the record whose id sorts last is taken.
 - Discharge and return on the same date. That order puts an entry before a discharge of the same date, although the resident left first. The logic follows it as written, and the missing-record rules then apply: the earlier stay ends at its last assessment, and the next one starts the day after the discharge. This can lower the count of days.
 - Interrupted stays. A0310G1 is not read. An interruption shows in the entry and discharge records around it, and the days between them are not counted.
 - Target assessment. It is the latest record in the episode with a qualifying reason and a target date no more than 120 days before the episode ends. The episode ends at the last discharge or death, or at the end of the target period. A short-stay resident without one is in the initial population and not in the denominator.
@@ -59,6 +59,10 @@ The logic names codes directly and uses no value set.
 
 `pnpm oq test` on this directory translates `cql/NursingHomePneumococcalVaccineShortStay.cql` and runs the 59 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
+
+The same logic is written a second time as SQL on FHIR: views in `views/` turn FHIR resources into
+tables, and the query in `sql/` returns one row per patient. `pnpm oq test-sql` on this directory runs
+it over the same cases in DuckDB and in PostgreSQL.
 
 ## Known Limitations
 

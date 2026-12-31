@@ -1,0 +1,25 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/home-health-improvement-bed-transferring-oasis_performer",
+  "name": "oasis_performer",
+  "description": "One row for each performer of each Observation. The agency is one of them, and the clinician can be another.",
+  "status": "draft",
+  "resource": "Observation",
+  "select": [
+    {
+      "column": [
+        { "name": "record_id", "path": "getResourceKey()", "type": "string" },
+        { "name": "patient_id", "path": "subject.getReferenceKey(Patient)", "type": "string" }
+      ]
+    },
+    {
+      "forEach": "performer",
+      "column": [
+        { "name": "performer_position", "path": "%rowIndex", "type": "integer" },
+        { "name": "type", "path": "type", "type": "uri" },
+        { "name": "reference", "path": "reference", "type": "string" },
+        { "name": "identifier", "path": "identifier.value", "type": "string" }
+      ]
+    }
+  ]
+}

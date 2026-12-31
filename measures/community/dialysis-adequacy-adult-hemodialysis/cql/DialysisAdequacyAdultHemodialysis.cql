@@ -187,8 +187,9 @@ define "Facilities In Month":
     )
   )
 
+// Compared by month, so a date of death that names only the month is enough.
 define "Died By The End Of The Month":
-  Coalesce(date from (Patient.deceased as DateTime) on or before end of "Reporting Month", false)
+  Coalesce(date from (Patient.deceased as DateTime) same month or before end of "Reporting Month", false)
 
 // ---- Kt/V ----
 

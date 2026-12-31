@@ -1,0 +1,28 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/elective-delivery-before-39-weeks-condition_coding",
+  "name": "condition_coding",
+  "description": "One row for each coding of each Condition.",
+  "status": "draft",
+  "resource": "Condition",
+  "select": [
+    {
+      "column": [
+        { "name": "condition_id", "path": "getResourceKey()", "type": "string" },
+        { "name": "patient_id", "path": "subject.getReferenceKey(Patient)", "type": "string" },
+        { "name": "encounter_reference", "path": "encounter.reference", "type": "string" },
+        { "name": "recorded_date", "path": "recordedDate", "type": "dateTime" },
+        { "name": "onset_start", "path": "onset.ofType(dateTime) | onset.ofType(Period).start", "type": "dateTime" },
+        { "name": "has_verification_status", "path": "verificationStatus.exists()", "type": "boolean" },
+        { "name": "is_confirmed", "path": "verificationStatus.coding.where(system = 'http://terminology.hl7.org/CodeSystem/condition-ver-status' and code = 'confirmed').exists()", "type": "boolean" }
+      ]
+    },
+    {
+      "forEach": "code.coding",
+      "column": [
+        { "name": "system", "path": "system", "type": "uri" },
+        { "name": "code", "path": "code", "type": "code" }
+      ]
+    }
+  ]
+}

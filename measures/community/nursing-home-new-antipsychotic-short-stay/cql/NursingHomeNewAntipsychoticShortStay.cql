@@ -289,15 +289,16 @@ define "MDS Records":
         when isFiveDay then 5
         else 2
       end,
-      issuedSecond: Coalesce(difference in seconds between @2000-01-01T00:00:00.0Z and Observation.issued, minimum Integer)
+      issuedSecond: Coalesce(difference in seconds between @2000-01-01T00:00:00.0Z and Observation.issued, minimum Integer),
+      recordId: Observation.id
     }
 
 // Sorts by whole numbers. Some engines do not see two equal dates as a tie, and
-// would then never reach the second and third keys.
+// would then never reach the later keys.
 define "Dated Records":
   "MDS Records" Record
     where Record.targetDate on or before "Target Period End"
-    sort by (difference in days between @2000-01-01 and targetDate), rank, issuedSecond
+    sort by (difference in days between @2000-01-01 and targetDate), rank, issuedSecond, recordId
 
 // Stays and episodes never cross facilities.
 define "Reporting Facility":

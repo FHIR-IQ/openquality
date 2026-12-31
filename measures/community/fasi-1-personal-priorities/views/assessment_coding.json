@@ -1,0 +1,25 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/fasi-1-personal-priorities-assessment_coding",
+  "name": "assessment_coding",
+  "description": "One row for each code of each Observation. An Observation is one FASI, and its code is the panel code of the form version.",
+  "status": "draft",
+  "resource": "Observation",
+  "select": [
+    {
+      "column": [
+        { "name": "assessment_id", "path": "getResourceKey()", "type": "string" },
+        { "name": "patient_id", "path": "subject.getReferenceKey(Patient)", "type": "string" },
+        { "name": "status", "path": "status", "type": "code" },
+        { "name": "effective", "path": "effective.ofType(dateTime)", "type": "dateTime" }
+      ]
+    },
+    {
+      "forEach": "code.coding",
+      "column": [
+        { "name": "system", "path": "system", "type": "uri" },
+        { "name": "code", "path": "code", "type": "code" }
+      ]
+    }
+  ]
+}

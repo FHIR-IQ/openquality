@@ -43,6 +43,10 @@ The logic names codes directly and uses no value set.
 `pnpm oq test` on this directory translates `cql/PostpartumFollowUpCareCoordination.cql` and runs the 48 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
+The same logic is written a second time as SQL on FHIR: views in `views/` turn FHIR resources into
+tables, and the query in `sql/` returns one row per patient. `pnpm oq test-sql` on this directory runs
+it over the same cases in DuckDB and in PostgreSQL.
+
 ## Known Limitations
 
 - A patient whose record shows all the parts that apply but who has no G9357 counts as not meeting the numerator. An organization without quality data codes must first map its own evidence to G9357. That mapping must not require glucose screening without gestational diabetes, cessation help for a patient who does not use tobacco, or lifestyle advice the clinician judged unsuitable.

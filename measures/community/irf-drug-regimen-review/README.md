@@ -26,7 +26,7 @@ The whole measure for one patient: selection of stays, denominator and numerator
 - Unit counted. The measure counts stays, and one patient can have several in a year. Each stay is counted by its IRF-PAI record.
 - Initial population. The specification names none. Here it is the same as the denominator.
 - Payer. Facilities send the IRF-PAI for all patients, but the manual counts only stays paid by original Medicare or Medicare Advantage (A1400 A or B). One of these among several payers is enough. The payer is checked before duplicates and overlaps are, because the manual makes it part of what a stay is.
-- Duplicates. Of several records with the same facility and admission date, the one with the latest discharge date counts. The manual then uses the correction number and the assessment ID. Observation.issued replaces both.
+- Duplicates. Of several records with the same facility and admission date, the one with the latest discharge date counts. The manual then uses the correction number and the assessment ID. Observation.issued replaces both. When that is equal too, the record whose id sorts last is taken.
 - Overlapping stays. The manual removes both stays when they overlap by more than one day, and explains this as an admission before the earlier discharge. That explanation is followed, so a stay that starts on the day the other ends is kept. Any two stays are compared, not only neighbors, and only stays discharged in the period are, because the manual selects those first.
 - Facility. The first performer of the Observation is the facility.
 - Missing answers. A dash or a missing N2001, N2003 or N2005 does not meet the numerator, and there is no exclusion for it. N2003 is read only when N2001 found an issue, as the specification says.
