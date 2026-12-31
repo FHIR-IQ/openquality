@@ -1,0 +1,166 @@
+{
+  "resourceType": "Measure",
+  "id": "LTCHFallsWithMajorInjury",
+  "url": "http://openquality.us/Measure/LTCHFallsWithMajorInjury",
+  "version": "0.1.0",
+  "name": "LTCHFallsWithMajorInjury",
+  "title": "Application of Percent of Residents Experiencing One or More Falls with Major Injury (Long Stay), in Long-Term Care Hospitals",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of long-term care hospital stays in which the patient had one or more falls with a major injury between admission and discharge or death. A lower rate is better.",
+  "effectivePeriod": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "library": [
+    "http://openquality.us/Library/LTCHFallsWithMajorInjury"
+  ],
+  "rationale": "The LCDS Manual names falls as a leading cause of illness and death, and notes that the fear of falling limits activity. The same measure is used in nursing homes. CMS first adopted it for long-term care hospitals in the fiscal year 2014 rule, as an important safety concern there. In the fiscal year 2016 rule it adopted the measure again, unchanged, as one shared by the settings after acute care.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "LTCH QRP Measure Calculations and Reporting User's Manual, V8.0, effective October 1, 2026",
+      "url": "https://www.cms.gov/files/zip/ltch-qm-calculationsandreporting-usersmanual-v8-0-zip.zip-0"
+    },
+    {
+      "type": "derived-from",
+      "display": "LTCH QRP Measure Calculations and Reporting User's Manual, V7.0, effective October 1, 2025 to September 30, 2026",
+      "url": "https://www.cms.gov/files/document/ltch-qm-calculations-reporting-users-manual-v7-0.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "LTCH CARE Data Set (LCDS) Version 5.3 item sets, Version 5.3, effective October 1, 2026",
+      "url": "https://www.cms.gov/files/zip/ltch-care-data-set-version-5-3-effective-10-01-26.zip-0"
+    },
+    {
+      "type": "derived-from",
+      "display": "LCDS Manual, Chapter 3, Section J, Version 5.3, section dated January 1, 2026",
+      "url": "https://www.cms.gov/files/zip/lcds-manual-version-5-3-effective-10-2026.zip"
+    },
+    {
+      "type": "citation",
+      "citation": "Medicare Program; Hospital Inpatient Prospective Payment Systems and Long-Term Care Hospital Prospective Payment System, Fiscal Year 2014 final rule. 78 FR 50496, at 50874 to 50877. August 19, 2013.",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2013-08-19/html/2013-18956.htm"
+    },
+    {
+      "type": "citation",
+      "citation": "Medicare Program; Hospital Inpatient Prospective Payment Systems and Long-Term Care Hospital Prospective Payment System, Fiscal Year 2016 final rule. 80 FR 49325, at 49736 to 49739. August 17, 2015.",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2015-08-17/html/2015-19049.htm"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "Observation"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Eligible LTCH stays that ended in the measurement period, by discharge or by death.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The same stays.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Stays without a count of falls with major injury.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Stays with one or more falls with major injury.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}

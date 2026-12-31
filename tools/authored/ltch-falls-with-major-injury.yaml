@@ -1,0 +1,1929 @@
+title: "Application of Percent of Residents Experiencing One or More Falls with Major Injury (Long Stay), in Long-Term Care Hospitals"
+cmitId: "00520"
+identifiers: [CMS L012.01]
+programs: [Long-Term Care Hospital Quality Reporting Program]
+steward: Centers for Medicare & Medicaid Services
+type: outcome
+improvementNotation: decrease
+domain: [patient-safety]
+setting: [long-term-care-hospital]
+scoring: proportion
+basis: Observation
+period: { start: "2026-01-01", end: "2026-12-31" }
+description: >-
+  The share of long-term care hospital stays in which the patient had one or more falls with a major injury
+  between admission and discharge or death. A lower rate is better.
+rationale: >-
+  The LCDS Manual names falls as a leading cause of illness and death, and notes that the fear of falling limits
+  activity. The same measure is used in nursing homes. CMS first adopted it for long-term care hospitals in the
+  fiscal year 2014 rule, as an important safety concern there. In the fiscal year 2016 rule it adopted the
+  measure again, unchanged, as one shared by the settings after acute care.
+specification:
+  - title: "LTCH QRP Measure Calculations and Reporting User's Manual"
+    url: https://www.cms.gov/files/zip/ltch-qm-calculationsandreporting-usersmanual-v8-0-zip.zip-0
+    version: "V8.0, effective October 1, 2026"
+    retrieved: "2026-12-31"
+    access: >-
+      Sections 1.2 and 4.1 define the stay and how stays are selected. Section 6.2 and Table 7-2 define the
+      measure
+  - title: "LTCH QRP Measure Calculations and Reporting User's Manual"
+    url: https://www.cms.gov/files/document/ltch-qm-calculations-reporting-users-manual-v7-0.pdf
+    version: "V7.0, effective October 1, 2025 to September 30, 2026"
+    retrieved: "2026-12-31"
+    access: >-
+      Read to check that the rules for this measure are the same for the first nine months of 2026
+  - title: "LTCH CARE Data Set (LCDS) Version 5.3 item sets"
+    url: https://www.cms.gov/files/zip/ltch-care-data-set-version-5-3-effective-10-01-26.zip-0
+    version: "Version 5.3, effective October 1, 2026"
+    retrieved: "2026-12-31"
+    access: >-
+      Items, answers and skip instructions
+  - title: "LCDS Manual, Chapter 3, Section J"
+    url: https://www.cms.gov/files/zip/lcds-manual-version-5-3-effective-10-2026.zip
+    version: "Version 5.3, section dated January 1, 2026"
+    retrieved: "2026-12-31"
+    access: >-
+      Coding instructions for J1800 and J1900
+references:
+  - citation: "Medicare Program; Hospital Inpatient Prospective Payment Systems and Long-Term Care Hospital Prospective Payment System, Fiscal Year 2014 final rule. 78 FR 50496, at 50874 to 50877. August 19, 2013."
+    url: https://www.govinfo.gov/content/pkg/FR-2013-08-19/html/2013-18956.htm
+  - citation: "Medicare Program; Hospital Inpatient Prospective Payment Systems and Long-Term Care Hospital Prospective Payment System, Fiscal Year 2016 final rule. 80 FR 49325, at 49736 to 49739. August 17, 2015."
+    url: https://www.govinfo.gov/content/pkg/FR-2015-08-17/html/2015-19049.htm
+coverage: >-
+  The whole measure for one patient and one calendar year, stay by stay. The specification applies no risk
+  adjustment. Rounding and the national average are left out.
+decisions:
+  - >-
+    Major falls. A stay counts when J1900C is 1 (one) or 2 (two or more). It counts once, whatever the number of
+    falls.
+  - >-
+    No falls. When J1800 is 0 the form skips J1900, so J1900C is absent. That is not a dash. The stay remains in
+    the denominator and is not excluded.
+  - >-
+    Missing count. The specification excludes a stay when J1900C is a dash. An absent J1900C is treated the same
+    way unless J1800 is 0, because reading it as no fall would favor the hospital. With J1800 = 0 the form
+    allows no dash in J1900C. If a record has one there, the specification's rule is applied as written, and the
+    stay is excluded.
+  - >-
+    Patients who died. An expired record carries the same items, so a stay that ends with a death counts like
+    any other.
+  - >-
+    LCDS record. One Observation (QI-Core Screening Assessment) holds one LCDS record: an admission, planned
+    discharge, unplanned discharge or expired record. Its code is the LOINC panel code for the LCDS version, and
+    each LCDS item is a component with the item's LOINC code. A QuestionnaireResponse was not used because its
+    items carry a linkId and no code in FHIR R4, so the logic would depend on one vendor's form.
+  - >-
+    LCDS answers. A coded answer is the LOINC answer code (A0250 = 10 is LA18067-1), not the LCDS digit. A dash
+    is a component with dataAbsentReason and no value. An item skipped by the form's instructions is left out. A
+    date item is a valueDateTime with a date only.
+  - >-
+    Panel codes. LOINC has one panel for the whole data set and one for each of the four item sets, and the
+    logic accepts both. Versions 5.0, 5.1 and 5.3 are listed. LOINC has no panel for a version 5.2, and the CMS
+    page goes from 5.1 to 5.3. The panel code only finds the record. What kind of record it is comes from A0250.
+  - >-
+    Item codes. The LOINC codes for the items and answers were read from the definitions of the LCDS panels for
+    the three versions, as published by the National Library of Medicine.
+  - >-
+    What is counted. The specification counts stays, so a patient with two stays in the year counts twice. Each
+    population is a list of the Observations that close a stay: the discharge record or the expired record.
+  - >-
+    Stays. An admission record and a closing record form a stay when the facility and the admission date (A0220)
+    are the same. When there are several closing records, the latest discharge date is used, then expired before
+    unplanned before planned discharge. A record without a match is not used.
+  - >-
+    Records that still tie. The specification takes the highest assessment ID, which the CMS system assigns.
+    Observation.issued replaces it, compared to the second.
+  - >-
+    Facility. The first performer of the Observation is the facility. Stays in two hospitals are separate and
+    never overlap.
+  - >-
+    Overlap. The specification speaks of an overlap of more than one day and explains it as a later admission
+    date that is earlier than the prior discharge date. The explanation is followed, so an overlap of one day is
+    enough. Every pair of stays is compared, not only neighbors, and all stays are compared before the target
+    period is applied, because that is the order of the steps.
+  - >-
+    Target period. It is the calendar year. A stay belongs to the year of its discharge date, or date of death,
+    whenever it began.
+  - >-
+    Record status. Only final, amended and corrected Observations are read. An inactivated LCDS record is
+    entered-in-error, and a modified record replaces the one it corrects.
+limitations:
+  - >-
+    CMS has announced a new version of this measure that adds claims and encounter data to the LCDS, starting
+    with the December 2027 update of Care Compare. This package is the LCDS-only version in the current manual.
+  - >-
+    CMS changed its guidance on what is a fall and a major injury from January 1, 2026. The logic reads the
+    hospital's answer and cannot tell which guidance was used.
+  - >-
+    The measure reads what the hospital recorded at the end of the stay. It does not look for injuries in other
+    data.
+  - >-
+    No published FHIR profile for LCDS records was used, and the shape of the data described above is this
+    package's own. LCDS submissions have to be converted to it first.
+  - >-
+    The engine used for the test cases finds a resource only if its meta.profile names the QI-Core profile, so
+    every test resource carries one. Data without it returns no records on an engine configured that way.
+  - >-
+    A record coded with a panel that is not listed in the logic, such as that of a later LCDS version, is
+    ignored without a warning, and its stay is lost. Check the codes first.
+  - >-
+    Stays of other years are needed too: a stay outside the period can overlap one inside it and remove it.
+dataNeeded:
+  - "Patient"
+  - "Observation, one per LCDS record: status, category (survey), code (LCDS panel, whole data set or item set), performer (facility), issued"
+  - "Observation.component on every record: A0250 reason for assessment (52454-6), A0220 admission date (52455-3)"
+  - "Observation.component on discharge and expired records: A0270 discharge date or date of death (52525-3)"
+  - "Observation.component on discharge and expired records: J1800 any falls since admission (83280-8), J1900C falls with major injury (54857-8)"
+groups:
+  - populations:
+      initial-population: { expression: Initial Population, description: "Eligible LTCH stays that ended in the measurement period, by discharge or by death." }
+      denominator: { expression: Denominator, description: "The same stays." }
+      denominator-exclusion: { expression: Denominator Exclusions, description: "Stays without a count of falls with major injury." }
+      numerator: { expression: Numerator, description: "Stays with one or more falls with major injury." }
+cases:
+  - name: one-major-fall
+    description: "One fall with major injury, on a planned discharge record. Numerator."
+    patient: { gender: male, birthDate: "1938-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: two-major-falls
+    description: "Two or more falls with major injury. The stay counts once in the numerator."
+    patient: { gender: female, birthDate: "1939-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA11073-6", display: "Two or more" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: major-fall-unplanned-discharge
+    description: "One fall with major injury, on an unplanned discharge record. Numerator."
+    patient: { gender: male, birthDate: "1940-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113165-5" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18068-9", display: "Unplanned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: major-fall-died
+    description: "One fall with major injury, on an expired record. Numerator."
+    patient: { gender: female, birthDate: "1941-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113164-8" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10325-1", display: "Expired" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: no-falls
+    description: "No fall since admission, so the form skips the counts. Denominator only."
+    patient: { gender: male, birthDate: "1942-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8", display: "No" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: no-falls-died
+    description: "No fall, on an expired record. Denominator only."
+    patient: { gender: female, birthDate: "1943-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113164-8" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10325-1", display: "Expired" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8", display: "No" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: falls-without-major-injury
+    description: "Two or more falls without injury and one with a minor injury, none major. Denominator only."
+    patient: { gender: male, birthDate: "1944-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA11073-6", display: "Two or more" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: major-fall-count-dash
+    description: "There was a fall, and the count with major injury is a dash. Excluded."
+    patient: { gender: female, birthDate: "1945-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, dataAbsentReason: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: unknown }], text: "-" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: all-fall-items-dash
+    description: "All fall items are a dash. Excluded."
+    patient: { gender: male, birthDate: "1946-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, dataAbsentReason: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: unknown }], text: "-" } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, dataAbsentReason: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: unknown }], text: "-" } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, dataAbsentReason: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: unknown }], text: "-" } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, dataAbsentReason: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: unknown }], text: "-" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: major-fall-count-absent
+    description: "There was a fall, and the count with major injury is absent. It is treated like a dash. Excluded."
+    patient: { gender: female, birthDate: "1947-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: fall-items-absent-died
+    description: "An expired record without any fall item. Excluded."
+    patient: { gender: male, birthDate: "1948-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113164-8" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10325-1", display: "Expired" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: discharged-first-day
+    description: "Admitted December 9, 2025 and discharged January 1, 2026, the first day of the period. The stay counts."
+    patient: { gender: female, birthDate: "1949-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103949-4" }] }
+        effectiveDateTime: "2025-12-09"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2025-12-09" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103946-0" }] }
+        effectiveDateTime: "2026-01-01"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2025-12-09" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-01-01" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: discharged-day-before-period
+    description: "Discharged December 31, 2025, the day before the period. The stay does not count."
+    patient: { gender: male, birthDate: "1950-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103949-4" }] }
+        effectiveDateTime: "2025-12-09"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2025-12-09" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103946-0" }] }
+        effectiveDateTime: "2025-12-31"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2025-12-09" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2025-12-31" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: discharged-last-day
+    description: "Discharged December 31, 2026, the last day of the period. The stay counts."
+    patient: { gender: female, birthDate: "1951-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-12-01"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-12-01" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-12-31"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-12-01" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-12-31" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: discharged-day-after-period
+    description: "Discharged January 1, 2027, the day after the period. The stay does not count."
+    patient: { gender: male, birthDate: "1952-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-12-01"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-12-01" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2027-01-01"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-12-01" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2027-01-01" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: no-lcds-records
+    description: "A patient without LCDS records. No stay."
+    patient: { gender: female, birthDate: "1953-05-14" }
+    resources: []
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: admission-record-missing
+    description: "A discharge record without an admission record. No stay can be built."
+    patient: { gender: male, birthDate: "1954-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: closing-record-missing
+    description: "An admission record only: the patient is still in the hospital. No stay can be built."
+    patient: { gender: female, birthDate: "1955-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: admission-dates-differ
+    description: "The discharge record gives an admission date one day later than the admission record does. The two do not match."
+    patient: { gender: male, birthDate: "1956-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-11" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: facilities-differ
+    description: "The admission record is from one hospital and the discharge record from another. The two do not match."
+    patient: { gender: female, birthDate: "1957-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-b }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: discharged-on-admission-day
+    description: "Admitted and discharged on the same day. The stay counts."
+    patient: { gender: male, birthDate: "1958-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: discharge-before-admission
+    description: "The discharge date is the day before the admission date. The stay is left out."
+    patient: { gender: female, birthDate: "1959-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-10-09"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-10-09" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: two-stays
+    description: "Two stays in the year, March and October. Both count. There was a fall with major injury only in the second."
+    patient: { gender: male, birthDate: "1960-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103949-4" }] }
+        effectiveDateTime: "2026-03-02"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-03-02" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103946-0" }] }
+        effectiveDateTime: "2026-03-30"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-03-02" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-03-30" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8", display: "No" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 0, numerator: 1 }
+  - name: readmitted-on-discharge-day
+    description: "The second stay starts on the day the first one ends. That is no overlap, so both count."
+    patient: { gender: female, birthDate: "1961-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-10-20"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-10-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8", display: "No" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-20"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-20" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 0, numerator: 1 }
+  - name: overlapping-stays
+    description: "The second stay starts one day before the first one ends. Both are left out."
+    patient: { gender: male, birthDate: "1962-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-10-21"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-10-21" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-20"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-20" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: overlap-with-stay-after-period
+    description: "A stay that ends in the period overlaps one that ends in January 2027. Overlap is checked before the period, so neither counts."
+    patient: { gender: female, birthDate: "1963-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-12-01"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-12-01" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-12-28"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-12-01" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-12-28" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-12-20"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-12-20" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2027-01-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-12-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2027-01-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: long-stay-over-two-short-ones
+    description: "One stay covers two shorter ones that do not touch each other. Each of the three overlaps another, so none counts."
+    patient: { gender: male, birthDate: "1964-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-01"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-01" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-10-30"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-01" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-10-30" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-05" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-12"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-12" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-10-17"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-12" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-10-17" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: overlap-in-two-hospitals
+    description: "The dates overlap, but the records are from two hospitals. Both stays count."
+    patient: { gender: female, birthDate: "1965-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-10-21"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-10-21" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8", display: "No" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-20"
+        performer: [{ reference: Organization/ltch-b }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-20" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-b }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 0, numerator: 1 }
+  - name: two-discharge-dates
+    description: "Two discharge records for one admission, one dated December 20, 2026 and one January 3, 2027. The latest is used, and it is outside the period."
+    patient: { gender: male, birthDate: "1966-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-12-01"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-12-01" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-12-20"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-12-01" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-12-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2027-01-03"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-12-01" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2027-01-03" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: planned-and-unplanned-same-day
+    description: "A planned and an unplanned discharge record with the same date. The unplanned one is used, and it records a major fall. Numerator."
+    patient: { gender: female, birthDate: "1967-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8", display: "No" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113165-5" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18068-9", display: "Unplanned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: unplanned-and-expired-same-day
+    description: "An unplanned discharge record and an expired record with the same date. The expired one is used, and it records no fall. Denominator only."
+    patient: { gender: male, birthDate: "1968-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113165-5" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18068-9", display: "Unplanned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113164-8" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10325-1", display: "Expired" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8", display: "No" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: modified-record
+    description: "Two discharge records with the same date and reason. The one issued later is used, so the stay counts once. It records a major fall."
+    patient: { gender: female, birthDate: "1969-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        issued: "2026-11-06T10:00:00Z"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8", display: "No" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: amended
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        issued: "2026-11-09T10:00:00Z"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: modified-admission-record
+    description: "Two admission records with the same date. They open one stay, so it counts once."
+    patient: { gender: male, birthDate: "1970-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        issued: "2026-10-14T10:00:00Z"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: amended
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        issued: "2026-10-16T10:00:00Z"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: inactivated-record
+    description: "The only discharge record is entered in error. No stay can be built."
+    patient: { gender: female, birthDate: "1971-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: entered-in-error
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: whole-data-set-panel
+    description: "Both records carry the LOINC panel code for the whole data set, version 5.1, in place of the code for the item set. The stay counts."
+    patient: { gender: male, birthDate: "1972-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "107612-4" }] }
+        effectiveDateTime: "2026-04-02"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-04-02" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "107612-4" }] }
+        effectiveDateTime: "2026-04-29"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-04-02" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-04-29" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: admitted-under-version-5-0
+    description: "Admitted in September 2024 with version 5.0 of the data set and discharged in January 2026 with version 5.1. The stay counts."
+    patient: { gender: female, birthDate: "1973-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "93222-8" }] }
+        effectiveDateTime: "2024-09-20"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2024-09-20" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103946-0" }] }
+        effectiveDateTime: "2026-01-15"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2024-09-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-01-15" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: other-instrument
+    description: "The same items on records coded as the nursing home MDS (108256-9). They are not LCDS records, so there is no stay."
+    patient: { gender: male, birthDate: "1974-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "108256-9" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "108256-9" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: corrected-records
+    description: "Both records have the status corrected. They are read like final records, so the stay counts."
+    patient: { gender: male, birthDate: "1938-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: corrected
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: corrected
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: preliminary-discharge-record
+    description: "The discharge record is preliminary, so it is not yet a finished record. No stay can be built."
+    patient: { gender: female, birthDate: "1939-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: preliminary
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: inactivated-admission-record
+    description: "The only admission record is entered in error. The discharge record has no match."
+    patient: { gender: male, birthDate: "1940-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: entered-in-error
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: inactivated-record-issued-later
+    description: "A final discharge record, and one for the same date that was issued later and is entered in error. The final one is used. It records a major fall. Numerator."
+    patient: { gender: female, birthDate: "1941-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        issued: "2026-11-06T10:00:00Z"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: entered-in-error
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113164-8" }] }
+        effectiveDateTime: "2026-11-05"
+        issued: "2026-11-09T10:00:00Z"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10325-1", display: "Expired" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8", display: "No" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: later-planned-discharge
+    description: "An unplanned discharge record dated November 5 and a planned one dated November 8 for one admission. The date comes before the kind of record, so the planned one is used. It records a major fall. Numerator."
+    patient: { gender: male, birthDate: "1942-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113165-5" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18068-9", display: "Unplanned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8", display: "No" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-08"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-08" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: overlap-with-stay-before-period
+    description: "A stay that ends in the period starts one day before the end of a stay that ended in December 2025. Overlap is checked before the period, so neither counts."
+    patient: { gender: female, birthDate: "1943-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2025-11-20"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2025-11-20" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2025-12-20"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2025-11-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2025-12-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8", display: "No" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2025-12-19"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2025-12-19" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-01-15"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2025-12-19" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-01-15" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: invalid-stay-inside-valid-stay
+    description: "One stay runs from October 10 to November 5. Another has an admission date of October 20 and a discharge date of October 15, and is left out before overlap is checked. The first one counts."
+    patient: { gender: male, birthDate: "1944-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-20"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-20" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-10-15"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-10-15" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8", display: "No" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: no-falls-count-dash
+    description: "J1800 is No and the count with major injury is a dash, which the form does not allow. The specification looks at the count only. Excluded."
+    patient: { gender: female, birthDate: "1945-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8", display: "No" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, dataAbsentReason: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: unknown }], text: "-" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: any-falls-dash-count-none
+    description: "J1800 is a dash, and the count with major injury is none. The count is known. Denominator only."
+    patient: { gender: male, birthDate: "1946-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, dataAbsentReason: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: unknown }], text: "-" } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: any-falls-dash-count-one
+    description: "J1800 is a dash, and the count with major injury is one. The count decides. Numerator."
+    patient: { gender: female, birthDate: "1947-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, dataAbsentReason: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: unknown }], text: "-" } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: no-falls-count-one
+    description: "J1800 is No, yet one fall with major injury is recorded, which the form does not allow. The specification looks at the count only. Numerator."
+    patient: { gender: male, birthDate: "1948-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA32-8", display: "No" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6306-0", display: "One" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: major-fall-count-dash-unplanned
+    description: "There was a fall, and the count with major injury is a dash, on an unplanned discharge record. Excluded."
+    patient: { gender: female, birthDate: "1949-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113165-5" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18068-9", display: "Unplanned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, dataAbsentReason: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: unknown }], text: "-" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: major-fall-count-dash-died
+    description: "There was a fall, and the count with major injury is a dash, on an expired record. Excluded."
+    patient: { gender: male, birthDate: "1950-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113164-8" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10325-1", display: "Expired" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "83280-8" }], text: J1800 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54855-2" }], text: J1900A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54856-0" }], text: J1900B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA137-2", display: "None" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54857-8" }], text: J1900C }, dataAbsentReason: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: unknown }], text: "-" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }

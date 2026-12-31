@@ -1,0 +1,137 @@
+{
+  "resourceType": "Measure",
+  "id": "FASI1PersonalPriorities",
+  "url": "http://openquality.us/Measure/FASI1PersonalPriorities",
+  "version": "0.1.0",
+  "name": "FASI1PersonalPriorities",
+  "title": "Identifying Personal Priorities for Functional Needs (FASI-1)",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "Among adults in Medicaid home and community-based services whose latest functional assessment (FASI) shows a need for help, the share who named at least as many personal priorities as they have needs. Three priorities are always enough, and they need not be about the same activities as the needs.",
+  "effectivePeriod": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "library": [
+    "http://openquality.us/Library/FASI1PersonalPriorities"
+  ],
+  "rationale": "A service plan should start from what matters to the person, not only from what the person cannot do. Asking for personal priorities in the same assessment that finds the needs is a first step. When CMS tested the measure in 2018, 44 percent of 675 people with a need had named enough priorities.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "CBE 3593 measure submission by CMS, with the FASI form, item list and testing form, Last updated November 23, 2020; FASI form version 1.1 (June 1, 2020)",
+      "url": "https://p4qm.org/sites/default/files/nqf-files/3593.zip"
+    },
+    {
+      "type": "derived-from",
+      "display": "CBE 3593 measure record, Partnership for Quality Measurement, Endorsed July 2021, next maintenance review Fall 2026",
+      "url": "https://p4qm.org/measures/3593"
+    },
+    {
+      "type": "citation",
+      "citation": "Kim KM, Fox MH, White GW. Comparing outcomes of persons choosing consumer-directed or agency-directed personal assistance services. Journal of Rehabilitation. 2006;72(2):32-43. Cited by the submission."
+    },
+    {
+      "type": "citation",
+      "citation": "Ratti V, et al. The effectiveness of person-centered planning for people with intellectual disabilities: A systematic review. Research in Developmental Disabilities. 2016;57:63-84. Cited by the submission."
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "boolean"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "People with a finished FASI in the period who were 18 or older on the day of the latest one.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "People in the initial population whose latest FASI shows at least one need in self-care, mobility or household activities.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "People in the denominator who named at least as many personal priorities as they have needs, or at least three, on the same FASI.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}
