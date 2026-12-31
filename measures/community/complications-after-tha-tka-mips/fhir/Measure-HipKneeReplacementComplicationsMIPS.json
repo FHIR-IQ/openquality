@@ -1,0 +1,161 @@
+{
+  "resourceType": "Measure",
+  "id": "HipKneeReplacementComplicationsMIPS",
+  "url": "http://openquality.us/Measure/HipKneeReplacementComplicationsMIPS",
+  "version": "0.1.0",
+  "name": "HipKneeReplacementComplicationsMIPS",
+  "title": "Complications After Elective Total Hip or Knee Replacement (MIPS)",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of hospital stays with an elective first-time total hip or knee replacement, for people aged 65 and over in fee-for-service Medicare, that are followed by death within 30 days or by a serious complication within 7, 30 or 90 days. In MIPS the result belongs to the surgeon and the surgeon's group.",
+  "effectivePeriod": {
+    "start": "2023-10-01",
+    "end": "2026-09-30"
+  },
+  "library": [
+    "http://openquality.us/Library/HipKneeReplacementComplicationsMIPS"
+  ],
+  "rationale": "Complications after these operations are uncommon but can do lasting harm and add to the cost of care. CMS uses the hospital measure's definition for clinicians, so that surgeons and hospitals are measured on the same events.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "2026 MIPS THA/TKA Complication Measure Information Form, Performance year 2026",
+      "url": "https://qpp-cm-prod-content.s3.amazonaws.com/uploads/3556/2026-THATKA-Complications-Measure.zip"
+    },
+    {
+      "type": "derived-from",
+      "display": "MIPS 2026 THA/TKA Complication Measure Code Specifications (in the same file), Performance year 2026",
+      "url": "https://qpp-cm-prod-content.s3.amazonaws.com/uploads/3556/2026-THATKA-Complications-Measure.zip"
+    },
+    {
+      "type": "derived-from",
+      "display": "Clinician and Clinician Group Risk-Standardized Complication Rate Following Elective Primary THA and/or TKA: Measure Methodology Report for Public Comment, 2.3, 2018 draft",
+      "url": "https://www.aahks.org/wp-content/uploads/2018/12/MIPS_THATKA_methodology_report_for_PC_v2.3-508.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "2025 Procedure-Specific Complication Measure Updates and Specifications Report (THA/TKA, hospital measure), 2025, v1.0",
+      "url": "https://qualitynet.cms.gov/files/67ff9fa575ffca0f7fb8d06b?filename=2025_PSC_AUS_Report_v1.0.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "2026 Mortality and Complication R Pack (Hospital IQR), 2026",
+      "url": "https://qualitynet.cms.gov/files/6a836358019f38352002faf9?filename=2026-Mortality-Complication-IQR.zip"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Stays with an elective first-time total hip or knee replacement in an acute care hospital with admission in the period, aged 65 or over, and in fee-for-service Medicare for the 12 months before admission and during the stay.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The same stays.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "No Part A for 90 days after discharge, transferred in, left against medical advice, more than two replacements in the stay, or not the first eligible stay of the year.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Index stays with a complication: heart attack, pneumonia or sepsis within 7 days, bleeding, pulmonary embolism or death within 30 days, a mechanical complication or infection within 90 days, or any of these during the stay.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}
