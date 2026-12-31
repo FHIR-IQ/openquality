@@ -56,6 +56,8 @@ pnpm oq test measures/community/<slug>
 - Compare quantities with UCUM units.
 - `expand Interval[0, n]` returns intervals in this engine, not integers. `Choice` is reserved and cannot be
   an alias.
+- Sort by one whole-number key when two items can fall on the same date. The engine used here does not treat
+  two equal dates as a tie, so a second sort key after a date is never reached.
 - Use only standard CQL. No engine-specific functions, no external functions, no string surgery on codes
   where a code or value set will do.
 
