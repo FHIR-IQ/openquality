@@ -20,7 +20,14 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 export const OUT = 'docs/cms-measure-inventory.md'
 const COLLECTIONS = ['measures/cms-fhir-2026', 'measures/cms-dqm-2026', 'measures/community']
 
-interface Measure { id: string; title: string; steward: string; type: string; format: string; programs: string[] }
+interface Measure {
+  id: string; title: string; steward: string; type: string; format: string
+  /** The version described here, as CMIT numbers it: `04-E` is version 4, an eCQM. `C` is any other format. */
+  follows: string
+  /** Every active version with the program that uses it, such as `04-E MIPS`. */
+  variants: string[]
+}
+const programsOf = (variants: string[]) => [...new Set(variants.map((v) => v.slice(v.indexOf(' ') + 1)))].sort()
 interface Status {
   /** The date the inventory was read, and what it was. */
   source: string
@@ -86,6 +93,9 @@ export async function buildInventory(): Promise<string> {
     `${status.source} This page lists each of its ${measures.length} active measures, with the package that carries it here`,
     'or the reason there is none.',
     '',
+    'A measure can have several versions with their own rules, and a package follows one of them. The program codes',
+    'below are those of every active version.',
+    '',
     'A package is not an endorsement by CMS or by the measure\'s steward. Each package\'s README says how it was',
     'made and what it leaves out.',
     '',
@@ -105,7 +115,7 @@ export async function buildInventory(): Promise<string> {
     const list = without.get(key)!
     if (list.length === 0) continue
     lines.push('', `## ${title}`, '', text.trim(), '', '| CMIT | Measure | Steward | Programs | Note |', '|---|---|---|---|---|')
-    for (const { measure: m, note } of list) lines.push(`| ${m.id} | ${cell(m.title)} | ${cell(m.steward)} | ${m.programs.join(', ')} | ${cell(note ?? '')} |`)
+    for (const { measure: m, note } of list) lines.push(`| ${m.id} | ${cell(m.title)} | ${cell(m.steward)} | ${programsOf(m.variants).join(', ')} | ${cell(note ?? '')} |`)
   }
   return `${lines.join('\n')}\n`
 }
