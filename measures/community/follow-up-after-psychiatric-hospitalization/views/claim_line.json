@@ -1,0 +1,23 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/follow-up-after-psychiatric-hospitalization-claim_line",
+  "name": "claim_line",
+  "description": "One row for each line of each ExplanationOfBenefit.",
+  "status": "draft",
+  "resource": "ExplanationOfBenefit",
+  "select": [
+    {
+      "column": [
+        { "name": "claim_id", "path": "getResourceKey()", "type": "string" }
+      ]
+    },
+    {
+      "forEach": "item",
+      "column": [
+        { "name": "line_number", "path": "sequence", "type": "positiveInt" },
+        { "name": "serviced_date", "path": "serviced.ofType(date)", "type": "date" },
+        { "name": "serviced_start", "path": "serviced.ofType(Period).start", "type": "dateTime" }
+      ]
+    }
+  ]
+}

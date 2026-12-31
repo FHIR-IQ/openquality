@@ -1,0 +1,22 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/follow-up-after-psychiatric-hospitalization-organization_identifier",
+  "name": "organization_identifier",
+  "description": "One row for each identifier of each Organization.",
+  "status": "draft",
+  "resource": "Organization",
+  "select": [
+    {
+      "column": [
+        { "name": "organization_id", "path": "getResourceKey()", "type": "string" }
+      ]
+    },
+    {
+      "forEach": "identifier",
+      "column": [
+        { "name": "system", "path": "system", "type": "uri" },
+        { "name": "value", "path": "value", "type": "string" }
+      ]
+    }
+  ]
+}

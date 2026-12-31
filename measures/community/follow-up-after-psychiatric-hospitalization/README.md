@@ -54,6 +54,10 @@ The logic names codes directly and uses no value set.
 `pnpm oq test` on this directory translates `cql/FollowUpAfterPsychiatricHospitalization.cql` and runs the 91 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
+The same logic is written a second time as SQL on FHIR: views in `views/` turn FHIR resources into
+tables, and the query in `sql/` returns one row per patient. `pnpm oq test-sql` on this directory runs
+it over the same cases in DuckDB and in PostgreSQL.
+
 ## Known Limitations
 
 - Revenue codes, types of bill and discharge status codes belong to the National Uniform Billing Committee, and the CARIN Blue Button codes to its implementation guide. The public terminology server holds none of them. The revenue codes, hospice bill types and discharge codes 20 and 07 were copied from the CMS codebook by script. The CARIN codes were read from the published guide or from a package already in this repository. The https form of the HCPCS code system is also not on that server; each code was checked under the http form.
