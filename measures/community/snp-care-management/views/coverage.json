@@ -1,0 +1,20 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/snp-care-management-coverage",
+  "name": "coverage",
+  "description": "One row for each Coverage, with the contract number from its first class of type plan.",
+  "status": "draft",
+  "resource": "Coverage",
+  "select": [
+    {
+      "column": [
+        { "name": "coverage_id", "path": "getResourceKey()", "type": "string" },
+        { "name": "patient_id", "path": "beneficiary.getReferenceKey(Patient)", "type": "string" },
+        { "name": "status", "path": "status", "type": "code" },
+        { "name": "period_start", "path": "period.start", "type": "dateTime" },
+        { "name": "period_end", "path": "period.end", "type": "dateTime" },
+        { "name": "contract", "path": "class.where(type.coding.where(system = 'http://terminology.hl7.org/CodeSystem/coverage-class' and code = 'plan').exists()).first().value", "type": "string" }
+      ]
+    }
+  ]
+}

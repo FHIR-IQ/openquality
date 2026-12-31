@@ -1,0 +1,27 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/elder-maltreatment-screen-follow-up-procedure_coding",
+  "name": "procedure_coding",
+  "description": "One row for each coding of each Procedure.",
+  "status": "draft",
+  "resource": "Procedure",
+  "select": [
+    {
+      "column": [
+        { "name": "procedure_id", "path": "getResourceKey()", "type": "string" },
+        { "name": "patient_id", "path": "subject.getReferenceKey(Patient)", "type": "string" },
+        { "name": "status", "path": "status", "type": "code" },
+        { "name": "performed_start", "path": "performed.ofType(dateTime) | performed.ofType(Period).start", "type": "dateTime" },
+        { "name": "encounter_reference", "path": "encounter.reference", "type": "string" },
+        { "name": "encounter_id", "path": "encounter.getReferenceKey(Encounter)", "type": "string" }
+      ]
+    },
+    {
+      "forEach": "code.coding",
+      "column": [
+        { "name": "system", "path": "system", "type": "uri" },
+        { "name": "code", "path": "code", "type": "code" }
+      ]
+    }
+  ]
+}

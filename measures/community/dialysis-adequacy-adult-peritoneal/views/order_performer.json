@@ -1,0 +1,21 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/dialysis-adequacy-adult-peritoneal-order_performer",
+  "name": "order_performer",
+  "description": "One row for each performer of each ServiceRequest. For dialysis the performer is the facility.",
+  "status": "draft",
+  "resource": "ServiceRequest",
+  "select": [
+    {
+      "column": [
+        { "name": "order_id", "path": "getResourceKey()", "type": "string" }
+      ]
+    },
+    {
+      "forEach": "performer",
+      "column": [
+        { "name": "facility", "path": "reference", "type": "string" }
+      ]
+    }
+  ]
+}

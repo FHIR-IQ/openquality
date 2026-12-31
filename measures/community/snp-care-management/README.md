@@ -53,6 +53,10 @@ The logic names codes directly and uses no value set.
 `pnpm oq test` on this directory translates `cql/SNPCareManagement.cql` and runs the 72 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
+The same logic is written a second time as SQL on FHIR: views in `views/` turn FHIR resources into
+tables, and the query in `sql/` returns one row per patient. `pnpm oq test-sql` on this directory runs
+it over the same cases in DuckDB and in PostgreSQL.
+
 ## Known Limitations
 
 - The package does not check that coverage is a Special Needs Plan. No code for it could be confirmed for all three kinds of plan (chronic condition, dual eligible, institutional). Load only Special Needs Plan enrollment records. Any other coverage with a contract number will be counted.

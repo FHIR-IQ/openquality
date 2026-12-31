@@ -1,0 +1,39 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/fasi-1-personal-priorities-assessment_item",
+  "name": "assessment_item",
+  "description": "One row for each form item of each FASI, and more where an item or its answer has several codes.",
+  "status": "draft",
+  "resource": "Observation",
+  "select": [
+    {
+      "column": [
+        { "name": "assessment_id", "path": "getResourceKey()", "type": "string" },
+        { "name": "patient_id", "path": "subject.getReferenceKey(Patient)", "type": "string" }
+      ]
+    },
+    {
+      "forEach": "component",
+      "column": [
+        { "name": "item_position", "path": "%rowIndex", "type": "integer" },
+        { "name": "answer_text", "path": "value.ofType(string)", "type": "string" }
+      ],
+      "select": [
+        {
+          "forEach": "code.coding",
+          "column": [
+            { "name": "item_system", "path": "system", "type": "uri" },
+            { "name": "item_code", "path": "code", "type": "code" }
+          ]
+        },
+        {
+          "forEachOrNull": "value.ofType(CodeableConcept).coding",
+          "column": [
+            { "name": "answer_system", "path": "system", "type": "uri" },
+            { "name": "answer_code", "path": "code", "type": "code" }
+          ]
+        }
+      ]
+    }
+  ]
+}

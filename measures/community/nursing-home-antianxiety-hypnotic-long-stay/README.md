@@ -62,6 +62,10 @@ The logic names codes directly and uses no value set.
 `pnpm oq test` on this directory translates `cql/NursingHomeAntianxietyHypnoticLongStay.cql` and runs the 47 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
+The same logic is written a second time as SQL on FHIR: views in `views/` turn FHIR resources into
+tables, and the query in `sql/` returns one row per patient. `pnpm oq test-sql` on this directory runs
+it over the same cases in DuckDB and in PostgreSQL.
+
 ## Known Limitations
 
 - The engine used for the test cases finds a resource only if its meta.profile names the QI-Core profile, so every test resource carries one. Data without it returns no records on an engine configured that way.

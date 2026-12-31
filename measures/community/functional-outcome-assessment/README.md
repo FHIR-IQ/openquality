@@ -46,6 +46,10 @@ The logic names codes directly and uses no value set.
 `pnpm oq test` on this directory translates `cql/FunctionalOutcomeAssessment.cql` and runs the 40 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
+The same logic is written a second time as SQL on FHIR: views in `views/` turn FHIR resources into
+tables, and the query in `sql/` returns one row per patient. `pnpm oq test-sql` on this directory runs
+it over the same cases in DuckDB and in PostgreSQL.
+
 ## Known Limitations
 
 - A visit whose assessment is in the record but which has no quality data code is counted as not meeting the numerator. The specification does not require the codes for this collection type, so many records will lack them, and every such visit will show as not met. An organization without these codes must first map its own evidence to them.

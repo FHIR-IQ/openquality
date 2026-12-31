@@ -1,0 +1,34 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/dialysis-adequacy-pediatric-hemodialysis-observation_coding",
+  "name": "observation_coding",
+  "description": "One row for each code of each Observation, with its time and its value.",
+  "status": "draft",
+  "resource": "Observation",
+  "select": [
+    {
+      "column": [
+        { "name": "observation_id", "path": "getResourceKey()", "type": "string" },
+        { "name": "patient_id", "path": "subject.getReferenceKey(Patient)", "type": "string" },
+        { "name": "status", "path": "status", "type": "code" },
+        { "name": "effective_date_time", "path": "effective.ofType(dateTime)", "type": "dateTime" },
+        { "name": "effective_instant", "path": "effective.ofType(instant)", "type": "instant" },
+        { "name": "effective_start", "path": "effective.ofType(Period).start", "type": "dateTime" },
+        { "name": "effective_end", "path": "effective.ofType(Period).end", "type": "dateTime" },
+        { "name": "amount", "path": "value.ofType(Quantity).value", "type": "decimal" },
+        { "name": "amount_comparator", "path": "value.ofType(Quantity).comparator", "type": "code" },
+        { "name": "amount_unit_system", "path": "value.ofType(Quantity).system", "type": "uri" },
+        { "name": "amount_unit_code", "path": "value.ofType(Quantity).code", "type": "code" },
+        { "name": "amount_unit", "path": "value.ofType(Quantity).unit", "type": "string" },
+        { "name": "value_date", "path": "value.ofType(dateTime)", "type": "dateTime" }
+      ]
+    },
+    {
+      "forEach": "code.coding",
+      "column": [
+        { "name": "system", "path": "system", "type": "uri" },
+        { "name": "code", "path": "code", "type": "code" }
+      ]
+    }
+  ]
+}
