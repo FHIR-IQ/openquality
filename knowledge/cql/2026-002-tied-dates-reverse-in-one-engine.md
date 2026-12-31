@@ -35,5 +35,5 @@ with one event per time does not show it.
 
 Open. In a measure you write, sort by a whole number made from the date, such as
 `difference in days between`, and then by the resource's id. Integers and strings tie as
-expected. `node --import tsx tools/check-order.ts <package-dir>` runs a package's deck with
-the records in other orders and reports any result that changes.
+expected. `node --import tsx tools/check-order.ts <package-dir>` counts randomly altered
+patients twice, the second time with the records reversed, and reports any difference.
