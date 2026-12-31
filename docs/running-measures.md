@@ -1,0 +1,119 @@
+# Running measures
+
+Measure packages in this repository carry CQL, and a package can carry synthetic test cases in `tests/`. This page says how to run
+them, here or in another engine.
+
+## With the tools in this repository
+
+```bash
+pnpm install
+pnpm oq valuesets measures/cms-fhir-2026 measures/community   # once: fetch value set expansions
+pnpm oq test measures/community/<package>                    # one package
+pnpm oq test-all measures/cms-fhir-2026 measures/community   # every package with test cases
+```
+
+`oq test` translates the CQL to ELM with `@cqframework/cql`, runs every Bundle in `tests/` with
+[`fqm-execution`](https://github.com/projecttacoma/fqm-execution), and compares each population count
+with the `MeasureReport` inside that Bundle. It prints one of four outcomes:
+
+| Outcome | Meaning |
+|---|---|
+| match | Every population count equals the expected one |
+| differ | At least one count does not; the case and the counts are printed |
+| invalid | Every case matches, but the translator reports an error, so another engine may refuse the CQL |
+| blocked | Nothing was run, because the CQL did not translate or a value set has no codes to hand |
+
+A blocked package is not a pass. An engine that lacks a value set answers "not a member", which would
+look like a clinical result, so the runner stops instead.
+
+A matching test case shows that the logic gives the expected answer for that synthetic patient. It does
+not show that the measure is clinically valid or fit for reporting.
+
+### SQL
+
+Some packages also carry the logic as [SQL on FHIR](https://hl7.org/fhir/uv/sql-on-fhir/): ViewDefinitions in
+`views/` and one query in `sql/`.
+
+```bash
+pnpm oq test-sql measures/community/<package>
+```
+
+This builds the tables from the same test cases, runs the query in DuckDB and in PostgreSQL (as
+[PGlite](https://pglite.dev)), and compares every population count with the expected one. The view evaluator is in
+[`packages/runner/src/views.ts`](../packages/runner/src/views.ts). `tools/sql-on-fhir-suite.ts` runs the
+[standard's shared test suite](https://github.com/FHIR/sql-on-fhir.js) against it. At commit `7fba790`
+it passes 140 of 144 tests. The four it fails are tagged experimental and cover `lowBoundary` and `highBoundary`.
+
+To use a query in your own database, create the tables with any SQL on FHIR view runner, load each value
+set as a table with the columns `system` and `code`, and bind the two date parameters.
+
+### Your own patients
+
+```bash
+pnpm oq score measures/cms-fhir-2026/colorectal-cancer-screening measures/cms-fhir-2026/hiv-screening \
+  --patients path/to/bundles --period 2026 --json scores.json
+```
+
+The patients directory holds one FHIR R4 Bundle per patient, such as Synthea
+writes. For each measure the command prints the counts, the rate, and how many
+patients have a gap. The JSON file also lists those patients by id, so treat it
+as patient data.
+
+A gap is a patient who is left in the denominator after exclusions and
+exceptions, and who misses the numerator. When a lower rate is better, it is a
+patient who is in the numerator. A gap is a prompt to look at the record. It is
+not a finding about the patient's care.
+
+What the command does to the data before it runs the logic:
+
+- It resolves `urn:uuid:` references to `Type/id`.
+- QI-Core logic selects resources by `meta.profile`. A resource that names no
+  QI-Core profile gets the ones that fit its status, category and code
+  ([profiles.ts](../packages/runner/src/profiles.ts)). This is not a conformance
+  check.
+- It ignores resource types the logic never retrieves.
+
+Some measures, such as breast and cervical cancer screening, read sex from the
+`us-core-sex` extension and from nothing else. An export with only `gender` or
+`us-core-birthsex` leaves every patient out of them, with no error. The command
+warns when that happens. `--sex-from-birthsex` copies birth sex across where the
+extension is missing. Decide whether that is right for your data first.
+
+Fifteen Measure resources code their improvement direction backwards. For those
+the command uses the direction CMS publishes, and says so
+([direction.ts](../packages/runner/src/direction.ts)).
+
+A rate from this command is a calculation on the data you gave it. It is not a
+reported score. No package calculates a CMS star rating.
+
+### Value sets
+
+This repository references value sets and does not hold their expansions; see
+[TERMINOLOGY](../TERMINOLOGY.md). `oq valuesets` writes them to `.cache/`, which git ignores:
+
+- With `UMLS_API_KEY` set, from the National Library of Medicine's Value Set Authority Center (VSAC).
+  A key is free with a [UMLS account](https://uts.nlm.nih.gov/uts/signup-login).
+- With `--server https://tx.fhir.org/r4`, from HL7's public terminology server, which holds many VSAC sets
+  and needs no key. It is a shared test server: use it to develop, and use VSAC for anything you report.
+- With `--upstream <dir>`, from a local checkout of
+  [`cqframework/ecqm-content-qicore-2025`](https://github.com/cqframework/ecqm-content-qicore-2025), which
+  carries expansions for many of the sets its measures use.
+
+An expansion changes from one VSAC release to the next, so record which release you used beside any result.
+
+### Library versions
+
+Some CMS measures include an older version of a shared library than the one published here. The
+translator rejects that, so the runner changes the version in memory to the published one and prints each
+change. The files are not touched. See
+[`knowledge/corpus/2026-008`](../knowledge/corpus/).
+
+## In another CQL engine
+
+`pnpm oq fhir-bundle <package>` writes a FHIR Bundle with the Measure, its Library and every library it
+depends on, and `pnpm oq fhir-package <package>` writes the same content as a FHIR NPM package. Load
+either one, load the value sets from VSAC, then post the test Bundles and evaluate the measure for the
+period in each `MeasureReport`.
+
+Only the engine named above has been run against these packages. Results from another engine are welcome
+as a [knowledge entry](../knowledge/README.md).

@@ -5,6 +5,10 @@ import { runValidateAll } from './commands/validate-all.js'
 import { runPack } from './commands/pack.js'
 import { runFhirPackage } from './commands/fhir-package.js'
 import { runFhirBundle } from './commands/fhir-bundle.js'
+import { runTest, runTestAll } from './commands/test.js'
+import { runTestSql } from './commands/test-sql.js'
+import { runScore } from './commands/score.js'
+import { runValueSets } from './commands/valuesets.js'
 
 const write = (line: string) => console.log(line)
 
@@ -55,6 +59,66 @@ program
   .option('--corpus <dir>', 'measures directory to resolve dependencies against (default: the nearest measures/)')
   .action(async (dir: string, opts: { out?: string; corpus?: string }) => {
     process.exitCode = await runFhirBundle(dir, opts.out, write, opts.corpus)
+  })
+
+const COLLECTIONS = ['measures/cms-fhir-2026', 'measures/cms-dqm-2026', 'measures/community']
+
+program
+  .command('test')
+  .description('Translate a package, run its test cases and compare every population count')
+  .argument('[dir]', 'package directory', '.')
+  .option('--corpus <roots...>', 'collection directories to resolve libraries from', COLLECTIONS)
+  .option('--valuesets <dirs...>', 'directories of expanded ValueSet resources, first match wins (default: .cache/valuesets)')
+  .action(async (dir: string, opts: { corpus: string[]; valuesets?: string[] }) => {
+    process.exitCode = await runTest(dir, opts, write)
+  })
+
+program
+  .command('test-all')
+  .description('Run the test cases of every package under one or more collection roots')
+  .argument('<roots...>', 'collection directories')
+  .option('--corpus <roots...>', 'collection directories to resolve libraries from', COLLECTIONS)
+  .option('--valuesets <dirs...>', 'directories of expanded ValueSet resources, first match wins (default: .cache/valuesets)')
+  .option('--jobs <n>', 'packages to run at once', Number)
+  .option('--json <path>', 'also write every result to a file')
+  .action(async (roots: string[], opts: { corpus: string[]; valuesets?: string[]; jobs?: number; json?: string }) => {
+    process.exitCode = await runTestAll(roots, opts, write)
+  })
+
+program
+  .command('test-sql')
+  .description("Run a package's SQL on FHIR query over test cases in DuckDB and in PostgreSQL, and compare every population count")
+  .argument('[dir]', 'package directory', '.')
+  .option('--tests <dir>', 'package whose test cases to use (default: the same package)')
+  .option('--valuesets <dirs...>', 'directories of expanded ValueSet resources, first match wins (default: .cache/valuesets)')
+  .action(async (dir: string, opts: { tests?: string; valuesets?: string[] }) => {
+    process.exitCode = await runTestSql(dir, opts, write)
+  })
+
+program
+  .command('score')
+  .description('Run measures over a directory of patient Bundles and report rates and the patients with a gap')
+  .argument('<dirs...>', 'package directories')
+  .requiredOption('--patients <dir>', 'directory with one FHIR Bundle per patient')
+  .requiredOption('--period <period>', 'measurement period: a year, or start/end dates')
+  .option('--corpus <roots...>', 'collection directories to resolve libraries from', COLLECTIONS)
+  .option('--valuesets <dirs...>', 'directories of expanded ValueSet resources, first match wins (default: .cache/valuesets)')
+  .option('--jobs <n>', 'measures to run at once', Number)
+  .option('--sex-from-birthsex', 'where a patient has no us-core-sex extension, use us-core-birthsex')
+  .option('--json <path>', 'also write every score, with the patients in each gap, to a file')
+  .action(async (dirs: string[], opts: { patients: string; period: string; corpus: string[]; valuesets?: string[]; jobs?: number; json?: string; sexFromBirthsex?: boolean }) => {
+    process.exitCode = await runScore(dirs, opts, write)
+  })
+
+program
+  .command('valuesets')
+  .description('Fill the local value set store from an upstream checkout and from VSAC (needs UMLS_API_KEY)')
+  .argument('<roots...>', 'collection directories whose value sets are wanted')
+  .option('--upstream <dir>', 'an extracted upstream checkout to read expansions from')
+  .option('--server <url>', 'FHIR terminology server to ask instead of VSAC, for example https://tx.fhir.org/r4')
+  .option('--out <dir>', 'where to keep them (default: .cache/valuesets)')
+  .action(async (roots: string[], opts: { upstream?: string; out?: string }) => {
+    process.exitCode = await runValueSets(roots, opts, write)
   })
 
 await program.parseAsync()
