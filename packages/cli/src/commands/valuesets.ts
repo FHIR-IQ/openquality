@@ -1,7 +1,7 @@
 import { readdir, readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { findPackages, parseManifest } from '@openquality/core'
-import { VALUESET_DIR, addValueSets, fetchExpansions, hasCodes, readValueSetDir, terminologyServer, vsac, writeValueSets } from '@openquality/runner'
+import { VALUESET_DIR, addValueSets, fetchExpansions, hasCodes, isWhole, readValueSetDir, terminologyServer, vsac, writeValueSets } from '@openquality/runner'
 import type { Writer } from './validate.js'
 
 /** Every value set URL the packages under these roots reference, sorted. */
@@ -42,12 +42,12 @@ export async function runValueSets(roots: string[], options: { upstream?: string
   if (options.upstream) {
     const found = new Map()
     for await (const file of upstreamFiles(options.upstream)) addValueSets(found, JSON.parse(await readFile(file, 'utf8')))
-    const added = new Map([...found].filter(([url, v]) => hasCodes(v) && !hasCodes(store.get(url))))
+    const added = new Map([...found].filter(([url, v]) => hasCodes(v) && (!hasCodes(store.get(url)) || (isWhole(v) && !isWhole(store.get(url))))))
     await writeValueSets(added, out)
     for (const [url, v] of added) store.set(url, v)
     write(`${added.size} value sets read from ${options.upstream}`)
   }
-  let missing = wanted.filter((url) => !hasCodes(store.get(url)))
+  let missing = wanted.filter((url) => !isWhole(store.get(url)))
   const key = process.env.UMLS_API_KEY
   const source = options.server ? terminologyServer(options.server) : key ? vsac(key) : undefined
   if (missing.length > 0 && source) {

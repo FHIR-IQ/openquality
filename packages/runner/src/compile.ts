@@ -39,6 +39,7 @@ export interface ElmDocument {
   library: {
     identifier: { id: string; version?: string }
     includes?: { def: { path: string; version?: string }[] }
+    statements?: { def: { name: string }[] }
     valueSets?: { def: { name: string; id: string }[] }
     [key: string]: unknown
   }

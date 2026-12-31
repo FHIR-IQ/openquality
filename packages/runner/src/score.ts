@@ -25,6 +25,7 @@ export interface TestBundle {
 export interface MeasureResource extends Resource {
   name: string
   library?: string[]
+  group?: { population?: { code?: ReportPopulation['code']; criteria?: { expression?: string } }[]; extension?: { url: string; valueCode?: string }[] }[]
 }
 
 export interface Difference {
@@ -47,6 +48,12 @@ export interface DeckResult {
   fallbackValueSets: string[]
   compileErrors: string[]
   rebound: Rebinding[]
+  /**
+   * Populations whose criterion names no definition in the measure's CQL. The
+   * engine answers 0 for them, which would look like a clinical result, so
+   * nothing is compared and the measure is not reported as passing.
+   */
+  unresolvedCriteria: { group: number; population: string; expression: string }[]
 }
 
 const libraryUrl = (name: string) => `http://openquality.us/Library/${name}`
@@ -111,7 +118,7 @@ export function countOf(group: CalculatorTypes.DetailedPopulationGroupResult | u
 }
 
 /** What stands behind a result: the state of the CQL and of the value sets it was run with. */
-export type Preparation = Pick<DeckResult, 'blocked' | 'missingValueSets' | 'fallbackValueSets' | 'compileErrors' | 'rebound'>
+export type Preparation = Pick<DeckResult, 'blocked' | 'missingValueSets' | 'fallbackValueSets' | 'compileErrors' | 'rebound' | 'unresolvedCriteria'>
 
 /**
  * Everything the engine needs to run a measure, or why it cannot be run.
@@ -129,7 +136,7 @@ export async function prepareMeasure(
   valueSetDirs: string[],
 ): Promise<{ state: Preparation; bundle?: EngineBundle }> {
   const compiled: CompileResult = compile(root, sources, models, { cacheDir: ELM_CACHE_DIR })
-  const state: Preparation = { missingValueSets: [], fallbackValueSets: [], compileErrors: compiled.errors, rebound: compiled.rebound }
+  const state: Preparation = { missingValueSets: [], fallbackValueSets: [], compileErrors: compiled.errors, rebound: compiled.rebound, unresolvedCriteria: [] }
   if (compiled.elm.size < closureOf(root, sources).names.length || compiled.elm.size === 0) {
     return { state: { ...state, blocked: 'the CQL does not translate' } }
   }
@@ -139,13 +146,20 @@ export async function prepareMeasure(
   if (compiled.errors.some((error) => !error.includes('indistinguishable at runtime'))) {
     return { state: { ...state, blocked: 'the translator reports errors in the CQL' } }
   }
+  const defined = new Set((compiled.elm.get(root)?.library.statements?.def ?? []).map((d) => d.name))
+  measure.group?.forEach((group, i) => {
+    for (const { code, criteria } of group.population ?? []) {
+      if (!criteria?.expression || defined.has(criteria.expression)) continue
+      state.unresolvedCriteria.push({ group: i, population: code?.coding?.[0]?.code ?? '', expression: criteria.expression })
+    }
+  })
   const needed = new Set<string>()
   for (const document of compiled.elm.values()) for (const v of document.library.valueSets?.def ?? []) needed.add(v.id)
   const { store: valueSets, fallback } = await resolveValueSets([...needed], valueSetDirs)
   state.fallbackValueSets = fallback
   state.missingValueSets = [...needed].filter((url) => !valueSets.has(url)).sort()
   if (state.missingValueSets.length > 0) {
-    return { state: { ...state, blocked: `${state.missingValueSets.length} of ${needed.size} value sets have no expansion available` } }
+    return { state: { ...state, blocked: `${state.missingValueSets.length} of ${needed.size} value sets have no complete expansion available` } }
   }
   return { state, bundle: measureBundle(measure, root, compiled.elm, [...needed].sort().map((url) => valueSets.get(url))) }
 }
@@ -196,10 +210,19 @@ export async function scoreDeck(
   // The engine takes many patients at once and keys results by patient id, so a
   // batch is one measurement period and no repeated patient id.
   const batches = new Map<string, TestCase[]>()
+  const bases = new Set(measure.group?.flatMap((g) => g.extension ?? []).filter((e) => e.url.endsWith('-populationBasis')).map((e) => e.valueCode))
+  const unresolved = new Set(state.unresolvedCriteria.map((c) => `${c.group}|${c.population}`))
   for (const { name, bundle: testCase } of cases) {
     const read = readCase(name, testCase)
     if ('reason' in read) {
       result.unscored.push(read)
+      continue
+    }
+    // The engine keys episodes by id, so two episodes with one id come back as one.
+    const episodes = testCase.entry.filter((e) => bases.has(e.resource.resourceType)).map((e) => `${e.resource.resourceType}/${e.resource.id}`)
+    const repeated = episodes.find((id, i) => episodes.indexOf(id) !== i)
+    if (repeated) {
+      result.unscored.push({ name, reason: `two resources in it are ${repeated}` })
       continue
     }
     const period = read.period.join('|')
@@ -223,7 +246,7 @@ export async function scoreDeck(
           const code = population.code?.coding?.[0]?.code
           // An observation is a value, not a membership count, and is not compared.
           // MADiE writes it under several codes, all ending the same way.
-          if (!code || code.endsWith('-observation')) continue
+          if (!code || code.endsWith('-observation') || unresolved.has(`${i}|${code}`)) continue
           const expected = population.count ?? 0
           const got = countOf(actual.detailedResults?.[i], code)
           if (got !== expected) differences.push({ group: i, population: code, expected, actual: got })

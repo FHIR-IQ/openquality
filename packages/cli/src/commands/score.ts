@@ -27,6 +27,7 @@ export function describeScore(score: PopulationScore, write: Writer): void {
     write(`  ${name}${rate}; ${counts}${score.direction && group.rate !== undefined ? `; ${group.gaps.length} patients with a gap` : ''}`)
   })
   if (score.directionCorrected) write("  direction taken from CMS's published measure, because the Measure resource codes the opposite")
+  for (const c of score.unresolvedCriteria) write(`  WARNING: group ${c.group + 1} ${c.population} is always 0, because the CQL defines no "${c.expression}"`)
   if (score.sexNotStated > 0) {
     write(`  WARNING: this logic reads the us-core-sex extension, and ${score.sexNotStated} of ${score.patients + score.failed.length} patients do not carry it, so its tests of sex fail for them`)
   }
@@ -50,7 +51,7 @@ export async function runScore(
     sexFromBirthSex: options.sexFromBirthsex,
   }))
   const scores = await runWorkers<ScoreTask, PopulationScore>(WORKER, tasks, options.jobs ?? defaultJobs(), ({ dir }, blocked) => ({
-    id: dir, title: dir, directionCorrected: false, skipped: [], sexNotStated: 0, patients: 0, groups: [], failed: [], missingValueSets: [], fallbackValueSets: [], compileErrors: [], rebound: [], blocked,
+    id: dir, title: dir, directionCorrected: false, skipped: [], sexNotStated: 0, patients: 0, groups: [], failed: [], missingValueSets: [], fallbackValueSets: [], compileErrors: [], rebound: [], unresolvedCriteria: [], blocked,
   }))
   for (const score of scores) describeScore(score, write)
   const skipped = new Set(scores.flatMap((s) => s.skipped))

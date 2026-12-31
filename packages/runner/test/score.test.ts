@@ -3,7 +3,7 @@ import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { MODELINFO, closureOf, compile, rebindIncludes, scoreDeck, type LibrarySources, type MeasureResource, type TestBundle } from '../src/index.js'
+import { MODELINFO, closureOf, compile, rebindIncludes, resolveValueSets, scoreDeck, type LibrarySources, type MeasureResource, type TestBundle } from '../src/index.js'
 
 // The smallest model the translator accepts. The real model files are fetched
 // at run time, and these tests must not need the network.
@@ -107,6 +107,50 @@ describe('scoreDeck', () => {
       { name: 'a', reason: 'it carries no expected MeasureReport' },
       { name: 'b', reason: 'it has 2 patients, and one is needed' },
     ])
+  })
+})
+
+describe('results that would look clinical and are not', () => {
+  it('does not compare a population whose criterion names no definition, and says so', async () => {
+    const result = await scoreDeck(MEASURE, 'Example', new Map([['Example', CQL('true').replace('define "Numerator"', 'define "numerator"')]]), MODELS, [], [testCase('a', 1)])
+    expect(result.unresolvedCriteria).toEqual([{ group: 0, population: 'numerator', expression: 'Numerator' }])
+    expect(result.mismatched).toEqual([])
+  })
+
+  it('does not score a case in which two episodes share an id', async () => {
+    const byEncounter = { ...MEASURE, group: [{ ...MEASURE.group![0], extension: [{ url: 'http://example.org/cqfm-populationBasis', valueCode: 'Encounter' }] }] } as MeasureResource
+    const encounter = { resourceType: 'Encounter', id: 'e1' }
+    const result = await scoreDeck(byEncounter, 'Example', new Map([['Example', CQL('true')]]), MODELS, [], [testCase('a', 1, [encounter, encounter])])
+    expect(result.unscored).toEqual([{ name: 'a', reason: 'two resources in it are Encounter/e1' }])
+  })
+})
+
+describe('value sets that hold one page of a longer list', () => {
+  const codes = (...list: string[]) => list.map((code) => ({ system: 's', code }))
+  const url = (name: string) => `http://example.org/${name}`
+  const write = async (sets: Record<string, object>) => {
+    const dir = await mkdtemp(join(tmpdir(), 'oq-page-'))
+    for (const [name, set] of Object.entries(sets)) await writeFile(join(dir, `${name}.json`), JSON.stringify({ resourceType: 'ValueSet', url: url(name), ...set }))
+    return dir
+  }
+  const page = { expansion: { total: 3, contains: codes('1') } }
+
+  it('are rebuilt from the codes and member sets they list', async () => {
+    const dir = await write({
+      group: { ...page, compose: { include: [{ valueSet: [url('member')] }, { system: 's', concept: [{ code: '3' }] }] } },
+      member: { expansion: { total: 2, contains: codes('1', '2') } },
+    })
+    const { store } = await resolveValueSets([url('group')], [dir])
+    expect(store.get(url('group'))?.expansion?.contains).toEqual(codes('1', '2', '3'))
+  })
+
+  it('count as missing when they cannot be made whole, and a later directory may supply them', async () => {
+    const short = await write({ a: { ...page, compose: { include: [{ system: 's', concept: [{ code: '1' }] }] } } })
+    // Two value sets in one include mean the codes in both, not in either.
+    const intersect = await write({ a: { ...page, compose: { include: [{ valueSet: [url('m'), url('n')] }] } }, m: { expansion: { contains: codes('1', '2') } }, n: { expansion: { contains: codes('3') } } })
+    const whole = await write({ a: { expansion: { total: 3, contains: codes('1', '2', '3') } } })
+    expect((await resolveValueSets([url('a')], [short, intersect])).store.size).toBe(0)
+    expect(await resolveValueSets([url('a')], [short, whole])).toMatchObject({ fallback: [url('a')] })
   })
 })
 

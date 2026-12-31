@@ -42,7 +42,7 @@ export async function testPackage(
   valueSetDirs: string[],
 ): Promise<PackageResult> {
   const empty: DeckResult = {
-    cases: 0, matched: 0, mismatched: [], unscored: [], missingValueSets: [], fallbackValueSets: [], compileErrors: [], rebound: [],
+    cases: 0, matched: 0, mismatched: [], unscored: [], missingValueSets: [], fallbackValueSets: [], compileErrors: [], rebound: [], unresolvedCriteria: [],
   }
   const parsed = parseManifest(await readFile(join(dir, 'openquality.yaml'), 'utf8'))
   if (!parsed.ok) return { ...empty, dir, id: dir, blocked: 'openquality.yaml does not parse' }

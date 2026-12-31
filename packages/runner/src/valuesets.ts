@@ -7,7 +7,7 @@ export interface ExpandedValueSet {
   url: string
   version?: string
   expansion?: { timestamp?: string; total?: number; contains?: unknown[] }
-  compose?: { include?: { concept?: unknown[] }[] }
+  compose?: { include?: { system?: string; concept?: { code?: string }[]; valueSet?: string[]; filter?: unknown[] }[]; exclude?: unknown[] }
 }
 
 export type ValueSetStore = Map<string, ExpandedValueSet>
@@ -25,6 +25,17 @@ function size(valueSet: ExpandedValueSet): number {
     valueSet.expansion?.contains?.length ||
     (valueSet.compose?.include ?? []).reduce((n, include) => n + (include.concept?.length ?? 0), 0)
   )
+}
+
+/** True when the expansion is one page of a longer list. A code past the page would silently test as "not a member". */
+function isPartial(valueSet: ExpandedValueSet): boolean {
+  const { total, contains } = valueSet.expansion ?? {}
+  return total !== undefined && total > (contains?.length ?? 0)
+}
+
+/** Whether a set has codes and is not one page of a longer list. */
+export function isWhole(valueSet: ExpandedValueSet | undefined): boolean {
+  return hasCodes(valueSet) && !isPartial(valueSet!)
 }
 
 /** A value set with no codes is treated as absent: evaluating against it silently answers "no". */
@@ -54,6 +65,33 @@ export async function readValueSetDir(dir: string): Promise<ValueSetStore> {
   return store
 }
 
+/**
+ * The codes a definition lists, following the value sets it groups. Undefined
+ * when the list cannot be known to be whole: a member is absent, is itself one
+ * page, or is defined by a filter.
+ */
+async function listedCodes(valueSet: ExpandedValueSet, read: (url: string) => Promise<ExpandedValueSet | undefined>, seen: string[] = []): Promise<Map<string, unknown> | undefined> {
+  const codes = new Map<string, unknown>()
+  if (valueSet.expansion?.contains?.length && !isPartial(valueSet)) {
+    for (const c of valueSet.expansion.contains as { system?: string; code?: string }[]) codes.set(`${c.system}|${c.code}`, { system: c.system, code: c.code })
+    return codes
+  }
+  const include = valueSet.compose?.include ?? []
+  if (include.length === 0 || valueSet.compose?.exclude?.length || seen.includes(valueSet.url)) return undefined
+  for (const part of include) {
+    // Within one include, FHIR intersects the value sets with each other and with the codes.
+    if (part.filter?.length || (part.concept?.length ? 1 : 0) + (part.valueSet?.length ?? 0) !== 1) return undefined
+    for (const { code } of part.concept ?? []) codes.set(`${part.system}|${code}`, { system: part.system, code })
+    for (const url of part.valueSet ?? []) {
+      const member = await read(url.split('|')[0])
+      const listed = member && (await listedCodes(member, read, [...seen, valueSet.url]))
+      if (!listed) return undefined
+      for (const [key, code] of listed) codes.set(key, code)
+    }
+  }
+  return codes.size >= (valueSet.expansion?.total ?? 0) ? codes : undefined
+}
+
 /** Where a value set came from: the index of the directory it was found in. */
 export interface ResolvedValueSets {
   store: ValueSetStore
@@ -72,10 +110,17 @@ export async function resolveValueSets(urls: string[], dirs: string[]): Promise<
   await Promise.all(
     urls.map(async (url) => {
       for (const [i, dir] of dirs.entries()) {
-        const text = await readFile(join(dir, `${url.split('/').pop()}.json`), 'utf8').catch(() => undefined)
-        if (text === undefined) continue
-        const valueSet = JSON.parse(text) as ExpandedValueSet
-        if (!hasCodes(valueSet)) continue
+        const read = async (from: string) => {
+          const text = await readFile(join(dir, `${from.split('/').pop()}.json`), 'utf8').catch(() => undefined)
+          return text === undefined ? undefined : (JSON.parse(text) as ExpandedValueSet)
+        }
+        let valueSet = await read(url)
+        if (!valueSet || !hasCodes(valueSet)) continue
+        if (isPartial(valueSet)) {
+          const listed = await listedCodes(valueSet, read)
+          if (!listed) continue
+          valueSet = { ...valueSet, expansion: { ...valueSet.expansion, total: listed.size, contains: [...listed.values()] } }
+        }
         store.set(url, valueSet)
         if (i > 0) fallback.push(url)
         return

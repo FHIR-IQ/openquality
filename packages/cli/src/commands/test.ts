@@ -17,12 +17,12 @@ export interface TestOptions {
 
 /** One line of outcome, then the detail that explains anything short of a full match. */
 export function describeResult(result: PackageResult, write: Writer): void {
-  const { matched, cases, mismatched, unscored, blocked, compileErrors, missingValueSets, fallbackValueSets, rebound } = result
+  const { matched, cases, mismatched, unscored, blocked, compileErrors, missingValueSets, fallbackValueSets, rebound, unresolvedCriteria } = result
   // Cases can match while the translator still objects. Another engine may
   // refuse such CQL, so it is never reported as a plain match.
   const status = blocked ? 'BLOCKED'
     : mismatched.length > 0 || unscored.length > 0 ? 'DIFFERS'
-    : compileErrors.length > 0 ? 'INVALID'
+    : compileErrors.length > 0 || unresolvedCriteria.length > 0 ? 'INVALID'
     : cases > 0 ? 'MATCHES' : 'NO CASES'
   write(`${status.padEnd(8)} ${result.id}  ${matched}/${cases} cases match${blocked ? `; ${blocked}` : ''}`)
   for (const { name, differences } of mismatched) {
@@ -31,7 +31,8 @@ export function describeResult(result: PackageResult, write: Writer): void {
   }
   for (const { name, reason } of unscored) write(`         ${name}: not scored, ${reason}`)
   for (const error of compileErrors) write(`         translator: ${error}`)
-  for (const url of missingValueSets) write(`         no expansion: ${url}`)
+  for (const c of unresolvedCriteria) write(`         group ${c.group + 1} ${c.population} not compared: the CQL defines no "${c.expression}"`)
+  for (const url of missingValueSets) write(`         no complete expansion: ${url}`)
   if (fallbackValueSets.length > 0) {
     write(`         ${fallbackValueSets.length} value sets came from a fallback directory, not the first one`)
   }
@@ -48,7 +49,7 @@ async function runOne(dir: string, options: TestOptions): Promise<PackageResult>
 
 /** Exit code 0 only when the CQL is valid and every case was run and matched. */
 function passed(result: PackageResult): boolean {
-  return !result.blocked && result.compileErrors.length === 0 && result.matched === result.cases
+  return !result.blocked && result.compileErrors.length === 0 && result.unresolvedCriteria.length === 0 && result.matched === result.cases
 }
 
 export async function runTest(dir: string, options: TestOptions, write: Writer): Promise<number> {
@@ -70,7 +71,7 @@ export async function runTestAll(
   await loadModelInfo()
   const tasks = queue.map((dir) => ({ dir, options: { corpus: options.corpus, valuesets: options.valuesets } }))
   const results = await runWorkers<(typeof tasks)[number], PackageResult>(WORKER, tasks, options.jobs ?? defaultJobs(), ({ dir }, blocked) => ({
-    dir, id: dir, cases: 0, matched: 0, mismatched: [], unscored: [], missingValueSets: [], fallbackValueSets: [], rebound: [], compileErrors: [], blocked,
+    dir, id: dir, cases: 0, matched: 0, mismatched: [], unscored: [], missingValueSets: [], fallbackValueSets: [], rebound: [], unresolvedCriteria: [], compileErrors: [], blocked,
   }))
   results.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   const measures = results.filter((r) => r.cases > 0 || r.blocked)
@@ -81,7 +82,7 @@ export async function runTestAll(
   write('')
   write(`${measures.length} packages with test cases: ${ran.filter(passed).length} match fully, ` +
     `${ran.filter((r) => r.matched !== r.cases).length} differ, ` +
-    `${ran.filter((r) => r.matched === r.cases && !passed(r)).length} match but have translator errors, ${measures.length - ran.length} blocked`)
+    `${ran.filter((r) => r.matched === r.cases && !passed(r)).length} match but are not valid, ${measures.length - ran.length} blocked`)
   write(`${sum((r) => r.cases)} cases: ${sum((r) => r.matched)} match, ${sum((r) => r.mismatched.length)} differ, ` +
     `${sum((r) => r.unscored.length)} not scored, ${sum((r) => (r.blocked ? r.cases : 0))} in blocked packages`)
   if (options.json) {

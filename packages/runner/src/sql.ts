@@ -237,7 +237,7 @@ export async function testSqlPackage(
   const files = (await readdir(join(testsFrom, TESTS_DIR)).catch(() => [] as string[])).filter((f) => f.endsWith('.json')).sort()
   const cases: TestCase[] = []
   const base: PackageResult = {
-    dir, id: manifest.id, cases: files.length, matched: 0, mismatched: [], unscored: [], compileErrors: [], rebound: [],
+    dir, id: manifest.id, cases: files.length, matched: 0, mismatched: [], unscored: [], compileErrors: [], rebound: [], unresolvedCriteria: [],
     missingValueSets: urls.filter((url) => !store.has(url)), fallbackValueSets: fallback,
   }
   for (const file of files) {
@@ -249,7 +249,7 @@ export async function testSqlPackage(
   return Promise.all(
     engines.map(async (engine) => {
       if (base.missingValueSets.length > 0) {
-        return { ...base, engine: engine.name, blocked: `${base.missingValueSets.length} of ${urls.length} value sets have no expansion available` }
+        return { ...base, engine: engine.name, blocked: `${base.missingValueSets.length} of ${urls.length} value sets have no complete expansion available` }
       }
       try {
         const found = await runDeck(engine, query, views, valueSets, cases)
