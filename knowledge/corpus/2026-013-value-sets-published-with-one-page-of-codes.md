@@ -5,7 +5,7 @@ scope: corpus
 type: defect
 measurementPeriod: 2026
 status: open
-categories: [value-sets]
+categories: [terminology]
 reporter: claude
 ---
 

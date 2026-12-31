@@ -6,7 +6,7 @@ measure: cms/hospital-harm-falls-with-injury
 measureVersion: "0.2.000"
 measurementPeriod: 2026
 status: open
-categories: [test-cases]
+categories: [test-data]
 reporter: claude
 ---
 
