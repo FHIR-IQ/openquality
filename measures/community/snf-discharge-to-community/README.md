@@ -26,6 +26,7 @@ The unadjusted patient-level part of the measure: which skilled nursing stays ar
 - The measure uses two years. The period here is fiscal years 2024 and 2025.
 - The initial population is every skilled nursing stay that ends in the period. The report's reasons to remove a stay are denominator exclusions.
 - The hospital stay before is the last stay in a short-term, critical access or psychiatric hospital that ended in the 30 days up to the day skilled nursing began. Psychiatric units of hospitals count as psychiatric hospitals.
+- The first two characters of a certification number are the state code. Newer state codes begin with a letter, such as A0, and hospitals with them count like any other. Section 2779A1 of the CMS State Operations Manual lists these codes.
 - The report names discharge destinations and not their status codes, except for the community. The codes used are 65 and 93 for a psychiatric hospital, 03 and 83 for skilled nursing, 61 and 89 for a swing bed, 43 and 88 for a federal hospital, 69 for a disaster care site, 21 and 87 for law enforcement, and 50 and 51 for hospice. A swing bed is read as the same level of care as skilled nursing.
 - The report finds hospice care by a benefit period that begins or ends within 31 days of discharge. Claims do not carry the benefit period, so hospice claims stand for it. Any hospice claim that overlaps the 31 days excludes the stay.
 - A planned admission on the day of discharge or the day after excludes the stay, whatever the discharge status says. The report counts these from the first date on the hospital claim, and so does this package. A bill that begins before the day of discharge is not read as an admission at discharge.
@@ -52,14 +53,13 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/SkilledNursingDischargeToCommunity.cql` and runs the 93 synthetic
+`pnpm oq test` on this directory translates `cql/SkilledNursingDischargeToCommunity.cql` and runs the 94 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 ## Known Limitations
 
 - The result is unadjusted. It must not be used to compare facilities, because residents differ between them.
 - A skilled nursing claim is recognized only by the CMS certification number. Claims without the number are not counted.
-- MedicareClaims recognizes an acute care hospital only when all six characters of its number are digits. Hospitals with the newer state codes that contain a letter are missed.
 - Discharge status codes belong to the National Uniform Billing Committee. The terminology server does not hold them, so they are unchecked there. The report gives the values for discharge to the community. The other values were not checked against the publisher's list, which is licensed.
 - CMS excludes people who lived in a nursing home for the long term in the 180 days before the hospital stay. This comes from resident assessments (the Minimum Data Set) and not from claims, so this package does not apply it. The result includes these stays and is likely lower than a rate without them.
 - CMS also removes stays with contradictory or overlapping records, missing data, or Medicare benefits that ran out during the stay. The claims used here do not show these reliably, so this package does not remove them.

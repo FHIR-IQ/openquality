@@ -44,6 +44,7 @@ The observed, unadjusted, patient-level part of the measure: which stays are ind
 - Fee-for-service Medicare and Medicare Advantage both count. Before admission the patient needs Part A and Part B, or Medicare Advantage, for the 12 months that end the day before. During the stay Part A or Medicare Advantage is enough. Enrollment is read to the day.
 - The report lists no COVID-19 exclusion in its cohort or outcome. It notes that rules which left out stays and events with COVID-19 still applied while the measure was being developed, on data from 2022. This package has none, so its results for 2022 can differ from those in the report.
 - A patient who died 1 to 30 days after discharge is kept without 30 days of enrollment. The date of death is Patient.deceasedDateTime or, without it, the discharge date of an inpatient claim with a status that means died.
+- When a hospital bills a readmission as two stays, the second from the day the first ended, each is read alone. The days of an unplanned first bill count, and the days of a second bill with a planned procedure do not. The report joins such stays only for the index admission. The R pack for the other conditions applies the planned readmission algorithm to each claim.
 
 ## Data needed
 
@@ -60,7 +61,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/DiabetesExcessDays.cql` and runs the 110 synthetic
+`pnpm oq test` on this directory translates `cql/DiabetesExcessDays.cql` and runs the 111 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 ## Known Limitations

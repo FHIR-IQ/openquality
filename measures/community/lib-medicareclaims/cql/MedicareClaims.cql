@@ -125,11 +125,12 @@ define function "Is Later Stay"(next FHIR.ExplanationOfBenefit, stay FHIR.Explan
 
 // The last four digits of the CMS certification number name the kind of facility: 0001 to 0879 is
 // a short-term hospital and 1300 to 1399 is a critical access hospital. A letter in the third
-// place is a psychiatric or rehabilitation unit, or swing beds, inside one.
+// place is a psychiatric or rehabilitation unit, or swing beds, inside one. The first two characters
+// are the state code, and the newer state codes begin with a letter, such as A0.
 define function "Is Short-Term Acute Care Hospital"(claim FHIR.ExplanationOfBenefit):
   exists (
     ("Certification Numbers"(claim)) Number
-      where Matches(Number, '[0-9]{6}')
+      where Matches(Number, '^[0-9A-Z][0-9]{5}$')
         and ( ( Substring(Number, 2) >= '0001' and Substring(Number, 2) <= '0879' )
           or ( Substring(Number, 2) >= '1300' and Substring(Number, 2) <= '1399' ) )
   )
@@ -163,11 +164,45 @@ define function "Is Transferred Out"(stay FHIR.ExplanationOfBenefit):
       where "Is Transfer Between"(stay, Next)
   )
 
+// The hospital that received the patient can bill more than one stay, each from the day the one before
+// it ended. With the same principal diagnosis they are all part of the transfer.
 define function "Is Transferred In"(stay FHIR.ExplanationOfBenefit):
+  "Is Transferred In For Condition"(stay, List<FHIR.ExplanationOfBenefit>{ })
+
+// The same, for a measure of one condition that several codes describe. `conditionStays` holds the stays
+// for that condition, and two of them belong together whatever their codes are.
+define function "Is Transferred In For Condition"(stay FHIR.ExplanationOfBenefit, conditionStays List<FHIR.ExplanationOfBenefit>):
   exists (
-    "Acute Care Stays" Previous
-      where "Is Transfer Between"(Previous, stay)
+    "Acute Care Stays" Part
+      where ( Part.id = stay.id
+          or ( "Is Earlier Bill"(Part, stay, conditionStays)
+            and "Admission Date"(Part) on or after "First Billed Admission Date"(stay, conditionStays) ) )
+        and exists ("Acute Care Stays" Previous where "Is Transfer Between"(Previous, Part))
   )
+
+// Goes back bill by bill, from the latest to the earliest, for as long as each one ended on the day the
+// next one began. Of two that ended on one day, the shorter came last.
+define function "First Billed Admission Date"(stay FHIR.ExplanationOfBenefit, conditionStays List<FHIR.ExplanationOfBenefit>):
+  ( "Acute Care Stays" Earlier
+      where "Is Earlier Bill"(Earlier, stay, conditionStays)
+      return all Tuple {
+        entered: "Admission Date"(Earlier),
+        left: "Discharge Date"(Earlier),
+        position: (difference in days between @1900-01-01 and "Discharge Date"(Earlier)) * 1000
+          - (difference in days between "Admission Date"(Earlier) and "Discharge Date"(Earlier))
+      }
+      sort by position desc
+  ) Part
+    aggregate Start starting ("Admission Date"(stay)):
+      if Part.left = Start then Part.entered else Start
+
+define function "Is Earlier Bill"(earlier FHIR.ExplanationOfBenefit, stay FHIR.ExplanationOfBenefit, conditionStays List<FHIR.ExplanationOfBenefit>):
+  earlier.id != stay.id
+    and "Same Facility"(earlier, stay)
+    and "Is Later Stay"(stay, earlier)
+    and ( exists ("Principal Diagnosis Codes"(earlier) intersect "Principal Diagnosis Codes"(stay))
+      or ( exists (conditionStays Listed where Listed.id = earlier.id)
+        and exists (conditionStays Listed where Listed.id = stay.id) ) )
 
 define function "Is Transfer Between"(earlier FHIR.ExplanationOfBenefit, later FHIR.ExplanationOfBenefit):
   not "Same Facility"(earlier, later)

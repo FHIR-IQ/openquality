@@ -27,6 +27,7 @@ The unadjusted patient-level part of the measure: which skilled nursing stays ar
 - The day of admission is day 1, so the fourth day is three days after it. Length of stay is the discharge date minus the admission date, and a stay of fewer than 4 days is excluded.
 - Any acute care admission from the fourth day to three days after discharge is looked at, and not only the first one.
 - An acute care hospital is a short-term or critical access hospital. Admissions to psychiatric, rehabilitation and long-term care hospitals do not count.
+- The first two characters of a certification number are the state code. Newer state codes begin with a letter, such as A0, and hospitals with them count like any other. Section 2779A1 of the CMS State Operations Manual lists these codes.
 - The infection must be the principal diagnosis and marked Y for present on admission. A missing mark, or any other value, does not count.
 - An infection fewer than 14 days after the last hospital discharge does not count if that hospital stay had a diagnosis that the CMS table lists for the infection. The table is used as published and in one direction.
 - The hospital stay before is the last acute stay of at least one night that ended in the 30 days up to the day skilled nursing began. It is also the stay used for the 14-day rule.
@@ -50,14 +51,13 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/SkilledNursingInfectionHospitalization.cql` and runs the 66 synthetic
+`pnpm oq test` on this directory translates `cql/SkilledNursingInfectionHospitalization.cql` and runs the 67 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 ## Known Limitations
 
 - The result is unadjusted. It must not be used to compare facilities, because residents differ between them.
 - A skilled nursing claim is recognized only by the CMS certification number. Claims without the number are not counted.
-- MedicareClaims recognizes an acute care hospital only when all six characters of its number are digits. Hospitals with the newer state codes that contain a letter are missed.
 - Discharge status codes belong to the National Uniform Billing Committee. The terminology server does not hold them. The report names a federal hospital and gives no code, and the two values used here were not checked against the publisher's list, which is licensed.
 - CMS also removes stays with contradictory records or with missing data for its statistical model. The claims used here do not show these reliably, so this package does not remove them.
 - Stays in Medicare Advantage are part of the measure. They are found only if the plan's encounter records are supplied as claims.

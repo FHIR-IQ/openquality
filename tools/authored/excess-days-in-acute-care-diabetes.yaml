@@ -68,6 +68,7 @@ decisions:
   - "Fee-for-service Medicare and Medicare Advantage both count. Before admission the patient needs Part A and Part B, or Medicare Advantage, for the 12 months that end the day before. During the stay Part A or Medicare Advantage is enough. Enrollment is read to the day."
   - "The report lists no COVID-19 exclusion in its cohort or outcome. It notes that rules which left out stays and events with COVID-19 still applied while the measure was being developed, on data from 2022. This package has none, so its results for 2022 can differ from those in the report."
   - "A patient who died 1 to 30 days after discharge is kept without 30 days of enrollment. The date of death is Patient.deceasedDateTime or, without it, the discharge date of an inpatient claim with a status that means died."
+  - "When a hospital bills a readmission as two stays, the second from the day the first ended, each is read alone. The days of an unplanned first bill count, and the days of a second bill with a planned procedure do not. The report joins such stays only for the index admission. The R pack for the other conditions applies the planned readmission algorithm to each claim."
 limitations:
   - "The result is unadjusted. It must not be used to compare hospitals, because patients differ between them."
   - "CMS also takes into account how many of the 30 days each patient was alive. This package does not: it gives the days in acute care and not the days at risk."
@@ -440,6 +441,21 @@ cases:
       - { initial-population: 1, measure-population: 0 }
       - { initial-population: 1, measure-population: 0 }
       - { initial-population: 1, measure-population: 0 }
+      - { initial-population: 1, measure-population: 0 }
+      - { initial-population: 1, measure-population: 0 }
+  - name: readmission-in-two-bills-second-planned
+    description: "Readmitted for kidney failure. The hospital billed the readmission as two stays, the second from the day the first ended, and only the second lists the kidney transplant. Each bill is read alone, so the first is unplanned and its 4 days count, March 15 to 18, and the 7 days of the second do not."
+    patient: { gender: female, birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2023-03-01", discharge: "2023-03-05", principal: E11.65 } }
+      - { hospitalStay: { facility: "010001", admit: "2023-03-15", discharge: "2023-03-18", principal: N18.6 } }
+      - { hospitalStay: { facility: "010001", admit: "2023-03-18", discharge: "2023-03-25", principal: N18.6, procedures: ["0TY00Z0"] } }
+    expect:
+      - { initial-population: 1, measure-population: 1, measure-population-exclusion: 0 }
+      - { initial-population: 1, measure-population: 1 }
+      - { initial-population: 1, measure-population: 0 }
+      - { initial-population: 1, measure-population: 1 }
       - { initial-population: 1, measure-population: 0 }
       - { initial-population: 1, measure-population: 0 }
   - name: planned-always-diagnosis

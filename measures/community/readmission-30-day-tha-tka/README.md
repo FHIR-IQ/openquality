@@ -24,6 +24,7 @@ The unadjusted patient-level part of the measure: which stays are index stays, w
 - Elective is not read from the claim. As in the report, a replacement counts as elective and primary when the claim lists no fracture of the pelvis or legs, no partial replacement, no revision, resurfacing or removal of an implant, and has no mechanical complication or bone tumor as its principal diagnosis.
 - A fracture around an implant as a secondary diagnosis removes the stay only when its present on admission indicator is Y. A missing indicator is not taken as Y. The codes that the CMS file marks as not needing the indicator always count.
 - A transfer is an admission to a different acute care hospital on the day of discharge or the day after. A stay transferred out is not in the initial population, and a stay transferred in is an exclusion, as the report places them.
+- The hospital that received the patient can bill a second stay with the same principal ICD-10-CM code from the day its first one ended. A replacement on that second stay is part of the transfer, so the stay is excluded. The report does not discuss such stays.
 - More than two replacement codes means more than two procedure entries from table 1, as the report words it, so a code written twice on one claim counts twice. The R pack counts at most two for the hips and two for the knees and adds them, so it removes a stay only when both kinds of joint are involved. This package therefore excludes some stays that the R pack keeps, such as one with three knee entries. A code that a later claim of the same stay repeats is not counted again.
 - The 30 days that keep a stay from being an index stay run from the last index stay that was kept, and stays removed by another exclusion do not count. This follows the R pack.
 - A planned second replacement within 30 days is not a readmission of the first stay, because replacement of a joint is on the list of potentially planned procedures. It is not an index stay either.
@@ -40,6 +41,7 @@ The unadjusted patient-level part of the measure: which stays are index stays, w
 - Before admission the patient needs Part A and Part B, or Medicare Advantage, for the 12 months that end the day before. During the stay Part A or Medicare Advantage is enough. Enrollment is read to the day.
 - A patient who died 1 to 30 days after discharge is kept without 30 days of enrollment. The date of death is Patient.deceasedDateTime or, without it, the discharge date of an inpatient claim with a status that means died.
 - The 6,654 codes for fractures of the pelvis and legs are written as the shortest beginnings of codes that select the same codes. They were computed by a script against every ICD-10-CM code in the 2026 CMS category map, and the finished list was compared with the CMS file.
+- When a hospital bills a readmission as two stays, the second from the day the first ended, each is read alone. The first decides whether the readmission was planned, so a planned procedure that is only on the second does not make it planned. The R pack does the same: it joins such stays only for the index admission, and applies the planned readmission algorithm to each later claim.
 
 ## Data needed
 
@@ -54,7 +56,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/HipKneeReplacementReadmission30Day.cql` and runs the 117 synthetic
+`pnpm oq test` on this directory translates `cql/HipKneeReplacementReadmission30Day.cql` and runs the 120 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 ## Known Limitations

@@ -27,6 +27,7 @@ The unadjusted patient-level part of the measure: which stays are index stays, w
 - A fracture around an implant as a secondary diagnosis removes the stay only when its present on admission indicator is Y. With the indicator N it is a complication. Without an indicator it is neither. The codes that the CMS file marks as not needing the indicator always remove the stay.
 - More than two replacements means more than two procedure entries from table 1, so a code written twice counts twice. The R pack counts at most two hips and two knees, so it would keep three entries for the same kind of joint. The written specification has no such cap.
 - Transfer from another acute care hospital keeps a stay out of the initial population, because the report makes it part of what elective means. A stay transferred out stays in.
+- The hospital that received the patient can bill a second stay with the same principal ICD-10-CM code from the day its first one ended. A replacement on that second stay is part of the transfer, so the stay is kept out. The report does not discuss such stays.
 - After the start of the stay the patient needs 90 days of Part A and Part B, or Medicare Advantage. The report says only enrollment in fee-for-service Medicare, and the R pack keeps a separate field for Part A alone and does not use it here. A patient who died within 90 days of the start of the stay is kept.
 - Before admission the patient needs Part A and Part B, or Medicare Advantage, for the 12 months that end the day before. During the stay Part A or Medicare Advantage is enough. Enrollment is read to the day.
 - CMS draws one eligible stay at random for each patient and year. A random draw cannot be repeated, so this package takes the first eligible stay of each year by admission date. Years start on April 1 and go by discharge date. The other eligible stays are counted under Denominator Exclusions.
@@ -57,7 +58,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/HipKneeReplacementComplications.cql` and runs the 138 synthetic
+`pnpm oq test` on this directory translates `cql/HipKneeReplacementComplications.cql` and runs the 140 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 ## Known Limitations

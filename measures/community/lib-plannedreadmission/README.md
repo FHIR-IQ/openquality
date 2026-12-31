@@ -35,6 +35,10 @@ When a hospital bills a second stay for the same condition from the day the firs
 `Without Stays Within 30 Days Of An Index Stay` does not know the condition and takes each stay as an admission of its
 own.
 
+That applies to the index admission only. When a readmission is billed as two such stays, each is read alone, and the
+first decides whether it was planned. A planned procedure that is only on the second does not count. The 2026 R pack does
+the same: it joins such stays for the index admission, and applies the algorithm to each later claim.
+
 ## The code lists
 
 CMS publishes the lists as AHRQ clinical categories plus single ICD-10 codes, with a separate map from categories to

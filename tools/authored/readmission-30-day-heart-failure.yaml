@@ -30,6 +30,9 @@ specification:
     version: "2026"
     retrieved: "2026-12-31"
     access: Read to settle points the report leaves open. No code was copied.
+references:
+  - citation: "CMS State Operations Manual, chapter 2, section 2779. The certification number ranges for each kind of hospital, and the state codes."
+    url: https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/som107c02.pdf
 coverage: >-
   The unadjusted patient-level part of the measure: which stays are index stays, which are excluded, and which are
   followed by an unplanned readmission. The rate it gives is an observed, unadjusted rate. CMS publishes a
@@ -38,6 +41,7 @@ coverage: >-
 decisions:
   - "The unit counted is the hospital stay, and one ExplanationOfBenefit stands for each stay. A patient can have several."
   - "Acute care hospitals are recognized by the CMS certification number, short-term hospitals (last four digits 0001 to 0879) and critical access hospitals (1300 to 1399). A claim with no such number is not counted, because the claim type alone also covers psychiatric, rehabilitation and long-term care hospitals."
+  - "The first two characters of a certification number are the state code. Newer state codes begin with a letter, such as A0, and hospitals with them count like any other. Section 2779A1 of the CMS State Operations Manual lists these codes."
   - "Claims from one hospital with the same admission date are one stay, and the one with the latest discharge date stands for it. The exception is a claim that begins and ends on that date with a discharge status other than 30 (still a patient). It is a stay of its own, so a longer claim from the same day is a new admission. The report counts a return to the same hospital on the day of discharge as a readmission when the condition differs, if it was unplanned."
   - "A stay billed in parts is read as a whole. Its procedures come from all its claims, because a later claim need not repeat them. The principal diagnosis and the discharge status come from the claim that ends it. Its first day of care is the earliest one on any of its claims, because the first day on a later claim is only the start of that bill."
   - "Days to readmission run from the discharge date to the first day of care at the next hospital, as the report says, and not to the admission date."
@@ -50,6 +54,7 @@ decisions:
   - "The exclusion also reads hospital stays that ended on the day of admission. For a transfer the R pack does this too. For an earlier stay in the same hospital with another principal diagnosis this package reads it as part of the 12 months before. Other claims count when they ended in the 12 months up to the day before admission."
   - "Before admission the patient needs Part A and Part B, or Medicare Advantage, for the 12 months that end the day before. During the stay Part A or Medicare Advantage is enough. Enrollment is read to the day."
   - "A patient who died 1 to 30 days after discharge is kept without 30 days of enrollment. The date of death is Patient.deceasedDateTime or, without it, the discharge date of an inpatient claim with a status that means died."
+  - "When a hospital bills a readmission as two stays, the second from the day the first ended, each is read alone. The first decides whether the readmission was planned, so a planned procedure that is only on the second does not make it planned. The R pack does the same: it joins such stays only for the index admission, and applies the planned readmission algorithm to each later claim."
 limitations:
   - "The result is unadjusted. It must not be used to compare hospitals, because patients differ between them."
   - "Stays in Veterans Affairs hospitals are part of the CMS measure and are not in Medicare claims, so they are left out."
@@ -153,6 +158,16 @@ cases:
       - { hospitalStay: { facility: "010001", admit: "2024-03-20", discharge: "2024-03-25", principal: N18.6, procedures: ["0TY00Z0"] } }
     expect:
       - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: readmission-in-two-bills-second-planned
+    description: "Readmitted for kidney failure. The hospital billed the readmission as two stays, the second from the day the first ended, and only the second lists the kidney transplant. The first bill is read alone, so the readmission is unplanned."
+    patient: { gender: female, birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-03-01", discharge: "2024-03-05", principal: I50.9 } }
+      - { hospitalStay: { facility: "010001", admit: "2024-03-20", discharge: "2024-03-22", principal: N18.6 } }
+      - { hospitalStay: { facility: "010001", admit: "2024-03-22", discharge: "2024-03-29", principal: N18.6, procedures: ["0TY00Z0"] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
   - name: planned-always-diagnosis
     description: "The next admission is for chemotherapy, which is always planned."
     patient: { gender: female, birthDate: "1945-06-15" }
@@ -283,6 +298,30 @@ cases:
       - { hospitalStay: { facility: "011301", admit: "2024-03-01", discharge: "2024-03-05", principal: I50.9 } }
     expect:
       - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: hospital-with-letter-in-state-code
+    description: "An acute care hospital whose certification number begins with a letter, as in the newer state codes. It counts like any other."
+    patient: { gender: female, birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "A00001", admit: "2024-03-01", discharge: "2024-03-05", principal: I50.9 } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: critical-access-hospital-with-letter-in-state-code
+    description: "A critical access hospital with such a number."
+    patient: { gender: female, birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "B11301", admit: "2024-03-01", discharge: "2024-03-05", principal: I50.9 } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: psychiatric-unit-with-letter-in-state-code
+    description: "A letter in the third place still means a unit inside a hospital, which is not in the measure."
+    patient: { gender: female, birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "A0S001", admit: "2024-03-01", discharge: "2024-03-05", principal: I50.9 } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
   - name: psychiatric-unit-stay
     description: "A stay in the psychiatric unit of an acute care hospital is not an acute care stay, so it is neither a transfer nor a readmission."
     patient: { gender: female, birthDate: "1945-06-15" }

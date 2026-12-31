@@ -35,6 +35,8 @@ The unadjusted patient-level part of the measure: which stays are index stays, w
 - A claim with discharge status 30 (still a patient) does not show a finished stay, so it is not counted.
 - The rule for a discharge alive on the day of admission or the day after counts from the admission date, as the R pack does, and not from the first day on the claim.
 - Table 1 of the workbook has 10 codes. It leaves out type 2 and other types of infarction (I21.A1 and I21.A9), an infarction with no type given (I21.9) and subsequent infarctions (I22). The list is taken as published.
+- The first two characters of a certification number are the state code. Newer state codes begin with a letter, such as A0, and hospitals with them count like any other. Section 2779A1 of the CMS State Operations Manual lists these codes.
+- The hospital that received the patient can bill a second stay for the same condition from the day its first one ended. This package reads that stay as part of the transfer, so it does not count either. The condition is the same when both stays have the same principal ICD-10-CM code, or when both have a principal diagnosis that qualifies for this measure. The report does not discuss such stays. It says only that later admissions in a series of transfers are left out.
 
 ## Data needed
 
@@ -50,7 +52,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/AcuteMyocardialInfarctionMortality30Day.cql` and runs the 90 synthetic
+`pnpm oq test` on this directory translates `cql/AcuteMyocardialInfarctionMortality30Day.cql` and runs the 98 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 ## Known Limitations
@@ -73,3 +75,7 @@ Original CQL and synthetic test cases. The measure definition comes from:
 - [2026 Mortality Measures Factsheet](https://qualitynet.cms.gov/files/69cd3521346406199a227137?filename=2026-MortMeasFactsheet.pdf), 2026, retrieved 2026-12-31
 - [2026 AMI Mortality Measure Code Specifications](https://qualitynet.cms.gov/files/69d968836c16b5dc32a325de?filename=2026_AMI_Mortality_v0.1.xlsx), 2026, v0.1, retrieved 2026-12-31
 - [2026 Mortality and Complication R Pack](https://qualitynet.cms.gov/files/6a836358019f38352002faf9?filename=2026-Mortality-Complication-IQR.zip), 2026, retrieved 2026-12-31. Read to settle points the report leaves open. No code was copied.
+
+Evidence cited by the specification:
+
+- [CMS State Operations Manual, chapter 2, section 2779. The certification number ranges for each kind of hospital, and the state codes.](https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/som107c02.pdf)

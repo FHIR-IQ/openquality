@@ -34,6 +34,7 @@ The unadjusted patient-level part of the measure: which stays are index stays, w
 - A claim with discharge status 30 (still a patient) does not show a finished stay, so it is not counted.
 - The rule for a discharge alive on the day of admission or the day after counts from the admission date, as the R pack does, and not from the first day on the claim.
 - A secondary diagnosis is present on admission only when the claim marks it Y. The R pack does the same.
+- The hospital that received the patient can bill a second stay for the same condition from the day its first one ended. This package reads that stay as part of the transfer, so it does not count either. The condition is the same when both stays have the same principal ICD-10-CM code, or when both have a principal diagnosis that qualifies for this measure. The report does not discuss such stays. It says only that later admissions in a series of transfers are left out.
 
 ## Data needed
 
@@ -49,7 +50,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/PneumoniaMortality30Day.cql` and runs the 83 synthetic
+`pnpm oq test` on this directory translates `cql/PneumoniaMortality30Day.cql` and runs the 86 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 ## Known Limitations

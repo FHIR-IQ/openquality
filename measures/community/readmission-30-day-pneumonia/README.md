@@ -35,6 +35,7 @@ The unadjusted patient-level part of the measure: which stays are index stays, w
 - A claim from the same hospital that starts on the day of discharge, for pneumonia, is never a readmission, even when the inpatient admission came a day or more later. This follows from counting to the first day on the claim, and the R pack does the same.
 - Before admission the patient needs Part A and Part B, or Medicare Advantage, for the 12 months that end the day before. During the stay Part A or Medicare Advantage is enough. Enrollment is read to the day.
 - A patient who died 1 to 30 days after discharge is kept without 30 days of enrollment. The date of death is Patient.deceasedDateTime or, without it, the discharge date of an inpatient claim with a status that means died.
+- When a hospital bills a readmission as two stays, the second from the day the first ended, each is read alone. The first decides whether the readmission was planned, so a planned procedure that is only on the second does not make it planned. The R pack does the same: it joins such stays only for the index admission, and applies the planned readmission algorithm to each later claim.
 
 ## Data needed
 
@@ -50,7 +51,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/PneumoniaReadmission30Day.cql` and runs the 85 synthetic
+`pnpm oq test` on this directory translates `cql/PneumoniaReadmission30Day.cql` and runs the 86 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 ## Known Limitations

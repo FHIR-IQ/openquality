@@ -28,7 +28,7 @@ define "Initial Population":
       and "Has Qualifying Diagnosis"(Stay)
       and CalculateAgeInYearsAt(Patient.birthDate.value, Claims."Admission Date"(Stay)) >= 65
       and not "Is Still A Patient"(Stay)
-      and not Claims."Is Transferred In"(Stay)
+      and not Claims."Is Transferred In For Condition"(Stay, "Stays For This Condition")
       and "Was In Fee-For-Service Medicare"(Stay)
 
 define "Denominator":
@@ -106,6 +106,10 @@ define function "Start Of Stay"(stay FHIR.ExplanationOfBenefit):
   )
 
 // ---- Inclusion ----
+
+define "Stays For This Condition":
+  Claims."Acute Care Stays" Stay
+    where "Has Qualifying Diagnosis"(Stay)
 
 // Pneumonia, or sepsis with pneumonia that was present on admission, unless severe sepsis was also present
 // on admission.

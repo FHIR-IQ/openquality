@@ -36,6 +36,7 @@ The unadjusted patient-level part of the measure: which stays are index stays, w
 - The period is July 2024 to June 2026, the first one that CMS set for the measure, for an early look before it affects payment. It comes from the CMS Measures Inventory Tool, because the methodology report gives no reporting dates. Payment starts with fiscal year 2030, for July 2026 to June 2028.
 - Before admission the patient needs Part A and Part B, or Medicare Advantage, for the 12 months that end the day before. During the stay Part A or Medicare Advantage is enough. Enrollment is read to the day.
 - A patient who died 1 to 30 days after discharge is kept without 30 days of enrollment. The date of death is Patient.deceasedDateTime or, without it, the discharge date of an inpatient claim with a status that means died.
+- When a hospital bills a readmission as two stays, the second from the day the first ended, each is read alone. The first decides whether the readmission was planned. The report does not discuss such a readmission. The R pack for the other conditions applies the planned readmission algorithm to each claim.
 
 ## Data needed
 
@@ -51,7 +52,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/SepsisReadmission30Day.cql` and runs the 78 synthetic
+`pnpm oq test` on this directory translates `cql/SepsisReadmission30Day.cql` and runs the 79 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 ## Known Limitations

@@ -37,6 +37,7 @@ The unadjusted patient-level part of the measure: who is in the group, how many 
 - A transfer is one admission, dated at the first hospital. The specification does not say which stay of a chain decides whether the admission was planned and what it was for. Here the first one does, because it is the one that began in the community.
 - When two stays began on one day, the one that ended first came first. If they also ended on one day, neither came first, and the date counts once if either stay counts.
 - The admissions counted are to short-term acute care and critical access hospitals, recognized by the CMS certification number. The specification says acute hospital admissions and gives no list. An admission belongs to the period by its admission date.
+- The first two characters of a certification number are the state code. Newer state codes begin with a letter, such as A0, and hospitals with them count like any other. Section 2779A1 of the CMS State Operations Manual lists these codes.
 - Observation care is outpatient care. It is not an admission and takes no days away.
 - Complications, accidents and COVID-19 are left out by the principal diagnosis, as table 2 says. Table 2 gives clinical categories, which the 2026 map turns into codes.
 - Planned admissions follow tables PAA1 to PAA4 of the code workbook, which are based on the 2025 lists of the CMS Planned Readmission Algorithm. The shared library PlannedReadmission has the 2026 lists. They were compared code by code over the 2026 map. The later lists add 14 procedures (new technology codes that begin with X2K, X2U or XNS) and nine acute diagnoses (T45.AX and T81.32 codes). Two short lists take them out again.
@@ -59,7 +60,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/AdmissionsMultipleChronicConditions.cql` and runs the 113 synthetic
+`pnpm oq test` on this directory translates `cql/AdmissionsMultipleChronicConditions.cql` and runs the 114 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 ## Known Limitations
@@ -71,7 +72,6 @@ cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 - Medicare claims show skilled nursing days only while Medicare pays for them. Later days in the same facility count as days at risk.
 - A stay without a final bill ends on the last day billed. A person who is still in a hospital or facility after that is counted as at risk from the 11th day.
 - The specification does not ask that two outpatient claims be on different days. A hospital claim and a physician claim for one visit are therefore two claims.
-- Short-term and critical access hospitals are recognized only when all six characters of the certification number are digits. That is a rule of the shared library, and it misses hospitals with a letter in the state code.
 - The specification lists codes through fiscal year 2026, but the latest map of clinical categories has descriptions as of October 2024. A diagnosis code that was new in October 2025 is found only when the workbook names it.
 - A death shown only as Patient.deceasedBoolean, without a date, is not seen.
 - Durable medical equipment claims have the professional claim type and cannot be told from physician claims, so they are read as physician claims.
@@ -87,3 +87,7 @@ Original CQL and synthetic test cases. The measure definition comes from:
 - [ACO REACH Model: Quality Measurement Methodology Report, section 3.2](https://www.cms.gov/files/document/py25-reach-qual-meas-meth-report.pdf), Performance year 2025, May 2025, retrieved 2026-12-31. The same outcome for another program. Read for enrollment after hospice entry and for what counts as an acute care admission.
 - [CMS Measures Inventory Tool, measures 668 and 873](https://cmit.cms.gov/cmit/), Records of 04/07/2025 and 02/05/2026, retrieved 2026-12-31. Read for the program identifiers and the exclusion of people who are never at risk.
 - [YNHHSC/CORE-modified map from AHRQ clinical categories to ICD-10 codes, version 6.0](https://qualitynet.cms.gov/files/6a0dd165b58870567d26e47e?filename=2026_CCStoICD10_Mappings.xlsx), 2026, version 6.0, retrieved 2026-12-31. The code workbook names clinical categories and does not list their codes. This map expands them.
+
+Evidence cited by the specification:
+
+- [CMS State Operations Manual, chapter 2, section 2779. The certification number ranges for each kind of hospital, and the state codes.](https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/som107c02.pdf)

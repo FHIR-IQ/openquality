@@ -33,6 +33,7 @@ The unadjusted patient-level part of the measure: which stays are index stays, w
 - The diagnosis given at admission and the reason for a visit are separate entries on a FHIR claim. Neither counts as a secondary diagnosis, because the specification uses the discharge diagnoses and the R pack reads only the claim's own diagnosis positions. An entry that also has another type, or has no type, does count.
 - A claim with discharge status 30 (still a patient) does not show a finished stay, so it is not counted.
 - The secondary COPD diagnosis that goes with acute respiratory failure does not need to be marked as present on admission, because the specification does not ask for it.
+- The hospital that received the patient can bill a second stay for the same condition from the day its first one ended. This package reads that stay as part of the transfer, so it does not count either. The condition is the same when both stays have the same principal ICD-10-CM code, or when both have a principal diagnosis that qualifies for this measure. The report does not discuss such stays. It says only that later admissions in a series of transfers are left out.
 
 ## Data needed
 
@@ -48,7 +49,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/COPDMortality30Day.cql` and runs the 76 synthetic
+`pnpm oq test` on this directory translates `cql/COPDMortality30Day.cql` and runs the 79 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 ## Known Limitations
