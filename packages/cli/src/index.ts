@@ -6,6 +6,7 @@ import { runPack } from './commands/pack.js'
 import { runFhirPackage } from './commands/fhir-package.js'
 import { runFhirBundle } from './commands/fhir-bundle.js'
 import { runTest, runTestAll } from './commands/test.js'
+import { runTestSql } from './commands/test-sql.js'
 import { runValueSets } from './commands/valuesets.js'
 
 const write = (line: string) => console.log(line)
@@ -81,6 +82,16 @@ program
   .option('--json <path>', 'also write every result to a file')
   .action(async (roots: string[], opts: { corpus: string[]; valuesets?: string[]; jobs?: number; json?: string }) => {
     process.exitCode = await runTestAll(roots, opts, write)
+  })
+
+program
+  .command('test-sql')
+  .description("Run a package's SQL on FHIR query over test cases in DuckDB and in PostgreSQL, and compare every population count")
+  .argument('[dir]', 'package directory', '.')
+  .option('--tests <dir>', 'package whose test cases to use (default: the same package)')
+  .option('--valuesets <dirs...>', 'directories of expanded ValueSet resources, first match wins (default: .cache/valuesets)')
+  .action(async (dir: string, opts: { tests?: string; valuesets?: string[] }) => {
+    process.exitCode = await runTestSql(dir, opts, write)
   })
 
 program

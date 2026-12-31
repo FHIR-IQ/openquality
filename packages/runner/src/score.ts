@@ -70,6 +70,32 @@ function measureBundle(measure: MeasureResource, root: string, elm: Map<string, 
   } as unknown as EngineBundle
 }
 
+/** A test case with everything needed to compare a result with it. */
+export interface TestCase {
+  name: string
+  patient: string
+  report: MeasureReport
+  /** First and last day of the measurement period. */
+  period: [start: string, end: string]
+  /** The case without its expected MeasureReport. */
+  bundle: TestBundle
+}
+
+/** Reads a test Bundle, or says why no result can be compared with it. */
+export function readCase(name: string, bundle: TestBundle): TestCase | { name: string; reason: string } {
+  const resources = bundle.entry.map((e) => e.resource)
+  const report = resources.find((r) => r.resourceType === 'MeasureReport') as MeasureReport | undefined
+  const patients = resources.filter((r) => r.resourceType === 'Patient')
+  if (!report?.group || patients.length !== 1 || !patients[0].id) return { name, reason: unscorable(report, patients.length) }
+  return {
+    name,
+    patient: patients[0].id,
+    report,
+    period: [report.period.start.slice(0, 10), report.period.end.slice(0, 10)],
+    bundle: { ...bundle, entry: bundle.entry.filter((e) => e.resource.resourceType !== 'MeasureReport') },
+  }
+}
+
 function unscorable(report: MeasureReport | undefined, patients: number): string {
   if (!report) return 'it carries no expected MeasureReport'
   if (!report.group) return 'its MeasureReport states no expected populations'
@@ -133,27 +159,17 @@ export async function scoreDeck(
 
   // The engine takes many patients at once and keys results by patient id, so a
   // batch is one measurement period and no repeated patient id.
-  const batches = new Map<string, { name: string; patient: string; report: MeasureReport; bundle: TestBundle }[]>()
+  const batches = new Map<string, TestCase[]>()
   for (const { name, bundle: testCase } of cases) {
-    const resources = testCase.entry.map((e) => e.resource)
-    const report = resources.find((r) => r.resourceType === 'MeasureReport') as MeasureReport | undefined
-    const patients = resources.filter((r) => r.resourceType === 'Patient')
-    if (!report?.group || patients.length !== 1 || !patients[0].id) {
-      result.unscored.push({ name, reason: unscorable(report, patients.length) })
+    const read = readCase(name, testCase)
+    if ('reason' in read) {
+      result.unscored.push(read)
       continue
     }
-    const patient = patients[0].id
-    const period = `${report.period.start.slice(0, 10)}|${report.period.end.slice(0, 10)}`
+    const period = read.period.join('|')
     let key = period
-    for (let n = 1; batches.get(key)?.some((c) => c.patient === patient); n++) key = `${period}|${n}`
-    const batch = batches.get(key) ?? []
-    batch.push({
-      name,
-      patient,
-      report,
-      bundle: { ...testCase, entry: testCase.entry.filter((e) => e.resource.resourceType !== 'MeasureReport') },
-    })
-    batches.set(key, batch)
+    for (let n = 1; batches.get(key)?.some((c) => c.patient === read.patient); n++) key = `${period}|${n}`
+    batches.set(key, [...(batches.get(key) ?? []), read])
   }
 
   for (const [key, batch] of batches) {
