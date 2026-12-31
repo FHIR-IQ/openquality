@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electronic prior authorization — Open Quality</title>
+<meta name="description" content="Who must support electronic prior authorization, the dates in force at the end of 2026, how CRD, DTR and PAS work, and how to measure the process.">
+<link rel="canonical" href="https://openquality.us/learn/electronic-prior-authorization">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/learn/electronic-prior-authorization">
+<meta property="og:title" content="Electronic prior authorization — Open Quality">
+<meta property="og:description" content="Who must support electronic prior authorization, the dates in force at the end of 2026, how CRD, DTR and PAS work, and how to measure the process.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<style>
+  .crumbs{font-size:13px; color:var(--muted); padding-top:34px}
+  .crumbs a{color:var(--muted); text-decoration:none}
+  .crumbs a:hover{color:var(--accent)}
+  .entry-head{padding:10px 0 22px; border-bottom:1px solid var(--hairline)}
+  .entry-head h1{font-size:34px; margin:0 0 14px; max-width:760px}
+  .facts{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .fact{font-size:12px; font-weight:500; padding:3px 9px; border-radius:999px;
+    border:1px solid var(--hairline); color:var(--muted); white-space:nowrap}
+  .fact.on{border-color:var(--accent); color:var(--accent)}
+  .prose{max-width:760px; padding:30px 0 10px; font-size:16px}
+  .prose h2{font-size:21px; font-weight:600; letter-spacing:-.02em; margin:34px 0 10px}
+  .prose h3{font-size:16px; font-weight:600; margin:26px 0 8px}
+  .prose p{margin:0 0 16px}
+  .prose ul,.prose ol{margin:0 0 16px; padding-left:22px}
+  .prose li{margin:0 0 6px}
+  .prose a{color:var(--accent); text-decoration:none; border-bottom:1px solid var(--hairline)}
+  .prose a:hover{border-bottom-color:var(--accent)}
+  .prose code{background:var(--surface); border:1px solid var(--hairline);
+    border-radius:4px; padding:1px 5px}
+  .prose pre{background:var(--surface); border:1px solid var(--hairline);
+    border-radius:var(--radius); padding:14px 16px; overflow-x:auto; margin:0 0 18px}
+  .prose pre code{background:none; border:0; padding:0; font-size:12.5px; line-height:1.7}
+  .prose blockquote{margin:0 0 18px; padding:2px 0 2px 18px; border-left:2px solid var(--accent);
+    color:var(--ink)}
+  .prose table{border-collapse:collapse; width:100%; margin:0 0 18px; font-size:14px; display:block;
+    overflow-x:auto}
+  .prose th,.prose td{border:1px solid var(--hairline); padding:7px 10px; text-align:left}
+  .prose th{font-weight:600}
+  .prose hr{border:0; border-top:1px solid var(--hairline); margin:26px 0}
+  .prose strong{font-weight:600}
+  .after{border-top:1px solid var(--hairline); margin-top:30px; padding-top:24px; max-width:760px}
+  .after h2{font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--muted); margin:0 0 12px}
+  .after p{font-size:14px; color:var(--muted); margin:0 0 16px}
+
+  .toc{font-size:14px; max-width:760px; margin:24px 0 0; padding:0 0 0 18px; color:var(--muted)}
+  .toc a{color:var(--muted); text-decoration:none} .toc a:hover{color:var(--accent)}
+  .shelf{padding:26px 0; border-top:1px solid var(--hairline)}
+  .shelf h2{font-size:22px; font-weight:600; letter-spacing:-.02em; margin:0 0 16px}
+  .cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px}
+  .card{display:block; background:var(--surface); border:1px solid var(--hairline); border-radius:var(--radius); padding:16px 18px; text-decoration:none}
+  .card:hover{border-color:var(--accent)}
+  .card b{font-weight:600; font-size:16px} .card p{margin:6px 0 0; font-size:14px; line-height:1.55; color:var(--muted)}
+</style>
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/learn">Learn</a> &nbsp;/&nbsp; Standards</div>
+  <div class="entry-head">
+    <h1>Electronic prior authorization</h1>
+    <div class="facts"><span class="fact">Facts checked 2026-12-31</span>
+      <a class="fact" href="https://github.com/FHIR-IQ/openquality/blob/main/docs/guides/electronic-prior-authorization.md">Source</a></div>
+    <ul class="toc"><li><a href="#what-is-in-force-and-what-is-only-proposed">What is in force, and what is only proposed</a></li><li><a href="#who-must-comply">Who must comply</a></li><li><a href="#x12-278-and-fhir">X12 278 and FHIR</a></li><li><a href="#how-the-three-guides-work-together">How the three guides work together</a></li><li><a href="#drugs-use-a-different-path">Drugs use a different path</a></li><li><a href="#clinician-and-hospital-reporting">Clinician and hospital reporting</a></li><li><a href="#how-to-measure-it">How to measure it</a></li><li><a href="#readiness-checklist">Readiness checklist</a></li><li><a href="#sources">Sources</a></li></ul>
+  </div>
+  <article class="prose">
+<p>Prior authorization means a payer must approve a service before it is provided. The main federal rule is the CMS Interoperability and Prior Authorization final rule, CMS-0057-F. Its decision deadlines and public metrics began in 2026. Its API requirements begin in 2027, on January 1 for most payers it covers. We found no rule that delays that date.</p>
+<p>This repository has no prior authorization package. This page covers the rules, the standards and how you could measure the process yourself. It is not legal advice.</p>
+<h2 id="what-is-in-force-and-what-is-only-proposed">What is in force, and what is only proposed</h2>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>What happens</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>January 1, 2026</td>
+<td>Decision time limits and specific denial reasons begin</td>
+<td><a href="https://www.ecfr.gov/current/title-42/section-422.122">In force</a></td>
+</tr>
+<tr>
+<td>March 31, 2026</td>
+<td>First public metrics due, for calendar year 2025</td>
+<td><a href="https://www.federalregister.gov/documents/2024/02/08/2024-00895/medicare-and-medicaid-programs-patient-protection-and-affordable-care-act-advancing-interoperability">In force</a></td>
+</tr>
+<tr>
+<td>January 1, 2027</td>
+<td>Prior Authorization, Provider Access and Payer-to-Payer APIs begin; prior authorization data added to the Patient Access API</td>
+<td>Final</td>
+</tr>
+<tr>
+<td>March 31, 2027</td>
+<td>Second public metrics due, for calendar year 2026</td>
+<td>Final</td>
+</tr>
+<tr>
+<td>2027</td>
+<td>Clinician and hospital measure is optional, for 10 bonus points</td>
+<td><a href="https://www.federalregister.gov/documents/2026/11/09/2026-22743/medicare-and-medicaid-programs-cy-2027-payment-policies-under-the-physician-fee-schedule-and-other">Final, changed in 2026</a></td>
+</tr>
+<tr>
+<td>October 1, 2027</td>
+<td>Drug prior authorization and mandatory FHIR guides for payers</td>
+<td><a href="https://www.federalregister.gov/documents/2026/04/14/2026-07205/medicare-and-medicaid-programs-patient-protection-and-affordable-care-act-interoperability-standards">Proposed</a>, April 2026</td>
+</tr>
+<tr>
+<td>2028</td>
+<td>Clinician and hospital measure becomes required; clinicians get a second one for prescription drugs</td>
+<td>Final</td>
+</tr>
+</tbody></table>
+<p>Two proposals to watch:</p>
+<ul>
+<li><strong>CMS-0062-P, April 14, 2026.</strong> It would extend the rules to drugs, require payers to use the FHIR guides, add metrics, and make FHIR the HIPAA standard for prior authorization. Comments closed on June 15, 2026. We found no final rule by December 31, 2026.</li>
+<li><strong>Medicare Advantage rule for 2028, <a href="https://www.federalregister.gov/documents/2026/11/25/2026-23960/medicare-program-contract-year-2028-policy-and-technical-changes-to-the-medicare-advantage-program">November 25, 2026</a>.</strong> It would make plans require in-network providers, by contract, to use the plan&#39;s Prior Authorization API and test it each year. Comments are open until January 19, 2027.</li>
+</ul>
+<h2 id="who-must-comply">Who must comply</h2>
+<table>
+<thead>
+<tr>
+<th>Payer</th>
+<th>Standard decision</th>
+<th>Expedited decision</th>
+<th>API starts</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Medicare Advantage</td>
+<td><a href="https://www.ecfr.gov/current/title-42/section-422.568">7 calendar days</a></td>
+<td><a href="https://www.ecfr.gov/current/title-42/section-422.572">72 hours</a></td>
+<td>January 1, 2027</td>
+</tr>
+<tr>
+<td>Medicaid fee-for-service</td>
+<td><a href="https://www.ecfr.gov/current/title-42/section-440.230">7 calendar days</a>, or less if state law says so</td>
+<td>72 hours, or less if state law says so</td>
+<td>January 1, 2027, unless CMS grants an <a href="https://www.ecfr.gov/current/title-42/section-431.80">extension or exemption</a></td>
+</tr>
+<tr>
+<td>CHIP fee-for-service</td>
+<td><a href="https://www.ecfr.gov/current/title-42/section-457.495">7 calendar days</a>, or as existing state law sets</td>
+<td>72 hours, or as existing state law sets</td>
+<td><a href="https://www.ecfr.gov/current/title-42/section-457.732">January 1, 2027</a>, unless CMS grants an extension or exemption</td>
+</tr>
+<tr>
+<td>Medicaid and CHIP managed care</td>
+<td><a href="https://www.ecfr.gov/current/title-42/section-438.210">Up to 7 calendar days</a>, for rating periods starting in 2026 or later</td>
+<td>72 hours</td>
+<td>Rating period starting on or after January 1, 2027</td>
+</tr>
+<tr>
+<td>Marketplace plans on the federal exchange</td>
+<td>This rule did not change their limits</td>
+<td>This rule did not change their limits</td>
+<td><a href="https://www.ecfr.gov/current/title-45/section-156.223">Plan years</a> starting on or after January 1, 2027, with an exception process</td>
+</tr>
+</tbody></table>
+<p>Limits can often be extended by up to 14 days, for example when the patient asks. Drugs are outside all of these CMS-0057-F requirements. They have their own rules.</p>
+<p>Employer plans and other coverage outside these programs are not covered by CMS-0057-F. CMS encourages them to adopt it voluntarily.</p>
+<p><strong>Denials.</strong> Since January 1, 2026, a covered payer must give the provider a specific reason, whatever channel was used. CMS says a reason could cite the plan provision, the coverage criteria, or how the documentation fell short.</p>
+<p><strong>State law.</strong> States add their own rules for the plans they regulate. Washington, for example, gives carriers <a href="https://app.leg.wa.gov/RCW/default.aspx?cite=48.43.830">three calendar days, excluding holidays</a>, for a standard request sent electronically, and one calendar day for an expedited one. The clock starts when the request has the necessary information. Check each state where you operate.</p>
+<h2 id="x12-278-and-fhir">X12 278 and FHIR</h2>
+<p>HIPAA names the X12 278 transaction as the <a href="https://www.ecfr.gov/current/title-45/section-162.1302">standard for dental, professional and institutional prior authorization</a>. Retail pharmacy drugs have a separate NCPDP standard. On February 28, 2024, HHS <a href="https://www.cms.gov/files/document/discretion-x12-278-enforcement-guidance-letter-remediated-2024-02-28.pdf">announced enforcement discretion</a>: it will not act against HIPAA covered entities that use an all-FHIR Prior Authorization API without the X12 278. The <a href="https://www.federalregister.gov/documents/2026/04/14/2026-07205/medicare-and-medicaid-programs-patient-protection-and-affordable-care-act-interoperability-standards">2026 proposed rule</a> expects this to last through its proposed compliance dates.</p>
+<p>The X12 278 remains the adopted standard. Write down which path you and each trading partner use. A separate <a href="https://www.federalregister.gov/documents/2026/03/24/2026-05676/administrative-simplification-adoption-of-standards-for-health-care-claims-attachments-transactions">HIPAA attachments rule of March 24, 2026</a> covers claims only. HHS chose not to finalize attachments for prior authorization.</p>
+<h2 id="how-the-three-guides-work-together">How the three guides work together</h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Guide</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. Ask</td>
+<td>CRD, Coverage Requirements Discovery</td>
+<td>The clinician signs an order. The EHR asks the payer whether approval and documents are needed.</td>
+</tr>
+<tr>
+<td>2. Document</td>
+<td>DTR, Documentation Templates and Rules</td>
+<td>The EHR or an app opens the payer&#39;s form and fills in what the record already holds. The clinician checks it.</td>
+</tr>
+<tr>
+<td>3. Submit</td>
+<td>PAS, Prior Authorization Support</td>
+<td>The EHR sends the request. The payer approves, denies or pends it.</td>
+</tr>
+</tbody></table>
+<p>Federal rules now list <a href="https://www.ecfr.gov/current/title-45/section-170.215">CRD 2.2.1, DTR 2.2.0 and PAS 2.2.1</a> for certified EHRs. For payers, CMS-0057-F recommends CRD, DTR and PAS and does not require them. <a href="/learn/fhir-implementation-guides">FHIR implementation guides</a> has the full version table.</p>
+<h3 id="step-1-a-crd-call">Step 1: a CRD call</h3>
+<p>CRD uses CDS Hooks. This request is illustrative and shortened. Real calls also carry authorization and prefetched data.</p>
+<pre><code class="language-json">{
+  &quot;hook&quot;: &quot;order-sign&quot;,
+  &quot;hookInstance&quot;: &quot;d1577c69-dfbe-44ad-ba6d-3e05e953b2ea&quot;,
+  &quot;context&quot;: {
+    &quot;userId&quot;: &quot;Practitioner/example&quot;,
+    &quot;patientId&quot;: &quot;example&quot;,
+    &quot;draftOrders&quot;: { &quot;resourceType&quot;: &quot;Bundle&quot;, &quot;type&quot;: &quot;collection&quot;, &quot;entry&quot;: [
+      { &quot;resource&quot;: {
+          &quot;resourceType&quot;: &quot;ServiceRequest&quot;, &quot;id&quot;: &quot;order-1&quot;,
+          &quot;status&quot;: &quot;draft&quot;, &quot;intent&quot;: &quot;order&quot;,
+          &quot;code&quot;: { &quot;text&quot;: &quot;Home health visit&quot; },
+          &quot;subject&quot;: { &quot;reference&quot;: &quot;Patient/example&quot; } } } ] }
+  }
+}
+</code></pre>
+<p>The payer answers by updating the order with a <a href="https://hl7.org/fhir/us/davinci-crd/2.2.1/en/hooks.html">coverage-information extension</a>. The key parts look like this:</p>
+<pre><code class="language-json">{
+  &quot;url&quot;: &quot;http://hl7.org/fhir/us/davinci-crd/StructureDefinition/ext-coverage-information&quot;,
+  &quot;extension&quot;: [
+    { &quot;url&quot;: &quot;coverage&quot;, &quot;valueReference&quot;: { &quot;reference&quot;: &quot;Coverage/example&quot; } },
+    { &quot;url&quot;: &quot;covered&quot;, &quot;valueCode&quot;: &quot;covered&quot; },
+    { &quot;url&quot;: &quot;pa-needed&quot;, &quot;valueCode&quot;: &quot;auth-needed&quot; },
+    { &quot;url&quot;: &quot;doc-needed&quot;, &quot;valueCode&quot;: &quot;clinical&quot; },
+    { &quot;url&quot;: &quot;questionnaire&quot;, &quot;valueCanonical&quot;: &quot;http://example.org/Questionnaire/home-health&quot; },
+    { &quot;url&quot;: &quot;date&quot;, &quot;valueDate&quot;: &quot;2027-01-15&quot; },
+    { &quot;url&quot;: &quot;coverage-assertion-id&quot;, &quot;valueString&quot;: &quot;example-123&quot; }
+  ]
+}
+</code></pre>
+<p>A <code>pa-needed</code> value of <code>no-auth</code> means no prior authorization is needed. The payer can still ask for documents for another purpose, so read <code>doc-needed</code> too.</p>
+<h3 id="step-2-cql-in-dtr">Step 2: CQL in DTR</h3>
+<p>A DTR form is a FHIR Questionnaire. <a href="https://hl7.org/fhir/us/davinci-dtr/2.2.0/en/specification.html">CQL fills in answers</a> from the EHR and can decide which questions to show. This is the same language the measures here use, so the same skills and data problems apply. The logic should rely on US Core or HRex data elements.</p>
+<p>This example finds the latest oxygen saturation. It is our illustration, not a payer&#39;s rule. It translates without errors in this repository&#39;s CQL translator. We have not run it against patient data.</p>
+<pre><code class="language-text">library HomeOxygenPrepopulation version &#39;0.1.0&#39;
+
+using FHIR version &#39;4.0.1&#39;
+
+include FHIRHelpers version &#39;4.4.000&#39; called FHIRHelpers
+
+codesystem &quot;LOINC&quot;: &#39;http://loinc.org&#39;
+code &quot;Oxygen saturation by pulse oximetry&quot;: &#39;59408-5&#39; from &quot;LOINC&quot;
+
+context Patient
+
+define &quot;Final Oxygen Saturations&quot;:
+  [Observation: &quot;Oxygen saturation by pulse oximetry&quot;] O
+    where O.status in { &#39;final&#39;, &#39;amended&#39;, &#39;corrected&#39; }
+    return Tuple { taken: O.effective as FHIR.dateTime, result: O.value as FHIR.Quantity }
+
+define &quot;Latest Oxygen Saturation&quot;:
+  Last(&quot;Final Oxygen Saturations&quot; S sort by taken.value).result
+</code></pre>
+<p>The form points to the CQL library with the <code>cqf-library</code> extension. A question then names the expression to use. If the EHR stores the value under another code, the answer stays blank and someone types it in.</p>
+<h3 id="step-3-a-pas-request">Step 3: a PAS request</h3>
+<p>The EHR posts a Bundle to <code>[base]/Claim/$submit</code>. The first entry is a Claim. This one is cut down from <a href="https://hl7.org/fhir/us/davinci-pas/2.2.1/en/Claim-HomecareAuthorizationExample.html">the guide&#39;s home care example</a>. It leaves out required parts, including the identifier and item extensions, so it will not validate.</p>
+<pre><code class="language-json">{
+  &quot;resourceType&quot;: &quot;Claim&quot;,
+  &quot;status&quot;: &quot;active&quot;,
+  &quot;type&quot;: { &quot;coding&quot;: [{
+    &quot;system&quot;: &quot;http://terminology.hl7.org/CodeSystem/claim-type&quot;, &quot;code&quot;: &quot;professional&quot; }] },
+  &quot;use&quot;: &quot;preauthorization&quot;,
+  &quot;patient&quot;: { &quot;reference&quot;: &quot;Patient/SubscriberExample&quot; },
+  &quot;created&quot;: &quot;2019-07-20T11:01:00+05:00&quot;,
+  &quot;insurer&quot;: { &quot;reference&quot;: &quot;Organization/InsurerExample&quot; },
+  &quot;provider&quot;: { &quot;reference&quot;: &quot;Organization/UMOExample&quot; },
+  &quot;priority&quot;: { &quot;coding&quot;: [{
+    &quot;system&quot;: &quot;http://terminology.hl7.org/CodeSystem/processpriority&quot;, &quot;code&quot;: &quot;normal&quot; }] },
+  &quot;insurance&quot;: [{ &quot;sequence&quot;: 1, &quot;focal&quot;: true,
+    &quot;coverage&quot;: { &quot;reference&quot;: &quot;Coverage/InsuranceExample&quot; } }],
+  &quot;item&quot;: [{ &quot;sequence&quot;: 1, &quot;productOrService&quot;: { &quot;coding&quot;: [{
+    &quot;system&quot;: &quot;http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets&quot;, &quot;code&quot;: &quot;G0154&quot; }] } }]
+}
+</code></pre>
+<p>The reply is a ClaimResponse. The review action code on each item gives the result. The guide&#39;s examples use <code>A1</code> for approved, <code>A3</code> for not approved and <code>A4</code> for pending. <a href="https://hl7.org/fhir/us/davinci-pas/2.2.1/en/specification.html">The guide</a> says the user should see a response within 15 seconds. If a request is pended, the EHR subscribes to updates.</p>
+<p><code>use: preauthorization</code> matters for quality work. A request is not a claim, and it does not show that care took place. The <a href="/measures/pqi-08-heart-failure">PQI 08</a> logic accepts only <code>use = &#39;claim&#39;</code> for this reason.</p>
+<h2 id="drugs-use-a-different-path">Drugs use a different path</h2>
+<p>Drugs under a pharmacy benefit use the NCPDP SCRIPT standard, not CRD, DTR and PAS. <a href="https://www.ecfr.gov/current/title-42/section-423.160">Part D rules</a> list its prior authorization messages: <code>PAInitiationRequest</code>, <code>PARequest</code>, <code>PAAppealRequest</code>, <code>PACancelRequest</code> and their responses, plus <code>PANotification</code>. SCRIPT version 2017071 <a href="https://www.ecfr.gov/current/title-45/section-170.205">expires on January 1, 2028</a>. Version 2023011 is the other adopted version.</p>
+<p>CMS-0062-P would split drugs this way: medical benefit drugs through the FHIR API, pharmacy benefit drugs through NCPDP standards.</p>
+<h2 id="clinician-and-hospital-reporting">Clinician and hospital reporting</h2>
+<p>CMS-0057-F first made the Electronic Prior Authorization measure required from 2027. CMS <a href="https://www.federalregister.gov/documents/2026/11/09/2026-22743/medicare-and-medicaid-programs-cy-2027-payment-policies-under-the-physician-fee-schedule-and-other">changed that for clinicians</a> in November 2026 and <a href="https://www.federalregister.gov/documents/2026/08/04/2026-15833/medicare-program-hospital-inpatient-prospective-payment-systems-for-acute-care-hospitals-ipps-and">for hospitals</a> in August 2026.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>2027</th>
+<th>2028</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Clinicians, MIPS Promoting Interoperability</td>
+<td>Optional, 10 bonus points. One request through a Prior Authorization API using certified technology.</td>
+<td>Required, not scored. One request using all three steps: coverage check, documentation, submission.</td>
+</tr>
+<tr>
+<td>Hospitals, Medicare Promoting Interoperability</td>
+<td>Optional, 10 bonus points</td>
+<td>Required, not scored</td>
+</tr>
+<tr>
+<td>Clinicians, prescription drugs</td>
+<td>No measure</td>
+<td>Required, not scored. One electronic request for a drug under a pharmacy benefit.</td>
+</tr>
+</tbody></table>
+<p>These are yes/no attestations, with exclusions for the required years. In 2028 a MIPS clinician who neither attests &quot;yes&quot; nor claims an exclusion scores zero for the category. The measures show that the technology was used once. They do not show faster or fairer decisions.</p>
+<h2 id="how-to-measure-it">How to measure it</h2>
+<p>Covered payers must post these figures on their websites by March 31 each year. The list is in <a href="https://www.ecfr.gov/current/title-42/section-422.122">42 CFR 422.122(c)</a> for Medicare Advantage, and it is much the same for the others. Drugs are excluded. Plans report by contract, state, plan or issuer, and combine all services.</p>
+<p>The last column is our assessment, not part of the rule.</p>
+<table>
+<thead>
+<tr>
+<th>Required figure</th>
+<th>Can you compute it from PAS data?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>List of items and services needing approval</td>
+<td>No. It comes from payer policy.</td>
+</tr>
+<tr>
+<td>Standard requests: percent approved</td>
+<td>Yes, from priority and final review action</td>
+</tr>
+<tr>
+<td>Standard requests: percent denied</td>
+<td>Yes, same fields</td>
+</tr>
+<tr>
+<td>Standard requests: percent approved after appeal</td>
+<td>No. Needs the appeals system.</td>
+</tr>
+<tr>
+<td>Requests with an extended review: percent approved</td>
+<td>Partly. The extension must be recorded elsewhere.</td>
+</tr>
+<tr>
+<td>Expedited requests: percent approved</td>
+<td>Yes, if priority is reliable</td>
+</tr>
+<tr>
+<td>Expedited requests: percent denied</td>
+<td>Yes, if priority is reliable</td>
+</tr>
+<tr>
+<td>Standard requests: average and median time to decision</td>
+<td>Yes, if you keep receipt and final decision times</td>
+</tr>
+<tr>
+<td>Expedited requests: average and median time to decision</td>
+<td>Yes, same condition</td>
+</tr>
+</tbody></table>
+<p>PAS data covers only requests sent that way. Fax, phone and portal requests count in the public figures too, so use the payer&#39;s utilization management system as the main source.</p>
+<p>Decide and write down:</p>
+<ul>
+<li>How to count a request with several items and mixed results.</li>
+<li>How to count withdrawn, duplicate and incomplete requests.</li>
+<li>Whether a pended request keeps one clock from first receipt to final decision.</li>
+<li>Which time zone and time stamp you use. Report the median beside the average, because a few long cases move the average.</li>
+</ul>
+<p>Useful figures the rule does not ask for include the share of requests sent electronically, the share of CRD answers that say no approval is needed, the share of form answers filled in automatically, and results by service type. Compare payers with care. A low denial rate can mean good requests, or a list full of services that did not need review.</p>
+<h2 id="readiness-checklist">Readiness checklist</h2>
+<p><strong>Payer</strong></p>
+<ul>
+<li>List every line of business and its start date.</li>
+<li>Publish the list of services that need approval, and load the same list in the API.</li>
+<li>Record receipt, extension, decision and appeal times for every channel.</li>
+<li>Replace generic denial text with specific reasons.</li>
+<li>Record the guide versions you support, and test with at least one EHR.</li>
+<li>Reconcile the public metrics with source counts before March 31.</li>
+<li>Decide on X12, FHIR or both for each trading partner.</li>
+</ul>
+<p><strong>Provider</strong></p>
+<ul>
+<li>Ask the EHR vendor when it will be certified for 45 CFR 170.315(g)(31), (32) and (33).</li>
+<li>List your top payers and services by request volume.</li>
+<li>Ask each payer for its API address, guide versions and test environment.</li>
+<li>Decide who checks pre-filled answers, and who works pended requests and denials.</li>
+<li>Keep a fax or portal fallback for payers not covered by the rule.</li>
+<li>Try one full request in 2027, before the measure is required in 2028.</li>
+</ul>
+<p>An AI agent wrote this page, and no human expert has reviewed it yet.</p>
+<h2 id="sources">Sources</h2>
+<p>All read on 2026-12-31. eCFR text is as of December 28, 2026.</p>
+<ul>
+<li>CMS, <a href="https://www.federalregister.gov/documents/2024/02/08/2024-00895/medicare-and-medicaid-programs-patient-protection-and-affordable-care-act-advancing-interoperability">Interoperability and Prior Authorization final rule, CMS-0057-F</a>, 89 FR 8758, February 8, 2024.</li>
+<li>CMS and ONC, <a href="https://www.federalregister.gov/documents/2026/04/14/2026-07205/medicare-and-medicaid-programs-patient-protection-and-affordable-care-act-interoperability-standards">Interoperability Standards and Prior Authorization for Drugs proposed rule, CMS-0062-P</a>, 91 FR 19890, April 14, 2026.</li>
+<li>CMS, <a href="https://www.cms.gov/files/document/discretion-x12-278-enforcement-guidance-letter-remediated-2024-02-28.pdf">Statement of enforcement discretion for the X12 278 standard, GL-2024-02</a>, February 28, 2024.</li>
+<li>CMS, <a href="https://www.federalregister.gov/documents/2026/11/09/2026-22743/medicare-and-medicaid-programs-cy-2027-payment-policies-under-the-physician-fee-schedule-and-other">CY 2027 Physician Fee Schedule final rule</a>, 91 FR 70992, November 9, 2026.</li>
+<li>CMS, <a href="https://www.federalregister.gov/documents/2026/08/04/2026-15833/medicare-program-hospital-inpatient-prospective-payment-systems-for-acute-care-hospitals-ipps-and">FY 2027 hospital inpatient final rule</a>, 91 FR 49570, August 4, 2026.</li>
+<li>CMS, <a href="https://www.federalregister.gov/documents/2026/11/25/2026-23960/medicare-program-contract-year-2028-policy-and-technical-changes-to-the-medicare-advantage-program">Contract Year 2028 Medicare Advantage proposed rule</a>, 91 FR 76314, November 25, 2026.</li>
+<li>HHS, <a href="https://www.federalregister.gov/documents/2026/03/24/2026-05676/administrative-simplification-adoption-of-standards-for-health-care-claims-attachments-transactions">Health Care Claims Attachments final rule</a>, 91 FR 14350, March 24, 2026.</li>
+<li>eCFR, 42 CFR <a href="https://www.ecfr.gov/current/title-42/section-422.122">422.122</a>, <a href="https://www.ecfr.gov/current/title-42/section-422.568">422.568</a>, <a href="https://www.ecfr.gov/current/title-42/section-422.572">422.572</a>, <a href="https://www.ecfr.gov/current/title-42/section-423.160">423.160</a>, <a href="https://www.ecfr.gov/current/title-42/section-431.80">431.80</a>, <a href="https://www.ecfr.gov/current/title-42/section-438.210">438.210</a>, <a href="https://www.ecfr.gov/current/title-42/section-440.230">440.230</a>, <a href="https://www.ecfr.gov/current/title-42/section-457.495">457.495</a>, <a href="https://www.ecfr.gov/current/title-42/section-457.732">457.732</a>; 45 CFR <a href="https://www.ecfr.gov/current/title-45/section-156.223">156.223</a>, <a href="https://www.ecfr.gov/current/title-45/section-162.1302">162.1302</a>, <a href="https://www.ecfr.gov/current/title-45/section-170.205">170.205</a>, <a href="https://www.ecfr.gov/current/title-45/section-170.215">170.215</a>, <a href="https://www.ecfr.gov/current/title-45/section-170.315">170.315</a>.</li>
+<li>CMS, <a href="https://www.cms.gov/priorities/electronic-prior-authorization/overview">Electronic Prior Authorization overview</a>, which still gives January 1, 2027.</li>
+<li>HL7 International, <a href="https://hl7.org/fhir/us/davinci-crd/2.2.1/en/hooks.html">CRD 2.2.1</a>, <a href="https://hl7.org/fhir/us/davinci-dtr/2.2.0/en/specification.html">DTR 2.2.0</a> and <a href="https://hl7.org/fhir/us/davinci-pas/2.2.1/en/specification.html">PAS 2.2.1</a>, March 27, 2026. <a href="https://cds-hooks.hl7.org/2.0/">CDS Hooks 2.0</a>.</li>
+<li>Washington State Legislature, <a href="https://app.leg.wa.gov/RCW/default.aspx?cite=48.43.830">RCW 48.43.830</a>. An amended version takes effect on January 1, 2027, with the same limits for electronic requests.</li>
+</ul>
+
+  </article>
+  <footer>
+    Generated from <code>docs/guides</code> by <code>pnpm build-library</code>. Found a mistake? <a href="https://github.com/FHIR-IQ/openquality/issues/new">Tell us</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.
+  </footer>
+</div>
+</body>
+</html>

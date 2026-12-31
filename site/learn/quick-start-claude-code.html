@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick start with Claude Code — Open Quality</title>
+<meta name="description" content="Clone the library, test a measure, run it on a patient bundle, and connect Claude Code, in about fifteen minutes.">
+<link rel="canonical" href="https://openquality.us/learn/quick-start-claude-code">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/learn/quick-start-claude-code">
+<meta property="og:title" content="Quick start with Claude Code — Open Quality">
+<meta property="og:description" content="Clone the library, test a measure, run it on a patient bundle, and connect Claude Code, in about fifteen minutes.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<style>
+  .crumbs{font-size:13px; color:var(--muted); padding-top:34px}
+  .crumbs a{color:var(--muted); text-decoration:none}
+  .crumbs a:hover{color:var(--accent)}
+  .entry-head{padding:10px 0 22px; border-bottom:1px solid var(--hairline)}
+  .entry-head h1{font-size:34px; margin:0 0 14px; max-width:760px}
+  .facts{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .fact{font-size:12px; font-weight:500; padding:3px 9px; border-radius:999px;
+    border:1px solid var(--hairline); color:var(--muted); white-space:nowrap}
+  .fact.on{border-color:var(--accent); color:var(--accent)}
+  .prose{max-width:760px; padding:30px 0 10px; font-size:16px}
+  .prose h2{font-size:21px; font-weight:600; letter-spacing:-.02em; margin:34px 0 10px}
+  .prose h3{font-size:16px; font-weight:600; margin:26px 0 8px}
+  .prose p{margin:0 0 16px}
+  .prose ul,.prose ol{margin:0 0 16px; padding-left:22px}
+  .prose li{margin:0 0 6px}
+  .prose a{color:var(--accent); text-decoration:none; border-bottom:1px solid var(--hairline)}
+  .prose a:hover{border-bottom-color:var(--accent)}
+  .prose code{background:var(--surface); border:1px solid var(--hairline);
+    border-radius:4px; padding:1px 5px}
+  .prose pre{background:var(--surface); border:1px solid var(--hairline);
+    border-radius:var(--radius); padding:14px 16px; overflow-x:auto; margin:0 0 18px}
+  .prose pre code{background:none; border:0; padding:0; font-size:12.5px; line-height:1.7}
+  .prose blockquote{margin:0 0 18px; padding:2px 0 2px 18px; border-left:2px solid var(--accent);
+    color:var(--ink)}
+  .prose table{border-collapse:collapse; width:100%; margin:0 0 18px; font-size:14px; display:block;
+    overflow-x:auto}
+  .prose th,.prose td{border:1px solid var(--hairline); padding:7px 10px; text-align:left}
+  .prose th{font-weight:600}
+  .prose hr{border:0; border-top:1px solid var(--hairline); margin:26px 0}
+  .prose strong{font-weight:600}
+  .after{border-top:1px solid var(--hairline); margin-top:30px; padding-top:24px; max-width:760px}
+  .after h2{font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--muted); margin:0 0 12px}
+  .after p{font-size:14px; color:var(--muted); margin:0 0 16px}
+
+  .toc{font-size:14px; max-width:760px; margin:24px 0 0; padding:0 0 0 18px; color:var(--muted)}
+  .toc a{color:var(--muted); text-decoration:none} .toc a:hover{color:var(--accent)}
+  .shelf{padding:26px 0; border-top:1px solid var(--hairline)}
+  .shelf h2{font-size:22px; font-weight:600; letter-spacing:-.02em; margin:0 0 16px}
+  .cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px}
+  .card{display:block; background:var(--surface); border:1px solid var(--hairline); border-radius:var(--radius); padding:16px 18px; text-decoration:none}
+  .card:hover{border-color:var(--accent)}
+  .card b{font-weight:600; font-size:16px} .card p{margin:6px 0 0; font-size:14px; line-height:1.55; color:var(--muted)}
+</style>
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/learn">Learn</a> &nbsp;/&nbsp; Start here</div>
+  <div class="entry-head">
+    <h1>Quick start with Claude Code</h1>
+    <div class="facts"><span class="fact">Facts checked 2026-12-31</span>
+      <a class="fact" href="https://github.com/FHIR-IQ/openquality/blob/main/docs/guides/quick-start-claude-code.md">Source</a></div>
+    <ul class="toc"><li><a href="#1-get-the-library">1. Get the library</a></li><li><a href="#2-validate-a-package">2. Validate a package</a></li><li><a href="#3-run-its-test-cases">3. Run its test cases</a></li><li><a href="#4-run-it-on-a-patient-of-your-own">4. Run it on a patient of your own</a></li><li><a href="#5-run-a-measure-that-needs-value-sets">5. Run a measure that needs value sets</a></li><li><a href="#6-connect-claude-code">6. Connect Claude Code</a></li><li><a href="#7-prompts-to-start-with">7. Prompts to start with</a></li><li><a href="#what-the-assistant-must-not-decide">What the assistant must not decide</a></li><li><a href="#keep-patient-data-safe">Keep patient data safe</a></li><li><a href="#next-steps">Next steps</a></li><li><a href="#sources">Sources</a></li></ul>
+  </div>
+  <article class="prose">
+<p>You will run a real quality measure on your own machine, then ask an AI assistant about it. The first four steps need no patient data and no account.</p>
+<p>You need Git, <a href="https://nodejs.org/">Node 22</a> or later, pnpm, and <a href="https://code.claude.com/docs/en/setup">Claude Code</a>. Everything except steps 6 and 7 works without Claude Code.</p>
+<p>The output below is real, from runs on 2026-12-31, with banners and log lines cut. Two commands we did not run for this page: <code>pnpm install</code>, and the value set download with a UMLS key.</p>
+<h2 id="1-get-the-library">1. Get the library</h2>
+<pre><code class="language-bash">git clone https://github.com/FHIR-IQ/openquality.git
+cd openquality
+pnpm install
+</code></pre>
+<h2 id="2-validate-a-package">2. Validate a package</h2>
+<p>We use <a href="/measures/postpartum-follow-up-care-coordination">Postpartum follow-up</a>, a draft that AI agents wrote from a public CMS specification. It names its codes directly, so it needs no value set download.</p>
+<pre><code class="language-bash">pnpm oq validate measures/community/postpartum-follow-up-care-coordination
+</code></pre>
+<pre><code class="language-text">warn   tests/visit-without-date.json file references the CPT code system, which is AMA licensed and cannot be redistributed
+
+Level 1 (Described)
+
+To reach the next level:
+  - fhir.validate did not run
+  - cql.translate did not run
+  - sql.parse did not run
+</code></pre>
+<p>You will see that warning once per file. It is expected: the package holds CPT code numbers, never their descriptions. Level 1 means the manifest, license, provenance and references are in order. It says nothing about the logic. It is also the highest level any package can have today.</p>
+<h2 id="3-run-its-test-cases">3. Run its test cases</h2>
+<pre><code class="language-bash">pnpm oq test measures/community/postpartum-follow-up-care-coordination
+</code></pre>
+<pre><code class="language-text">MATCHES  community/postpartum-follow-up-care-coordination  48/48 cases match
+</code></pre>
+<p>This translated the CQL, ran 48 synthetic patients through it, and compared every count with the expected one. The first run also downloads the data model files that the translator needs.</p>
+<p>The package has a SQL version too:</p>
+<pre><code class="language-bash">pnpm oq test-sql measures/community/postpartum-follow-up-care-coordination
+</code></pre>
+<pre><code class="language-text">MATCHES  community/postpartum-follow-up-care-coordination in DuckDB  48/48 cases match
+MATCHES  community/postpartum-follow-up-care-coordination in PostgreSQL  48/48 cases match
+</code></pre>
+<p>You do not need a database. Both engines run inside the command.</p>
+<h2 id="4-run-it-on-a-patient-of-your-own">4. Run it on a patient of your own</h2>
+<p><code>oq score</code> reads a folder with one FHIR R4 Bundle per patient. Make a folder outside the repository, such as <code>~/oq-patients</code>, and save this invented patient there as <code>patient-1.json</code>:</p>
+<pre><code class="language-json">{
+  &quot;resourceType&quot;: &quot;Bundle&quot;,
+  &quot;type&quot;: &quot;collection&quot;,
+  &quot;entry&quot;: [
+    { &quot;resource&quot;: { &quot;resourceType&quot;: &quot;Patient&quot;, &quot;id&quot;: &quot;p1&quot;, &quot;gender&quot;: &quot;female&quot;, &quot;birthDate&quot;: &quot;1996-04-02&quot; } },
+    { &quot;resource&quot;: { &quot;resourceType&quot;: &quot;Procedure&quot;, &quot;id&quot;: &quot;birth&quot;, &quot;status&quot;: &quot;completed&quot;,
+        &quot;subject&quot;: { &quot;reference&quot;: &quot;Patient/p1&quot; }, &quot;performedDateTime&quot;: &quot;2026-03-01&quot;,
+        &quot;code&quot;: { &quot;coding&quot;: [ { &quot;system&quot;: &quot;http://www.ama-assn.org/go/cpt&quot;, &quot;code&quot;: &quot;59400&quot; } ] } } },
+    { &quot;resource&quot;: { &quot;resourceType&quot;: &quot;Procedure&quot;, &quot;id&quot;: &quot;visit&quot;, &quot;status&quot;: &quot;completed&quot;,
+        &quot;subject&quot;: { &quot;reference&quot;: &quot;Patient/p1&quot; }, &quot;performedDateTime&quot;: &quot;2026-04-10&quot;,
+        &quot;code&quot;: { &quot;coding&quot;: [ { &quot;system&quot;: &quot;http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets&quot;, &quot;code&quot;: &quot;M1445&quot; } ] } } }
+  ]
+}
+</code></pre>
+<p>She has a maternity procedure in March and a postpartum visit code in April. Now score her:</p>
+<pre><code class="language-bash">pnpm oq score measures/community/postpartum-follow-up-care-coordination \
+  --patients ~/oq-patients --period 2026 --json ~/oq-scores.json
+</code></pre>
+<pre><code class="language-text">community/postpartum-follow-up-care-coordination
+  Maternity Care: Postpartum Follow-up and Care Coordination
+  0.0% (higher is better); initial-population 1, denominator 1, numerator 0; 1 patients with a gap
+</code></pre>
+<p>She is in the denominator but not the numerator, because nothing reports that all parts of the visit were done. Copy the last Procedure, change its <code>id</code> to <code>performed</code> and its code to <code>G9357</code>, and run the command again:</p>
+<pre><code class="language-text">  100.0% (higher is better); initial-population 1, denominator 1, numerator 1; 0 patients with a gap
+</code></pre>
+<p>That is the whole loop: data in, logic, counts, rate, gaps. The JSON file lists the ids of the patients with a gap. If the patients are real, it is patient data.</p>
+<p>For a larger invented population, <a href="https://github.com/synthetichealth/synthea">Synthea</a> writes FHIR R4 Bundles. See <a href="/learn/synthetic-data">Synthetic data</a>.</p>
+<h2 id="5-run-a-measure-that-needs-value-sets">5. Run a measure that needs value sets</h2>
+<p>Most CMS measures need value sets: lists of codes that this repository points to but does not hold. The usual source is the National Library of Medicine&#39;s Value Set Authority Center (VSAC). It needs a <a href="https://www.nlm.nih.gov/vsac/support/usingvsac/vsacfhirapi.html">free UMLS license</a>, which gives you a key:</p>
+<pre><code class="language-bash">export UMLS_API_KEY=your-key
+pnpm oq valuesets measures/cms-fhir-2026
+pnpm oq test measures/cms-fhir-2026/breast-cancer-screening
+</code></pre>
+<p>We had no key for this page, so we tried the two sources that need none. The results are a useful lesson:</p>
+<table>
+<thead>
+<tr>
+<th>Where the value sets came from</th>
+<th>Result for Breast Cancer Screening</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--server https://tx.fhir.org/r4</code> only</td>
+<td><code>BLOCKED</code>: 1 of 32 value sets has no complete expansion</td>
+</tr>
+<tr>
+<td>That server first, then <code>--upstream &lt;dir&gt;</code> for the rest</td>
+<td><code>DIFFERS</code>: 63 of 66 cases match</td>
+</tr>
+<tr>
+<td><code>--upstream &lt;dir&gt;</code> and <code>--server https://tx.fhir.org/r4</code> in one command</td>
+<td><code>MATCHES</code>: 66 of 66</td>
+</tr>
+</tbody></table>
+<p><code>&lt;dir&gt;</code> is a clone of <a href="https://github.com/cqframework/ecqm-content-qicore-2025">ecqm-content-qicore-2025</a>, where the test cases come from. We used commit <code>d4e0edd</code>. It is a large download.</p>
+<p>The logic and the patients were the same each time. Only the code lists changed. So record where your value sets came from, and when, beside every rate. The HL7 server is a shared test server. Do not use it for a reported result.</p>
+<p><code>oq valuesets</code> takes a collection folder, not one package. Given one package, it reports <code>0 of 0</code>. It also exits with an error when any value set is missing, even if your measure does not need that one.</p>
+<h3 id="a-result-of-zero-is-a-warning">A result of zero is a warning</h3>
+<p>We took six synthetic patients who score 66.7% on Breast Cancer Screening and removed one field, the <code>us-core-sex</code> extension:</p>
+<pre><code class="language-text">  no rate; initial-population 0, denominator 0, denominator-exclusion 0, numerator 0
+  WARNING: this logic reads the us-core-sex extension, and 6 of 6 patients do not carry it, so its tests of sex fail for them
+</code></pre>
+<p>Real exports often look like this. <a href="/learn/ehr-data-quality">EHR data quality</a> has more examples.</p>
+<h2 id="6-connect-claude-code">6. Connect Claude Code</h2>
+<p>The library is also served over the <a href="https://code.claude.com/docs/en/mcp">Model Context Protocol</a>, so an assistant can read measures and known issues while you work. It is read-only and needs no account. Run this in your project folder:</p>
+<pre><code class="language-bash">claude mcp add --transport http openquality https://openquality.us/mcp
+claude mcp list
+</code></pre>
+<pre><code class="language-text">Added HTTP MCP server openquality with URL: https://openquality.us/mcp to local config
+
+openquality: https://openquality.us/mcp (HTTP) - ✔ Connected
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>search_measures</code></td>
+<td>Find a package by CMS number, title or steward</td>
+</tr>
+<tr>
+<td><code>get_measure</code></td>
+<td>Rights, provenance, value sets, file list</td>
+</tr>
+<tr>
+<td><code>get_artifact</code></td>
+<td>The text of one file</td>
+</tr>
+<tr>
+<td><code>get_bundle</code></td>
+<td>The measure and its libraries as one FHIR Bundle</td>
+</tr>
+<tr>
+<td><code>known_issues</code></td>
+<td>Problems other implementers have recorded</td>
+</tr>
+</tbody></table>
+<p>For other editors, see <a href="https://openquality.us/mcp-setup">MCP setup</a>.</p>
+<h2 id="7-prompts-to-start-with">7. Prompts to start with</h2>
+<p>Type <code>claude</code> in the repository folder and try these. Each one asks for evidence, so you can check the answer. We checked that the files and tools they name exist. We did not grade the answers, so check them.</p>
+<p><strong>Understand a measure</strong></p>
+<blockquote>
+<p>Explain who is in the denominator of measures/cms-fhir-2026/breast-cancer-screening. Quote the CQL line behind each statement, and follow the included libraries.</p>
+</blockquote>
+<p><strong>Learn from others first</strong></p>
+<blockquote>
+<p>Use the openquality known_issues tool for cms/breast-cancer-screening. List each entry, its status, and what I should check in my own data.</p>
+</blockquote>
+<p><strong>List the data you need</strong></p>
+<blockquote>
+<p>Make a table of every FHIR resource type, field and value set URL that this measure reads. Mark the ones that also come from an included library.</p>
+</blockquote>
+<p><strong>Trace one synthetic patient</strong></p>
+<blockquote>
+<p>Take tests/DENEXPass-HospiceEncOverlapsMP.json in the breast cancer screening package. Walk through each population and say which record decided it. Then run oq test and compare.</p>
+</blockquote>
+<p><strong>Find a missing test</strong></p>
+<blockquote>
+<p>Read the CQL and the test cases of measures/community/postpartum-follow-up-care-coordination. Which date or status boundary has no test? Propose one synthetic patient, and work out the expected counts from the specification before you run it.</p>
+</blockquote>
+<p><strong>Compare the CQL with the SQL</strong></p>
+<blockquote>
+<p>Put each CQL definition of the postpartum package beside the SQL step that does the same work. Point out any place where the two could disagree.</p>
+</blockquote>
+<p><strong>Explain a surprising rate</strong></p>
+<blockquote>
+<p>This measure returned an initial population of 0 on my synthetic patients. Test one criterion at a time and tell me which one fails. Do not change the measure.</p>
+</blockquote>
+<h2 id="what-the-assistant-must-not-decide">What the assistant must not decide</h2>
+<p>An assistant can read, trace, draft and test. A named person must decide:</p>
+<ul>
+<li><strong>Clinical meaning.</strong> Whether an exclusion is right, or a code stands for the concept.</li>
+<li><strong>How to read an unclear specification.</strong> Ask the measure steward. CMS measures have a public <a href="https://oncprojectracking.healthit.gov/support/projects/CQM/summary">issue tracker</a>.</li>
+<li><strong>Expected test results.</strong> Never let it change an expected count to make a test pass.</li>
+<li><strong>What gets reported.</strong> No output here is ready to submit.</li>
+<li><strong>Rights.</strong> Whether your use of a measure needs the steward&#39;s permission.</li>
+<li><strong>Patient care.</strong> A gap is a prompt to look at the record, not a finding about care.</li>
+</ul>
+<p><a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/from-draft-to-production.md">From draft to production</a> lists the checks to pass before you rely on a rate.</p>
+<h2 id="keep-patient-data-safe">Keep patient data safe</h2>
+<p><strong>Never paste protected health information (PHI) into a tool that your organization has no agreement for.</strong> This includes screenshots, log lines and &quot;just one record&quot;.</p>
+<ul>
+<li>Under HIPAA, a covered entity needs a <a href="https://www.ecfr.gov/current/title-45/section-164.502">written agreement</a> before a vendor handles PHI for it.</li>
+<li>A Claude Code login does not give you that agreement. Anthropic&#39;s agreement covers Claude Code only <a href="https://support.claude.com/en/articles/8114513-business-associate-agreements-baa-for-commercial-customers">in certain setups</a>, and not every feature. Ask your privacy officer which setup you have.</li>
+<li>Files that an assistant opens, and command output that it reads, can leave your machine as part of the conversation. Keep real patient folders and <code>oq score</code> output out of any folder where it works.</li>
+<li>With real data, run <code>oq score</code> yourself in a separate terminal. The scoring runs on your machine. The code downloads model files and value sets, and does not upload patients.</li>
+<li>Do not put patient details in a search through the MCP server. The query goes to openquality.us.</li>
+<li>Use synthetic patients in tests, issues and pull requests. Removing names is not enough.</li>
+</ul>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="/learn/anatomy-of-a-measure">Anatomy of a measure</a> explains every part of a package.</li>
+<li><a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">Running measures</a> is the full command reference.</li>
+<li><a href="/learn/faq">FAQ</a> covers rights, HEDIS and reporting.</li>
+</ul>
+<p>An AI agent wrote this page and ran the commands, except the two named at the top. No human expert has reviewed it yet.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://code.claude.com/docs/en/mcp">Connect Claude Code to tools via MCP</a> and <a href="https://code.claude.com/docs/en/setup">Set up Claude Code</a>, Anthropic. Read 2026-12-31.</li>
+<li><a href="https://support.claude.com/en/articles/8114513-business-associate-agreements-baa-for-commercial-customers">Business Associate Agreements for commercial customers</a>, Anthropic. Read 2026-12-31.</li>
+<li><a href="https://www.ecfr.gov/current/title-45/section-164.502">45 CFR 164.502(e), Disclosures to business associates</a>, eCFR, text as of 2026-12-01. Read 2026-12-31.</li>
+<li><a href="https://www.nlm.nih.gov/vsac/support/usingvsac/vsacfhirapi.html">FHIR Terminology Service for VSAC Resources</a>, National Library of Medicine. Read 2026-12-31.</li>
+<li><a href="https://github.com/synthetichealth/synthea">Synthea</a>, Synthea project, README. Read 2026-12-31.</li>
+<li><a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">Running measures</a>, this repository.</li>
+</ul>
+
+  </article>
+  <footer>
+    Generated from <code>docs/guides</code> by <code>pnpm build-library</code>. Found a mistake? <a href="https://github.com/FHIR-IQ/openquality/issues/new">Tell us</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.
+  </footer>
+</div>
+</body>
+</html>

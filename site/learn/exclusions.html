@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exclusions and exceptions — Open Quality</title>
+<meta name="description" content="Who may leave a measure, what evidence that takes, how it changes the rate, and how to test it, with real logic from the packages here.">
+<link rel="canonical" href="https://openquality.us/learn/exclusions">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/learn/exclusions">
+<meta property="og:title" content="Exclusions and exceptions — Open Quality">
+<meta property="og:description" content="Who may leave a measure, what evidence that takes, how it changes the rate, and how to test it, with real logic from the packages here.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<style>
+  .crumbs{font-size:13px; color:var(--muted); padding-top:34px}
+  .crumbs a{color:var(--muted); text-decoration:none}
+  .crumbs a:hover{color:var(--accent)}
+  .entry-head{padding:10px 0 22px; border-bottom:1px solid var(--hairline)}
+  .entry-head h1{font-size:34px; margin:0 0 14px; max-width:760px}
+  .facts{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .fact{font-size:12px; font-weight:500; padding:3px 9px; border-radius:999px;
+    border:1px solid var(--hairline); color:var(--muted); white-space:nowrap}
+  .fact.on{border-color:var(--accent); color:var(--accent)}
+  .prose{max-width:760px; padding:30px 0 10px; font-size:16px}
+  .prose h2{font-size:21px; font-weight:600; letter-spacing:-.02em; margin:34px 0 10px}
+  .prose h3{font-size:16px; font-weight:600; margin:26px 0 8px}
+  .prose p{margin:0 0 16px}
+  .prose ul,.prose ol{margin:0 0 16px; padding-left:22px}
+  .prose li{margin:0 0 6px}
+  .prose a{color:var(--accent); text-decoration:none; border-bottom:1px solid var(--hairline)}
+  .prose a:hover{border-bottom-color:var(--accent)}
+  .prose code{background:var(--surface); border:1px solid var(--hairline);
+    border-radius:4px; padding:1px 5px}
+  .prose pre{background:var(--surface); border:1px solid var(--hairline);
+    border-radius:var(--radius); padding:14px 16px; overflow-x:auto; margin:0 0 18px}
+  .prose pre code{background:none; border:0; padding:0; font-size:12.5px; line-height:1.7}
+  .prose blockquote{margin:0 0 18px; padding:2px 0 2px 18px; border-left:2px solid var(--accent);
+    color:var(--ink)}
+  .prose table{border-collapse:collapse; width:100%; margin:0 0 18px; font-size:14px; display:block;
+    overflow-x:auto}
+  .prose th,.prose td{border:1px solid var(--hairline); padding:7px 10px; text-align:left}
+  .prose th{font-weight:600}
+  .prose hr{border:0; border-top:1px solid var(--hairline); margin:26px 0}
+  .prose strong{font-weight:600}
+  .after{border-top:1px solid var(--hairline); margin-top:30px; padding-top:24px; max-width:760px}
+  .after h2{font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--muted); margin:0 0 12px}
+  .after p{font-size:14px; color:var(--muted); margin:0 0 16px}
+
+  .toc{font-size:14px; max-width:760px; margin:24px 0 0; padding:0 0 0 18px; color:var(--muted)}
+  .toc a{color:var(--muted); text-decoration:none} .toc a:hover{color:var(--accent)}
+  .shelf{padding:26px 0; border-top:1px solid var(--hairline)}
+  .shelf h2{font-size:22px; font-weight:600; letter-spacing:-.02em; margin:0 0 16px}
+  .cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px}
+  .card{display:block; background:var(--surface); border:1px solid var(--hairline); border-radius:var(--radius); padding:16px 18px; text-decoration:none}
+  .card:hover{border-color:var(--accent)}
+  .card b{font-weight:600; font-size:16px} .card p{margin:6px 0 0; font-size:14px; line-height:1.55; color:var(--muted)}
+</style>
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/learn">Learn</a> &nbsp;/&nbsp; Measures</div>
+  <div class="entry-head">
+    <h1>Exclusions and exceptions</h1>
+    <div class="facts"><span class="fact">Facts checked 2026-12-31</span>
+      <a class="fact" href="https://github.com/FHIR-IQ/openquality/blob/main/docs/guides/exclusions.md">Source</a></div>
+    <ul class="toc"><li><a href="#five-ways-to-leave-a-rate">Five ways to leave a rate</a></li><li><a href="#the-arithmetic">The arithmetic</a></li><li><a href="#patterns-you-will-meet">Patterns you will meet</a></li><li><a href="#look-back-windows">Look-back windows</a></li><li><a href="#evidence-and-the-audit-trail">Evidence and the audit trail</a></li><li><a href="#negation-not-done-needs-a-reason">Negation: &quot;not done&quot; needs a reason</a></li><li><a href="#over-exclusion-is-a-risk-too">Over-exclusion is a risk too</a></li><li><a href="#how-to-test-exclusions">How to test exclusions</a></li><li><a href="#how-sql-gets-exclusions-wrong">How SQL gets exclusions wrong</a></li><li><a href="#sources">Sources</a></li></ul>
+  </div>
+  <article class="prose">
+<p>An exclusion takes someone out of a rate for a stated reason. Miss a valid one and you are scored on patients the measure was never meant for. Apply one too widely and patients who need care drop off your list.</p>
+<p>The logic below comes from CMS eCQM packages and community drafts in this repository. Other programs use other rules, even on the same topic.</p>
+<h2 id="five-ways-to-leave-a-rate">Five ways to leave a rate</h2>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>When it is tested</th>
+<th>Who leaves</th>
+<th>Example here</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Removal</td>
+<td>Before the measure starts</td>
+<td>Anyone not in the initial population</td>
+<td>Telehealth visits in <a href="/measures/elder-maltreatment-screen-follow-up">elder-maltreatment-screen-follow-up</a></td>
+</tr>
+<tr>
+<td>Denominator exclusion</td>
+<td>Before the numerator</td>
+<td>Everyone who meets it, whether or not they got the care</td>
+<td>Hospice in <a href="/measures/breast-cancer-screening">breast-cancer-screening</a></td>
+</tr>
+<tr>
+<td>Denominator exception</td>
+<td>After the numerator</td>
+<td>Only those who did not get the care and have a valid reason</td>
+<td>Declined screening in <a href="/measures/preventive-care-and-screening-screening-for-depression-and-follow-up-plan">depression screening</a></td>
+</tr>
+<tr>
+<td>Numerator exclusion</td>
+<td>After the numerator</td>
+<td>The case stays in the denominator and leaves the numerator</td>
+<td><a href="/measures/severe-obstetric-complications">severe-obstetric-complications</a></td>
+</tr>
+<tr>
+<td>Measure population exclusion</td>
+<td>Before the value is measured</td>
+<td>Cases left out of a median or average</td>
+<td>Deaths in <a href="/measures/median-time-ed-arrival-to-departure">median-time-ed-arrival-to-departure</a></td>
+</tr>
+</tbody></table>
+<p>The eCQI Resource Center defines the <a href="https://ecqi.healthit.gov/glossary/denominator-exclusion">exclusion</a>, the <a href="https://ecqi.healthit.gov/glossary/denominator-exception">exception</a> and the <a href="https://ecqi.healthit.gov/glossary/numerator-exclusion">numerator exclusion</a>. Exceptions can be medical, patient or system reasons, and only proportion measures use them.</p>
+<p><strong>The same fact can play different roles.</strong> Hospice is a denominator exclusion in breast cancer screening. In <a href="/measures/statin-therapy-for-the-prevention-and-treatment-of-cardiovascular-disease">statin therapy</a> it is a denominator exception, so a hospice patient who takes a statin still counts as a success. Never copy an exclusion list from one measure to the next.</p>
+<h2 id="the-arithmetic">The arithmetic</h2>
+<p>HL7&#39;s <a href="https://hl7.org/fhir/us/cqfmeasures/measure-conformance.html">quality measure guide</a> gives this formula for a proportion:</p>
+<pre><code class="language-text">rate = (numerator - numerator exclusions)
+       / (denominator - denominator exclusions - denominator exceptions)
+</code></pre>
+<p>Take 1,000 patients. Eighty meet an exclusion. Of the 920 left, 500 got the care. Sixty have a documented reason for not getting it, but 20 of those 60 got it anyway.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Sum</th>
+<th>Rate</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Correct: only the 40 without the care are exceptions</td>
+<td>500 / (1,000 - 80 - 40)</td>
+<td>56.8%</td>
+</tr>
+<tr>
+<td>Wrong: all 60 removed as if excluded</td>
+<td>480 / (1,000 - 80 - 60)</td>
+<td>55.8%</td>
+</tr>
+<tr>
+<td>Wrong: nobody removed</td>
+<td>500 / 1,000</td>
+<td>50.0%</td>
+</tr>
+</tbody></table>
+<p>The third row assumes that none of the 80 got the care.</p>
+<h2 id="patterns-you-will-meet">Patterns you will meet</h2>
+<p>These come from three shared libraries: <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/lib-hospice/cql/Hospice.cql">Hospice</a>, <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/lib-palliativecare/cql/PalliativeCare.cql">PalliativeCare</a> and <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/lib-advancedillnessandfrailty/cql/AdvancedIllnessandFrailty.cql">AdvancedIllnessandFrailty</a>. MP is the measurement period.</p>
+<table>
+<thead>
+<tr>
+<th>Define</th>
+<th>Evidence it accepts</th>
+<th>Time test</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>&quot;Has Hospice Services&quot;</td>
+<td>Inpatient discharge to hospice</td>
+<td>Stay ends during the MP</td>
+</tr>
+<tr>
+<td></td>
+<td>Hospice encounter, assessment, procedure or diagnosis</td>
+<td>Overlaps the MP</td>
+</tr>
+<tr>
+<td></td>
+<td>Hospice order</td>
+<td>Written during the MP</td>
+</tr>
+<tr>
+<td>&quot;Has Palliative Care in the Measurement Period&quot;</td>
+<td>Assessment, diagnosis, encounter or procedure</td>
+<td>Overlaps the MP</td>
+</tr>
+<tr>
+<td>&quot;Has Criteria Indicating Frailty&quot;</td>
+<td>Device order</td>
+<td>Written during the MP</td>
+</tr>
+<tr>
+<td></td>
+<td>Record of equipment in use</td>
+<td>Ends during the MP</td>
+</tr>
+<tr>
+<td></td>
+<td>Frailty diagnosis, encounter or symptom</td>
+<td>Overlaps the MP</td>
+</tr>
+<tr>
+<td>&quot;Has Advanced Illness in Year Before or During Measurement Period&quot;</td>
+<td>Diagnosis</td>
+<td><strong>Starts</strong> in the year before the MP, or during it</td>
+</tr>
+<tr>
+<td>&quot;Has Dementia Medications in Year Before or During Measurement Period&quot;</td>
+<td>Active prescription</td>
+<td>Overlaps the same two years</td>
+</tr>
+<tr>
+<td>&quot;Is Age 66 or Older Living Long Term in a Nursing Home&quot;</td>
+<td>Housing status assessment</td>
+<td>The <strong>last</strong> one by the end of the MP says nursing home</td>
+</tr>
+</tbody></table>
+<h3 id="frailty-needs-a-partner-except-at-81">Frailty needs a partner, except at 81</h3>
+<p>Breast cancer screening uses this define:</p>
+<pre><code class="language-text">define &quot;Is Age 66 or Older with Advanced Illness and Frailty&quot;:
+   AgeInYearsAt(date from end of &quot;Measurement Period&quot;)&gt;= 66
+    and &quot;Has Criteria Indicating Frailty&quot;
+    and ( &quot;Has Advanced Illness in Year Before or During Measurement Period&quot;
+        or &quot;Has Dementia Medications in Year Before or During Measurement Period&quot;
+    )
+</code></pre>
+<p>A walker alone does not exclude anyone from that measure. <a href="/measures/controlling-high-blood-pressure">Controlling high blood pressure</a> uses a different define. There, frailty alone is enough from age 81, and ages 66 to 80 still need both parts. Tests <code>DENEXFail-Age80FrailtyOnly</code> and <code>DENEXPass-Age81FrailtyOnly</code> pin down that edge.</p>
+<h2 id="look-back-windows">Look-back windows</h2>
+<p>A window has a start, an end, and a rule for which date must fall in it. The third part is easy to miss.</p>
+<p><strong>An old diagnosis can fail, even if it is still true.</strong> The advanced illness test asks whether the condition <em>starts</em> in the window. In the breast cancer package&#39;s tests, for 2026:</p>
+<table>
+<thead>
+<tr>
+<th>Test case</th>
+<th>Dementia onset</th>
+<th>Excluded?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>DENEXPass-AdvIllnessDxWithin2Yrs</code></td>
+<td>2025-01-01</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>DENEXFail-AdvIllnessDxBefore2Yrs</code></td>
+<td>2023-12-31</td>
+<td>No</td>
+</tr>
+</tbody></table>
+<p>The second patient has no recorded end date for the condition and still stays in the measure. A query for &quot;active dementia&quot; would wrongly exclude them.</p>
+<p><strong>Some windows have no start.</strong> A double mastectomy counts whenever it happened, as long as it was by the end of the period (&quot;Bilateral Mastectomy Procedure&quot;). If your extract holds two years of history, you will miss a surgery from 2009. Load a lifetime of surgical history for these.</p>
+<p><strong>A missing start date is a trap.</strong> When an active condition&#39;s onset has an end and no start, the engine used here can read it as present for all time. See <a href="https://github.com/FHIR-IQ/openquality/blob/main/knowledge/corpus/2026-014-condition-with-an-unknown-start.md">corpus-2026-014</a>.</p>
+<h2 id="evidence-and-the-audit-trail">Evidence and the audit trail</h2>
+<p>Keep enough to rebuild the decision a year later. For each excluded person, store:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Measure, version, period</td>
+<td>CMS125FHIR, package 0.4.0, 2026</td>
+</tr>
+<tr>
+<td>Define that was true</td>
+<td>&quot;Bilateral Mastectomy Procedure&quot;</td>
+</tr>
+<tr>
+<td>Source record</td>
+<td>Procedure id, system it came from</td>
+</tr>
+<tr>
+<td>Code, value set OID and release</td>
+<td>The code found, and the VSAC release used</td>
+</tr>
+<tr>
+<td>Date tested</td>
+<td>Date of the procedure</td>
+</tr>
+<tr>
+<td>Who recorded it, and when</td>
+<td>Clinician or claim, entry date</td>
+</tr>
+</tbody></table>
+<p>Three rules help:</p>
+<ol>
+<li><strong>Record the fact, not the outcome.</strong> &quot;Hospice enrollment on March 3&quot; is evidence. &quot;Excluded from measure&quot; is not.</li>
+<li><strong>Keep every reason that was true.</strong> If one is later withdrawn, another may still hold.</li>
+<li><strong>Check status.</strong> A draft order or an entered-in-error record is not evidence. <code>DENEXFail-HospiceServiceRequestDraft</code> tests this in the blood pressure package.</li>
+</ol>
+<p>This list is the author&#39;s advice. Your program&#39;s audit rules come first.</p>
+<h2 id="negation-not-done-needs-a-reason">Negation: &quot;not done&quot; needs a reason</h2>
+<p>An empty chart is not an exception. Someone must record that the care was considered and not given, and why. <a href="https://hl7.org/fhir/us/qicore/negation.html">QI-Core</a> asks for four things: what was not done, a clear marker that it was not done, when that was recorded, and the reason.</p>
+<p>From the statin package, define &quot;Has Medical Reason for Not Ordering Statin Therapy&quot; (<a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/statin-therapy-for-the-prevention-and-treatment-of-cardiovascular-disease/cql/CMS347FHIRStatinPreventionTxCVD.cql">source</a>, shortened to one of its three statin groups):</p>
+<pre><code class="language-text">exists ( [MedicationNotRequested: &quot;High Intensity Statin Therapy&quot;] NoStatinTherapyOrdered
+    with &quot;Qualifying Encounter During Day of Measurement Period&quot; QualifyingEncounter
+      such that NoStatinTherapyOrdered.authoredOn during day of QualifyingEncounter.period
+        and NoStatinTherapyOrdered.status in { &#39;active&#39;, &#39;completed&#39; }
+        and NoStatinTherapyOrdered.reasonCode in &quot;Medical Reason&quot;
+)
+</code></pre>
+<p>The record must be dated on the visit day and carry a coded reason. Free text in a note will not pass. Nor will a patient&#39;s refusal: this define accepts medical reasons only.</p>
+<p>In FHIR the marker depends on the resource:</p>
+<table>
+<thead>
+<tr>
+<th>What did not happen</th>
+<th>Marker</th>
+<th>Where the reason goes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Drug or service order</td>
+<td><code>doNotPerform</code> is true</td>
+<td><code>reasonCode</code></td>
+</tr>
+<tr>
+<td>Procedure</td>
+<td><code>status</code> is <code>not-done</code></td>
+<td><code>statusReason</code></td>
+</tr>
+<tr>
+<td>Screening (observation)</td>
+<td><code>status</code> is <code>cancelled</code></td>
+<td>An extension, read in CQL as <code>notDoneReason</code></td>
+</tr>
+</tbody></table>
+<p><strong>Compare two copies of one measure.</strong> The heart failure beta blocker measure is in two collections. The <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/heart-failure-hf-beta-blocker-therapy-for-left-ventricular-systolic-dysfunction-lvsd/cql/CMS144FHIRHFBetaBlockerForLVSD.cql">later copy</a> checks for a medical or patient reason. In the <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/heart-failure-hf-beta-blocker-therapy-for-left-ventricular-systolic-dysfunction-lvsd/cql/CMS144FHIRHFBetaBlockerTherapyforLVSD.cql">other copy</a> those lines are commented out upstream. There, any &quot;not ordered&quot; record on the visit day is an exception, with or without a reason. A define&#39;s name does not prove what it checks.</p>
+<h2 id="over-exclusion-is-a-risk-too">Over-exclusion is a risk too</h2>
+<p>A missed exclusion hurts your rate, so someone will look for it. A false one helps your rate, so it can stay hidden, and it takes a patient off the outreach list.</p>
+<p>Watch for these signs (the author&#39;s advice, not a CMS list):</p>
+<ul>
+<li>The exclusion share rises while the population is steady.</li>
+<li>One clinic or vendor excludes far more than its peers.</li>
+<li>One reason appears for many patients on one day.</li>
+<li>Exclusions are searched for only among patients with a gap. Test everyone, or the rate is biased.</li>
+</ul>
+<p>Count exclusions by reason every month, and have a clinician read a random sample. Never add a diagnosis or an exclusion to improve a rate. CMS audits schizophrenia coding in nursing homes, where that diagnosis removes a resident from the antipsychotic measure. Inaccurate coding drops the quality rating to one star for six months (<a href="https://www.cms.gov/medicare/provider-enrollment-and-certification/certificationandcomplianc/downloads/usersguide.pdf">Five-Star guide</a>, September 2026).</p>
+<p>An excluded patient may still need care.</p>
+<h2 id="how-to-test-exclusions">How to test exclusions</h2>
+<p>For each reason, write at least these cases. This list is also the author&#39;s advice:</p>
+<ol>
+<li>The reason is true, with the date well inside the window: excluded.</li>
+<li>The date is on the first day and on the last day of the window: excluded.</li>
+<li>The date is one day outside, on each side: not excluded.</li>
+<li>The record is draft, cancelled or entered in error: not excluded.</li>
+<li>Half of a two-part rule, such as frailty without advanced illness: not excluded.</li>
+<li>For an exception: the reason is true <strong>and</strong> the care was given. The patient counts in the numerator, not as an exception.</li>
+</ol>
+<p>The breast cancer package has 48 exclusion cases among its 66: 35 that must be excluded and 13 that must not. The depression package covers point 6 with <code>DENEXCEPFail-AdultPtReasonForNoDepScreenandDepScreenAWeekAgo</code>.</p>
+<p>One command runs a package&#39;s cases:</p>
+<pre><code class="language-text">$ pnpm oq test measures/community/elder-maltreatment-screen-follow-up
+MATCHES  community/elder-maltreatment-screen-follow-up  44/44 cases match
+</code></pre>
+<p>A pass is not the end. In the obstetric package, the measure file names a numerator exclusion with different capital letters from the CQL. The engine used here raises no error and excludes nobody, so the complication rate reads too high (<a href="https://github.com/FHIR-IQ/openquality/blob/main/knowledge/cms1028/2026-001-exclusion-criterion-names-no-definition.md">cms1028-2026-001</a>). <strong>An exclusion count of zero is a question, not a result.</strong></p>
+<p>Test cases can be wrong as well. Seven published falls cases contradict their own measure (<a href="https://github.com/FHIR-IQ/openquality/blob/main/knowledge/cms1017/2026-001-test-cases-that-contradict-the-measure.md">cms1017-2026-001</a>). Find out which side is wrong first.</p>
+<h2 id="how-sql-gets-exclusions-wrong">How SQL gets exclusions wrong</h2>
+<p><strong><code>NOT IN</code> with a null removes everyone.</strong> Three patients, one in hospice, and one hospice row with no patient id:</p>
+<pre><code class="language-sql">SELECT COUNT(*) FROM denominator
+WHERE patient_id NOT IN (SELECT patient_id FROM hospice);      -- 0
+
+SELECT COUNT(*) FROM denominator d
+WHERE NOT EXISTS (SELECT 1 FROM hospice h
+                  WHERE h.patient_id = d.patient_id);          -- 2
+</code></pre>
+<p><strong>A join counts reasons, not people.</strong> Patient B is in both hospice and palliative care:</p>
+<pre><code class="language-sql">SELECT COUNT(*) FROM denominator d
+JOIN exclusion e ON e.patient_id = d.patient_id;               -- 2
+
+SELECT COUNT(DISTINCT d.patient_id) FROM denominator d
+JOIN exclusion e ON e.patient_id = d.patient_id;               -- 1
+</code></pre>
+<p>We ran all four in SQLite. The comments show the results.</p>
+<p><strong>Other common slips:</strong></p>
+<ul>
+<li>An exception is applied before the numerator. The maltreatment draft gets the order right: <code>CASE WHEN not_eligible = 1 AND performance_met = 0 THEN 1 ELSE 0 END AS denominator_exception</code>.</li>
+<li>&quot;Do not order&quot; records are read as orders. A row with <code>doNotPerform</code> true sits in the same table as real prescriptions. Miss the flag and a refusal becomes a success.</li>
+<li>&quot;Overlaps&quot; is written as &quot;starts in&quot;. Hospice that began last year and continues into January is lost.</li>
+<li>Excluded people are deleted from the output. Keep their rows, with a flag.</li>
+</ul>
+<p>The <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/hospice-visits-last-days-of-life/sql/hospice-visits-last-days-of-life.sql">hospice visits draft</a> joins its reasons with <code>UNION</code>, so each patient appears once, then sets a flag in the final row.</p>
+<p>For the data behind these rules, see <a href="/learn/ehr-data-quality">EHR data quality</a> and <a href="/learn/claims-data-quality">Claims data quality</a>.</p>
+<p>The community drafts named here were written by AI agents from public specifications, and await human clinical review. An AI agent also wrote this page. No human expert has reviewed it yet.</p>
+<h2 id="sources">Sources</h2>
+<p>All read on 2026-12-31.</p>
+<ul>
+<li><a href="https://ecqi.healthit.gov/glossary/denominator-exclusion">Denominator exclusion</a>, <a href="https://ecqi.healthit.gov/glossary/denominator-exception">Denominator exception</a> (updated 2026-06-09) and <a href="https://ecqi.healthit.gov/glossary/numerator-exclusion">Numerator exclusion</a>, eCQI Resource Center</li>
+<li><a href="https://hl7.org/fhir/us/cqfmeasures/measure-conformance.html">Quality Measure Implementation Guide, measure conformance</a>, HL7</li>
+<li><a href="https://hl7.org/fhir/us/qicore/negation.html">QI-Core, negation</a>, HL7. The packages here use QI-Core 6.0.0, whose profile names can differ from the current page</li>
+<li><a href="https://www.cms.gov/medicare/provider-enrollment-and-certification/certificationandcomplianc/downloads/usersguide.pdf">Five-Star Quality Rating System Technical Users&#39; Guide</a>, CMS, September 2026</li>
+<li>CQL, SQL, test cases and knowledge entries in <a href="https://github.com/FHIR-IQ/openquality">this repository</a>, linked where they are used</li>
+</ul>
+
+  </article>
+  <footer>
+    Generated from <code>docs/guides</code> by <code>pnpm build-library</code>. Found a mistake? <a href="https://github.com/FHIR-IQ/openquality/issues/new">Tell us</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.
+  </footer>
+</div>
+</body>
+</html>

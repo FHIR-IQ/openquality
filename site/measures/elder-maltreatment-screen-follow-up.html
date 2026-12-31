@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elder Maltreatment Screen and Follow-Up Plan — Open Quality</title>
+<meta name="description" content="The share of patients aged 60 or older with a qualifying visit during the year, not counting telehealth visits, who were screened for elder maltreatment with a named tool at a visit and, if the screen was positive, had a report to protective services or another responsible agency documented that day">
+<link rel="canonical" href="https://openquality.us/measures/elder-maltreatment-screen-follow-up">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/measures/elder-maltreatment-screen-follow-up">
+<meta property="og:title" content="Elder Maltreatment Screen and Follow-Up Plan — Open Quality">
+<meta property="og:description" content="The share of patients aged 60 or older with a qualifying visit during the year, not counting telehealth visits, who were screened for elder maltreatment with a named tool at a visit and, if the screen was positive, had a report to protective services or another responsible agency documented that day">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/measure.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/explore">Explore</a></div>
+  <div class="entry-head">
+    <h1>Elder Maltreatment Screen and Follow-Up Plan</h1>
+    <p>The share of patients aged 60 or older with a qualifying visit during the year, not counting telehealth visits, who were screened for elder maltreatment with a named tool at a visit and, if the screen was positive, had a report to protective services or another responsible agency documented that day.</p>
+    <div class="facts"><span class="fact mono">CMIT 00228</span><span class="fact mono">MIPS 181</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">Merit-based Incentive Payment System</span></div>
+    <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=value-based-care">Value-based care</a><a class="fact" href="/explore?timing=prospective">Prospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=patients">Patients</a><a class="fact" href="/explore?runs=cql">CQL</a><a class="fact" href="/explore?runs=sql">SQL on FHIR</a></div>
+    
+    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
+    
+  </div>
+  <section class="part" id="flow"><h2>Who lands where</h2>
+    <p class="note">Each bar is the share of this package's 44 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
+    <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:75%"></i></span><span class="n">33 of 44</span><small>Patients with a qualifying visit in the measurement period at age 60 or older, not counting visits marked as telehealth.</small></li><li><b>Denominator</b><span class="bar"><i style="width:75%"></i></span><span class="n">33 of 44</span><small>The initial population.</small></li><li><b>Denominator exception</b><span class="bar"><i style="width:6.8%"></i></span><span class="n">3 of 44</span><small>Patients reported as not eligible for the screen, because they declined or the visit was urgent, and for whom no completed screen was reported.</small></li><li><b>Numerator</b><span class="bar"><i style="width:36.4%"></i></span><span class="n">16 of 44</span><small>Patients with a negative screen, or a positive screen and a follow-up plan, reported for a qualifying visit.</small></li></ul></section>
+  <section class="part" id="logic"><h2>How the logic fits together</h2>
+    <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d8" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d9" aria-pressed="false">Denominator exception</button><button class="pick" type="button" data-start="d11" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
+    <div class="map" id="map" hidden></div>
+    <h3>Definitions</h3>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/cql/ElderMaltreatmentScreenFollowUp.cql">cql/ElderMaltreatmentScreenFollowUp.cql</a>, without a CQL translator. The file is what runs.</p>
+    <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
+  exists &quot;Eligible Encounters&quot;</pre></details>
+<details class="def" id="d2" data-name="Eligible Encounters" data-to="d3 d6"><summary>Eligible Encounters</summary><pre>define &quot;Eligible Encounters&quot;:
+  &quot;Encounters at Age 60 or Older in Measurement Period&quot; Visit
+    where not Visit.isTelehealth ( )</pre></details>
+<details class="def" id="d3" data-name="Encounters at Age 60 or Older in Measurement Period" data-to="d4 n1"><summary>Encounters at Age 60 or Older in Measurement Period</summary><pre>define &quot;Encounters at Age 60 or Older in Measurement Period&quot;:
+  [Encounter] Visit
+    where Visit.hasQualifyingCode ( )
+      and Visit.status = 'finished'
+      and start of Visit.period during day of &quot;Measurement Period&quot;
+      and AgeInYearsAt(date from start of Visit.period) &gt;= 60</pre></details>
+<details class="def" id="d4" data-name="hasQualifyingCode" data-to="d5"><summary>hasQualifyingCode</summary><pre>define fluent function hasQualifyingCode(Visit Encounter):
+  exists ( Visit.type VisitType
+      where exists ( &quot;Qualifying Encounter Codes&quot; QualifyingCode
+          where VisitType ~ QualifyingCode
+      )
+  )</pre></details>
+<details class="def" id="d5" data-name="Qualifying Encounter Codes" data-to=""><summary>Qualifying Encounter Codes</summary><pre>define &quot;Qualifying Encounter Codes&quot;:
+  { &quot;CPT 90791&quot;,
+    &quot;CPT 90792&quot;,
+    &quot;CPT 90832&quot;,
+    &quot;CPT 90834&quot;,
+    &quot;CPT 90837&quot;,
+    &quot;CPT 92002&quot;,
+    &quot;CPT 92004&quot;,
+    &quot;CPT 92012&quot;,
+    &quot;CPT 92014&quot;,
+    &quot;CPT 92517&quot;,
+    &quot;CPT 92518&quot;,
+    &quot;CPT 92519&quot;,
+    &quot;CPT 92521&quot;,
+    &quot;CPT 92522&quot;,
+    &quot;CPT 92523&quot;,
+    &quot;CPT 92524&quot;,
+    &quot;CPT 92537&quot;,
+    &quot;CPT 92538&quot;,
+    &quot;CPT 92540&quot;,
+    &quot;CPT 92541&quot;,
+    &quot;CPT 92542&quot;,
+    &quot;CPT 92544&quot;,
+    &quot;CPT 92545&quot;,
+    &quot;CPT 92546&quot;,
+    &quot;CPT 92548&quot;,
+    &quot;CPT 92549&quot;,
+    &quot;CPT 92550&quot;,
+    &quot;CPT 92551&quot;,
+    &quot;CPT 92552&quot;,
+    &quot;CPT 92553&quot;,
+    &quot;CPT 92555&quot;,
+    &quot;CPT 92556&quot;,
+    &quot;CPT 92557&quot;,
+    &quot;CPT 92558&quot;,
+    &quot;CPT 92567&quot;,
+    &quot;CPT 92568&quot;,
+    &quot;CPT 92570&quot;,
+    &quot;CPT 92587&quot;,
+    &quot;CPT 92588&quot;,
+    &quot;CPT 92610&quot;,
+    &quot;CPT 92620&quot;,
+    &quot;CPT 92622&quot;,
+    &quot;CPT 92625&quot;,
+    &quot;CPT 92626&quot;,
+    &quot;CPT 92650&quot;,
+    &quot;CPT 92651&quot;,
+    &quot;CPT 92652&quot;,
+    &quot;CPT 92653&quot;,
+    &quot;CPT 96105&quot;,
+    &quot;CPT 96116&quot;,
+    &quot;CPT 96125&quot;,
+    &quot;CPT 96127&quot;,
+    &quot;CPT 96130&quot;,
+    &quot;CPT 96132&quot;,
+    &quot;CPT 96136&quot;,
+    &quot;CPT 96138&quot;,
+    &quot;CPT 96156&quot;,
+    &quot;CPT 96158&quot;,
+    &quot;CPT 97161&quot;,
+    &quot;CPT 97162&quot;,
+    &quot;CPT 97163&quot;,
+    &quot;CPT 97164&quot;,
+    &quot;CPT 97165&quot;,
+    &quot;CPT 97166&quot;,
+    &quot;CPT 97167&quot;,
+    &quot;CPT 97168&quot;,
+    &quot;CPT 97802&quot;,
+    &quot;CPT 97803&quot;,
+    &quot;CPT 99202&quot;,
+    &quot;CPT 99203&quot;,
+    &quot;CPT 99204&quot;,
+    &quot;CPT 99205&quot;,
+    &quot;CPT 99212&quot;,
+    &quot;CPT 99213&quot;,
+    &quot;CPT 99214&quot;,
+    &quot;CPT 99215&quot;,
+    &quot;CPT 99281&quot;,
+    &quot;CPT 99282&quot;,
+    &quot;CPT 99283&quot;,
+    &quot;CPT 99284&quot;,
+    &quot;CPT 99285&quot;,
+    &quot;CPT 99304&quot;,
+    &quot;CPT 99305&quot;,
+    &quot;CPT 99306&quot;,
+    &quot;CPT 99307&quot;,
+    &quot;CPT 99308&quot;,
+    &quot;CPT 99309&quot;,
+    &quot;CPT 99310&quot;,
+    &quot;CPT 99341&quot;,
+    &quot;CPT 99342&quot;,
+    &quot;CPT 99344&quot;,
+    &quot;CPT 99345&quot;,
+    &quot;CPT 99347&quot;,
+    &quot;CPT 99348&quot;,
+    &quot;CPT 99349&quot;,
+    &quot;CPT 99350&quot;,
+    &quot;CPT 99401&quot;,
+    &quot;CPT 99402&quot;,
+    &quot;CPT 99403&quot;,
+    &quot;CPT 99404&quot;,
+    &quot;CPT 99424&quot;,
+    &quot;CPT 99483&quot;,
+    &quot;CPT 99487&quot;,
+    &quot;CPT 99490&quot;,
+    &quot;CPT 99491&quot;,
+    &quot;CPT 99492&quot;,
+    &quot;Cervical or vaginal cancer screening, pelvic and clinical breast examination&quot;,
+    &quot;Prostate cancer screening, digital rectal examination&quot;,
+    &quot;Medical nutrition therapy reassessment, same year referral&quot;,
+    &quot;Behavioral health care management, monthly&quot;,
+    &quot;Initial preventive physical examination&quot;,
+    &quot;Annual wellness visit, initial&quot;,
+    &quot;Annual wellness visit, subsequent&quot; }</pre></details>
+<details class="def" id="d6" data-name="isTelehealth" data-to="d7 n2"><summary>isTelehealth</summary><pre>define fluent function isTelehealth(Visit Encounter):
+  exists ( [Procedure: &quot;Encounter conducted via telehealth&quot;] Report
+      where Report.isReportedFor ( Visit )
+  )
+    or Coalesce(Visit.class ~ &quot;virtual&quot;, false)</pre></details>
+<details class="def" id="d7" data-name="isReportedFor" data-to=""><summary>isReportedFor</summary><pre>define fluent function isReportedFor(Report Procedure, Visit Encounter):
+  Report.status = 'completed'
+    and ( Report.encounter.references ( Visit.id )
+        or ( Report.encounter.reference is null
+            and Report.performed is not null
+            and date from start of Report.performed.toInterval ( ) same day as date from start of Visit.period
+        )
+    )</pre></details>
+<details class="def" id="d8" data-name="Denominator" data-to="d1"><summary>Denominator</summary><pre>define &quot;Denominator&quot;:
+  &quot;Initial Population&quot;</pre></details>
+<details class="def" id="d9" data-name="Denominator Exceptions" data-to="d10 d11"><summary>Denominator Exceptions</summary><pre>define &quot;Denominator Exceptions&quot;:
+  &quot;Is Reported Not Eligible for Screen&quot;
+    and not &quot;Numerator&quot;</pre></details>
+<details class="def" id="d10" data-name="Is Reported Not Eligible for Screen" data-to="d2 d7 n3"><summary>Is Reported Not Eligible for Screen</summary><pre>define &quot;Is Reported Not Eligible for Screen&quot;:
+  exists ( &quot;Eligible Encounters&quot; Visit
+      with [Procedure: &quot;Not eligible for screen reported&quot;] Report
+        such that Report.isReportedFor ( Visit )
+  )</pre></details>
+<details class="def" id="d11" data-name="Numerator" data-to="d12 d13"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
+  &quot;Has Positive Screen With Follow-Up Plan&quot;
+    or &quot;Has Negative Screen&quot;</pre></details>
+<details class="def" id="d12" data-name="Has Positive Screen With Follow-Up Plan" data-to="d2 d7 n4"><summary>Has Positive Screen With Follow-Up Plan</summary><pre>define &quot;Has Positive Screen With Follow-Up Plan&quot;:
+  exists ( &quot;Eligible Encounters&quot; Visit
+      with [Procedure: &quot;Positive screen with follow-up plan reported&quot;] Report
+        such that Report.isReportedFor ( Visit )
+  )</pre></details>
+<details class="def" id="d13" data-name="Has Negative Screen" data-to="d2 d7 n5"><summary>Has Negative Screen</summary><pre>define &quot;Has Negative Screen&quot;:
+  exists ( &quot;Eligible Encounters&quot; Visit
+      with [Procedure: &quot;Negative screen reported&quot;] Report
+        such that Report.isReportedFor ( Visit )
+  )</pre></details>
+    
+    <ul hidden><li id="n1" data-name="Any code" data-sub="Encounter"></li><li id="n2" data-name="Encounter conducted via telehealth" data-sub="Procedure"></li><li id="n3" data-name="Not eligible for screen reported" data-sub="Procedure"></li><li id="n4" data-name="Positive screen with follow-up plan reported" data-sub="Procedure"></li><li id="n5" data-name="Negative screen reported" data-sub="Procedure"></li></ul></section>
+  <section class="part" id="data"><h2>Data it needs</h2>
+    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Encounter</td><td>No code filter</td><td class="mono"></td></tr><tr><td>Procedure</td><td>Encounter conducted via telehealth</td><td class="mono"></td></tr><tr><td>Procedure</td><td>Negative screen reported</td><td class="mono"></td></tr><tr><td>Procedure</td><td>Not eligible for screen reported</td><td class="mono"></td></tr><tr><td>Procedure</td><td>Positive screen with follow-up plan reported</td><td class="mono"></td></tr></tbody></table></div></section>
+  <section class="part" id="guidelines"><h2>Beside current recommendations</h2>
+    <p class="note">Compared by an AI agent, not reviewed by a clinician. <a href="/learn/guidelines">All recommendations</a></p>
+    <div class="entry"><div class="eh"><span class="et">Measure asks something else</span><span class="es">USPSTF, grade B, 2025-06-24</span></div><p><a class="elink" href="https://uspstf.ahrq.gov/uspstf/recommendation/intimate-partner-violence-and-abuse-of-elderly-and-vulnerable-adults-screening" rel="noopener">Intimate partner violence and abuse of older adults</a></p><p>Screen for intimate partner violence. For abuse of older or vulnerable adults, evidence is insufficient (I statement).</p><p>Measures elder maltreatment screening at 60 and over, with a plan when the screen is positive. That is the part the Task Force rates I. No package here covers partner violence in women of reproductive age.</p></div></section>
+  <section class="part" id="known"><h2>What implementers found</h2>
+    <p class="note">Nothing recorded yet.</p>
+    <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=community%2Felder-maltreatment-screen-follow-up&amp;version=0.1.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=community%2Felder-maltreatment-screen-follow-up">Report a defect</a></div></section>
+  <section class="part" id="run"><h2>Run it</h2>
+    <p class="note">From a clone of the repository, on the test cases it carries. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">Running measures</a> covers your own patients and other engines.</p>
+    <pre class="cmd">pnpm oq test measures/community/elder-maltreatment-screen-follow-up
+pnpm oq test-sql measures/community/elder-maltreatment-screen-follow-up
+pnpm oq fhir-bundle measures/community/elder-maltreatment-screen-follow-up</pre>
+    <details class="more"><summary>44 test cases</summary><div class="scroll"><table class="data"><thead><tr><th>Case</th><th>Initial population</th><th>Denominator</th><th>Denominator exception</th><th>Numerator</th></tr></thead><tbody><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/age-59-on-visit-date.json">age-59-on-visit-date</a><br>Turns 60 the day after the visit, so is 59 on the visit date.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/age-60-on-visit-date.json">age-60-on-visit-date</a><br>Turns 60 on the day of the visit, so the visit counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/hcpcs-visit-code.json">hcpcs-visit-code</a><br>An annual wellness visit, HCPCS G0439, with a negative screen.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/linked-not-eligible-after-midnight.json">linked-not-eligible-after-midnight</a><br>An emergency visit from 23:00 to 04:00. The not-eligible code is dated after midnight and names the visit. Denominator exception.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/linked-report-entered-in-error.json">linked-report-entered-in-error</a><br>The negative screen names the visit but has status entered-in-error, so it does not count.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/linked-screen-after-midnight.json">linked-screen-after-midnight</a><br>An emergency visit from 23:00 to 04:00. The negative screen is coded at 00:30 and names the visit, so it counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/linked-screen-during-long-stay.json">linked-screen-during-long-stay</a><br>A nursing facility encounter from May to July. The negative screen is dated June 15 and names the encounter, so it counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/linked-screen-visit-stored-in-utc.json">linked-screen-visit-stored-in-utc</a><br>An evening visit on June 15 local time, stored as 01:00 UTC on June 16. The code is dated June 15 and names the visit, so it counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/linked-telehealth-visit-stored-in-utc.json">linked-telehealth-visit-stored-in-utc</a><br>The telehealth code names the only visit. It is dated June 15 and the visit is stored as June 16 UTC. The visit is removed.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/met-and-not-eligible-same-visit.json">met-and-not-eligible-same-visit</a><br>A performance-met code and a not-eligible code are reported for one visit. Performance met is checked first.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/negative-screen.json">negative-screen</a><br>Aged 76. The code for a negative screen is reported on the visit date. No plan is needed.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/no-screen-reported.json">no-screen-reported</a><br>The code for no screen and no reason is reported. Numerator not met.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/no-visit.json">no-visit</a><br>A performance-met code with no visit on record does not bring the patient in.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/not-eligible-entered-in-error.json">not-eligible-entered-in-error</a><br>The not-eligible code has status entered-in-error, so there is no exception.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/not-eligible-for-screen.json">not-eligible-for-screen</a><br>The code for a patient not eligible to be screened is reported. Denominator exception.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/not-eligible-report-day-after-visit.json">not-eligible-report-day-after-visit</a><br>The not-eligible code is dated the day after the visit, so there is no exception.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/not-eligible-then-met-at-later-visit.json">not-eligible-then-met-at-later-visit</a><br>Not eligible at the first visit, screened negative at the second. The numerator is met, so there is no exception.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/not-met-then-met-at-later-visit.json">not-met-then-met-at-later-visit</a><br>No screen at the first visit, a negative screen at the second. The patient counts once and the better report is used.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/not-met-then-not-eligible-at-later-visit.json">not-met-then-not-eligible-at-later-visit</a><br>No screen at the first visit, not eligible at the second. The exception is checked before not met.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/nothing-reported.json">nothing-reported</a><br>A qualifying visit and no quality data code. In the denominator, numerator not met.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/positive-screen-with-plan.json">positive-screen-with-plan</a><br>Aged 76. The code for a positive screen with a follow-up plan is reported on the visit date.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/positive-screen-without-plan.json">positive-screen-without-plan</a><br>The code for a positive screen with no follow-up plan is reported. Numerator not met.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/report-day-after-visit.json">report-day-after-visit</a><br>The performance-met code is dated the day after the visit, so it does not describe the visit.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/report-day-before-visit.json">report-day-before-visit</a><br>The performance-met code is dated the day before the visit, so it does not describe the visit.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/report-entered-in-error.json">report-entered-in-error</a><br>The performance-met code has status entered-in-error, so it does not count.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/report-still-in-progress.json">report-still-in-progress</a><br>The negative screen has status in-progress, so it is not yet documented.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/screen-linked-to-visit-before-age-60.json">screen-linked-to-visit-before-age-60</a><br>Aged 59 at the first visit and 60 at the second. The code has the date of the second visit but names the first, so the numerator is not met.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/screen-reported-at-telehealth-visit-only.json">screen-reported-at-telehealth-visit-only</a><br>The screen was reported for a telehealth visit and nothing for the in-person visit. Numerator not met.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/telehealth-and-in-person-visits.json">telehealth-and-in-person-visits</a><br>A telehealth visit in March and an in-person visit in June with a negative screen. The June visit counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/telehealth-class-only-visit.json">telehealth-class-only-visit</a><br>The only visit has encounter class virtual, so the patient is not in the measure.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/telehealth-code-entered-in-error.json">telehealth-code-entered-in-error</a><br>The telehealth code was entered in error, so the visit stays in the measure and the negative screen counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/telehealth-code-only-visit.json">telehealth-code-only-visit</a><br>The only visit has the telehealth code M1437, so the patient is not in the measure.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/telehealth-linked-to-other-same-day-visit.json">telehealth-linked-to-other-same-day-visit</a><br>Two visits on one day. M1437 names the first, the negative screen names the second. The second visit counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/turns-60-between-visits.json">turns-60-between-visits</a><br>Aged 59 at the first visit, where a screen was reported, and 60 at the second, where none was. Only the second visit counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/unlinked-screen-after-midnight.json">unlinked-screen-after-midnight</a><br>An emergency visit from 23:00 to 04:00. The code is dated after midnight and names no visit, so it is not matched. This is a stated limit of the package, not a rule in the specification.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/visit-cancelled.json">visit-cancelled</a><br>The only visit was cancelled.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/visit-code-not-listed.json">visit-code-not-listed</a><br>The only visit has CPT 99211, which the specification does not list.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/visit-code-starred-in-specification.json">visit-code-starred-in-specification</a><br>CPT 99401 is not covered by Medicare but the specification counts it for this collection type.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/visit-day-after-period.json">visit-day-after-period</a><br>The only visit is on 2027-01-01, the day after the period.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/visit-day-before-period.json">visit-day-before-period</a><br>The only visit is on 2025-12-31, the day before the period.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/visit-first-day-of-period.json">visit-first-day-of-period</a><br>Visit on 2026-01-01, the first day of the period.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/visit-in-progress.json">visit-in-progress</a><br>The only visit is still in progress.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/visit-last-day-of-period.json">visit-last-day-of-period</a><br>Visit starts on 2026-12-31 and ends after midnight. It is dated by the day it starts, so it counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/tests/visit-starts-before-period-ends-in-it.json">visit-starts-before-period-ends-in-it</a><br>The only visit starts at 23:00 on 2025-12-31 and ends on 2026-01-01. It is dated by the day it starts, so it is outside the period.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr></tbody></table></div></details></section>
+  <section class="part" id="files"><h2>Files and terms</h2>
+    <ul><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/README.md">README.md</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/openquality.yaml">openquality.yaml</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/fhir/Measure-ElderMaltreatmentScreenFollowUp.json">fhir/Measure-ElderMaltreatmentScreenFollowUp.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/cql/ElderMaltreatmentScreenFollowUp.cql">cql/ElderMaltreatmentScreenFollowUp.cql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/sql/elder-maltreatment-screen-follow-up.sql">sql/elder-maltreatment-screen-follow-up.sql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/views/encounter_type_coding.json">views/encounter_type_coding.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/views/patient.json">views/patient.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/elder-maltreatment-screen-follow-up/views/procedure_coding.json">views/procedure_coding.json</a></li></ul>
+    <p class="note">Licence of this package: CC0-1.0.</p>
+    </section>
+  <footer>Generated from the repository by <code>pnpm build-library</code>. How measures are sorted: <a href="/learn/measure-categories">Measure categories</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.</footer>
+</div>
+<script src="/measure.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing measures with synthetic patients — Open Quality</title>
+<meta name="description" content="What synthetic data can and cannot prove, how to write boundary cases, and four tests that find different errors, with commands we ran and what they missed.">
+<link rel="canonical" href="https://openquality.us/learn/synthetic-data">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/learn/synthetic-data">
+<meta property="og:title" content="Testing measures with synthetic patients — Open Quality">
+<meta property="og:description" content="What synthetic data can and cannot prove, how to write boundary cases, and four tests that find different errors, with commands we ran and what they missed.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<style>
+  .crumbs{font-size:13px; color:var(--muted); padding-top:34px}
+  .crumbs a{color:var(--muted); text-decoration:none}
+  .crumbs a:hover{color:var(--accent)}
+  .entry-head{padding:10px 0 22px; border-bottom:1px solid var(--hairline)}
+  .entry-head h1{font-size:34px; margin:0 0 14px; max-width:760px}
+  .facts{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .fact{font-size:12px; font-weight:500; padding:3px 9px; border-radius:999px;
+    border:1px solid var(--hairline); color:var(--muted); white-space:nowrap}
+  .fact.on{border-color:var(--accent); color:var(--accent)}
+  .prose{max-width:760px; padding:30px 0 10px; font-size:16px}
+  .prose h2{font-size:21px; font-weight:600; letter-spacing:-.02em; margin:34px 0 10px}
+  .prose h3{font-size:16px; font-weight:600; margin:26px 0 8px}
+  .prose p{margin:0 0 16px}
+  .prose ul,.prose ol{margin:0 0 16px; padding-left:22px}
+  .prose li{margin:0 0 6px}
+  .prose a{color:var(--accent); text-decoration:none; border-bottom:1px solid var(--hairline)}
+  .prose a:hover{border-bottom-color:var(--accent)}
+  .prose code{background:var(--surface); border:1px solid var(--hairline);
+    border-radius:4px; padding:1px 5px}
+  .prose pre{background:var(--surface); border:1px solid var(--hairline);
+    border-radius:var(--radius); padding:14px 16px; overflow-x:auto; margin:0 0 18px}
+  .prose pre code{background:none; border:0; padding:0; font-size:12.5px; line-height:1.7}
+  .prose blockquote{margin:0 0 18px; padding:2px 0 2px 18px; border-left:2px solid var(--accent);
+    color:var(--ink)}
+  .prose table{border-collapse:collapse; width:100%; margin:0 0 18px; font-size:14px; display:block;
+    overflow-x:auto}
+  .prose th,.prose td{border:1px solid var(--hairline); padding:7px 10px; text-align:left}
+  .prose th{font-weight:600}
+  .prose hr{border:0; border-top:1px solid var(--hairline); margin:26px 0}
+  .prose strong{font-weight:600}
+  .after{border-top:1px solid var(--hairline); margin-top:30px; padding-top:24px; max-width:760px}
+  .after h2{font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--muted); margin:0 0 12px}
+  .after p{font-size:14px; color:var(--muted); margin:0 0 16px}
+
+  .toc{font-size:14px; max-width:760px; margin:24px 0 0; padding:0 0 0 18px; color:var(--muted)}
+  .toc a{color:var(--muted); text-decoration:none} .toc a:hover{color:var(--accent)}
+  .shelf{padding:26px 0; border-top:1px solid var(--hairline)}
+  .shelf h2{font-size:22px; font-weight:600; letter-spacing:-.02em; margin:0 0 16px}
+  .cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px}
+  .card{display:block; background:var(--surface); border:1px solid var(--hairline); border-radius:var(--radius); padding:16px 18px; text-decoration:none}
+  .card:hover{border-color:var(--accent)}
+  .card b{font-weight:600; font-size:16px} .card p{margin:6px 0 0; font-size:14px; line-height:1.55; color:var(--muted)}
+</style>
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/learn">Learn</a> &nbsp;/&nbsp; Data</div>
+  <div class="entry-head">
+    <h1>Testing measures with synthetic patients</h1>
+    <div class="facts"><span class="fact">Facts checked 2026-12-31</span>
+      <a class="fact" href="https://github.com/FHIR-IQ/openquality/blob/main/docs/guides/synthetic-data.md">Source</a></div>
+    <ul class="toc"><li><a href="#what-synthea-gives-you">What Synthea gives you</a></li><li><a href="#write-cases-at-the-edges">Write cases at the edges</a></li><li><a href="#run-them">Run them</a></li><li><a href="#test-the-tests">Test the tests</a></li><li><a href="#compare-two-engines">Compare two engines</a></li><li><a href="#change-the-order-of-the-records">Change the order of the records</a></li><li><a href="#how-many-patients">How many patients?</a></li><li><a href="#what-a-pass-allows-you-to-say">What a pass allows you to say</a></li><li><a href="#sources">Sources</a></li></ul>
+  </div>
+  <article class="prose">
+<p>Synthetic patients let you test a measure without anyone&#39;s health record. They can show that logic does what its author meant. They cannot show that the author meant the right thing, or that your real data has the shape the logic expects.</p>
+<p>There are two main kinds, and they do different jobs.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Generated populations</th>
+<th>Hand-made cases</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Example</td>
+<td>Synthea</td>
+<td>The <code>tests/</code> folder of a package here</td>
+</tr>
+<tr>
+<td>Made by</td>
+<td>Rules and probabilities</td>
+<td>Someone who read the specification</td>
+</tr>
+<tr>
+<td>Expected answer known</td>
+<td>No</td>
+<td>Yes, written before the run</td>
+</tr>
+<tr>
+<td>Good for</td>
+<td>Loading, speed, dashboards, finding crashes</td>
+<td>Proving a boundary, an exclusion or a status rule</td>
+</tr>
+<tr>
+<td>Weak at</td>
+<td>Rare cases, messy data, true rates</td>
+<td>Volume, surprise</td>
+</tr>
+</tbody></table>
+<h2 id="what-synthea-gives-you">What Synthea gives you</h2>
+<p><a href="https://github.com/synthetichealth/synthea">Synthea</a> is a free, open source generator. Version 4.0.0 came out in March 2026 and needs Java 17 or newer. From a copy of its repository, this asks for 1,000 patients. The seed makes the random choices repeatable:</p>
+<pre><code class="language-bash">./run_synthea -s 12345 -p 1000
+</code></pre>
+<p>The options are from its README. We did not run it for this page. Know three limits first.</p>
+<p><strong>Its records are too clean.</strong> Its own FAQ says it produces <a href="https://github.com/synthetichealth/synthea/wiki/Frequently-Asked-Questions">complete records, with no missing or incorrect information</a>. Real problems, such as local codes and results sent as text, are not there to find. See <a href="/learn/ehr-data-quality">EHR data quality</a>.</p>
+<p><strong>Its rates are not real rates.</strong> A <a href="https://bmcmedinformdecismak.biomedcentral.com/articles/10.1186/s12911-019-0793-0">2019 study</a> ran quality measures on 1.2 million Synthea patients. These are the figures in its abstract:</p>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Synthea</th>
+<th>National figure in the study</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Colorectal cancer screening</td>
+<td>63%</td>
+<td>69.8%</td>
+</tr>
+<tr>
+<td>Blood pressure control</td>
+<td>0%</td>
+<td>69.7%</td>
+</tr>
+<tr>
+<td>Death within 30 days, COPD</td>
+<td>0.7%</td>
+<td>8%</td>
+</tr>
+</tbody></table>
+<p>The body of the same paper gives 68.7% for colorectal screening, not 63%. Synthea has changed since then, so do not quote these numbers for today&#39;s version. The lesson holds: never use a generated population as a benchmark.</p>
+<p><strong>A zero may come from the shape of the file.</strong> We ran two measures over Synthea patients and got an empty initial population for both. All 40 records we inspected had <code>gender</code> and birth sex, but none had the <code>us-core-sex</code> extension that the logic reads. <a href="https://github.com/FHIR-IQ/openquality/blob/main/knowledge/corpus/2026-012-sex-read-from-one-extension-only.md">The entry</a> has the details.</p>
+<h2 id="write-cases-at-the-edges">Write cases at the edges</h2>
+<p>Most errors sit at a limit: the first day, the last day, the age, the threshold. For each limit, write one patient just inside and one just outside.</p>
+<p><a href="/measures/dialysis-hypercalcemia">Dialysis hypercalcemia</a> needs a patient to have been on dialysis for a set time. Two of its 50 cases differ by one day:</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Dialysis began</th>
+<th>Days before March 1, 2026</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>esrd-91-days</code></td>
+<td>November 30, 2025</td>
+<td>91</td>
+</tr>
+<tr>
+<td><code>esrd-90-days</code></td>
+<td>December 1, 2025</td>
+<td>90</td>
+</tr>
+</tbody></table>
+<p>A case is a short block in a YAML file. This one is shortened from <a href="https://github.com/FHIR-IQ/openquality/blob/main/tools/authored/dialysis-hypercalcemia.yaml">the real file</a>:</p>
+<pre><code class="language-yaml">- name: esrd-91-days
+  description: &quot;Dialysis began on November 30, 2025, which is 91 days before March 1.&quot;
+  patient: { gender: female, birthDate: &quot;1960-05-01&quot; }
+  resources:
+    - resourceType: ServiceRequest      # the dialysis order
+      occurrenceTiming: { repeat: { boundsPeriod: { start: &quot;2025-11-30&quot; } } }
+    - resourceType: Observation         # the calcium result
+      effectiveDateTime: &quot;2026-03-10T10:00:00Z&quot;
+      valueQuantity: { value: 9.1, unit: &quot;mg/dL&quot; }
+  expect: [{ initial-population: 1, denominator: 1, numerator: 1 }]
+</code></pre>
+<p><code>tools/build-measure.ts</code> turns each block into a FHIR Bundle that also holds the expected counts. Write <code>expect</code> from the specification. If you copy it from the engine&#39;s output, the test can only prove that the engine agrees with itself.</p>
+<p>A useful first set of cases:</p>
+<ul>
+<li>each limit, inside and outside</li>
+<li>each exclusion, once alone and once just missing</li>
+<li>each status that must not count, such as <code>preliminary</code> or <code>cancelled</code></li>
+<li>a value with the wrong unit, and a value with no number</li>
+<li>two records that tie on the same day</li>
+<li>a patient with nothing in the record</li>
+</ul>
+<h2 id="run-them">Run them</h2>
+<p>We ran these on a laptop on 2026-12-31. This package needs no value sets, so you can repeat them from a <a href="/learn/quick-start-claude-code">clone</a>.</p>
+<pre><code class="language-bash">pnpm oq test measures/community/dialysis-hypercalcemia
+# MATCHES  community/dialysis-hypercalcemia  50/50 cases match
+
+pnpm oq test-sql measures/community/dialysis-hypercalcemia
+# 50/50 in DuckDB and 50/50 in PostgreSQL
+</code></pre>
+<p>A test can also be <strong>blocked</strong>. We ran a package whose value sets were not on the machine. The answer was &quot;0/63 cases match; 14 of 14 value sets have no complete expansion available&quot;. That is not a failure and not a pass. An engine that says nothing here would treat every code as &quot;not in the set&quot; and return a clean zero.</p>
+<p>Check the period too. We scored the dialysis cases for March 2026 and got 71.0%. We then asked for all of 2026, and every count was 0. The measure works by month, and nothing warned us.</p>
+<h2 id="test-the-tests">Test the tests</h2>
+<p>A set of cases that passes proves little until you know what it would catch. <strong>Mutation testing</strong> answers that: break the logic on purpose, run the tests, and see if one fails.</p>
+<p>We made six small changes to copies of this package&#39;s SQL.</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Caught by the 50 cases?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Dialysis limit: <code>&lt; 91</code> days became <code>&lt;= 91</code></td>
+<td>Yes, by <code>esrd-91-days</code></td>
+</tr>
+<tr>
+<td>Stopped accepting <code>amended</code> results</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Death on the last day of the month handled differently</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Age 18 on the first day no longer counted</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Stopped rejecting results with a sign, such as &quot;less than 9&quot;</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>One dialysis code misspelled</td>
+<td><strong>No</strong></td>
+</tr>
+</tbody></table>
+<p>All 50 cases passed with the last two faults in place. No case has a result with a sign, and no case uses that code. Both are gaps in our tests, and now we know where to add cases. That is the value of the method.</p>
+<p>Start with changes people make by accident: swap <code>&lt;</code> and <code>&lt;=</code>, remove one status, misspell one code, delete one <code>and</code> condition.</p>
+<h2 id="compare-two-engines">Compare two engines</h2>
+<p>Many packages here have the logic twice, in CQL and in SQL. This tool changes the test patients at random, then counts each one both ways. It moves dates, swaps codes and statuses, and removes or repeats records.</p>
+<pre><code class="language-bash">node --import tsx tools/compare-engines.ts measures/community/dialysis-hypercalcemia --count 100 --seed 1
+# 100 changed patients, 100 counted by the CQL engine, 76 with a count above 0
+# DuckDB: agrees on 100 of 100
+# PostgreSQL: agrees on 100 of 100
+</code></pre>
+<p>Look at &quot;76 with a count above 0&quot;. If that number were 2, agreement would mean almost nothing.</p>
+<p>We then ran it on the broken <code>&lt;= 91</code> copy:</p>
+<table>
+<thead>
+<tr>
+<th>Patients</th>
+<th>DuckDB agrees on</th>
+<th>Fault found?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>100</td>
+<td>100 of 100</td>
+<td>No</td>
+</tr>
+<tr>
+<td>1,000</td>
+<td>988 of 1,000</td>
+<td>Yes</td>
+</tr>
+</tbody></table>
+<p>One hand-made case found the same fault at once. Random patients seldom land on the exact day. They are better at finding combinations that nobody thought of.</p>
+<p>Agreement has a limit. If the same person or agent wrote both versions, both can hold the same misreading.</p>
+<h2 id="change-the-order-of-the-records">Change the order of the records</h2>
+<p>The order of resources in a FHIR Bundle carries no meaning, so it must not change a result. It can when logic asks for the &quot;last&quot; of two results with the same time.</p>
+<pre><code class="language-bash">node --import tsx tools/check-order.ts measures/community/dialysis-hypercalcemia
+# SAME     community/dialysis-hypercalcemia: 0 of 300 changed patients depend on the order
+</code></pre>
+<p>We also found <a href="https://github.com/FHIR-IQ/openquality/blob/main/knowledge/cql/2026-002-tied-dates-reverse-in-one-engine.md">a CQL engine that reverses tied records</a>. A specification should say what breaks a tie.</p>
+<h2 id="how-many-patients">How many patients?</h2>
+<p>These are our timings for one package on one laptop.</p>
+<table>
+<thead>
+<tr>
+<th>Job</th>
+<th>Size</th>
+<th>Time</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hand-made cases</td>
+<td>50</td>
+<td>4 seconds</td>
+<td>Every change</td>
+</tr>
+<tr>
+<td>Two engines</td>
+<td>100</td>
+<td>under 20 seconds</td>
+<td>Every change</td>
+</tr>
+<tr>
+<td>Order check</td>
+<td>300</td>
+<td>about 20 seconds</td>
+<td>Before review</td>
+</tr>
+<tr>
+<td>Two engines</td>
+<td>1,000</td>
+<td>about 70 seconds</td>
+<td>Before release</td>
+</tr>
+</tbody></table>
+<p>As advice, 40 to 150 good cases suit most measures. The community packages here that have cases hold 38 to 155. For a load test, use a generated population as large as your real one. Do not read its rates.</p>
+<h2 id="what-a-pass-allows-you-to-say">What a pass allows you to say</h2>
+<table>
+<thead>
+<tr>
+<th>You may say</th>
+<th>You may not say</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The logic gives the expected answer on these cases</td>
+<td>The measure is correct</td>
+</tr>
+<tr>
+<td>Two engines agree on these patients</td>
+<td>The reading of the specification is right</td>
+</tr>
+<tr>
+<td>No result depended on order in 300 patients</td>
+<td>No result ever will</td>
+</tr>
+<tr>
+<td>It runs on generated data</td>
+<td>It will find your real patients</td>
+</tr>
+</tbody></table>
+<p>Before real use you still need a clinician to read the logic, and a chart review on your own data. Every package here is at Level 1 at most, and those written by AI agents are drafts awaiting human clinical review.</p>
+<p>An AI agent wrote this page. No human expert has reviewed it yet.</p>
+<h2 id="sources">Sources</h2>
+<p>All read on 2026-12-31.</p>
+<ul>
+<li>Synthea README and release 4.0.0. The MITRE Corporation, March 5, 2026. <a href="https://github.com/synthetichealth/synthea">https://github.com/synthetichealth/synthea</a></li>
+<li>Synthea Frequently Asked Questions. Synthea wiki. <a href="https://github.com/synthetichealth/synthea/wiki/Frequently-Asked-Questions">https://github.com/synthetichealth/synthea/wiki/Frequently-Asked-Questions</a></li>
+<li>The validity of synthetic clinical data: a validation study of a leading synthetic data generator (Synthea) using clinical quality measures. BMC Medical Informatics and Decision Making, 2019. <a href="https://bmcmedinformdecismak.biomedcentral.com/articles/10.1186/s12911-019-0793-0">https://bmcmedinformdecismak.biomedcentral.com/articles/10.1186/s12911-019-0793-0</a></li>
+<li>Tools and packages in this repository, run on the date above. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md</a></li>
+</ul>
+
+  </article>
+  <footer>
+    Generated from <code>docs/guides</code> by <code>pnpm build-library</code>. Found a mistake? <a href="https://github.com/FHIR-IQ/openquality/issues/new">Tell us</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.
+  </footer>
+</div>
+</body>
+</html>

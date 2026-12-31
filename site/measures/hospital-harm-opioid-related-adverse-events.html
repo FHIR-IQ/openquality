@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hospital Harm - Opioid-Related Adverse Events — Open Quality</title>
+<meta name="description" content="This measure assesses the number of inpatient hospitalizations for patients age 18 and older who have been administered an opioid medication and are subsequently administered an opioid antagonist within 12 hours, an indication of an opioid-related adverse event">
+<link rel="canonical" href="https://openquality.us/measures/hospital-harm-opioid-related-adverse-events">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/measures/hospital-harm-opioid-related-adverse-events">
+<meta property="og:title" content="Hospital Harm - Opioid-Related Adverse Events — Open Quality">
+<meta property="og:description" content="This measure assesses the number of inpatient hospitalizations for patients age 18 and older who have been administered an opioid medication and are subsequently administered an opioid antagonist within 12 hours, an indication of an opioid-related adverse event">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/measure.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/explore">Explore</a></div>
+  <div class="entry-head">
+    <h1>Hospital Harm - Opioid-Related Adverse Events</h1>
+    <p>This measure assesses the number of inpatient hospitalizations for patients age 18 and older who have been administered an opioid medication and are subsequently administered an opioid antagonist within 12 hours, an indication of an opioid-related adverse event</p>
+    <div class="facts"><span class="fact mono">CMS819FHIR</span><span class="fact">Centers for Medicare &amp; Medicaid Services (CMS)</span><span class="fact">Hospital Inpatient Quality Reporting Program</span><span class="fact">Medicare Promoting Interoperability Program</span></div>
+    <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=pay-for-reporting">Pay for reporting</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a></div>
+    
+    
+    
+  </div>
+  <section class="part" id="flow"><h2>Who lands where</h2>
+    <p class="note">Each bar is the share of this package's 18 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
+    <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:77.8%"></i></span><span class="n">14 of 18</span><small>Inpatient hospitalizations that end during the measurement period for patients age 18 and older and at least one opioid medication administration starts during the hospitalization outside of the operating room</small></li><li><b>Denominator</b><span class="bar"><i style="width:77.8%"></i></span><span class="n">14 of 18</span><small>Equals Initial Population</small></li><li><b>Numerator</b><span class="bar"><i style="width:27.8%"></i></span><span class="n">5 of 18</span><small>Inpatient hospitalizations where a non-enteral opioid antagonist administration starts during the hospitalization outside of the operating room and 12 hours or less following an opioid medication administered outside of the operating room.   The route of administration of the opioid antagonist must be by intranasal spray, inhalation, intramuscular, subcutaneous, or intravenous injection.   Only one numerator event is counted per encounter.</small></li></ul></section>
+  <section class="part" id="logic"><h2>How the logic fits together</h2>
+    <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d5" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d6" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
+    <div class="map" id="map" hidden></div>
+    <h3>Definitions</h3>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events/cql/CMS819FHIRHHORAE.cql">cql/CMS819FHIRHHORAE.cql</a>, without a CQL translator. The file is what runs.</p>
+    <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
+  &quot;Encounter With Opioid Administration Outside Of Operating Room&quot;</pre></details>
+<details class="def" id="d2" data-name="Encounter With Opioid Administration Outside Of Operating Room" data-to="d3 d4"><summary>Encounter With Opioid Administration Outside Of Operating Room</summary><pre>define &quot;Encounter With Opioid Administration Outside Of Operating Room&quot;:
+  &quot;Qualifying Encounter&quot; InpatientEncounter
+    with &quot;Opioid Administration&quot; OpioidGiven
+      such that OpioidGiven.effective.toInterval ( ) starts during InpatientEncounter.hospitalizationWithObservation ( )
+        and not exists ( InpatientEncounter.location EncounterLocation
+            where EncounterLocation.location.getLocation ( ).type in &quot;Operating Room Suite&quot;
+              and OpioidGiven.effective.toInterval ( ) starts during EncounterLocation.period
+        )</pre></details>
+<details class="def" id="d3" data-name="Qualifying Encounter" data-to="n1"><summary>Qualifying Encounter</summary><pre>define &quot;Qualifying Encounter&quot;:
+  [&quot;Encounter&quot;: &quot;Encounter Inpatient&quot;] InpatientEncounter
+    where AgeInYearsAt(date from start of InpatientEncounter.period) &gt;= 18
+      and InpatientEncounter.period ends during day of &quot;Measurement Period&quot;
+      and InpatientEncounter.status = 'finished'</pre></details>
+<details class="def" id="d4" data-name="Opioid Administration" data-to="n2"><summary>Opioid Administration</summary><pre>define &quot;Opioid Administration&quot;:
+  [&quot;MedicationAdministration&quot;: &quot;Opioids, All&quot;] Opioids
+    where Opioids.status = 'completed'</pre></details>
+<details class="def" id="d5" data-name="Denominator" data-to="d1"><summary>Denominator</summary><pre>define &quot;Denominator&quot;:
+  &quot;Initial Population&quot;</pre></details>
+<details class="def" id="d6" data-name="Numerator" data-to="d7"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
+  &quot;Encounter With NonOperating Room Opioid And Antagonist Administration&quot;</pre></details>
+<details class="def" id="d7" data-name="Encounter With NonOperating Room Opioid And Antagonist Administration" data-to="d8 d4 d5"><summary>Encounter With NonOperating Room Opioid And Antagonist Administration</summary><pre>define &quot;Encounter With NonOperating Room Opioid And Antagonist Administration&quot;:
+  // Excludes opioid antagonist administered in operating room AND excludes opioids administered in operating room AND opioid is administered before opioid antagonist AND limits opioid antagonist to non-enteral routes//
+  
+  from
+    &quot;Non Enteral Opioid Antagonist Administration&quot; NonEnteralOpioidAntagonistGiven,
+    &quot;Opioid Administration&quot; OpioidGiven,
+    &quot;Denominator&quot; InpatientHospitalization
+    where not exists ( InpatientHospitalization.location EncounterLocation
+        where EncounterLocation.location.getLocation ( ).type in &quot;Operating Room Suite&quot;
+          and NonEnteralOpioidAntagonistGiven.effective.toInterval ( ) starts during EncounterLocation.period
+    )
+      and ( NonEnteralOpioidAntagonistGiven.effective.toInterval ( ) starts during InpatientHospitalization.hospitalizationWithObservation ( )
+          and OpioidGiven.effective.toInterval ( ) starts during InpatientHospitalization.hospitalizationWithObservation ( )
+          and OpioidGiven.effective.toInterval ( ) ends 12 hours or less before start of NonEnteralOpioidAntagonistGiven.effective.toInterval ( )
+          and NonEnteralOpioidAntagonistGiven.dosage.route in &quot;Routes of Administration for Opioid Antagonists&quot;
+      )
+    return InpatientHospitalization</pre></details>
+<details class="def" id="d8" data-name="Non Enteral Opioid Antagonist Administration" data-to="n3"><summary>Non Enteral Opioid Antagonist Administration</summary><pre>define &quot;Non Enteral Opioid Antagonist Administration&quot;:
+  [&quot;MedicationAdministration&quot;: &quot;Opioid Antagonist&quot;] AntagonistGiven
+    where AntagonistGiven.status = 'completed'</pre></details>
+    
+    <ul hidden><li id="n1" data-name="Encounter Inpatient" data-sub="Encounter"></li><li id="n2" data-name="Opioids, All" data-sub="MedicationAdministration"></li><li id="n3" data-name="Opioid Antagonist" data-sub="MedicationAdministration"></li></ul></section>
+  <section class="part" id="data"><h2>Data it needs</h2>
+    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Encounter</td><td>Encounter Inpatient</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.666.5.307/expansion" rel="noopener">2.16.840.1.113883.3.666.5.307</a></td></tr><tr><td>MedicationAdministration</td><td>Opioid Antagonist</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1248.119/expansion" rel="noopener">2.16.840.1.113762.1.4.1248.119</a></td></tr><tr><td>MedicationAdministration</td><td>Opioids, All</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1196.226/expansion" rel="noopener">2.16.840.1.113762.1.4.1196.226</a></td></tr></tbody></table></div></section>
+  <section class="part" id="known"><h2>What implementers found</h2>
+    <p class="note">Nothing recorded yet.</p>
+    <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=cms%2Fhospital-harm-opioid-related-adverse-events&amp;version=0.4.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=cms%2Fhospital-harm-opioid-related-adverse-events">Report a defect</a></div></section>
+  <section class="part" id="run"><h2>Run it</h2>
+    <p class="note">From a clone of the repository, on the test cases it carries. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">Running measures</a> covers your own patients and other engines.</p>
+    <pre class="cmd">pnpm oq test measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events
+pnpm oq fhir-bundle measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events</pre>
+    <details class="more"><summary>18 test cases</summary><div class="scroll"><table class="data"><thead><tr><th>Case</th><th>Initial population</th><th>Denominator</th><th>Numerator</th></tr></thead><tbody><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events/tests/DENOMPass-Age17InEDAge18DayOfIPAdmit.json">DENOMPass-Age17InEDAge18DayOfIPAdmit</a><br>Inpatient encounter where patient was 17 while in ED, turns 18 on day of IP admit. Meets denominator criteria of 18 when IP. </td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events/tests/DENOMPass-Age18AtAdmissionOtherSex.json">DENOMPass-Age18AtAdmissionOtherSex</a><br>Age 17 in ED, 18 at time of admission meets denominator. Sex = &quot;other&quot;. </td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events/tests/DENOMPass-EncounterEndsDuringMP.json">DENOMPass-EncounterEndsDuringMP</a><br>Encounter starts before MP but ends during MP. Meets IPP/Denom.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events/tests/DENOMPass-OpioidDuringEncounter.json">DENOMPass-OpioidDuringEncounter</a><br>Inpatient encounter. Opioid given during encounter and outside of OR. Meets IPP/Denom</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events/tests/DENOMPass-OpioidInORAndOutsideOR.json">DENOMPass-OpioidInORAndOutsideOR</a><br>Inpatient encounter. Opioid given during the OR. Opioid given outside of OR. Meets IPP - only needs one occurrence of opioid outside of OR to count, even if other opioid events found in OR.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events/tests/IPPFail-Age17StartOfInpatient.json">IPPFail-Age17StartOfInpatient</a><br>Inpatient encounter where patient is 17 at start of IP stay. Turns 18 day after. Does not meet IPP/Denom criteria. </td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events/tests/IPPFail-AntagonistButNoOpioid.json">IPPFail-AntagonistButNoOpioid</a><br>Encounter inpatient 3 days. Given antagonist, but no opioid administered. Fails IPP/denom</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events/tests/IPPFail-EncounterEndsAfterMP.json">IPPFail-EncounterEndsAfterMP</a><br>Inpatient encounter starts in MP, ends 1 day after MP ends. Opioid given during encounter but IPP fails. Encounter must end during MP.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events/tests/IPPFail-OpioidAdministrationInOR.json">IPPFail-OpioidAdministrationInOR</a><br>Encounter with Opioid Administration Within The Operating Room</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events/tests/NUMERFail-Antagonist12Hrs1MinuteAfterOpioid.json">NUMERFail-Antagonist12Hrs1MinuteAfterOpioid</a><br>Inpatient encounter. Opioid given during encounter. Antagonist given exactly 12hrs + 1 minute after Opioid ends. Must be given within 12 hours or less. Numerator fails.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events/tests/NUMERFail-AntagonistAfterEncounterEnds.json">NUMERFail-AntagonistAfterEncounterEnds</a><br>Opioid antagonist outside of OR given 1 minute after encounter end date time. Must be during encounter to meet. Numerator fails.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events/tests/NUMERFail-OpioidAntagonistOralRoute.json">NUMERFail-OpioidAntagonistOralRoute</a><br>Patient given opioid 8:15AM. Antagonist given, route is oral, given within 12 hours after opioid. Does not meet numerator, as antagonist must be given non-oral/non-enteral route</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events/tests/NUMERFail-OpioidWithAntagNoRoute.json">NUMERFail-OpioidWithAntagNoRoute</a><br>Patient given opioid 8:15AM. Antagonist is given 8:14PM,  11 hours and 59 minutes after opioid but no route provided. Must be IV, IM, nasal etc. (non oral) to meet num criteria.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events/tests/NUMERPass-NonOralOpioidLT12hrsBeforeAntag.json">NUMERPass-NonOralOpioidLT12hrsBeforeAntag</a><br>Patient given opioid 8:15AM. Naloxone (nonoral) given 8:14PM,  11 hours and 59 minutes after opioid. Meets num criteria.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events/tests/NUMERPass-OpioidAndAntagInOROpioidAndAntagOutsideOR.json">NUMERPass-OpioidAndAntagInOROpioidAndAntagOutsideOR</a><br>IP encounter w/ opioid given in OR. Antag also given in OR. Does not meet numerator. But later given Opioid outside OR, followed by nonoral Antag outside OR and within 12 hrs. Meets Numerator</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events/tests/NUMERPass-OpioidExactly12hrsBeforeAntagonist.json">NUMERPass-OpioidExactly12hrsBeforeAntagonist</a><br>Inpatient encounter where patient given opioid 8:15AM. Antagonist administration start time is 8:15PM, exactly 12 hours after opioid. Meets numerator criteria. </td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events/tests/NUMERPass-TwoEncountersOneNumerator.json">NUMERPass-TwoEncountersOneNumerator</a><br>Two separate encounters. Only one meets Numerator. 2nd encounter had opioid but no antagonist.</td><td class="num">2</td><td class="num">2</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events/tests/NUMERPass-TwoNumEventsCountOnly1.json">NUMERPass-TwoNumEventsCountOnly1</a><br>Inpatient encounter starts in year prior to MP,  ends 1st day of MP. Opioid given twice and antagonist given w/in 24 hrs of each. Two qualifying numerators, but should only count one. One numerator passes.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr></tbody></table></div></details></section>
+  <section class="part" id="files"><h2>Files and terms</h2>
+    <ul><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events/README.md">README.md</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events/openquality.yaml">openquality.yaml</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events/fhir/Measure-CMS819FHIRHHORAE.json">fhir/Measure-CMS819FHIRHHORAE.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-opioid-related-adverse-events/cql/CMS819FHIRHHORAE.cql">cql/CMS819FHIRHHORAE.cql</a></li></ul>
+    <p class="note">The upstream repository is offered under CC0-1.0. The Measure resource in this package carries its own copyright and disclaimer text, reproduced verbatim with this statement. Which of these governs the measure content is unresolved, and Open Quality takes no position on it. Read the notice before you reuse this package.</p>
+    <details class="more"><summary>copyright in fhir/Measure-CMS819FHIRHHORAE.json</summary><p class="legal">Limited proprietary coding is contained in the Measure specifications for user convenience. Users of proprietary code sets should obtain all necessary licenses from the owners of the code sets. Mathematica disclaims all liability for use or accuracy of any third-party codes contained in the specifications.   LOINC(R) copyright 2004-2024 Regenstrief Institute, Inc. This material contains SNOMED Clinical Terms(R) (SNOMED CT[R]) copyright 2004-2024 International Health Terminology Standards Development Organisation. ICD-10 copyright 2024 World Health Organization. All Rights Reserved.</p></details><details class="more"><summary>disclaimer in fhir/Measure-CMS819FHIRHHORAE.json</summary><p class="legal">This performance measure is not a clinical guideline, does not establish a standard of medical care and has not been tested for all potential applications.  THE MEASURES AND SPECIFICATIONS ARE PROVIDED &quot;AS IS&quot; WITHOUT WARRANTY OF ANY KIND.  Due to technical limitations, registered trademarks are indicated by (R) or [R] and unregistered trademarks are indicated by (TM) or [TM].</p></details></section>
+  <footer>Generated from the repository by <code>pnpm build-library</code>. How measures are sorted: <a href="/learn/measure-categories">Measure categories</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.</footer>
+</div>
+<script src="/measure.js" defer></script>
+</body>
+</html>

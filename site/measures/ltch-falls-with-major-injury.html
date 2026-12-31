@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Application of Percent of Residents Experiencing One or More Falls with Major Injury (Long Stay), in Long-Term Care Hospitals — Open Quality</title>
+<meta name="description" content="The share of long-term care hospital stays in which the patient had one or more falls with a major injury between admission and discharge or death. A lower rate is better.">
+<link rel="canonical" href="https://openquality.us/measures/ltch-falls-with-major-injury">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/measures/ltch-falls-with-major-injury">
+<meta property="og:title" content="Application of Percent of Residents Experiencing One or More Falls with Major Injury (Long Stay), in Long-Term Care Hospitals — Open Quality">
+<meta property="og:description" content="The share of long-term care hospital stays in which the patient had one or more falls with a major injury between admission and discharge or death. A lower rate is better.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/measure.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/explore">Explore</a></div>
+  <div class="entry-head">
+    <h1>Application of Percent of Residents Experiencing One or More Falls with Major Injury (Long Stay), in Long-Term Care Hospitals</h1>
+    <p>The share of long-term care hospital stays in which the patient had one or more falls with a major injury between admission and discharge or death. A lower rate is better.</p>
+    <div class="facts"><span class="fact mono">CMIT 00520</span><span class="fact mono">CMS L012.01</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">Long-Term Care Hospital Quality Reporting Program</span><span class="fact">Skilled Nursing Facility Quality Reporting Program</span><span class="fact">Skilled Nursing Facility Value-Based Purchasing Program</span></div>
+    <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=value-based-care">Value-based care</a><a class="fact" href="/explore?program=pay-for-reporting">Pay for reporting</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a><a class="fact" href="/explore?runs=sql">SQL on FHIR</a></div>
+    <p class="note" style="margin-top:14px">Other versions of this measure, with their own rules, are used in: Home Health Quality Reporting Program, Inpatient Rehabilitation Facility Quality Reporting Program, Nursing Home Quality Initiative.</p>
+    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
+    
+  </div>
+  <section class="part" id="flow"><h2>Who lands where</h2>
+    <p class="note">Each bar is the share of this package's 50 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
+    <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:66%"></i></span><span class="n">33 of 50</span><small>Eligible LTCH stays that ended in the measurement period, by discharge or by death.</small></li><li><b>Denominator</b><span class="bar"><i style="width:66%"></i></span><span class="n">33 of 50</span><small>The same stays.</small></li><li><b>Denominator exclusion</b><span class="bar"><i style="width:14%"></i></span><span class="n">7 of 50</span><small>Stays without a count of falls with major injury.</small></li><li><b>Numerator</b><span class="bar"><i style="width:42%"></i></span><span class="n">21 of 50</span><small>Stays with one or more falls with major injury.</small></li></ul></section>
+  <section class="part" id="logic"><h2>How the logic fits together</h2>
+    <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d12" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d13" aria-pressed="false">Denominator exclusion</button><button class="pick" type="button" data-start="d17" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
+    <div class="map" id="map" hidden></div>
+    <h3>Definitions</h3>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/cql/LTCHFallsWithMajorInjury.cql">cql/LTCHFallsWithMajorInjury.cql</a>, without a CQL translator. The file is what runs.</p>
+    <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
+  &quot;LTCH Stays&quot; Stay
+    return all Stay.closing</pre></details>
+<details class="def" id="d2" data-name="LTCH Stays" data-to="d3"><summary>LTCH Stays</summary><pre>define &quot;LTCH Stays&quot;:
+  &quot;Stays Without Overlap&quot; Stay
+    where Stay.closingDate same day or after date from start of &quot;Measurement Period&quot;
+      and Stay.closingDate same day or before date from end of &quot;Measurement Period&quot;</pre></details>
+<details class="def" id="d3" data-name="Stays Without Overlap" data-to="d4"><summary>Stays Without Overlap</summary><pre>define &quot;Stays Without Overlap&quot;:
+  &quot;Matched Stays&quot; Stay
+    where not exists ( &quot;Matched Stays&quot; Other
+        where Other.facility = Stay.facility
+          and Other.admissionDate != Stay.admissionDate
+          and Other.admissionDate before day of Stay.closingDate
+          and Stay.admissionDate before day of Other.closingDate
+    )</pre></details>
+<details class="def" id="d4" data-name="Matched Stays" data-to="d5 d11"><summary>Matched Stays</summary><pre>define &quot;Matched Stays&quot;:
+  &quot;Closing Records&quot; Closing
+    let admission: First(&quot;Admission Records&quot; Record
+          where Record.facility = Closing.facility
+            and Record.admissionDate = Closing.admissionDate
+      ),
+      firstClosing: First(&quot;Closing Records&quot; Record
+          where Record.facility = Closing.facility
+            and Record.admissionDate = Closing.admissionDate
+      )
+    where Closing.observation.id = firstClosing.observation.id
+      and admission is not null
+      and Closing.closingDate same day or after Closing.admissionDate
+    return all Tuple {
+      facility: Closing.facility,
+      admission: admission.observation,
+      closing: Closing.observation,
+      isDischargedAlive: Closing.closingRank &lt; 3,
+      admissionDate: Closing.admissionDate,
+      closingDate: Closing.closingDate
+    }</pre></details>
+<details class="def" id="d5" data-name="Closing Records" data-to="d6"><summary>Closing Records</summary><pre>define &quot;Closing Records&quot;:
+  &quot;LCDS Records&quot; Record
+    where Record.closingRank &gt; 0
+      and Record.admissionDate is not null
+      and Record.closingDate is not null
+    sort by closingDay desc, closingRank desc, issuedSecond desc, recordId desc</pre></details>
+<details class="def" id="d6" data-name="LCDS Records" data-to="d7 d9 d10"><summary>LCDS Records</summary><pre>define &quot;LCDS Records&quot;:
+  &quot;LCDS Observations&quot; Observation
+    let reason: &quot;Coded Answer&quot;(Observation, &quot;A0250 Reason for assessment&quot;),
+      closingDate: &quot;Date Answer&quot;(Observation, &quot;A0270 Discharge date&quot;)
+    return all Tuple {
+      observation: Observation,
+      facility: Coalesce(First(Observation.performer.reference), ''),
+      isAdmission: Coalesce(reason ~ &quot;Admission&quot;, false),
+      closingRank: case
+        when reason ~ &quot;Expired&quot; then 3
+        when reason ~ &quot;Unplanned discharge&quot; then 2
+        when reason ~ &quot;Planned discharge&quot; then 1
+        else 0
+      end,
+      admissionDate: &quot;Date Answer&quot;(Observation, &quot;A0220 Admission date&quot;),
+      closingDate: closingDate,
+      closingDay: difference in days between @2000-01-01 and closingDate,
+      issuedSecond: Coalesce(difference in seconds between @2000-01-01T00:00:00.0Z and Observation.issued, minimum Integer),
+      recordId: Observation.id
+    }</pre></details>
+<details class="def" id="d7" data-name="LCDS Observations" data-to="d8 n1"><summary>LCDS Observations</summary><pre>define &quot;LCDS Observations&quot;:
+  [ObservationScreeningAssessment: &quot;LCDS Record Codes&quot;] Record
+    where Record.status in { 'final', 'amended', 'corrected' }</pre></details>
+<details class="def" id="d8" data-name="LCDS Record Codes" data-to=""><summary>LCDS Record Codes</summary><pre>define &quot;LCDS Record Codes&quot;:
+  { &quot;LCDS v5.3&quot;,
+    &quot;LCDS v5.3 Admission&quot;,
+    &quot;LCDS v5.3 Planned Discharge&quot;,
+    &quot;LCDS v5.3 Unplanned Discharge&quot;,
+    &quot;LCDS v5.3 Expired&quot;,
+    &quot;LCDS v5.1&quot;,
+    &quot;LCDS v5.1 Admission&quot;,
+    &quot;LCDS v5.1 Planned Discharge&quot;,
+    &quot;LCDS v5.1 Unplanned Discharge&quot;,
+    &quot;LCDS v5.1 Expired&quot;,
+    &quot;LCDS v5.0&quot;,
+    &quot;LCDS v5.0 Admission&quot;,
+    &quot;LCDS v5.0 Planned Discharge&quot;,
+    &quot;LCDS v5.0 Unplanned Discharge&quot;,
+    &quot;LCDS v5.0 Expired&quot; }</pre></details>
+<details class="def" id="d9" data-name="Coded Answer" data-to=""><summary>Coded Answer</summary><pre>define function &quot;Coded Answer&quot;(record ObservationScreeningAssessment, item Code):
+  First(record.component Component
+      where Component.code ~ item
+      return all Component.value as Concept
+  )</pre></details>
+<details class="def" id="d10" data-name="Date Answer" data-to=""><summary>Date Answer</summary><pre>define function &quot;Date Answer&quot;(record ObservationScreeningAssessment, item Code):
+  date from First(record.component Component
+      where Component.code ~ item
+      return all Component.value as DateTime
+  )</pre></details>
+<details class="def" id="d11" data-name="Admission Records" data-to="d6"><summary>Admission Records</summary><pre>define &quot;Admission Records&quot;:
+  &quot;LCDS Records&quot; Record
+    where Record.isAdmission
+      and Record.admissionDate is not null
+    sort by issuedSecond desc, recordId desc</pre></details>
+<details class="def" id="d12" data-name="Denominator" data-to="d1"><summary>Denominator</summary><pre>define &quot;Denominator&quot;:
+  &quot;Initial Population&quot;</pre></details>
+<details class="def" id="d13" data-name="Denominator Exclusions" data-to="d2 d14"><summary>Denominator Exclusions</summary><pre>define &quot;Denominator Exclusions&quot;:
+  &quot;LTCH Stays&quot; Stay
+    where &quot;Is Major Fall Count Missing&quot;(Stay.closing)
+    return all Stay.closing</pre></details>
+<details class="def" id="d14" data-name="Is Major Fall Count Missing" data-to="d15 d9 d16"><summary>Is Major Fall Count Missing</summary><pre>define function &quot;Is Major Fall Count Missing&quot;(closing ObservationScreeningAssessment):
+  not &quot;Has Major Fall&quot;(closing)
+    and not Coalesce(&quot;Coded Answer&quot;(closing, &quot;J1900C Falls with major injury&quot;) ~ &quot;None&quot;, false)
+    and not ( Coalesce(&quot;Coded Answer&quot;(closing, &quot;J1800 Any falls since admission&quot;) ~ &quot;No&quot;, false)
+        and not &quot;Is Dash&quot;(closing, &quot;J1900C Falls with major injury&quot;)
+    )</pre></details>
+<details class="def" id="d15" data-name="Has Major Fall" data-to="d9"><summary>Has Major Fall</summary><pre>define function &quot;Has Major Fall&quot;(closing ObservationScreeningAssessment):
+  Coalesce(&quot;Coded Answer&quot;(closing, &quot;J1900C Falls with major injury&quot;) ~ &quot;One&quot;, false)
+    or Coalesce(&quot;Coded Answer&quot;(closing, &quot;J1900C Falls with major injury&quot;) ~ &quot;Two or more&quot;, false)</pre></details>
+<details class="def" id="d16" data-name="Is Dash" data-to=""><summary>Is Dash</summary><pre>define function &quot;Is Dash&quot;(record ObservationScreeningAssessment, item Code):
+  exists ( record.component Component
+      where Component.code ~ item
+        and Component.value is null
+  )</pre></details>
+<details class="def" id="d17" data-name="Numerator" data-to="d2 d15"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
+  &quot;LTCH Stays&quot; Stay
+    where &quot;Has Major Fall&quot;(Stay.closing)
+    return all Stay.closing</pre></details>
+    
+    <ul hidden><li id="n1" data-name="LCDS Record Codes" data-sub="ObservationScreeningAssessment"></li></ul></section>
+  <section class="part" id="data"><h2>Data it needs</h2>
+    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>ObservationScreeningAssessment</td><td>LCDS Record Codes</td><td class="mono"></td></tr></tbody></table></div></section>
+  <section class="part" id="known"><h2>What implementers found</h2>
+    <p class="note">Nothing recorded yet.</p>
+    <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=community%2Fltch-falls-with-major-injury&amp;version=0.1.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=community%2Fltch-falls-with-major-injury">Report a defect</a></div></section>
+  <section class="part" id="run"><h2>Run it</h2>
+    <p class="note">From a clone of the repository, on the test cases it carries. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">Running measures</a> covers your own patients and other engines.</p>
+    <pre class="cmd">pnpm oq test measures/community/ltch-falls-with-major-injury
+pnpm oq test-sql measures/community/ltch-falls-with-major-injury
+pnpm oq fhir-bundle measures/community/ltch-falls-with-major-injury</pre>
+    <details class="more"><summary>50 test cases</summary><div class="scroll"><table class="data"><thead><tr><th>Case</th><th>Initial population</th><th>Denominator</th><th>Denominator exclusion</th><th>Numerator</th></tr></thead><tbody><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/admission-dates-differ.json">admission-dates-differ</a><br>The discharge record gives an admission date one day later than the admission record does. The two do not match.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/admission-record-missing.json">admission-record-missing</a><br>A discharge record without an admission record. No stay can be built.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/admitted-under-version-5-0.json">admitted-under-version-5-0</a><br>Admitted in September 2024 with version 5.0 of the data set and discharged in January 2026 with version 5.1. The stay counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/all-fall-items-dash.json">all-fall-items-dash</a><br>All fall items are a dash. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/any-falls-dash-count-none.json">any-falls-dash-count-none</a><br>J1800 is a dash, and the count with major injury is none. The count is known. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/any-falls-dash-count-one.json">any-falls-dash-count-one</a><br>J1800 is a dash, and the count with major injury is one. The count decides. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/closing-record-missing.json">closing-record-missing</a><br>An admission record only: the patient is still in the hospital. No stay can be built.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/corrected-records.json">corrected-records</a><br>Both records have the status corrected. They are read like final records, so the stay counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/discharge-before-admission.json">discharge-before-admission</a><br>The discharge date is the day before the admission date. The stay is left out.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/discharged-day-after-period.json">discharged-day-after-period</a><br>Discharged January 1, 2027, the day after the period. The stay does not count.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/discharged-day-before-period.json">discharged-day-before-period</a><br>Discharged December 31, 2025, the day before the period. The stay does not count.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/discharged-first-day.json">discharged-first-day</a><br>Admitted December 9, 2025 and discharged January 1, 2026, the first day of the period. The stay counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/discharged-last-day.json">discharged-last-day</a><br>Discharged December 31, 2026, the last day of the period. The stay counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/discharged-on-admission-day.json">discharged-on-admission-day</a><br>Admitted and discharged on the same day. The stay counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/facilities-differ.json">facilities-differ</a><br>The admission record is from one hospital and the discharge record from another. The two do not match.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/fall-items-absent-died.json">fall-items-absent-died</a><br>An expired record without any fall item. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/falls-without-major-injury.json">falls-without-major-injury</a><br>Two or more falls without injury and one with a minor injury, none major. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/inactivated-admission-record.json">inactivated-admission-record</a><br>The only admission record is entered in error. The discharge record has no match.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/inactivated-record-issued-later.json">inactivated-record-issued-later</a><br>A final discharge record, and one for the same date that was issued later and is entered in error. The final one is used. It records a major fall. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/inactivated-record.json">inactivated-record</a><br>The only discharge record is entered in error. No stay can be built.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/invalid-stay-inside-valid-stay.json">invalid-stay-inside-valid-stay</a><br>One stay runs from October 10 to November 5. Another has an admission date of October 20 and a discharge date of October 15, and is left out before overlap is checked. The first one counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/later-planned-discharge.json">later-planned-discharge</a><br>An unplanned discharge record dated November 5 and a planned one dated November 8 for one admission. The date comes before the kind of record, so the planned one is used. It records a major fall. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/long-stay-over-two-short-ones.json">long-stay-over-two-short-ones</a><br>One stay covers two shorter ones that do not touch each other. Each of the three overlaps another, so none counts.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/major-fall-count-absent.json">major-fall-count-absent</a><br>There was a fall, and the count with major injury is absent. It is treated like a dash. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/major-fall-count-dash-died.json">major-fall-count-dash-died</a><br>There was a fall, and the count with major injury is a dash, on an expired record. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/major-fall-count-dash-unplanned.json">major-fall-count-dash-unplanned</a><br>There was a fall, and the count with major injury is a dash, on an unplanned discharge record. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/major-fall-count-dash.json">major-fall-count-dash</a><br>There was a fall, and the count with major injury is a dash. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/major-fall-died.json">major-fall-died</a><br>One fall with major injury, on an expired record. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/major-fall-unplanned-discharge.json">major-fall-unplanned-discharge</a><br>One fall with major injury, on an unplanned discharge record. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/modified-admission-record.json">modified-admission-record</a><br>Two admission records with the same date. They open one stay, so it counts once.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/modified-record.json">modified-record</a><br>Two discharge records with the same date and reason. The one issued later is used, so the stay counts once. It records a major fall.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/no-falls-count-dash.json">no-falls-count-dash</a><br>J1800 is No and the count with major injury is a dash, which the form does not allow. The specification looks at the count only. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/no-falls-count-one.json">no-falls-count-one</a><br>J1800 is No, yet one fall with major injury is recorded, which the form does not allow. The specification looks at the count only. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/no-falls-died.json">no-falls-died</a><br>No fall, on an expired record. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/no-falls.json">no-falls</a><br>No fall since admission, so the form skips the counts. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/no-lcds-records.json">no-lcds-records</a><br>A patient without LCDS records. No stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/one-major-fall.json">one-major-fall</a><br>One fall with major injury, on a planned discharge record. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/other-instrument.json">other-instrument</a><br>The same items on records coded as the nursing home MDS (108256-9). They are not LCDS records, so there is no stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/overlap-in-two-hospitals.json">overlap-in-two-hospitals</a><br>The dates overlap, but the records are from two hospitals. Both stays count.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/overlap-with-stay-after-period.json">overlap-with-stay-after-period</a><br>A stay that ends in the period overlaps one that ends in January 2027. Overlap is checked before the period, so neither counts.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/overlap-with-stay-before-period.json">overlap-with-stay-before-period</a><br>A stay that ends in the period starts one day before the end of a stay that ended in December 2025. Overlap is checked before the period, so neither counts.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/overlapping-stays.json">overlapping-stays</a><br>The second stay starts one day before the first one ends. Both are left out.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/planned-and-unplanned-same-day.json">planned-and-unplanned-same-day</a><br>A planned and an unplanned discharge record with the same date. The unplanned one is used, and it records a major fall. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/preliminary-discharge-record.json">preliminary-discharge-record</a><br>The discharge record is preliminary, so it is not yet a finished record. No stay can be built.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/readmitted-on-discharge-day.json">readmitted-on-discharge-day</a><br>The second stay starts on the day the first one ends. That is no overlap, so both count.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/two-discharge-dates.json">two-discharge-dates</a><br>Two discharge records for one admission, one dated December 20, 2026 and one January 3, 2027. The latest is used, and it is outside the period.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/two-major-falls.json">two-major-falls</a><br>Two or more falls with major injury. The stay counts once in the numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/two-stays.json">two-stays</a><br>Two stays in the year, March and October. Both count. There was a fall with major injury only in the second.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/unplanned-and-expired-same-day.json">unplanned-and-expired-same-day</a><br>An unplanned discharge record and an expired record with the same date. The expired one is used, and it records no fall. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/tests/whole-data-set-panel.json">whole-data-set-panel</a><br>Both records carry the LOINC panel code for the whole data set, version 5.1, in place of the code for the item set. The stay counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr></tbody></table></div></details></section>
+  <section class="part" id="files"><h2>Files and terms</h2>
+    <ul><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/README.md">README.md</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/openquality.yaml">openquality.yaml</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/fhir/Measure-LTCHFallsWithMajorInjury.json">fhir/Measure-LTCHFallsWithMajorInjury.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/cql/LTCHFallsWithMajorInjury.cql">cql/LTCHFallsWithMajorInjury.cql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/sql/ltch-falls-with-major-injury.sql">sql/ltch-falls-with-major-injury.sql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/views/lcds_item.json">views/lcds_item.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/ltch-falls-with-major-injury/views/lcds_record_coding.json">views/lcds_record_coding.json</a></li></ul>
+    <p class="note">Licence of this package: CC0-1.0.</p>
+    </section>
+  <footer>Generated from the repository by <code>pnpm build-library</code>. How measures are sorted: <a href="/learn/measure-categories">Measure categories</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.</footer>
+</div>
+<script src="/measure.js" defer></script>
+</body>
+</html>

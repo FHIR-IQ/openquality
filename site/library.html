@@ -17,121 +17,9 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
 <link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-  @font-face{font-family:"Inter Tight";font-style:normal;font-weight:300 600;font-display:swap;
-    src:url(/fonts/inter-tight-latin.woff2) format("woff2");
-    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
-  @font-face{font-family:"Inter Tight";font-style:normal;font-weight:300 600;font-display:swap;
-    src:url(/fonts/inter-tight-latin-ext.woff2) format("woff2");
-    unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
-  @font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400;font-display:swap;
-    src:url(/fonts/jetbrains-mono-latin.woff2) format("woff2");
-    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+<link rel="stylesheet" href="/site.css">
 
-  :root{
-    --bg:#F8F8F8; --ink:#222222; --surface:#FFFFFF; --panel:#222222;
-    --hairline:#E6E6E6; --accent:#FF6B35; --muted:#6B6B6B; --panel-ink:#EDEDED;
-    --radius:8px;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#111111; --ink:#F0F0F0; --surface:#1A1A1A; --panel:#000000;
-      --hairline:#2E2E2E; --muted:#9A9A9A; --panel-ink:#EDEDED;
-    }
-  }
-  *,*::before,*::after{box-sizing:border-box}
-  body{
-    margin:0; background:var(--bg); color:var(--ink);
-    font-family:"Inter Tight",sans-serif; font-weight:300; font-size:15px; line-height:1.72;
-    -webkit-font-smoothing:antialiased;
-  }
-  .wrap{max-width:1240px; margin:0 auto; padding:0 24px}
-  a{color:inherit}
-  code,.mono{font-family:"JetBrains Mono",monospace; font-size:13px}
-
-  nav{position:sticky; top:0; z-index:20; background:var(--bg); border-bottom:1px solid var(--hairline)}
-  .nav-in{display:flex; align-items:center; gap:28px; height:64px}
-  .mark{font-weight:600; font-size:20px; letter-spacing:-.02em; text-decoration:none}
-  .mark span{color:var(--accent)}
-  .nav-links{margin-left:auto; display:flex; gap:22px; font-weight:500; font-size:14px}
-  .nav-links a{text-decoration:none; color:var(--muted)}
-  .nav-links a:hover{color:var(--ink)}
-  .btn{display:inline-block; background:var(--ink); color:var(--bg); border-radius:var(--radius);
-    padding:11px 18px; font-weight:500; font-size:14px; text-decoration:none; border:1px solid var(--ink)}
-  .btn:hover{opacity:.85}
-  .btn-ghost{background:transparent; color:var(--ink); border:1px solid var(--hairline)}
-
-  header{padding:52px 0 26px}
-  h1{font-weight:600; font-size:40px; letter-spacing:-.03em; margin:0 0 12px; line-height:1.1}
-  .lede{max-width:680px; font-size:17px; color:var(--ink); margin:0}
-  .counts{display:flex; gap:26px; flex-wrap:wrap; margin-top:26px; font-size:14px; color:var(--muted)}
-  .counts b{color:var(--ink); font-weight:600; font-size:20px; display:block; line-height:1.2}
-
-  .controls{display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin:30px 0 8px;
-    position:sticky; top:64px; background:var(--bg); padding:14px 0; z-index:10; border-bottom:1px solid var(--hairline)}
-  #q{flex:1; min-width:260px; font:inherit; font-size:15px; color:var(--ink); background:var(--surface);
-    border:1px solid var(--hairline); border-radius:var(--radius); padding:11px 14px}
-  #q:focus{outline:2px solid var(--accent); outline-offset:-1px}
-  select{font:inherit; font-size:14px; color:var(--ink); background:var(--surface);
-    border:1px solid var(--hairline); border-radius:var(--radius); padding:11px 12px}
-  .hits{font-size:13px; color:var(--muted); margin-left:auto; white-space:nowrap}
-
-  .row{border-bottom:1px solid var(--hairline); padding:18px 0}
-  .row-head{display:flex; align-items:baseline; gap:14px; cursor:pointer; flex-wrap:wrap}
-  .row-head:hover .t{color:var(--accent)}
-  .t{font-size:17px; font-weight:500; letter-spacing:-.01em}
-  .ids{color:var(--muted); font-size:13px}
-  .tags{margin-left:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap}
-  .tag{font-size:12px; font-weight:500; padding:3px 9px; border-radius:999px;
-    border:1px solid var(--hairline); color:var(--muted); white-space:nowrap}
-  .tag.k{border-color:var(--accent); color:var(--accent)}
-  .tag.d{border-color:var(--muted)}
-  .meta{display:flex; gap:22px; flex-wrap:wrap; margin-top:8px; font-size:13px; color:var(--muted)}
-
-  .detail{display:none; padding:18px 0 4px}
-  .row.open .detail{display:block}
-  .detail h3{font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.08em;
-    color:var(--muted); margin:0 0 10px}
-  .files{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px}
-  .file{font-family:"JetBrains Mono",monospace; font-size:12px; padding:5px 10px;
-    background:var(--surface); border:1px solid var(--hairline); border-radius:6px}
-  .entry{border-left:2px solid var(--accent); padding:2px 0 2px 16px; margin-bottom:16px}
-  .entry .eh{display:flex; gap:10px; align-items:baseline; flex-wrap:wrap}
-  .entry .et{font-size:12px; font-weight:600; color:var(--accent); text-transform:uppercase; letter-spacing:.06em}
-  .entry .es{font-size:12px; color:var(--muted)}
-  .entry p{margin:6px 0 0; font-size:14px; line-height:1.6}
-  .entry .elink{font-weight:500; text-decoration:none; border-bottom:1px solid var(--hairline)}
-  .entry .elink:hover{color:var(--accent); border-bottom-color:var(--accent)}
-
-  .who{border-top:1px solid var(--hairline); margin-top:30px; padding:26px 0 0}
-  .who h2{font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.08em;
-    color:var(--muted); margin:0 0 10px}
-  .who p{margin:0 0 14px; max-width:680px; font-size:14px; color:var(--muted)}
-  .people{display:flex; gap:8px; flex-wrap:wrap}
-  .person{font-size:13px; padding:5px 12px; border-radius:999px; background:var(--surface);
-    border:1px solid var(--hairline)}
-  .person b{font-weight:600}
-  .person span{color:var(--muted)}
-  .none{font-size:14px; color:var(--muted); margin:0 0 20px}
-  .acts{display:flex; gap:10px; flex-wrap:wrap; margin-top:6px}
-  .acts a{font-size:13px; font-weight:500; text-decoration:none; padding:8px 13px;
-    border:1px solid var(--hairline); border-radius:var(--radius)}
-  .acts a:hover{border-color:var(--accent); color:var(--accent)}
-  .acts a.primary{background:var(--ink); color:var(--bg); border-color:var(--ink)}
-  .acts a.primary:hover{opacity:.85; color:var(--bg)}
-
-  .cross{border-top:1px solid var(--hairline); padding:28px 0 6px; margin-top:8px}
-  .cross-head h2{font-size:22px; font-weight:600; letter-spacing:-.02em; margin:0 0 8px}
-  .cross-head p{margin:0 0 22px; max-width:680px; font-size:14px; color:var(--muted)}
-  .scope{margin-bottom:22px}
-  .scope-name{display:inline-block; font-size:12px; padding:3px 10px; border-radius:999px;
-    border:1px solid var(--accent); color:var(--accent); margin-bottom:12px}
-
-  .empty{padding:60px 0; text-align:center; color:var(--muted)}
-  footer{border-top:1px solid var(--hairline); margin-top:40px; padding:34px 0 60px;
-    font-size:13px; color:var(--muted)}
-  footer a{color:var(--ink)}
-</style>
+<script src="/site.js" defer></script>
 </head>
 <body>
 
@@ -139,12 +27,12 @@
   <div class="wrap nav-in">
     <a class="mark" href="/">oq<span>.</span></a>
     <div class="nav-links">
-      <a href="/">Home</a>
+      <a href="/explore">Explore</a>
       <a href="/library">Library</a>
-      <a href="https://github.com/FHIR-IQ/openquality/discussions">Discuss</a>
-      <a href="https://github.com/FHIR-IQ/openquality/blob/main/CONTRIBUTING.md">Contribute</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
     </div>
-    <a class="btn" href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
   </div>
 </nav>
 
@@ -157,11 +45,11 @@
       already found, or ask something nobody has answered yet.
     </p>
     <div class="counts">
-      <div><b>54</b> measures</div>
-      <div><b>17</b> shared libraries</div>
-      <div><b>23</b> knowledge entries</div>
-      <div><b>15</b> stewards</div>
-      <div><b>46</b> verified unmodified</div>
+      <div><b>142</b> measures</div>
+      <div><b>30</b> shared libraries</div>
+      <div><b>31</b> knowledge entries</div>
+      <div><b>25</b> stewards</div>
+      <div><b>38</b> verified unmodified</div>
     </div>
   </header>
 
@@ -246,6 +134,41 @@
         <p><a class="elink" href="/knowledge/corpus-2026-010">The seeded measures carry their own copyright and disclaimer text</a></p>
         <p>Until 2026-12-24 this repository labelled all 52 imported measure packages CC0-1.0, the license of the upstream repository. Every one of the 52 Measure resources also carries its own copyright and disclaimer text, and 19 of them limit use to noncommercial purposes. The packages now reproduce both texts and assert no license over the measure content. Which terms govern is unresolved, and this entry takes no position on it.</p>
       </div>
+      <div class="entry">
+        <div class="eh"><span class="et">defect</span>
+        <span class="es mono">corpus-2026-011</span>
+        <span class="es">open</span></div>
+        <p><a class="elink" href="/knowledge/corpus-2026-011">Fifteen seeded measures code their improvement direction backwards</a></p>
+        <p>Fifteen seeded Measure resources code their improvement direction backwards. A scorecard that trusts improvementNotation would call good care bad for these measures, and list the wrong patients as care gaps.</p>
+      </div>
+      <div class="entry">
+        <div class="eh"><span class="et">implementation note</span>
+        <span class="es mono">corpus-2026-012</span>
+        <span class="es">open</span></div>
+        <p><a class="elink" href="/knowledge/corpus-2026-012">Four measures read sex from the us-core-sex extension only</a></p>
+        <p>CMS124, CMS125, CMS153 and CMS832 test Patient.sex, which QI-Core maps to the us-core-sex extension. A patient who has gender and us-core-birthsex but not that extension fails every such test. No error is raised. For the first three, the whole population can come back empty.</p>
+      </div>
+      <div class="entry">
+        <div class="eh"><span class="et">defect</span>
+        <span class="es mono">corpus-2026-013</span>
+        <span class="es">open</span></div>
+        <p><a class="elink" href="/knowledge/corpus-2026-013">Forty-five published value sets hold only their first page of codes</a></p>
+        <p>The upstream repository dqm-content-qicore-2025 ships expanded value sets. In 45 of 1,529 files the expansion stops at about 1,000 codes, while expansion.total says there are more. An engine that loads such a file treats every code past the first page as not in the set, and gives no error.</p>
+      </div>
+      <div class="entry">
+        <div class="eh"><span class="et">interpretation issue</span>
+        <span class="es mono">corpus-2026-014</span>
+        <span class="es">open</span></div>
+        <p><a class="elink" href="/knowledge/corpus-2026-014">A condition with an unknown start can count as present for all time</a></p>
+        <p>When a condition gives its onset as a period with an end and no start, the shared function prevalenceInterval() in QICoreCommon can return an interval that covers all time. The condition then overlaps any visit.</p>
+      </div>
+      <div class="entry">
+        <div class="eh"><span class="et">defect</span>
+        <span class="es mono">corpus-2026-015</span>
+        <span class="es">open</span></div>
+        <p><a class="elink" href="/knowledge/corpus-2026-015">One heart failure function has two meanings that an engine cannot tell apart</a></p>
+        <p>AHAOverall defines isOrderedDuringHeartFailureOutpatientEncounter twice: once for MedicationRequest and once for MedicationNotRequested. Both QI-Core types are the same FHIR resource type, so the two look identical in translated logic. The CQL translator (5.10.0) reports this as an error.</p>
+      </div>
     </div>
     <div class="scope">
       <div class="scope-name mono">cql</div>
@@ -256,6 +179,13 @@
         <p><a class="elink" href="/knowledge/cql-2026-001">Prefer defines, because function caching is not guaranteed</a></p>
         <p>Engines in common use evaluate a define once per patient and reuse the result. They do not reliably do the same for a function call. Logic written as functions therefore tends to re-run its retrieves on every invocation, which turns one pass over a patient's data into repeated full scans of the bundle.</p>
       </div>
+      <div class="entry">
+        <div class="eh"><span class="et">implementation note</span>
+        <span class="es mono">cql-2026-002</span>
+        <span class="es">open</span></div>
+        <p><a class="elink" href="/knowledge/cql-2026-002">Two equal dates never tie when one engine sorts them</a></p>
+        <p>cql-execution 3.3.3 compares sort keys with JavaScript's ===. Two equal Date or DateTime values are different objects, so they never count as equal. The rows come back in reverse input order, and any second sort key is ignored.</p>
+      </div>
     </div>
   </section>
 
@@ -264,19 +194,29 @@
     <select id="steward">
       <option value="">All stewards</option>
       <option value="Academy of Nutrition and Dietetics">Academy of Nutrition and Dietetics</option>
+      <option value="Agency for Healthcare Research and Quality">Agency for Healthcare Research and Quality</option>
       <option value="Alara Imaging, Inc.">Alara Imaging, Inc.</option>
       <option value="American Academy of Neurology">American Academy of Neurology</option>
       <option value="American Academy of Ophthalmology">American Academy of Ophthalmology</option>
       <option value="American Heart Association">American Heart Association</option>
       <option value="American Institutes for Research (AIR)">American Institutes for Research (AIR)</option>
+      <option value="American Medical Association (AMA)">American Medical Association (AMA)</option>
       <option value="American Society of Clinical Oncology">American Society of Clinical Oncology</option>
+      <option value="Brigham and Womens Health">Brigham and Womens Health</option>
+      <option value="Centers for Disease Control and Prevention">Centers for Disease Control and Prevention</option>
       <option value="Centers for Disease Control and Prevention (CDC)">Centers for Disease Control and Prevention (CDC)</option>
+      <option value="Centers for Medicare &amp; Medicaid Services">Centers for Medicare &amp; Medicaid Services</option>
       <option value="Centers for Medicare &amp; Medicaid Services (CMS)">Centers for Medicare &amp; Medicaid Services (CMS)</option>
+      <option value="HHS Office of Population Affairs">HHS Office of Population Affairs</option>
+      <option value="Health Resources &amp; Services Administration">Health Resources &amp; Services Administration</option>
       <option value="Large Urology Group Practice Association (LUGPA)">Large Urology Group Practice Association (LUGPA)</option>
       <option value="MN Community Measurement">MN Community Measurement</option>
+      <option value="Mathematica">Mathematica</option>
       <option value="National Committee for Quality Assurance">National Committee for Quality Assurance</option>
+      <option value="National Kidney Foundation">National Kidney Foundation</option>
       <option value="Not stated">Not stated</option>
       <option value="Oregon Urology">Oregon Urology</option>
+      <option value="Substance Abuse and Mental Health Services Administration">Substance Abuse and Mental Health Services Administration</option>
       <option value="The Joint Commission">The Joint Commission</option>
     </select>
     <select id="only">
@@ -298,19 +238,32 @@
       package built from it carries them, so a measure still loads on its own.
     </p>
     <div class="people">
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-advancedillnessandfrailty"><b>AdvancedIllnessandFrailty</b> <span>1.27.0, used directly by 1 measure</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-ahaoverall"><b>AHAOverall</b> <span>4.1.0, used directly by 3 measures</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-alaracommonfunctions"><b>AlaraCommonFunctions</b> <span>1.10.0, used directly by 1 measure</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-antibiotic"><b>Antibiotic</b> <span>1.11.0, used directly by 1 measure</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-cqmcommon"><b>CQMCommon</b> <span>4.1.0, used directly by 10 measures</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-cumulativemedicationduration"><b>CumulativeMedicationDuration</b> <span>6.0.0, used directly by 5 measures</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-fhirhelpers"><b>FHIRHelpers</b> <span>4.4.0, used directly by 26 measures</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-hospice"><b>Hospice</b> <span>6.18.0, used directly by 11 measures</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-nhsnhelpers"><b>NHSNHelpers</b> <span>0.1.0, used directly by 1 measure</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-palliativecare"><b>PalliativeCare</b> <span>1.18.0, used directly by 4 measures</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-qicorecommon"><b>QICoreCommon</b> <span>4.0.0, used directly by 26 measures</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-status"><b>Status</b> <span>1.15.0, used directly by 9 measures</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-dqm-2026/lib-supplementaldataelements"><b>SupplementalDataElements</b> <span>5.1.0, used directly by 25 measures</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-adultoutpatientencounters"><b>AdultOutpatientEncounters</b> <span>4.19.0, used directly by 3 measures</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-advancedillnessandfrailty"><b>AdvancedIllnessandFrailty</b> <span>1.27.0, used directly by 4 measures</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-ahaoverall"><b>AHAOverall</b> <span>3.0.0, used directly by 3 measures</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-alaracommonfunctions"><b>AlaraCommonFunctions</b> <span>1.10.0, used directly by 3 measures</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-antibiotic"><b>Antibiotic</b> <span>1.9.0, used directly by 1 measure</span></a>
-      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-cqmcommon"><b>CQMCommon</b> <span>4.1.0, used directly by 25 measures</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-cqmcommon"><b>CQMCommon</b> <span>4.1.0, used directly by 26 measures</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-cumulativemedicationduration"><b>CumulativeMedicationDuration</b> <span>6.0.0, used directly by 5 measures</span></a>
-      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-fhirhelpers"><b>FHIRHelpers</b> <span>4.4.0, used directly by 52 measures</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-fhirhelpers"><b>FHIRHelpers</b> <span>4.4.0, used directly by 114 measures</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-hospice"><b>Hospice</b> <span>6.18.0, used directly by 13 measures</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-hospitalharm"><b>HospitalHarm</b> <span>2.5.0, used directly by 1 measure</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-palliativecare"><b>PalliativeCare</b> <span>1.18.0, used directly by 6 measures</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-pcmaternal"><b>PCMaternal</b> <span>5.25.0, used directly by 2 measures</span></a>
-      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-qicorecommon"><b>QICoreCommon</b> <span>4.0.0, used directly by 52 measures</span></a>
+      <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-qicorecommon"><b>QICoreCommon</b> <span>4.0.0, used directly by 59 measures</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-status"><b>Status</b> <span>1.15.0, used directly by 14 measures</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-supplementaldataelements"><b>SupplementalDataElements</b> <span>5.1.0, used directly by 52 measures</span></a>
       <a class="person" href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2026/lib-tjcoverall"><b>TJCOverall</b> <span>8.24.0, used directly by 5 measures</span></a>
@@ -327,10 +280,10 @@
     </p>
     <div class="people">
       <span class="person"><b>aks129</b> <span>9 entries</span></span>
+      <span class="person"><b>claude</b> <span>9 entries</span></span>
       <span class="person"><b>codex</b> <span>6 entries</span></span>
       <span class="person"><b>anonymous</b> <span>4 entries</span></span>
       <span class="person"><b>paulocandre</b> <span>2 entries</span></span>
-      <span class="person"><b>claude</b> <span>1 entry</span></span>
       <span class="person"><b>evan-machusak</b> <span>1 entry</span></span>
     </div>
   </section>

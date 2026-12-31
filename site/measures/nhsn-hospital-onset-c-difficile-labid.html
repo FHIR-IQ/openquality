@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hospital-Onset Clostridioides difficile LabID Events (Observed Events Only) — Open Quality</title>
+<meta name="description" content="Counts positive stool tests for Clostridioides difficile toxin collected on or after the fourth day in hospital, leaving out repeats and recurrences. The reported measure divides this count by a predicted number, which is not computed here.">
+<link rel="canonical" href="https://openquality.us/measures/nhsn-hospital-onset-c-difficile-labid">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/measures/nhsn-hospital-onset-c-difficile-labid">
+<meta property="og:title" content="Hospital-Onset Clostridioides difficile LabID Events (Observed Events Only) — Open Quality">
+<meta property="og:description" content="Counts positive stool tests for Clostridioides difficile toxin collected on or after the fourth day in hospital, leaving out repeats and recurrences. The reported measure divides this count by a predicted number, which is not computed here.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/measure.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/explore">Explore</a></div>
+  <div class="entry-head">
+    <h1>Hospital-Onset Clostridioides difficile LabID Events (Observed Events Only)</h1>
+    <p>Counts positive stool tests for Clostridioides difficile toxin collected on or after the fourth day in hospital, leaving out repeats and recurrences. The reported measure divides this count by a predicted number, which is not computed here.</p>
+    <div class="facts"><span class="fact mono">CMIT 00462</span><span class="fact mono">CBE 1717</span><span class="fact">Centers for Disease Control and Prevention</span><span class="fact">Hospital-Acquired Condition Reduction Program</span><span class="fact">Hospital Value-Based Purchasing Program</span><span class="fact">Inpatient Rehabilitation Facility Quality Reporting Program</span><span class="fact">Long-Term Care Hospital Quality Reporting Program</span><span class="fact">PPS-Exempt Cancer Hospital Quality Reporting Program</span></div>
+    <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=value-based-care">Value-based care</a><a class="fact" href="/explore?program=pay-for-reporting">Pay for reporting</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=cohort">Cohort</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a></div>
+    
+    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
+    
+  </div>
+  <section class="part" id="flow"><h2>Who lands where</h2>
+    <p class="note">Each bar is the share of this package's 79 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
+    <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:53.2%"></i></span><span class="n">42 of 79</span><small>Incident hospital-onset C. difficile events in the measurement period that count in the observed number of the standardized infection ratio.</small></li></ul></section>
+  <section class="part" id="logic"><h2>How the logic fits together</h2>
+    <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
+    <div class="map" id="map" hidden></div>
+    <h3>Definitions</h3>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/cql/HospitalOnsetCDifficileLabID.cql">cql/HospitalOnsetCDifficileLabID.cql</a>, without a CQL translator. The file is what runs.</p>
+    <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
+  &quot;Observed Events Counted In The SIR&quot; Event
+    return Event.result</pre></details>
+<details class="def" id="d2" data-name="Observed Events Counted In The SIR" data-to="d3 d4 d22"><summary>Observed Events Counted In The SIR</summary><pre>define &quot;Observed Events Counted In The SIR&quot;:
+  &quot;Hospital-Onset LabID Events&quot; Event
+    where not Event.isSeparatelyCertified
+      and Event.collected in Interval[date from start of &quot;Measurement Period&quot;, date from end of &quot;Measurement Period&quot;]
+      and not exists (
+        &quot;LabID Events&quot; Earlier
+          where &quot;Comes Before&quot;(Earlier.moment, Earlier.id, Event.moment, Event.id)
+            and difference in days between Earlier.collected and Event.collected &lt;= 55
+      )</pre></details>
+<details class="def" id="d3" data-name="Hospital-Onset LabID Events" data-to="d4 d23"><summary>Hospital-Onset LabID Events</summary><pre>define &quot;Hospital-Onset LabID Events&quot;:
+  &quot;LabID Events&quot; Event
+    where Event.isInpatientUnit
+      and exists (
+        &quot;Inpatient Periods&quot; Stay
+          where Event.collected in Stay
+            and difference in days between start of Stay and Event.collected &gt;= 3
+      )</pre></details>
+<details class="def" id="d4" data-name="LabID Events" data-to="d5 d22"><summary>LabID Events</summary><pre>define &quot;LabID Events&quot;:
+  &quot;Positives By Unit&quot; Positive
+    where not exists (
+      &quot;Positives By Unit&quot; Earlier
+        where Earlier.unit = Positive.unit
+          and &quot;Comes Before&quot;(Earlier.moment, Earlier.id, Positive.moment, Positive.id)
+          and difference in days between Earlier.collected and Positive.collected &lt;= 13
+    )</pre></details>
+<details class="def" id="d5" data-name="Positives By Unit" data-to="d6 d11 d14 d15"><summary>Positives By Unit</summary><pre>define &quot;Positives By Unit&quot;:
+  &quot;Positive C. difficile Toxin Results&quot; Positive
+    let
+      collected: &quot;Collection Time&quot;(Positive),
+      moment: &quot;At Hour If Missing&quot;(collected, 23, 59),
+      stay: &quot;Unit At&quot;(collected, moment)
+    where day from moment is not null
+      and Coalesce(stay.canHoldEvents, false)
+      // Babies are not under surveillance for C. difficile.
+      and not stay.isNeonatal
+      and not ( stay.isMaternity and Coalesce(AgeInYearsAt(date from moment) &lt; 1, false) )
+    return Tuple {
+      result: Positive,
+      id: Positive.id,
+      moment: moment,
+      collected: date from moment,
+      unit: stay.unit,
+      isInpatientUnit: stay.hasBeds,
+      isSeparatelyCertified: stay.isSeparatelyCertified
+    }</pre></details>
+<details class="def" id="d6" data-name="Positive C. difficile Toxin Results" data-to="d7 d9 d10"><summary>Positive C. difficile Toxin Results</summary><pre>define &quot;Positive C. difficile Toxin Results&quot;:
+  &quot;Toxin Test Results&quot; Result
+    where &quot;Has Finding&quot;(Result, &quot;Positive Findings&quot;)
+      and not exists (
+        &quot;Toxin Test Results&quot; Later
+          where &quot;Has Finding&quot;(Later, &quot;Negative Findings&quot;)
+            and &quot;Specimen Key&quot;(Later) = &quot;Specimen Key&quot;(Result)
+            and Later.issued after Result.issued
+      )</pre></details>
+<details class="def" id="d7" data-name="Toxin Test Results" data-to="d8"><summary>Toxin Test Results</summary><pre>define &quot;Toxin Test Results&quot;:
+  &quot;Final Lab Results&quot; Result
+    where Result.code ~ &quot;C. difficile Toxin Tests&quot;</pre></details>
+<details class="def" id="d8" data-name="Final Lab Results" data-to="n1"><summary>Final Lab Results</summary><pre>define &quot;Final Lab Results&quot;:
+  [LaboratoryResultObservation] Result
+    where Result.status in { 'final', 'amended', 'corrected' }</pre></details>
+<details class="def" id="d9" data-name="Has Finding" data-to=""><summary>Has Finding</summary><pre>define function &quot;Has Finding&quot;(result LaboratoryResultObservation, findings Concept):
+  Coalesce(result.value as Concept ~ findings, false)
+    or exists (result.interpretation Interpretation where Interpretation ~ findings)</pre></details>
+<details class="def" id="d10" data-name="Specimen Key" data-to="d11"><summary>Specimen Key</summary><pre>define function &quot;Specimen Key&quot;(result LaboratoryResultObservation):
+  Coalesce(Last(Split(result.specimen.reference, '/')), ToString(&quot;Collection Time&quot;(result)))</pre></details>
+<details class="def" id="d11" data-name="Collection Time" data-to="d12"><summary>Collection Time</summary><pre>define function &quot;Collection Time&quot;(result LaboratoryResultObservation):
+  Coalesce(
+    &quot;Specimen Of&quot;(result).collection.collected as DateTime,
+    (&quot;Specimen Of&quot;(result).collection.collected as Interval&lt;DateTime&gt;).low,
+    result.effective as DateTime,
+    (result.effective as Interval&lt;DateTime&gt;).low
+  )</pre></details>
+<details class="def" id="d12" data-name="Specimen Of" data-to="d13"><summary>Specimen Of</summary><pre>define function &quot;Specimen Of&quot;(result LaboratoryResultObservation):
+  singleton from (
+    &quot;Specimens&quot; Sample
+      where Sample.id = Last(Split(result.specimen.reference, '/'))
+  )</pre></details>
+<details class="def" id="d13" data-name="Specimens" data-to="n2"><summary>Specimens</summary><pre>define &quot;Specimens&quot;:
+  [USCoreSpecimenProfile]</pre></details>
+<details class="def" id="d14" data-name="At Hour If Missing" data-to=""><summary>At Hour If Missing</summary><pre>define function &quot;At Hour If Missing&quot;(value DateTime, hourIfMissing Integer, minuteIfMissing Integer):
+  if value is not null and hour from value is null
+    then DateTime(year from value, month from value, day from value, hourIfMissing, minuteIfMissing, 0, 0, timezoneoffset from value)
+  else value</pre></details>
+<details class="def" id="d15" data-name="Unit At" data-to="d16"><summary>Unit At</summary><pre>define function &quot;Unit At&quot;(collected DateTime, moment DateTime):
+  Coalesce(
+    Last(
+      (&quot;Unit Stays Begun By&quot;(collected, moment)) Stay
+        where Stay.ends is null
+          or Stay.ends &gt;= moment
+        sort by begins
+    ),
+    Last(
+      (&quot;Unit Stays Begun By&quot;(collected, moment)) Stay
+        sort by begins
+    )
+  )</pre></details>
+<details class="def" id="d16" data-name="Unit Stays Begun By" data-to="d17"><summary>Unit Stays Begun By</summary><pre>define function &quot;Unit Stays Begun By&quot;(collected DateTime, moment DateTime):
+  &quot;Unit Stays&quot; Stay
+    where not Stay.isPassedOver
+      and Stay.begins &lt;= moment
+      and date from moment in Interval[Stay.visitFirstDay, Stay.visitLastDay]
+      and not Coalesce(collected after Stay.visitEnds, false)</pre></details>
+<details class="def" id="d17" data-name="Unit Stays" data-to="d18 d19 d14 d20 d21"><summary>Unit Stays</summary><pre>define &quot;Unit Stays&quot;:
+  flatten (
+    &quot;Hospital Visits&quot; Visit
+      let unitsInOrder: Count(Visit.stays) = 1
+        or not exists (Visit.stays Stay where Stay.period.low is null)
+      return (
+        Visit.stays Stay
+          let
+            begins: Coalesce(Stay.period.low, if Count(Visit.stays) = 1 then Visit.begins else null),
+            place: singleton from (
+              &quot;Locations&quot; Place
+                where Place.id = Last(Split(Stay.location.reference, '/'))
+            )
+          where begins is not null
+          return Tuple {
+            visitFirstDay: Visit.firstDay,
+            visitLastDay: Visit.lastDay,
+            visitEnds: Visit.ends,
+            begins: &quot;At Hour If Missing&quot;(begins, 0, 0),
+            ends: &quot;At Hour If Missing&quot;(Stay.period.high, 23, 59),
+            unit: place.id,
+            canHoldEvents: unitsInOrder
+              and (&quot;Is Bedded Inpatient Unit&quot;(place) or &quot;Has Type&quot;(place, &quot;Emergency And Observation Areas&quot;)),
+            isPassedOver: &quot;Has Type&quot;(place, &quot;Inpatient Areas Without Beds&quot;) or &quot;Has Type&quot;(place, &quot;Test And Treatment Areas&quot;),
+            hasBeds: &quot;Is Bedded Inpatient Unit&quot;(place),
+            isInpatient: &quot;Is Bedded Inpatient Unit&quot;(place) or &quot;Has Type&quot;(place, &quot;Inpatient Areas Without Beds&quot;),
+            isSeparatelyCertified: &quot;Has Type&quot;(place, &quot;Separately Certified Units&quot;),
+            isNeonatal: &quot;Has Type&quot;(place, &quot;Neonatal Units&quot;),
+            isMaternity: &quot;Has Type&quot;(place, &quot;Labor, Delivery And Postpartum Units&quot;)
+          }
+      )
+  )</pre></details>
+<details class="def" id="d18" data-name="Hospital Visits" data-to="n3"><summary>Hospital Visits</summary><pre>define &quot;Hospital Visits&quot;:
+  ( [Encounter] Visit
+      let
+        lastDay: case
+          when Visit.period.high is not null then date from Visit.period.high
+          when Visit.status = 'finished' then null
+          else @9999-12-30
+        end
+      where Visit.status in { 'arrived', 'triaged', 'in-progress', 'onleave', 'finished' }
+        and Visit.period.low is not null
+        and lastDay is not null
+      return Tuple {
+        firstDay: date from Visit.period.low,
+        lastDay: lastDay,
+        begins: Visit.period.low,
+        ends: Visit.period.high,
+        stays: Visit.location Stay
+          where Coalesce(Stay.status, 'completed') in { 'active', 'completed' }
+      }
+  )</pre></details>
+<details class="def" id="d19" data-name="Locations" data-to="n4"><summary>Locations</summary><pre>define &quot;Locations&quot;:
+  [Location]</pre></details>
+<details class="def" id="d20" data-name="Is Bedded Inpatient Unit" data-to="d21"><summary>Is Bedded Inpatient Unit</summary><pre>define function &quot;Is Bedded Inpatient Unit&quot;(place Location):
+  &quot;Has Type&quot;(place, &quot;Critical Care Units&quot;)
+    or &quot;Has Type&quot;(place, &quot;Neonatal Units&quot;)
+    or &quot;Has Type&quot;(place, &quot;Wards&quot;)
+    or &quot;Has Type&quot;(place, &quot;Specialty, Step-Down And Mixed Acuity Units&quot;)
+    or &quot;Has Type&quot;(place, &quot;Chronic Care Units In A Hospital&quot;)</pre></details>
+<details class="def" id="d21" data-name="Has Type" data-to=""><summary>Has Type</summary><pre>define function &quot;Has Type&quot;(place Location, types Concept):
+  exists (place.type PlaceType where PlaceType ~ types)</pre></details>
+<details class="def" id="d22" data-name="Comes Before" data-to=""><summary>Comes Before</summary><pre>define function &quot;Comes Before&quot;(moment DateTime, id String, otherMoment DateTime, otherId String):
+  moment &lt; otherMoment
+    or ( moment = otherMoment and id &lt; otherId )</pre></details>
+<details class="def" id="d23" data-name="Inpatient Periods" data-to="d18 d17"><summary>Inpatient Periods</summary><pre>define &quot;Inpatient Periods&quot;:
+  collapse (
+    &quot;Hospital Visits&quot; Visit
+      let firstInpatientStay: Min(
+        &quot;Unit Stays&quot; Stay
+          where Stay.isInpatient
+            and Stay.visitFirstDay = Visit.firstDay
+            and Stay.visitLastDay = Visit.lastDay
+          return date from Stay.begins
+      )
+      where firstInpatientStay on or before Visit.lastDay
+      return Interval[firstInpatientStay, Visit.lastDay]
+  ) per day</pre></details>
+    
+    <ul hidden><li id="n1" data-name="Any code" data-sub="LaboratoryResultObservation"></li><li id="n2" data-name="Any code" data-sub="USCoreSpecimenProfile"></li><li id="n3" data-name="Any code" data-sub="Encounter"></li><li id="n4" data-name="Any code" data-sub="Location"></li></ul></section>
+  <section class="part" id="data"><h2>Data it needs</h2>
+    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Encounter</td><td>No code filter</td><td class="mono"></td></tr><tr><td>LaboratoryResultObservation</td><td>No code filter</td><td class="mono"></td></tr><tr><td>Location</td><td>No code filter</td><td class="mono"></td></tr><tr><td>USCoreSpecimenProfile</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
+  <section class="part" id="known"><h2>What implementers found</h2>
+    <p class="note">Nothing recorded yet.</p>
+    <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=community%2Fnhsn-hospital-onset-c-difficile-labid&amp;version=0.1.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=community%2Fnhsn-hospital-onset-c-difficile-labid">Report a defect</a></div></section>
+  <section class="part" id="run"><h2>Run it</h2>
+    <p class="note">From a clone of the repository, on the test cases it carries. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">Running measures</a> covers your own patients and other engines.</p>
+    <pre class="cmd">pnpm oq test measures/community/nhsn-hospital-onset-c-difficile-labid
+pnpm oq fhir-bundle measures/community/nhsn-hospital-onset-c-difficile-labid</pre>
+    <details class="more"><summary>79 test cases</summary><div class="scroll"><table class="data"><thead><tr><th>Case</th><th>Initial population</th></tr></thead><tbody><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/antigen-only.json">antigen-only</a><br>Only the glutamate dehydrogenase antigen is positive. That is not a toxin result.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/baby-on-maternity-unit.json">baby-on-maternity-unit</a><br>A newborn on a labor, delivery, recovery and postpartum unit is not under surveillance.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/back-from-uncoded-area.json">back-from-uncoded-area</a><br>The ward stay runs from March 1 to 20. A one-hour visit to an area with no type on March 5 is over by the positive on March 8, so the patient is on the ward.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/calendar-days-not-hours.json">calendar-days-not-hours</a><br>Admitted late on March 1 and positive just after midnight on March 4, about 48 hours later. Hospital days are calendar days, so this is day 4.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/cancelled-visit.json">cancelled-visit</a><br>The only visit was cancelled.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/certified-psychiatric-unit.json">certified-psychiatric-unit</a><br>Positive on day 6 in a psychiatric unit with its own CCN.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/certified-rehabilitation-unit.json">certified-rehabilitation-unit</a><br>Positive on day 6 in a rehabilitation unit with its own CCN. The hospital's ratio leaves this unit out.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/collected-after-discharge.json">collected-after-discharge</a><br>Discharged at 11:00 on March 10. The specimen collected at 15:00 that day was not collected on the ward.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/collected-at-discharge.json">collected-at-discharge</a><br>Collected at 11:00 on March 10, the minute of discharge. The patient is still on the ward.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/collected-before-move-to-uncoded-unit.json">collected-before-move-to-uncoded-unit</a><br>The same move, but the positive on March 5 was collected on the ward before it.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/collected-first-day-after-period.json">collected-first-day-after-period</a><br>Hospital onset, collected on January 1, 2027.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/collected-first-day-of-period.json">collected-first-day-of-period</a><br>Hospital onset, collected on January 1, 2026.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/collected-in-endoscopy-suite.json">collected-in-endoscopy-suite</a><br>Collected on March 5 in the endoscopy suite, between two stays on the ward. The patient is still assigned to the ward.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/collected-in-operating-room.json">collected-in-operating-room</a><br>Collected in the operating room on day 5. The event belongs to the ward the patient was assigned to.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/collected-last-day-before-period.json">collected-last-day-before-period</a><br>Hospital onset, collected on December 31, 2025.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/collected-last-day-of-period.json">collected-last-day-of-period</a><br>Hospital onset, collected on December 31, 2026.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/date-without-time.json">date-without-time</a><br>The collection date has no time. The patient moved that day from a ward to a certified rehabilitation unit, and the last unit of the day is used, so the event is left out.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/day-before-first-birthday-on-maternity-unit.json">day-before-first-birthday-on-maternity-unit</a><br>The same unit, one day before the first birthday. Babies there are not under surveillance.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/discharge-day-without-time.json">discharge-day-without-time</a><br>Collected on March 10 with no time recorded. The whole day of discharge belongs to the visit.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/earlier-event-before-period.json">earlier-event-before-period</a><br>An event on December 28, 2025 makes the January 5, 2026 event a repeat, although the first is outside the period.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/earlier-event-in-certified-unit.json">earlier-event-in-certified-unit</a><br>An event in a certified rehabilitation unit on March 4 and one on a ward on March 12. The first is left out, but it still makes the second a repeat.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/earlier-event-in-clinic.json">earlier-event-in-clinic</a><br>A positive in an outpatient clinic does not count as an earlier event, because clinics are not part of facility-wide inpatient reporting.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/emergency-event-then-day-14.json">emergency-event-then-day-14</a><br>Positive in the emergency department on January 5 and on a ward on January 18, day 14.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/emergency-event-then-day-56.json">emergency-event-then-day-56</a><br>Positive in the emergency department on January 5 and on a ward on March 1, day 56. Recurrent.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/emergency-event-then-day-57.json">emergency-event-then-day-57</a><br>Positive in the emergency department on January 5 and on a ward on March 2, day 57. Incident.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/emergency-only.json">emergency-only</a><br>Positive in the emergency department and never admitted. An event, but not in an inpatient unit.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/emergency-time-not-counted.json">emergency-time-not-counted</a><br>In the emergency department on March 1 and on a ward from March 2. March 4 is hospital day 3.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/finished-visit-without-end.json">finished-visit-without-end</a><br>A finished visit with no end date is ignored, as stated in the limitations.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/first-birthday-on-maternity-unit.json">first-birthday-on-maternity-unit</a><br>A patient on a postpartum unit whose first birthday is the day of collection. This package treats babies as under 1 year old, so the result counts.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/hospital-day-3.json">hospital-day-3</a><br>Admitted on March 1 and positive on March 3, hospital day 3. Community onset.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/hospital-day-4.json">hospital-day-4</a><br>Admitted to a medical ward on March 1 and positive on March 4, which is hospital day 4.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/infant-on-ward.json">infant-on-ward</a><br>An infant on a medical ward is under surveillance.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/last-test-gene-negative.json">last-test-gene-negative</a><br>Toxin positive at 1:00, gene test negative at 1:30.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/last-test-gene-positive.json">last-test-gene-positive</a><br>Toxin negative at 1:00, gene test positive at 1:30.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/last-test-toxin-negative.json">last-test-toxin-negative</a><br>Gene test positive at 1:00, toxin negative at 1:30. The last test decides.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/last-test-toxin-positive.json">last-test-toxin-positive</a><br>Gene test negative at 1:00, toxin positive at 1:30. The last test decides.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/later-specimen-negative.json">later-specimen-negative</a><br>A positive on March 6 and a negative on another specimen on March 7. The second does not undo the first.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/local-early-day-4.json">local-early-day-4</a><br>Local times five hours behind UTC. Positive at 00:30 on March 4, hospital day 4.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/local-evening-day-3.json">local-evening-day-3</a><br>Local times five hours behind UTC. Admitted on March 1 and positive at 20:30 on March 3, hospital day 3, although it is already March 4 in UTC.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/local-late-admission.json">local-late-admission</a><br>Admitted at 22:00 local time on March 1, which is March 2 in UTC, and positive on March 4. The local date of admission makes this hospital day 4.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/molecular-test-detected.json">molecular-test-detected</a><br>Toxin genes detected, given as a LOINC answer.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/mother-on-maternity-unit.json">mother-on-maternity-unit</a><br>An adult on the same kind of unit is.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/moved-to-uncoded-unit.json">moved-to-uncoded-unit</a><br>On a ward to March 6, then in a unit whose Location has no type. The positive on March 8 was collected in that unit, so it is not credited to the ward.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/moved-to-unit-without-record.json">moved-to-unit-without-record</a><br>On a ward to March 6, then in a unit with no Location record. The positive on March 8 is not credited to the ward.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/neonatal-unit.json">neonatal-unit</a><br>A newborn in neonatal intensive care. Neonatal units are not under surveillance for C. difficile.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/no-positive-result.json">no-positive-result</a><br>A hospital stay with no result.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/no-specimen-record.json">no-specimen-record</a><br>No Specimen record. The test code says stool, and the date of the result is used.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/observation-area-time-not-counted.json">observation-area-time-not-counted</a><br>In a 24-hour observation area on March 1 and on a ward from March 2. March 4 is hospital day 3.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/observation-patient-on-ward.json">observation-patient-on-ward</a><br>An observation patient housed on an inpatient ward from March 1. The unit decides, not the billing status, so March 4 is hospital day 4.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/one-of-two-units-without-dates.json">one-of-two-units-without-dates</a><br>The visit names a ward from March 1 and a certified rehabilitation unit with no dates. The unit on March 8 is not known, so no event is placed.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/only-unit-without-dates-day-3.json">only-unit-without-dates-day-3</a><br>The same visit with the positive on March 3, hospital day 3.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/only-unit-without-dates.json">only-unit-without-dates</a><br>The visit names one ward and gives no dates for it. The visit's dates are used, so March 4 is hospital day 4.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/open-ended-second-unit.json">open-ended-second-unit</a><br>The ward stay is recorded to March 20, and a certified rehabilitation unit from March 5 has no end. The last unit reached, which the patient has not left, is the rehabilitation unit, so the positive on March 8 is left out.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/operating-room-starts-stay.json">operating-room-starts-stay</a><br>In the operating room on March 1 and in intensive care from March 2. An operating room starts the hospital stay, so March 4 is day 4.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/planned-move.json">planned-move</a><br>A move to a certified rehabilitation unit on March 5 was planned but did not take place. The positive on March 8 is on the ward.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/positive-by-interpretation.json">positive-by-interpretation</a><br>The result has no coded value and an interpretation of positive.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/protocol-example-one-unit.json">protocol-example-one-unit</a><br>The protocol's own example: positives in one unit on January 1, 4, 16 and 31. January 1 and 31 are events. January 31 is within 56 days of January 1, so it is recurrent and only January 1 is counted.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/readmitted-after-a-day-away.json">readmitted-after-a-day-away</a><br>Discharged on March 5 and admitted again on March 7. March 8 is day 2 of the new stay.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/readmitted-next-day.json">readmitted-next-day</a><br>Discharged on March 5 and admitted again on March 6. The patient was present on the previous calendar day, so the count runs on from March 1.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/rehabilitation-ward-same-ccn.json">rehabilitation-ward-same-ccn</a><br>Positive on day 6 on a rehabilitation ward that is not separately certified.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/repeat-restarts-unit-count-only.json">repeat-restarts-unit-count-only</a><br>Positives in one unit on January 5 and January 12, then on March 5. January 12 is a repeat, not an event. The 56 days run from the event on January 5, so March 5 is incident and both events are counted.</td><td class="num">2</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/result-amended.json">result-amended</a><br>The positive result was amended.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/result-cancelled.json">result-cancelled</a><br>The result was cancelled.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/result-corrected.json">result-corrected</a><br>The result was corrected and stands.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/result-entered-in-error.json">result-entered-in-error</a><br>The result was entered in error.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/result-preliminary.json">result-preliminary</a><br>The result is preliminary.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/specimen-date-decides.json">specimen-date-decides</a><br>Collected on March 3 and dated March 4 by the laboratory. The collection date decides, so this is hospital day 3.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/stay-continues-through-rehabilitation.json">stay-continues-through-rehabilitation</a><br>Ward, then a certified rehabilitation unit as a separate visit, then a ward again on March 10. The stay is continuous from March 1, so March 11 is day 11.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/still-in-hospital.json">still-in-hospital</a><br>The visit is in progress and has no end date.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/tests-at-same-time.json">tests-at-same-time</a><br>Gene test positive and toxin negative at the same time. Any positive is enough.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/tests-without-times.json">tests-without-times</a><br>Gene test positive and toxin negative, with no times. They count as done together.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/toxin-negative.json">toxin-negative</a><br>The toxin test is negative.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/two-positives-same-day-same-unit.json">two-positives-same-day-same-unit</a><br>Two positive specimens from one unit on one day are one event.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/two-positives-same-day-two-units.json">two-positives-same-day-two-units</a><br>Positive on a ward and later that day in intensive care. Two events, and only the first is counted.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/unit-count-day-14-after-day-56.json">unit-count-day-14-after-day-56</a><br>Event on March 6, then repeats on the same ward every ten days to April 25. The positive on May 8 is day 14 from the last repeat, so it is not an event, although the first event was more than 56 days before.</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/unit-count-day-15-after-day-56.json">unit-count-day-15-after-day-56</a><br>The same patient with the last positive on May 9, day 15 from the last repeat. It is an event, and it is incident because the only earlier event was on March 6.</td><td class="num">2</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/unit-type-unknown.json">unit-type-unknown</a><br>The visit names a unit that has no Location record, so the unit type is unknown.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/visit-entered-in-error.json">visit-entered-in-error</a><br>The only visit is marked entered in error.</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/tests/visit-on-leave.json">visit-on-leave</a><br>The visit status is on leave and has no end date. The patient is still admitted.</td><td class="num">1</td></tr></tbody></table></div></details></section>
+  <section class="part" id="files"><h2>Files and terms</h2>
+    <ul><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/README.md">README.md</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/openquality.yaml">openquality.yaml</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/fhir/Measure-HospitalOnsetCDifficileLabID.json">fhir/Measure-HospitalOnsetCDifficileLabID.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nhsn-hospital-onset-c-difficile-labid/cql/HospitalOnsetCDifficileLabID.cql">cql/HospitalOnsetCDifficileLabID.cql</a></li></ul>
+    <p class="note">Licence of this package: CC0-1.0.</p>
+    </section>
+  <footer>Generated from the repository by <code>pnpm build-library</code>. How measures are sorted: <a href="/learn/measure-categories">Measure categories</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.</footer>
+</div>
+<script src="/measure.js" defer></script>
+</body>
+</html>

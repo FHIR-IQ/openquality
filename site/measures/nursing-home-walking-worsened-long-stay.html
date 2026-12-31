@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Percent of Residents Whose Ability to Walk Independently Worsened (Long Stay) — Open Quality</title>
+<meta name="description" content="The share of long-stay nursing home residents who need more help to walk 10 feet on their most recent MDS 3.0 assessment than on one 46 to 165 days earlier. Unadjusted. A lower rate is better.">
+<link rel="canonical" href="https://openquality.us/measures/nursing-home-walking-worsened-long-stay">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/measures/nursing-home-walking-worsened-long-stay">
+<meta property="og:title" content="Percent of Residents Whose Ability to Walk Independently Worsened (Long Stay) — Open Quality">
+<meta property="og:description" content="The share of long-stay nursing home residents who need more help to walk 10 feet on their most recent MDS 3.0 assessment than on one 46 to 165 days earlier. Unadjusted. A lower rate is better.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/measure.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/explore">Explore</a></div>
+  <div class="entry-head">
+    <h1>Percent of Residents Whose Ability to Walk Independently Worsened (Long Stay)</h1>
+    <p>The share of long-stay nursing home residents who need more help to walk 10 feet on their most recent MDS 3.0 assessment than on one 46 to 165 days earlier. Unadjusted. A lower rate is better.</p>
+    <div class="facts"><span class="fact mono">CMIT 00530</span><span class="fact mono">CMS N035.06</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">Nursing Home Quality Initiative</span></div>
+    <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=patients">Patients</a><a class="fact" href="/explore?runs=cql">CQL</a><a class="fact" href="/explore?runs=sql">SQL on FHIR</a></div>
+    
+    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
+    <p class="note" style="margin-top:14px">Timing: It reads assessments already made.</p>
+  </div>
+  <section class="part" id="flow"><h2>Who lands where</h2>
+    <p class="note">Each bar is the share of this package's 78 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
+    <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:89.7%"></i></span><span class="n">70 of 78</span><small>Residents whose latest episode ends in the target period, or is ongoing at its end, with 101 or more days in the facility.</small></li><li><b>Denominator</b><span class="bar"><i style="width:78.2%"></i></span><span class="n">61 of 78</span><small>Long-stay residents with a target assessment and a prior assessment.</small></li><li><b>Denominator exclusion</b><span class="bar"><i style="width:28.2%"></i></span><span class="n">22 of 78</span><small>Residents who, on the prior assessment, were comatose, near the end of life, in hospice care or already dependent in walking, or left those items unanswered; whose prior assessment is a discharge; whose target assessment follows an admission; or whose walking level is missing on either assessment.</small></li><li><b>Numerator</b><span class="bar"><i style="width:38.5%"></i></span><span class="n">30 of 78</span><small>Residents whose walking level is at least one level lower on the target assessment than on the prior assessment.</small></li></ul></section>
+  <section class="part" id="logic"><h2>How the logic fits together</h2>
+    <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d23" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d28" aria-pressed="false">Denominator exclusion</button><button class="pick" type="button" data-start="d43" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
+    <div class="map" id="map" hidden></div>
+    <h3>Definitions</h3>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/cql/NursingHomeWalkingWorsenedLongStay.cql">cql/NursingHomeWalkingWorsenedLongStay.cql</a>, without a CQL translator. The file is what runs.</p>
+    <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
+  &quot;Is Long Stay Resident&quot;</pre></details>
+<details class="def" id="d2" data-name="Is Long Stay Resident" data-to="d3 d21"><summary>Is Long Stay Resident</summary><pre>define &quot;Is Long Stay Resident&quot;:
+  Coalesce(&quot;Episode End Date&quot; on or after day of date from start of &quot;Measurement Period&quot;
+      and &quot;Cumulative Days In Facility&quot; &gt;= 101, false
+  )</pre></details>
+<details class="def" id="d3" data-name="Episode End Date" data-to="d4"><summary>Episode End Date</summary><pre>define &quot;Episode End Date&quot;:
+  Last(&quot;Stays&quot; Stay sort by position).endDate</pre></details>
+<details class="def" id="d4" data-name="Stays" data-to="d5"><summary>Stays</summary><pre>define &quot;Stays&quot;:
+  &quot;Stay Bounds&quot; Stay
+    return all Tuple {
+      position: Stay.position,
+      endDate: Stay.endDate,
+      isAdmission: case
+        when Stay.previous is null then true
+        when Stay.previous.kind = 'discharge' then not (
+          Stay.previous.isReturnAnticipated
+            and difference in days between Stay.previous.targetDate and Stay.startDate &lt;= 30
+        )
+        else not Stay.entryIsReentry
+      end,
+      daysInFacility: if Stay.isOngoing
+        then (difference in days between Stay.startDate and Stay.endDate) + 1
+        else Max({ 1, difference in days between Stay.startDate and Stay.endDate })
+    }</pre></details>
+<details class="def" id="d5" data-name="Stay Bounds" data-to="d6 d8 d19 d20 d17 n1"><summary>Stay Bounds</summary><pre>define &quot;Stay Bounds&quot;:
+  &quot;Stay Starts&quot; Position
+    let first: &quot;Data Stream&quot;[Position],
+      previous: if Position = 0 then null else &quot;Data Stream&quot;[Position - 1],
+      nextStart: Min(&quot;Stay Starts&quot; Later where Later &gt; Position),
+      last: &quot;Data Stream&quot;[Coalesce(nextStart, Count(&quot;Data Stream&quot;)) - 1]
+    return all Tuple {
+      position: Position,
+      previous: previous,
+      entryIsReentry: first.isReentry,
+      startDate: case
+        when first.kind = 'entry' then first.entryDate
+        when previous is null then &quot;Tentative Entry Date&quot;(first.targetDate, first.entryDate, &quot;Longest Days Since Entry&quot;(first.isFiveDay, first.isOBRAAdmission, first.isOBRA))
+        else Max({
+          previous.targetDate + 1 day,
+          &quot;Tentative Entry Date&quot;(first.targetDate, first.entryDate, &quot;Longest Days Since Entry&quot;(first.isFiveDay, first.isOBRAAdmission, first.isOBRA))
+        })
+      end,
+      isOngoing: nextStart is null and last.kind != 'discharge',
+      endDate: if nextStart is null and last.kind != 'discharge' then &quot;Target Period End&quot; else last.targetDate
+    }</pre></details>
+<details class="def" id="d6" data-name="Stay Starts" data-to="d7 d8 n1"><summary>Stay Starts</summary><pre>define &quot;Stay Starts&quot;:
+  ( &quot;Positions&quot;(Count(&quot;Data Stream&quot;)) ) Position
+    where Position = 0
+      or &quot;Data Stream&quot;[Position].kind = 'entry'
+      or &quot;Data Stream&quot;[Position - 1].kind = 'discharge'</pre></details>
+<details class="def" id="d7" data-name="Positions" data-to=""><summary>Positions</summary><pre>define function &quot;Positions&quot;(size Integer):
+  if size &lt; 1 then List&lt;Integer&gt;{ }
+    else ( expand { Interval[0, size - 1] } ) Unit
+      return all start of Unit</pre></details>
+<details class="def" id="d8" data-name="Data Stream" data-to="d7 d9 n1"><summary>Data Stream</summary><pre>define &quot;Data Stream&quot;:
+  ( &quot;Positions&quot;(Count(&quot;Facility Records&quot;)) ) Position
+    let record: &quot;Facility Records&quot;[Position],
+      next: &quot;Facility Records&quot;[Position + 1]
+    where record.kind = 'assessment'
+      or next is null
+      or next.kind != record.kind
+    return all record</pre></details>
+<details class="def" id="d9" data-name="Facility Records" data-to="d10 d18"><summary>Facility Records</summary><pre>define &quot;Facility Records&quot;:
+  &quot;Dated Records&quot; Record
+    where Record.facility = &quot;Reporting Facility&quot;</pre></details>
+<details class="def" id="d10" data-name="Dated Records" data-to="d11 d17"><summary>Dated Records</summary><pre>define &quot;Dated Records&quot;:
+  &quot;MDS Records&quot; Record
+    where Record.targetDate on or before &quot;Target Period End&quot;
+    sort by (difference in days between @2000-01-01 and targetDate), rank, issuedSecond, recordId</pre></details>
+<details class="def" id="d11" data-name="MDS Records" data-to="d12 d14 d15 d16"><summary>MDS Records</summary><pre>define &quot;MDS Records&quot;:
+  &quot;MDS Observations&quot; Observation
+    let tracking: &quot;Coded Answer&quot;(Observation, &quot;A0310F Entry/discharge reporting&quot;),
+      obra: &quot;Coded Answer&quot;(Observation, &quot;A0310A OBRA reason for assessment&quot;),
+      isFiveDay: Coalesce(&quot;Coded Answer&quot;(Observation, &quot;A0310B PPS assessment&quot;) ~ &quot;PPS 5-day&quot;, false),
+      isOBRA: &quot;Is Any Of&quot;(obra, { &quot;OBRA admission&quot;, &quot;OBRA quarterly&quot;, &quot;OBRA annual&quot;, &quot;OBRA significant change&quot;, &quot;OBRA correction to comprehensive&quot;, &quot;OBRA correction to quarterly&quot; }),
+      kind: case
+        when tracking ~ &quot;Entry tracking record&quot; then 'entry'
+        when &quot;Is Any Of&quot;(tracking, { &quot;Discharge, return not anticipated&quot;, &quot;Discharge, return anticipated&quot;, &quot;Death in facility&quot; }) then 'discharge'
+        when tracking ~ &quot;Not an entry or discharge record&quot; then 'assessment'
+        else null
+      end,
+      entryDate: &quot;Date Answer&quot;(Observation, &quot;A1600 Entry date&quot;)
+    return all Tuple {
+      observation: Observation,
+      facility: Coalesce(First(Observation.performer.reference), ''),
+      kind: kind,
+      targetDate: case kind
+        when 'entry' then entryDate
+        when 'discharge' then &quot;Date Answer&quot;(Observation, &quot;A2000 Discharge date&quot;)
+        when 'assessment' then &quot;Date Answer&quot;(Observation, &quot;A2300 Assessment reference date&quot;)
+        else null
+      end,
+      entryDate: entryDate,
+      isReentry: Coalesce(&quot;Coded Answer&quot;(Observation, &quot;A1700 Type of entry&quot;) ~ &quot;Reentry&quot;, false),
+      isReturnAnticipated: Coalesce(tracking ~ &quot;Discharge, return anticipated&quot;, false),
+      isFiveDay: isFiveDay,
+      isOBRAAdmission: Coalesce(obra ~ &quot;OBRA admission&quot;, false),
+      isOBRA: isOBRA,
+      hasQualifyingReason: isOBRA
+        or isFiveDay
+        or &quot;Is Any Of&quot;(tracking, { &quot;Discharge, return not anticipated&quot;, &quot;Discharge, return anticipated&quot; }),
+      rank: case
+        when kind = 'entry' then 1
+        when tracking ~ &quot;Death in facility&quot; then 10
+        when tracking ~ &quot;Discharge, return anticipated&quot; then 9
+        when tracking ~ &quot;Discharge, return not anticipated&quot; then 8
+        when &quot;Is Any Of&quot;(obra, { &quot;OBRA admission&quot;, &quot;OBRA annual&quot;, &quot;OBRA significant change&quot;, &quot;OBRA correction to comprehensive&quot; }) then 7
+        when isOBRA then 6
+        when isFiveDay then 5
+        else 2
+      end,
+      issuedSecond: Coalesce(difference in seconds between @2000-01-01T00:00:00.0Z and Observation.issued, minimum Integer),
+      recordId: Observation.id
+    }</pre></details>
+<details class="def" id="d12" data-name="MDS Observations" data-to="d13 n2"><summary>MDS Observations</summary><pre>define &quot;MDS Observations&quot;:
+  [ObservationScreeningAssessment: &quot;MDS Record Codes&quot;] Record
+    where Record.status in { 'final', 'amended', 'corrected' }</pre></details>
+<details class="def" id="d13" data-name="MDS Record Codes" data-to=""><summary>MDS Record Codes</summary><pre>define &quot;MDS Record Codes&quot;:
+  { &quot;MDS 3.0 RAI v1.20.1&quot;,
+    &quot;MDS 3.0 RAI v1.19.1&quot;,
+    &quot;MDS 3.0 RAI v1.18.11&quot;,
+    &quot;MDS 3.0 RAI v1.17&quot;,
+    &quot;MDS 3.0 RAI v1.16.1&quot;,
+    &quot;MDS 3.0 RAI v1.15.1&quot;,
+    &quot;MDS 3.0 RAI v1.14.1&quot;,
+    &quot;MDS 3.0 earlier versions&quot;,
+    &quot;MDS 3.0 v1.20.1 NC&quot;,
+    &quot;MDS 3.0 v1.20.1 NQ&quot;,
+    &quot;MDS 3.0 v1.20.1 NP&quot;,
+    &quot;MDS 3.0 v1.20.1 ND&quot;,
+    &quot;MDS 3.0 v1.20.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.20.1 NPE&quot;,
+    &quot;MDS 3.0 v1.20.1 IPA&quot;,
+    &quot;MDS 3.0 v1.19.1 NC&quot;,
+    &quot;MDS 3.0 v1.19.1 NQ&quot;,
+    &quot;MDS 3.0 v1.19.1 NP&quot;,
+    &quot;MDS 3.0 v1.19.1 ND&quot;,
+    &quot;MDS 3.0 v1.19.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.19.1 NPE&quot;,
+    &quot;MDS 3.0 v1.19.1 IPA&quot;,
+    &quot;MDS 3.0 v1.18.11 NC&quot;,
+    &quot;MDS 3.0 v1.18.11 NQ&quot;,
+    &quot;MDS 3.0 v1.18.11 NP&quot;,
+    &quot;MDS 3.0 v1.18.11 ND&quot;,
+    &quot;MDS 3.0 v1.18.11 NT/ST&quot;,
+    &quot;MDS 3.0 v1.18.11 NPE&quot;,
+    &quot;MDS 3.0 v1.18.11 IPA&quot;,
+    &quot;MDS 3.0 v1.17 NC&quot;,
+    &quot;MDS 3.0 v1.17 NQ&quot;,
+    &quot;MDS 3.0 v1.17 NP&quot;,
+    &quot;MDS 3.0 v1.17 ND&quot;,
+    &quot;MDS 3.0 v1.17 NT/ST&quot;,
+    &quot;MDS 3.0 v1.17 NPE&quot;,
+    &quot;MDS 3.0 v1.17 IPA&quot;,
+    &quot;MDS 3.0 v1.17 OSA&quot;,
+    &quot;MDS 3.0 v1.16.1 NC&quot;,
+    &quot;MDS 3.0 v1.16.1 NQ&quot;,
+    &quot;MDS 3.0 v1.16.1 NP&quot;,
+    &quot;MDS 3.0 v1.16.1 ND/SD&quot;,
+    &quot;MDS 3.0 v1.16.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.16.1 NPE&quot;,
+    &quot;MDS 3.0 v1.16.1 NO/SO&quot;,
+    &quot;MDS 3.0 v1.16.1 NOD/SOD&quot;,
+    &quot;MDS 3.0 v1.16.1 NS/SS&quot;,
+    &quot;MDS 3.0 v1.16.1 NSD/SSD&quot;,
+    &quot;MDS 3.0 v1.15.1 NC&quot;,
+    &quot;MDS 3.0 v1.15.1 NQ&quot;,
+    &quot;MDS 3.0 v1.15.1 NP&quot;,
+    &quot;MDS 3.0 v1.15.1 ND/SD&quot;,
+    &quot;MDS 3.0 v1.15.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.15.1 NPE&quot;,
+    &quot;MDS 3.0 v1.15.1 NO/SO&quot;,
+    &quot;MDS 3.0 v1.15.1 NOD/SOD&quot;,
+    &quot;MDS 3.0 v1.15.1 NS/SS&quot;,
+    &quot;MDS 3.0 v1.15.1 NSD/SSD&quot;,
+    &quot;MDS 3.0 v1.14.1 NC&quot;,
+    &quot;MDS 3.0 v1.14.1 NP/NQ&quot;,
+    &quot;MDS 3.0 v1.14.1 ND/SD&quot;,
+    &quot;MDS 3.0 v1.14.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.14.1 NPE&quot;,
+    &quot;MDS 3.0 v1.14.1 NO/SO&quot;,
+    &quot;MDS 3.0 v1.14.1 NOD/SOD&quot;,
+    &quot;MDS 3.0 v1.14.1 NS/SS&quot;,
+    &quot;MDS 3.0 v1.14.1 NSD/SSD&quot; }</pre></details>
+<details class="def" id="d14" data-name="Coded Answer" data-to=""><summary>Coded Answer</summary><pre>define function &quot;Coded Answer&quot;(record ObservationScreeningAssessment, item Code):
+  First(record.component Component
+      where Component.code ~ item
+      return all Component.value as Concept
+  )</pre></details>
+<details class="def" id="d15" data-name="Is Any Of" data-to=""><summary>Is Any Of</summary><pre>define function &quot;Is Any Of&quot;(answer Concept, choices List&lt;Code&gt;):
+  answer is not null
+    and exists ( (choices) Allowed where answer ~ Allowed )</pre></details>
+<details class="def" id="d16" data-name="Date Answer" data-to=""><summary>Date Answer</summary><pre>define function &quot;Date Answer&quot;(record ObservationScreeningAssessment, item Code):
+  date from First(record.component Component
+      where Component.code ~ item
+      return all Component.value as DateTime
+  )</pre></details>
+<details class="def" id="d17" data-name="Target Period End" data-to=""><summary>Target Period End</summary><pre>define &quot;Target Period End&quot;:
+  date from end of &quot;Measurement Period&quot;</pre></details>
+<details class="def" id="d18" data-name="Reporting Facility" data-to="d10"><summary>Reporting Facility</summary><pre>define &quot;Reporting Facility&quot;:
+  Last(&quot;Dated Records&quot;).facility</pre></details>
+<details class="def" id="d19" data-name="Tentative Entry Date" data-to=""><summary>Tentative Entry Date</summary><pre>define function &quot;Tentative Entry Date&quot;(targetDate Date, entryDate Date, longest Integer):
+  case
+    when longest is null then Coalesce(entryDate, targetDate)
+    when entryDate between targetDate - System.Quantity { value: longest, unit: 'days' } and targetDate then entryDate
+    else targetDate - System.Quantity { value: longest, unit: 'days' }
+  end</pre></details>
+<details class="def" id="d20" data-name="Longest Days Since Entry" data-to=""><summary>Longest Days Since Entry</summary><pre>define function &quot;Longest Days Since Entry&quot;(isFiveDay Boolean, isOBRAAdmission Boolean, isOBRA Boolean):
+  case
+    when isFiveDay then 7
+    when isOBRAAdmission then 13
+    when isOBRA then 106
+    else null
+  end</pre></details>
+<details class="def" id="d21" data-name="Cumulative Days In Facility" data-to="d4 d22"><summary>Cumulative Days In Facility</summary><pre>define &quot;Cumulative Days In Facility&quot;:
+  Sum(&quot;Stays&quot; Stay
+      where Stay.position &gt;= &quot;Episode Start Position&quot;
+      return all Stay.daysInFacility
+  )</pre></details>
+<details class="def" id="d22" data-name="Episode Start Position" data-to="d4"><summary>Episode Start Position</summary><pre>define &quot;Episode Start Position&quot;:
+  Max(&quot;Stays&quot; Stay where Stay.isAdmission return all Stay.position)</pre></details>
+<details class="def" id="d23" data-name="Denominator" data-to="d1 d24 d25"><summary>Denominator</summary><pre>define &quot;Denominator&quot;:
+  &quot;Initial Population&quot;
+    and &quot;Target Assessment&quot; is not null
+    and &quot;Prior Assessment&quot; is not null</pre></details>
+<details class="def" id="d24" data-name="Target Assessment" data-to="d7 d8 d22 d3 n1"><summary>Target Assessment</summary><pre>define &quot;Target Assessment&quot;:
+  Last(( &quot;Positions&quot;(Count(&quot;Data Stream&quot;)) ) Position
+      let record: &quot;Data Stream&quot;[Position]
+      where Position &gt;= &quot;Episode Start Position&quot;
+        and record.hasQualifyingReason
+        and difference in days between record.targetDate and &quot;Episode End Date&quot; &lt;= 120
+      return all record
+  ).observation</pre></details>
+<details class="def" id="d25" data-name="Prior Assessment" data-to="d26"><summary>Prior Assessment</summary><pre>define &quot;Prior Assessment&quot;:
+  &quot;Prior Record&quot;.observation</pre></details>
+<details class="def" id="d26" data-name="Prior Record" data-to="d7 d8 d22 d27 n1"><summary>Prior Record</summary><pre>define &quot;Prior Record&quot;:
+  Last(( &quot;Positions&quot;(Count(&quot;Data Stream&quot;)) ) Position
+      let record: &quot;Data Stream&quot;[Position]
+      where Position &gt;= &quot;Episode Start Position&quot;
+        and record.hasQualifyingReason
+        and difference in days between record.targetDate and &quot;Target Date&quot; between 46 and 165
+      return all record
+  )</pre></details>
+<details class="def" id="d27" data-name="Target Date" data-to="d8 d24"><summary>Target Date</summary><pre>define &quot;Target Date&quot;:
+  First(&quot;Data Stream&quot; Record
+      where Record.observation.id = &quot;Target Assessment&quot;.id
+      return all Record.targetDate
+  )</pre></details>
+<details class="def" id="d28" data-name="Denominator Exclusions" data-to="d23 d29 d30 d32 d35 d36 d38 d42"><summary>Denominator Exclusions</summary><pre>define &quot;Denominator Exclusions&quot;:
+  &quot;Denominator&quot;
+    and ( &quot;Is Compared Before October 2023&quot;
+        or &quot;Prior Comatose Is Yes Or Unanswered&quot;
+        or &quot;Prior End Of Life Is Yes Or Unanswered&quot;
+        or &quot;Prior Assessment Is Discharge&quot;
+        or &quot;Target Follows Admission&quot;
+        or &quot;Prior Walking Level&quot; is null
+        or &quot;Target Walking Level&quot; is null
+        or &quot;Prior Walking Level&quot; = 1 )</pre></details>
+<details class="def" id="d29" data-name="Is Compared Before October 2023" data-to="d27 d26"><summary>Is Compared Before October 2023</summary><pre>define &quot;Is Compared Before October 2023&quot;:
+  Coalesce(&quot;Target Date&quot; before day of @2023-10-01, false)
+    or Coalesce(&quot;Prior Record&quot;.targetDate before day of @2023-10-01, false)</pre></details>
+<details class="def" id="d30" data-name="Prior Comatose Is Yes Or Unanswered" data-to="d31 d25"><summary>Prior Comatose Is Yes Or Unanswered</summary><pre>define &quot;Prior Comatose Is Yes Or Unanswered&quot;:
+  &quot;Is Yes Or Unanswered&quot;(&quot;Prior Assessment&quot;, &quot;B0100 Comatose&quot;)</pre></details>
+<details class="def" id="d31" data-name="Is Yes Or Unanswered" data-to="d14"><summary>Is Yes Or Unanswered</summary><pre>define function &quot;Is Yes Or Unanswered&quot;(record ObservationScreeningAssessment, item Code):
+  not Coalesce(&quot;Coded Answer&quot;(record, item) ~ &quot;No&quot;, false)</pre></details>
+<details class="def" id="d32" data-name="Prior End Of Life Is Yes Or Unanswered" data-to="d31 d25 d33 d34"><summary>Prior End Of Life Is Yes Or Unanswered</summary><pre>define &quot;Prior End Of Life Is Yes Or Unanswered&quot;:
+  &quot;Is Yes Or Unanswered&quot;(&quot;Prior Assessment&quot;, &quot;J1400 Life expectancy under 6 months&quot;)
+    or &quot;Is Checked&quot;(&quot;Prior Assessment&quot;, &quot;O0110b Treatments while a resident&quot;, &quot;Hospice care&quot;)
+    or &quot;Is Checklist Unanswered&quot;(&quot;Prior Assessment&quot;, &quot;O0110b Treatments while a resident&quot;)</pre></details>
+<details class="def" id="d33" data-name="Is Checked" data-to=""><summary>Is Checked</summary><pre>define function &quot;Is Checked&quot;(record ObservationScreeningAssessment, item Code, box Code):
+  exists ( record.component Component
+      where Component.code ~ item
+        and (Component.value as Concept) ~ box
+  )</pre></details>
+<details class="def" id="d34" data-name="Is Checklist Unanswered" data-to=""><summary>Is Checklist Unanswered</summary><pre>define function &quot;Is Checklist Unanswered&quot;(record ObservationScreeningAssessment, item Code):
+  not exists ( record.component Component
+      where Component.code ~ item
+        and Component.value is not null
+  )
+    or exists ( record.component Component
+        where Component.code ~ item
+          and Component.value is null
+    )</pre></details>
+<details class="def" id="d35" data-name="Prior Assessment Is Discharge" data-to="d15 d14 d25"><summary>Prior Assessment Is Discharge</summary><pre>define &quot;Prior Assessment Is Discharge&quot;:
+  &quot;Is Any Of&quot;(&quot;Coded Answer&quot;(&quot;Prior Assessment&quot;, &quot;A0310F Entry/discharge reporting&quot;), { &quot;Discharge, return not anticipated&quot;, &quot;Discharge, return anticipated&quot; })</pre></details>
+<details class="def" id="d36" data-name="Target Follows Admission" data-to="d14 d24 d37"><summary>Target Follows Admission</summary><pre>define &quot;Target Follows Admission&quot;:
+  Coalesce(&quot;Coded Answer&quot;(&quot;Target Assessment&quot;, &quot;A0310A OBRA reason for assessment&quot;) ~ &quot;OBRA admission&quot;, false)
+    or Coalesce(&quot;Coded Answer&quot;(&quot;Target Assessment&quot;, &quot;A0310B PPS assessment&quot;) ~ &quot;PPS 5-day&quot;, false)
+    or &quot;Is Yes&quot;(&quot;Target Assessment&quot;, &quot;A0310E First assessment since entry&quot;)</pre></details>
+<details class="def" id="d37" data-name="Is Yes" data-to="d14"><summary>Is Yes</summary><pre>define function &quot;Is Yes&quot;(record ObservationScreeningAssessment, item Code):
+  Coalesce(&quot;Coded Answer&quot;(record, item) ~ &quot;Yes&quot;, false)</pre></details>
+<details class="def" id="d38" data-name="Prior Walking Level" data-to="d39 d25"><summary>Prior Walking Level</summary><pre>define &quot;Prior Walking Level&quot;:
+  &quot;Performance Level&quot;(&quot;Prior Assessment&quot;, &quot;GG0170I Walk 10 feet&quot;)</pre></details>
+<details class="def" id="d39" data-name="Performance Level" data-to="d40 d41"><summary>Performance Level</summary><pre>define function &quot;Performance Level&quot;(record ObservationScreeningAssessment, item Code):
+  &quot;Only Level&quot;(record.component Component
+      where Component.code ~ item
+      return all &quot;Level Of Answer&quot;(Component.value as Concept)
+  )</pre></details>
+<details class="def" id="d40" data-name="Only Level" data-to=""><summary>Only Level</summary><pre>define function &quot;Only Level&quot;(levels List&lt;Integer&gt;):
+  if exists ( (levels) Level where Level is null ) then null
+    else if Min(levels) = Max(levels) then Min(levels)
+    else null</pre></details>
+<details class="def" id="d41" data-name="Level Of Answer" data-to="d15"><summary>Level Of Answer</summary><pre>define function &quot;Level Of Answer&quot;(answer Concept):
+  case
+    when answer ~ &quot;Independent&quot; then 6
+    when answer ~ &quot;Setup or clean-up assistance&quot; then 5
+    when answer ~ &quot;Supervision or touching assistance&quot; then 4
+    when answer ~ &quot;Partial or moderate assistance&quot; then 3
+    when answer ~ &quot;Substantial or maximal assistance&quot; then 2
+    when &quot;Is Any Of&quot;(answer, { &quot;Dependent&quot;, &quot;Not attempted, refused&quot;, &quot;Not attempted, not applicable&quot;, &quot;Not attempted, environment&quot;, &quot;Not attempted, medical or safety&quot; }) then 1
+    else null
+  end</pre></details>
+<details class="def" id="d42" data-name="Target Walking Level" data-to="d39 d24"><summary>Target Walking Level</summary><pre>define &quot;Target Walking Level&quot;:
+  &quot;Performance Level&quot;(&quot;Target Assessment&quot;, &quot;GG0170I Walk 10 feet&quot;)</pre></details>
+<details class="def" id="d43" data-name="Numerator" data-to="d23 d28 d44"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
+  &quot;Denominator&quot;
+    and not &quot;Denominator Exclusions&quot;
+    and &quot;Walking Level Is Lower&quot;</pre></details>
+<details class="def" id="d44" data-name="Walking Level Is Lower" data-to="d42 d38"><summary>Walking Level Is Lower</summary><pre>define &quot;Walking Level Is Lower&quot;:
+  &quot;Target Walking Level&quot; - &quot;Prior Walking Level&quot; &lt;= -1</pre></details>
+    
+    <ul hidden><li id="n1" data-name="Any code" data-sub="Position"></li><li id="n2" data-name="MDS Record Codes" data-sub="ObservationScreeningAssessment"></li></ul></section>
+  <section class="part" id="data"><h2>Data it needs</h2>
+    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>ObservationScreeningAssessment</td><td>MDS Record Codes</td><td class="mono"></td></tr><tr><td>Position</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
+  <section class="part" id="known"><h2>What implementers found</h2>
+    <p class="note">Nothing recorded yet.</p>
+    <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=community%2Fnursing-home-walking-worsened-long-stay&amp;version=0.1.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=community%2Fnursing-home-walking-worsened-long-stay">Report a defect</a></div></section>
+  <section class="part" id="run"><h2>Run it</h2>
+    <p class="note">From a clone of the repository, on the test cases it carries. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">Running measures</a> covers your own patients and other engines.</p>
+    <pre class="cmd">pnpm oq test measures/community/nursing-home-walking-worsened-long-stay
+pnpm oq test-sql measures/community/nursing-home-walking-worsened-long-stay
+pnpm oq fhir-bundle measures/community/nursing-home-walking-worsened-long-stay</pre>
+    <details class="more"><summary>78 test cases</summary><div class="scroll"><table class="data"><thead><tr><th>Case</th><th>Initial population</th><th>Denominator</th><th>Denominator exclusion</th><th>Numerator</th></tr></thead><tbody><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/amended-record-used.json">amended-record-used</a><br>The target assessment has the status amended and shows a lower walking level. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/corrected-record-used.json">corrected-record-used</a><br>The target assessment is a corrected record that shows a lower walking level.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/days-away-not-counted-100.json">days-away-not-counted-100</a><br>As the case with 101 days, but the resident returns on January 31. 100 days in the facility. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/days-away-not-counted-101.json">days-away-not-counted-101</a><br>Two stays in one episode: December 1 to January 10 (40 days) and January 30 to March 31 (61 days). 101 days in the facility.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/death-in-facility.json">death-in-facility</a><br>Died February 20, 2026. The death record ends the episode but holds no clinical items, so the February 10 assessment, which shows a lower walking level, is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/discharged-100-days.json">discharged-100-days</a><br>Entered November 1, 2025 and discharged February 9, 2026: 100 days. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/discharged-101-days.json">discharged-101-days</a><br>Entered November 1, 2025 and discharged February 10, 2026. The day of discharge is not counted, which leaves 101 days. The discharge assessment is the target and shows a lower walking level.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/discharged-after-period.json">discharged-after-period</a><br>The discharge assessment of April 1, 2026 shows a lower walking level but falls after the target period. The resident counts as still there and the February assessment is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/discharged-before-period.json">discharged-before-period</a><br>Long stay that ended on December 31, 2025, the day before the target period. Outside the initial population.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/discharged-first-day.json">discharged-first-day</a><br>Long stay that ended on January 1, 2026, the first day of the target period. The discharge assessment shows a lower walking level.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/discharged-last-day.json">discharged-last-day</a><br>Long stay that ended on March 31, 2026, the last day of the target period. The discharge assessment, which shows a lower walking level, is the target instead of the February assessment.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/inactivated-record-ignored.json">inactivated-record-ignored</a><br>A March assessment that shows a lower walking level was entered in error (an inactivated MDS record). The February assessment is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/item-set-panel-codes.json">item-set-panel-codes</a><br>The records carry the LOINC codes of their item sets instead of the whole-instrument code: tracking record of 2024, quarterly assessments (NQ). The latest one shows a lower walking level.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/latest-assessment-wins.json">latest-assessment-wins</a><br>The December 2025 assessment shows a lower walking level and the March 2026 assessment shows the same walking level as before. The March one is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/latest-prior-wins.json">latest-prior-wins</a><br>Two earlier assessments lie in the window. The later one is the same as the target, so there is no change, although the target shows a lower walking level when set against the older one.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/lowest-level-unchanged.json">lowest-level-unchanged</a><br>Walk 10 feet is 02 on both, the lowest level that is not excluded. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/missing-entry-record.json">missing-entry-record</a><br>No entry record exists. The first record is a quarterly assessment whose entry date is more than 106 days earlier, so the entry is set to 106 days before it. Still a long stay.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/no-prior-assessment.json">no-prior-assessment</a><br>The target assessment is the first in the episode, so there is nothing to compare it with. Outside the denominator.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/no-records.json">no-records</a><br>A patient with no MDS record is not a resident of the facility.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/non-qualifying-record-skipped.json">non-qualifying-record-skipped</a><br>The latest record is an interim payment assessment (A0310B = 08), which is not a qualifying reason. The earlier quarterly assessment, which shows a lower walking level, is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/one-level-lower-from-03.json">one-level-lower-from-03</a><br>Walk 10 feet goes from 03 to 02, one level lower. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/one-level-lower-from-06.json">one-level-lower-from-06</a><br>Walk 10 feet goes from 06 to 05, one level lower. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/ongoing-100-days.json">ongoing-100-days</a><br>Entered December 22, 2025 and still there on March 31, 2026: 100 days. Short stay, outside the initial population.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/ongoing-101-days.json">ongoing-101-days</a><br>Entered December 21, 2025 and still there on March 31, 2026: 101 days counting both days. Long stay. The target assessment shows a lower walking level.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/other-facility-days-not-counted.json">other-facility-days-not-counted</a><br>Six months in one facility, then admission to another on January 10. Episodes stay within one facility; the resident is short stay in the facility that holds the latest record.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/preliminary-record-ignored.json">preliminary-record-ignored</a><br>The only assessment within 120 days is preliminary, that is, not yet accepted. No target assessment.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-01.json">prior-01</a><br>Walk 10 feet on the prior assessment is 01 (dependent). There is no lower level to fall to. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-07.json">prior-07</a><br>Walk 10 feet on the prior assessment is 07 (refused). There is no lower level to fall to. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-09.json">prior-09</a><br>Walk 10 feet on the prior assessment is 09 (not applicable). There is no lower level to fall to. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-10.json">prior-10</a><br>Walk 10 feet on the prior assessment is 10 (environmental limits). There is no lower level to fall to. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-165-days.json">prior-165-days</a><br>The only earlier assessment is 165 days before the target assessment, the oldest date allowed.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-166-days.json">prior-166-days</a><br>The only earlier assessment is 166 days before the target assessment, one day too old. No prior assessment: outside the denominator.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-45-days.json">prior-45-days</a><br>The only earlier assessment is 45 days before the target assessment, one day too recent. No prior assessment: outside the denominator.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-46-days.json">prior-46-days</a><br>The only earlier assessment is 46 days before the target assessment, the most recent date allowed.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-88.json">prior-88</a><br>Walk 10 feet on the prior assessment is 88 (medical or safety concerns). There is no lower level to fall to. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-comatose-dash.json">prior-comatose-dash</a><br>B0100 has a dash on the prior assessment. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-comatose.json">prior-comatose</a><br>The prior assessment says comatose. Excluded, although walking is lower on the target.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-discharge-hides-older.json">prior-discharge-hides-older</a><br>A quarterly assessment of November 10 also lies in the window, but the discharge assessment of December 20 is later and is the prior assessment. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-discharge.json">prior-discharge</a><br>The prior assessment is a discharge assessment, return anticipated, of December 20. The resident came back on December 28. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-entered-in-error.json">prior-entered-in-error</a><br>The only earlier assessment in the window was entered in error. Outside the denominator.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-first-after-entry.json">prior-first-after-entry</a><br>The prior assessment is an admission assessment and the first since entry. These rules apply to the target only. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-hospice-dash.json">prior-hospice-dash</a><br>O0110K1b has a dash on the prior assessment and life expectancy is not under six months. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-hospice-missing.json">prior-hospice-missing</a><br>The prior assessment has no component for O0110 column b, which is treated like a dash. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-hospice.json">prior-hospice</a><br>The prior assessment records hospice care. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-in-earlier-episode.json">prior-in-earlier-episode</a><br>The assessment in the window belongs to an episode that ended with return not anticipated. The new episode has no other assessment. Outside the denominator.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-life-expectancy-dash.json">prior-life-expectancy-dash</a><br>J1400 has a dash on the prior assessment and there is no hospice care. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-life-expectancy.json">prior-life-expectancy</a><br>The prior assessment records a life expectancy under six months. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-non-qualifying-skipped.json">prior-non-qualifying-skipped</a><br>The only earlier record in the window is an interim payment assessment, which is not a qualifying reason. Outside the denominator.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-other-treatment.json">prior-other-treatment</a><br>Dialysis is the only treatment on the prior assessment. It is not hospice care. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-walk-dash.json">prior-walk-dash</a><br>Walk 10 feet has a dash on the prior assessment. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-walk-missing.json">prior-walk-missing</a><br>The prior assessment has no component for walk 10 feet. This package treats a missing item like a dash. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/prior-window-from-target.json">prior-window-from-target</a><br>The episode ends March 31 and the target assessment is dated December 5. The earlier assessment, 60 days before the target and 176 days before the end of the episode, is the prior assessment: the window runs back from the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/recent-assessment-not-prior.json">recent-assessment-not-prior</a><br>An assessment 28 days before the target is the same as the target. It is too recent, so the November assessment is the prior one and the target shows a lower walking level.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/return-after-30-days.json">return-after-30-days</a><br>Discharged return anticipated January 5 and back on February 4, 30 days later. The episode continues, so the resident is long stay. The target assessment shows a lower walking level.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/return-after-31-days.json">return-after-31-days</a><br>Discharged return anticipated January 5 and back on February 5, 31 days later. A new episode starts, with 55 days in the facility. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/return-not-anticipated.json">return-not-anticipated</a><br>Discharged return not anticipated January 5 and admitted again January 10. A new episode starts, so only the days since January 10 count. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/same-day-later-processed.json">same-day-later-processed</a><br>Two quarterly assessments have the same reference date. The one issued later, which shows the same walking level as before, is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/target-120-days.json">target-120-days</a><br>The latest assessment is dated December 1, 2025, 120 days before the end of the target period. It is the target and shows a lower walking level.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/target-121-days.json">target-121-days</a><br>The latest assessment is dated November 30, 2025, 121 days before the end of the target period. Long-stay resident without a target assessment: outside the denominator.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/target-5-day-assessment.json">target-5-day-assessment</a><br>The target assessment is a PPS 5-day assessment (A0310B = 01) after a return from hospital. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/target-admission-assessment.json">target-admission-assessment</a><br>The target assessment is an OBRA admission assessment (A0310A = 01). Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/target-dependent.json">target-dependent</a><br>Walk 10 feet goes from 02 to 01. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/target-discharge.json">target-discharge</a><br>The target assessment is a discharge assessment. Only a prior discharge excludes. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/target-end-of-life.json">target-end-of-life</a><br>Comatose, life expectancy under six months and hospice care are recorded on the target assessment only. These exclusions read the prior assessment. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/target-first-after-entry-dash.json">target-first-after-entry-dash</a><br>A0310E has a dash on the target assessment. The specification excludes on the answer yes only. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/target-first-after-entry.json">target-first-after-entry</a><br>The target assessment is the first since the most recent entry (A0310E = 1). Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/target-in-latest-episode-only.json">target-in-latest-episode-only</a><br>A long episode ends December 1 with return not anticipated and a discharge assessment that shows a lower walking level. The next starts December 10 and has only an interim payment assessment. No target assessment.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/target-not-attempted-07.json">target-not-attempted-07</a><br>Walk 10 feet goes from 02 to 07 (not attempted: refused), which counts as 01. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/target-not-attempted-09.json">target-not-attempted-09</a><br>Walk 10 feet goes from 02 to 09 (not attempted: not applicable), which counts as 01. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/target-not-attempted-10.json">target-not-attempted-10</a><br>Walk 10 feet goes from 02 to 10 (not attempted: environmental limits), which counts as 01. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/target-not-attempted-88.json">target-not-attempted-88</a><br>Walk 10 feet goes from 02 to 88 (not attempted: medical or safety concerns), which counts as 01. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/target-walk-dash.json">target-walk-dash</a><br>Walk 10 feet has a dash on the target assessment. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/target-walk-missing.json">target-walk-missing</a><br>The target assessment has no component for walk 10 feet. This package treats a missing item like a dash. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/two-columns-agree.json">two-columns-agree</a><br>The target assessment carries walk 10 feet twice with the same answer, 03. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/two-columns-differ.json">two-columns-differ</a><br>The target assessment carries walk 10 feet twice, 05 and 03. The logic cannot tell the MDS columns apart, so the item counts as missing. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/two-levels-lower.json">two-levels-lower</a><br>Walk 10 feet goes from 06 to 04. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/walking-improved.json">walking-improved</a><br>Walk 10 feet goes from 03 to 04. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/tests/walking-unchanged.json">walking-unchanged</a><br>Resident since June 2025. Walk 10 feet is 05 in November and in February. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr></tbody></table></div></details></section>
+  <section class="part" id="files"><h2>Files and terms</h2>
+    <ul><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/README.md">README.md</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/openquality.yaml">openquality.yaml</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/fhir/Measure-NursingHomeWalkingWorsenedLongStay.json">fhir/Measure-NursingHomeWalkingWorsenedLongStay.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/cql/NursingHomeWalkingWorsenedLongStay.cql">cql/NursingHomeWalkingWorsenedLongStay.cql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/sql/nursing-home-walking-worsened-long-stay.sql">sql/nursing-home-walking-worsened-long-stay.sql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/views/mds_item.json">views/mds_item.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-walking-worsened-long-stay/views/mds_record_coding.json">views/mds_record_coding.json</a></li></ul>
+    <p class="note">Licence of this package: CC0-1.0.</p>
+    </section>
+  <footer>Generated from the repository by <code>pnpm build-library</code>. How measures are sorted: <a href="/learn/measure-categories">Measure categories</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.</footer>
+</div>
+<script src="/measure.js" defer></script>
+</body>
+</html>

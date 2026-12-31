@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Functional Status Assessments for Heart Failure — Open Quality</title>
+<meta name="description" content="Percentage of patients 18 years of age and older with heart failure who completed initial and follow-up patient-reported functional status assessments ">
+<link rel="canonical" href="https://openquality.us/measures/functional-status-assessments-for-heart-failure">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/measures/functional-status-assessments-for-heart-failure">
+<meta property="og:title" content="Functional Status Assessments for Heart Failure — Open Quality">
+<meta property="og:description" content="Percentage of patients 18 years of age and older with heart failure who completed initial and follow-up patient-reported functional status assessments ">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/measure.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/explore">Explore</a></div>
+  <div class="entry-head">
+    <h1>Functional Status Assessments for Heart Failure</h1>
+    <p>Percentage of patients 18 years of age and older with heart failure who completed initial and follow-up patient-reported functional status assessments
+</p>
+    <div class="facts"><span class="fact mono">CMS90FHIR</span><span class="fact">Centers for Medicare &amp; Medicaid Services (CMS)</span><span class="fact">Merit-based Incentive Payment System</span></div>
+    <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=value-based-care">Value-based care</a><a class="fact" href="/explore?timing=prospective">Prospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=patients">Patients</a><a class="fact" href="/explore?runs=cql">CQL</a></div>
+    
+    
+    
+  </div>
+  <section class="part" id="flow"><h2>Who lands where</h2>
+    <p class="note">Each bar is the share of this package's 37 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
+    <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:91.9%"></i></span><span class="n">34 of 37</span><small>Patients 18 years of age and older who had two outpatient encounters during the measurement period and a diagnosis of heart failure that starts any time before and continues into the measurement period
+</small></li><li><b>Denominator</b><span class="bar"><i style="width:91.9%"></i></span><span class="n">34 of 37</span><small>Equals Initial Population
+</small></li><li><b>Denominator exclusion</b><span class="bar"><i style="width:27%"></i></span><span class="n">10 of 37</span><small>Exclude patients who are in hospice care or have a hospice care order documented during any part of the measurement period.
+
+Exclude patients with severe cognitive impairment in any part of the measurement period.
+</small></li><li><b>Numerator</b><span class="bar"><i style="width:29.7%"></i></span><span class="n">11 of 37</span><small>Patients with patient-reported functional status assessment results (i.e., Veterans RAND 12-item health survey \[VR-12\]; VR-36; Kansas City Cardiomyopathy Questionnaire \[KCCQ\]; KCCQ-12; Minnesota Living with Heart Failure Questionnaire \[MLHFQ\]; Patient-Reported Outcomes Measurement Information System \[PROMIS\]-10 Global Health; PROMIS-29) present in the EHR within two weeks before or during the initial FSA encounter and results for the follow-up FSA at least 30 days but no more than 180 days after the initial FSA
+</small></li></ul></section>
+  <section class="part" id="logic"><h2>How the logic fits together</h2>
+    <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d4" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d5" aria-pressed="false">Denominator exclusion</button><button class="pick" type="button" data-start="d6" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
+    <div class="map" id="map" hidden></div>
+    <h3>Definitions</h3>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/cql/CMS90FHIRFSAforHeartFailure.cql">cql/CMS90FHIRFSAforHeartFailure.cql</a>, without a CQL translator. The file is what runs.</p>
+    <details class="def" id="d1" data-name="Initial Population" data-to="d2 n1"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
+  AgeInYearsAt(date from start of &quot;Measurement Period&quot;) &gt;= 18
+    and exists ( ( ( [ConditionProblemsHealthConcerns: &quot;Heart Failure&quot;]
+          union [ConditionEncounterDiagnosis: &quot;Heart Failure&quot;]
+      ).verified ( ) ) HeartFailure
+        where HeartFailure.prevalenceInterval ( ) overlaps before day of &quot;Measurement Period&quot;
+    )
+    and exists ( &quot;Outpatient Encounters with at least one subsequent Outpatient Encounter during Measurement Period&quot; )</pre></details>
+<details class="def" id="d2" data-name="Outpatient Encounters with at least one subsequent Outpatient Encounter during Measurement Period" data-to="d3"><summary>Outpatient Encounters with at least one subsequent Outpatient Encounter during Measurement Period</summary><pre>define &quot;Outpatient Encounters with at least one subsequent Outpatient Encounter during Measurement Period&quot;:
+  from
+    &quot;Qualifying Encounters&quot; OfficeVisit1
+    with &quot;Qualifying Encounters&quot; OfficeVisit2
+      such that OfficeVisit2.period starts 1 day or more after day of end of OfficeVisit1.period</pre></details>
+<details class="def" id="d3" data-name="Qualifying Encounters" data-to="n2 n3 n4"><summary>Qualifying Encounters</summary><pre>define &quot;Qualifying Encounters&quot;:
+  ( ( [Encounter: &quot;Office Visit&quot;]
+      union [Encounter: &quot;Telephone Visits&quot;]
+      union [Encounter: &quot;Virtual Encounter&quot;]
+  ).isEncounterPerformed ( ) ) ValidEncounter
+    where ValidEncounter.period during day of &quot;Measurement Period&quot;</pre></details>
+<details class="def" id="d4" data-name="Denominator" data-to="d1"><summary>Denominator</summary><pre>define &quot;Denominator&quot;:
+  &quot;Initial Population&quot;</pre></details>
+<details class="def" id="d5" data-name="Denominator Exclusions" data-to="x1 n5"><summary>Denominator Exclusions</summary><pre>define &quot;Denominator Exclusions&quot;:
+  Hospice.&quot;Has Hospice Services&quot;
+    or exists ( ( ( [ConditionProblemsHealthConcerns: &quot;Severe cognitive impairment (finding)&quot;]
+          union [ConditionEncounterDiagnosis: &quot;Severe cognitive impairment (finding)&quot;]
+      ).verified ( ) ) SevereCognitiveImpairment
+        where SevereCognitiveImpairment.prevalenceInterval ( ) overlaps day of &quot;Measurement Period&quot;
+    )</pre></details>
+<details class="def" id="d6" data-name="Numerator" data-to="d7 d9 d11 d13 d15 d17 d19 d21 d23 d25"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
+  ( &quot;Has Encounter with Initial and Follow Up PROMIS10 Assessments&quot; )
+    or ( &quot;Has Encounter with Initial and Follow Up PROMIS29 Assessments&quot; )
+    or ( &quot;Has Encounter with Initial and Follow Up VR12 Oblique Assessments&quot; )
+    or ( &quot;Has Encounter with Initial and Follow Up VR12 Orthogonal Assessments&quot; )
+    or ( &quot;Has Encounter with Initial and Follow Up VR36 Oblique Assessments&quot; )
+    or ( &quot;Has Encounter with Initial and Follow Up VR36 Orthogonal Assessments&quot; )
+    or ( &quot;Has Encounter with Initial and Follow Up MLHFQ Assessments&quot; )
+    or ( &quot;Has Encounter with Initial and Follow Up KCCQ12 Assessments&quot; )
+    or ( &quot;Has Encounter with Initial and Follow Up KCCQ Domain Score Assessments&quot; )
+    or ( &quot;Has Encounter with Initial and Follow Up KCCQ Total Score Assessments&quot; )</pre></details>
+<details class="def" id="d7" data-name="Has Encounter with Initial and Follow Up PROMIS10 Assessments" data-to="d3 d8"><summary>Has Encounter with Initial and Follow Up PROMIS10 Assessments</summary><pre>define &quot;Has Encounter with Initial and Follow Up PROMIS10 Assessments&quot;:
+  exists ( from
+      &quot;Qualifying Encounters&quot; ValidEncounters,
+      &quot;Date PROMIS10 Total Assessment Completed&quot; InitialPROMIS10Date,
+      &quot;Date PROMIS10 Total Assessment Completed&quot; FollowupPROMIS10Date
+      where ValidEncounters.period ends 180 days or more before day of end of &quot;Measurement Period&quot;
+        and InitialPROMIS10Date 14 days or less on or before day of end of ValidEncounters.period
+        and date from FollowupPROMIS10Date during day of Interval[date from InitialPROMIS10Date + 30 days, date from InitialPROMIS10Date + 180 days]
+      return ValidEncounters
+  )</pre></details>
+<details class="def" id="d8" data-name="Date PROMIS10 Total Assessment Completed" data-to="n6 n7"><summary>Date PROMIS10 Total Assessment Completed</summary><pre>define &quot;Date PROMIS10 Total Assessment Completed&quot;:
+  from
+    ( ( [ObservationScreeningAssessment: &quot;PROMIS-10 Global Mental Health (GMH) score T-score&quot;] ).isAssessmentPerformed ( ) ) PROMIS10MentalScore,
+    ( ( [ObservationScreeningAssessment: &quot;PROMIS-10 Global Physical Health (GPH) score T-score&quot;] ).isAssessmentPerformed ( ) ) PROMIS10PhysicalScore
+    let PROMIS10MentalScoreDate: date from start of PROMIS10MentalScore.effective.toInterval ( ),
+    PROMIS10PhysicalScoreDate: date from start of PROMIS10PhysicalScore.effective.toInterval ( )
+    where PROMIS10MentalScoreDate same day as PROMIS10PhysicalScoreDate
+      and ( PROMIS10MentalScore as ObservationScreeningAssessment ).value is not null
+      and ( PROMIS10PhysicalScore as ObservationScreeningAssessment ).value is not null
+    return PROMIS10MentalScoreDate</pre></details>
+<details class="def" id="d9" data-name="Has Encounter with Initial and Follow Up PROMIS29 Assessments" data-to="d3 d10"><summary>Has Encounter with Initial and Follow Up PROMIS29 Assessments</summary><pre>define &quot;Has Encounter with Initial and Follow Up PROMIS29 Assessments&quot;:
+  exists ( from
+      &quot;Qualifying Encounters&quot; ValidEncounters,
+      &quot;Date PROMIS29 Total Assessment Completed&quot; InitialPROMIS29Date,
+      &quot;Date PROMIS29 Total Assessment Completed&quot; FollowupPROMIS29Date
+      where ValidEncounters.period ends 180 days or more before day of end of &quot;Measurement Period&quot;
+        and InitialPROMIS29Date 14 days or less on or before day of end of ValidEncounters.period
+        and date from FollowupPROMIS29Date during day of Interval[date from InitialPROMIS29Date + 30 days, date from InitialPROMIS29Date + 180 days]
+      return ValidEncounters
+  )</pre></details>
+<details class="def" id="d10" data-name="Date PROMIS29 Total Assessment Completed" data-to="n8 n9 n10 n11 n12 n13 n14"><summary>Date PROMIS29 Total Assessment Completed</summary><pre>define &quot;Date PROMIS29 Total Assessment Completed&quot;:
+  from
+    ( ( [ObservationScreeningAssessment: &quot;PROMIS-29 Sleep disturbance score T-score&quot;] ).isAssessmentPerformed ( ) ) Promis29Sleep,
+    ( ( [ObservationScreeningAssessment: &quot;PROMIS-29 Satisfaction with participation in social roles score T-score&quot;] ).isAssessmentPerformed ( ) ) Promis29SocialRoles,
+    ( ( [ObservationScreeningAssessment: &quot;PROMIS-29 Physical function score T-score&quot;] ).isAssessmentPerformed ( ) ) Promis29Physical,
+    ( ( [ObservationScreeningAssessment: &quot;PROMIS-29 Pain interference score T-score&quot;] ).isAssessmentPerformed ( ) ) Promis29Pain,
+    ( ( [ObservationScreeningAssessment: &quot;PROMIS-29 Fatigue score T-score&quot;] ).isAssessmentPerformed ( ) ) Promis29Fatigue,
+    ( ( [ObservationScreeningAssessment: &quot;PROMIS-29 Depression score T-score&quot;] ).isAssessmentPerformed ( ) ) Promis29Depression,
+    ( ( [ObservationScreeningAssessment: &quot;PROMIS-29 Anxiety score T-score&quot;] ).isAssessmentPerformed ( ) ) Promis29Anxiety
+    let Promis29SleepDate: date from start of Promis29Sleep.effective.toInterval ( ),
+    Promis29SocialRolesDate: date from start of Promis29SocialRoles.effective.toInterval ( ),
+    Promis29PhysicalDate: date from start of Promis29Physical.effective.toInterval ( ),
+    Promis29PainDate: date from start of Promis29Pain.effective.toInterval ( ),
+    Promis29FatigueDate: date from start of Promis29Fatigue.effective.toInterval ( ),
+    Promis29DepressionDate: date from start of Promis29Depression.effective.toInterval ( ),
+    Promis29AnxietyDate: date from start of Promis29Anxiety.effective.toInterval ( )
+    where Promis29SleepDate same day as Promis29SocialRolesDate
+      and Promis29SocialRoles.value is not null
+      and Promis29SleepDate same day as Promis29PhysicalDate
+      and Promis29Physical.value is not null
+      and Promis29SleepDate same day as Promis29PainDate
+      and Promis29Pain.value is not null
+      and Promis29SleepDate same day as Promis29FatigueDate
+      and Promis29Fatigue.value is not null
+      and Promis29SleepDate same day as Promis29DepressionDate
+      and Promis29Depression.value is not null
+      and Promis29SleepDate same day as Promis29AnxietyDate
+      and Promis29Anxiety.value is not null
+      and Promis29Sleep.value is not null
+    return Promis29SleepDate</pre></details>
+<details class="def" id="d11" data-name="Has Encounter with Initial and Follow Up VR12 Oblique Assessments" data-to="d3 d12"><summary>Has Encounter with Initial and Follow Up VR12 Oblique Assessments</summary><pre>define &quot;Has Encounter with Initial and Follow Up VR12 Oblique Assessments&quot;:
+  exists ( from
+      &quot;Qualifying Encounters&quot; ValidEncounters,
+      &quot;Date VR12 Oblique Total Assessment Completed&quot; InitialVR12ObliqueDate,
+      &quot;Date VR12 Oblique Total Assessment Completed&quot; FollowupVR12ObliqueDate
+      where ValidEncounters.period ends 180 days or more before day of end of &quot;Measurement Period&quot;
+        and InitialVR12ObliqueDate 14 days or less on or before day of end of ValidEncounters.period
+        and date from FollowupVR12ObliqueDate during day of Interval[date from InitialVR12ObliqueDate + 30 days, date from InitialVR12ObliqueDate + 180 days]
+      return ValidEncounters
+  )</pre></details>
+<details class="def" id="d12" data-name="Date VR12 Oblique Total Assessment Completed" data-to="n15 n16"><summary>Date VR12 Oblique Total Assessment Completed</summary><pre>define &quot;Date VR12 Oblique Total Assessment Completed&quot;:
+  from
+    ( ( [ObservationScreeningAssessment: &quot;VR-12 Mental component summary (MCS) score - oblique method T-score&quot;] ).isAssessmentPerformed ( ) ) VR12MentalAssessment,
+    ( ( [ObservationScreeningAssessment: &quot;VR-12 Physical component summary (PCS) score - oblique method T-score&quot;] ).isAssessmentPerformed ( ) ) VR12PhysicalAssessment
+    let VR12MentalAssessmentDate: date from start of VR12MentalAssessment.effective.toInterval ( ),
+    VR12PhysicalAssessmentDate: date from start of VR12PhysicalAssessment.effective.toInterval ( )
+    where VR12MentalAssessmentDate same day as VR12PhysicalAssessmentDate
+      and ( VR12MentalAssessment as ObservationScreeningAssessment ).value is not null
+      and ( VR12PhysicalAssessment as ObservationScreeningAssessment ).value is not null
+    return VR12MentalAssessmentDate</pre></details>
+<details class="def" id="d13" data-name="Has Encounter with Initial and Follow Up VR12 Orthogonal Assessments" data-to="d3 d14"><summary>Has Encounter with Initial and Follow Up VR12 Orthogonal Assessments</summary><pre>define &quot;Has Encounter with Initial and Follow Up VR12 Orthogonal Assessments&quot;:
+  exists ( from
+      &quot;Qualifying Encounters&quot; ValidEncounters,
+      &quot;Date VR12 Orthogonal Total Assessment Completed&quot; InitialVR12OrthogonalDate,
+      &quot;Date VR12 Orthogonal Total Assessment Completed&quot; FollowupVR12OrthogonalDate
+      where ValidEncounters.period ends 180 days or more before day of end of &quot;Measurement Period&quot;
+        and InitialVR12OrthogonalDate 14 days or less on or before day of end of ValidEncounters.period
+        and date from FollowupVR12OrthogonalDate during day of Interval[date from InitialVR12OrthogonalDate + 30 days, date from InitialVR12OrthogonalDate + 180 days]
+      return ValidEncounters
+  )</pre></details>
+<details class="def" id="d14" data-name="Date VR12 Orthogonal Total Assessment Completed" data-to="n17 n18"><summary>Date VR12 Orthogonal Total Assessment Completed</summary><pre>define &quot;Date VR12 Orthogonal Total Assessment Completed&quot;:
+  from
+    ( ( [ObservationScreeningAssessment: &quot;VR-12 Mental component summary (MCS) score - orthogonal method T-score&quot;] ).isAssessmentPerformed ( ) ) VR12MentalAssessment,
+    ( ( [ObservationScreeningAssessment: &quot;VR-12 Physical component summary (PCS) score - orthogonal method T-score&quot;] ).isAssessmentPerformed ( ) ) VR12PhysicalAssessment
+    let VR12MentalAssessmentDate: date from start of VR12MentalAssessment.effective.toInterval ( ),
+    VR12PhysicalAssessmentDate: date from start of VR12PhysicalAssessment.effective.toInterval ( )
+    where VR12MentalAssessmentDate same day as VR12PhysicalAssessmentDate
+      and ( VR12MentalAssessment as ObservationScreeningAssessment ).value is not null
+      and ( VR12PhysicalAssessment as ObservationScreeningAssessment ).value is not null
+    return VR12MentalAssessmentDate</pre></details>
+<details class="def" id="d15" data-name="Has Encounter with Initial and Follow Up VR36 Oblique Assessments" data-to="d3 d16"><summary>Has Encounter with Initial and Follow Up VR36 Oblique Assessments</summary><pre>define &quot;Has Encounter with Initial and Follow Up VR36 Oblique Assessments&quot;:
+  exists ( from
+      &quot;Qualifying Encounters&quot; ValidEncounters,
+      &quot;Date VR36 Oblique Total Assessment Completed&quot; InitialVR36ObliqueDate,
+      &quot;Date VR36 Oblique Total Assessment Completed&quot; FollowupVR36ObliqueDate
+      where ValidEncounters.period ends 180 days or more before day of end of &quot;Measurement Period&quot;
+        and InitialVR36ObliqueDate 14 days or less on or before day of end of ValidEncounters.period
+        and date from FollowupVR36ObliqueDate during day of Interval[date from InitialVR36ObliqueDate + 30 days, date from InitialVR36ObliqueDate + 180 days]
+      return ValidEncounters
+  )</pre></details>
+<details class="def" id="d16" data-name="Date VR36 Oblique Total Assessment Completed" data-to="n19 n20"><summary>Date VR36 Oblique Total Assessment Completed</summary><pre>define &quot;Date VR36 Oblique Total Assessment Completed&quot;:
+  from
+    ( ( [ObservationScreeningAssessment: &quot;VR-36 Mental component summary (MCS) score - oblique method T-score&quot;] ).isAssessmentPerformed ( ) ) VR36MentalAssessment,
+    ( ( [ObservationScreeningAssessment: &quot;VR-36 Physical component summary (PCS) score - oblique method T-score&quot;] ).isAssessmentPerformed ( ) ) VR36PhysicalAssessment
+    let VR36MentalAssessmentDate: date from start of VR36MentalAssessment.effective.toInterval ( ),
+    VR36PhysicalAssessmentDate: date from start of VR36PhysicalAssessment.effective.toInterval ( )
+    where VR36MentalAssessmentDate same day as VR36PhysicalAssessmentDate
+      and ( VR36MentalAssessment as ObservationScreeningAssessment ).value is not null
+      and ( VR36PhysicalAssessment as ObservationScreeningAssessment ).value is not null
+    return VR36MentalAssessmentDate</pre></details>
+<details class="def" id="d17" data-name="Has Encounter with Initial and Follow Up VR36 Orthogonal Assessments" data-to="d3 d18"><summary>Has Encounter with Initial and Follow Up VR36 Orthogonal Assessments</summary><pre>define &quot;Has Encounter with Initial and Follow Up VR36 Orthogonal Assessments&quot;:
+  exists ( from
+      &quot;Qualifying Encounters&quot; ValidEncounters,
+      &quot;Date VR36 Orthogonal Total Assessment Completed&quot; InitialVR36OrthogonalDate,
+      &quot;Date VR36 Orthogonal Total Assessment Completed&quot; FollowupVR36OrthogonalDate
+      where ValidEncounters.period ends 180 days or more before day of end of &quot;Measurement Period&quot;
+        and InitialVR36OrthogonalDate 14 days or less on or before day of end of ValidEncounters.period
+        and date from FollowupVR36OrthogonalDate during day of Interval[date from InitialVR36OrthogonalDate + 30 days, date from InitialVR36OrthogonalDate + 180 days]
+      return ValidEncounters
+  )</pre></details>
+<details class="def" id="d18" data-name="Date VR36 Orthogonal Total Assessment Completed" data-to="n21 n22"><summary>Date VR36 Orthogonal Total Assessment Completed</summary><pre>define &quot;Date VR36 Orthogonal Total Assessment Completed&quot;:
+  from
+    ( ( [ObservationScreeningAssessment: &quot;VR-36 Mental component summary (MCS) score - orthogonal method T-score&quot;] ).isAssessmentPerformed ( ) ) VR36MentalAssessment,
+    ( ( [ObservationScreeningAssessment: &quot;VR-36 Physical component summary (PCS) score - orthogonal method T-score&quot;] ).isAssessmentPerformed ( ) ) VR36PhysicalAssessment
+    let VR36MentalAssessmentDate: date from start of VR36MentalAssessment.effective.toInterval ( ),
+    VR36PhysicalAssessmentDate: date from start of VR36PhysicalAssessment.effective.toInterval ( )
+    where VR36MentalAssessmentDate same day as VR36PhysicalAssessmentDate
+      and ( VR36MentalAssessment as ObservationScreeningAssessment ).value is not null
+      and ( VR36PhysicalAssessment as ObservationScreeningAssessment ).value is not null
+    return VR36MentalAssessmentDate</pre></details>
+<details class="def" id="d19" data-name="Has Encounter with Initial and Follow Up MLHFQ Assessments" data-to="d3 d20"><summary>Has Encounter with Initial and Follow Up MLHFQ Assessments</summary><pre>define &quot;Has Encounter with Initial and Follow Up MLHFQ Assessments&quot;:
+  exists ( from
+      &quot;Qualifying Encounters&quot; ValidEncounters,
+      &quot;Date MLHFQ Total Assessment Completed&quot; InitialMLHFQDate,
+      &quot;Date MLHFQ Total Assessment Completed&quot; FollowupMLHFQDate
+      where ValidEncounters.period ends 180 days or more before day of end of &quot;Measurement Period&quot;
+        and InitialMLHFQDate 14 days or less on or before day of end of ValidEncounters.period
+        and date from FollowupMLHFQDate during day of Interval[date from InitialMLHFQDate + 30 days, date from InitialMLHFQDate + 180 days]
+      return ValidEncounters
+  )</pre></details>
+<details class="def" id="d20" data-name="Date MLHFQ Total Assessment Completed" data-to="n23 n24"><summary>Date MLHFQ Total Assessment Completed</summary><pre>define &quot;Date MLHFQ Total Assessment Completed&quot;:
+  from
+    ( ( [ObservationScreeningAssessment: &quot;Physical score [MLHFQ]&quot;] ).isAssessmentPerformed ( ) ) MLHFQPhysical,
+    ( ( [ObservationScreeningAssessment: &quot;Emotional score [MLHFQ]&quot;] ).isAssessmentPerformed ( ) ) MLHFQEmotional
+    let MLHFQPhysicalDate: date from start of MLHFQPhysical.effective.toInterval ( ),
+    MLHFQEmotionalDate: date from start of MLHFQEmotional.effective.toInterval ( )
+    where MLHFQPhysicalDate same day as MLHFQEmotionalDate
+      and ( MLHFQPhysical as ObservationScreeningAssessment ).value is not null
+      and ( MLHFQEmotional as ObservationScreeningAssessment ).value is not null
+    return MLHFQPhysicalDate</pre></details>
+<details class="def" id="d21" data-name="Has Encounter with Initial and Follow Up KCCQ12 Assessments" data-to="d3 d22"><summary>Has Encounter with Initial and Follow Up KCCQ12 Assessments</summary><pre>define &quot;Has Encounter with Initial and Follow Up KCCQ12 Assessments&quot;:
+  exists ( from
+      &quot;Qualifying Encounters&quot; ValidEncounters,
+      &quot;Date KCCQ12 Total Assessment Completed&quot; InitialKCCQ12Date,
+      &quot;Date KCCQ12 Total Assessment Completed&quot; FollowupKCCQ12Date
+      where ValidEncounters.period ends 180 days or more before day of end of &quot;Measurement Period&quot;
+        and InitialKCCQ12Date 14 days or less on or before day of end of ValidEncounters.period
+        and date from FollowupKCCQ12Date during day of Interval[date from InitialKCCQ12Date + 30 days, date from InitialKCCQ12Date + 180 days]
+      return ValidEncounters
+  )</pre></details>
+<details class="def" id="d22" data-name="Date KCCQ12 Total Assessment Completed" data-to="n25 n26"><summary>Date KCCQ12 Total Assessment Completed</summary><pre>define &quot;Date KCCQ12 Total Assessment Completed&quot;:
+  from
+    ( ( [ObservationScreeningAssessment: &quot;Kansas City Cardiomyopathy Questionnaire - 12 item [KCCQ-12]&quot;] ).isAssessmentPerformed ( ) ) KCCQ12Item,
+    ( ( [ObservationScreeningAssessment: &quot;Overall summary score [KCCQ-12]&quot;] ).isAssessmentPerformed ( ) ) KCCQ12Summary
+    let KCCQ12ItemDate: date from start of KCCQ12Item.effective.toInterval ( ),
+    KCCQ12SummaryDate: date from start of KCCQ12Summary.effective.toInterval ( )
+    where KCCQ12ItemDate same day as KCCQ12SummaryDate
+      and ( KCCQ12Item as ObservationScreeningAssessment ).value is not null
+      and ( KCCQ12Summary as ObservationScreeningAssessment ).value is not null
+    return KCCQ12ItemDate</pre></details>
+<details class="def" id="d23" data-name="Has Encounter with Initial and Follow Up KCCQ Domain Score Assessments" data-to="d3 d24"><summary>Has Encounter with Initial and Follow Up KCCQ Domain Score Assessments</summary><pre>define &quot;Has Encounter with Initial and Follow Up KCCQ Domain Score Assessments&quot;:
+  exists ( from
+      &quot;Qualifying Encounters&quot; ValidEncounters,
+      &quot;Date KCCQ Domain Assessment Completed&quot; InitialKCCQAssessmentDate,
+      &quot;Date KCCQ Domain Assessment Completed&quot; FollowupKCCQAssessmentDate
+      where ValidEncounters.period ends 180 days or more before day of end of &quot;Measurement Period&quot;
+        and InitialKCCQAssessmentDate 14 days or less on or before day of end of ValidEncounters.period
+        and date from FollowupKCCQAssessmentDate during day of Interval[date from InitialKCCQAssessmentDate + 30 days, date from InitialKCCQAssessmentDate + 180 days]
+      return ValidEncounters
+  )</pre></details>
+<details class="def" id="d24" data-name="Date KCCQ Domain Assessment Completed" data-to="n27 n28 n29 n30 n31 n32"><summary>Date KCCQ Domain Assessment Completed</summary><pre>define &quot;Date KCCQ Domain Assessment Completed&quot;:
+  from
+    ( ( [ObservationScreeningAssessment: &quot;Quality of life score [KCCQ]&quot;] ).isAssessmentPerformed ( ) ) KCCQLifeQuality,
+    ( ( [ObservationScreeningAssessment: &quot;Symptom stability score [KCCQ]&quot;] ).isAssessmentPerformed ( ) ) KCCQSymptomStability,
+    ( ( [ObservationScreeningAssessment: &quot;Self-efficacy score [KCCQ]&quot;] ).isAssessmentPerformed ( ) ) KCCQSelfEfficacy,
+    ( ( [ObservationScreeningAssessment: &quot;Total symptom score [KCCQ]&quot;] ).isAssessmentPerformed ( ) ) KCCQSymptoms,
+    ( ( [ObservationScreeningAssessment: &quot;Physical limitation score [KCCQ]&quot;] ).isAssessmentPerformed ( ) ) KCCQPhysicalLimits,
+    ( ( [ObservationScreeningAssessment: &quot;Social limitation score [KCCQ]&quot;] ).isAssessmentPerformed ( ) ) KCCQSocialLimits
+    let KCCQLifeQualityDate: date from start of KCCQLifeQuality.effective.toInterval ( ),
+    KCCQSymptomStabilityDate: date from start of KCCQSymptomStability.effective.toInterval ( ),
+    KCCQSelfEfficacyDate: date from start of KCCQSelfEfficacy.effective.toInterval ( ),
+    KCCQSymptomsDate: date from start of KCCQSymptoms.effective.toInterval ( ),
+    KCCQPhysicalLimitsDate: date from start of KCCQPhysicalLimits.effective.toInterval ( ),
+    KCCQSocialLimitsDate: date from start of KCCQSocialLimits.effective.toInterval ( )
+    where KCCQLifeQualityDate same day as KCCQSymptomStabilityDate
+      and ( KCCQSymptomStability as ObservationScreeningAssessment ).value is not null
+      and KCCQLifeQualityDate same day as KCCQSelfEfficacyDate
+      and ( KCCQSelfEfficacy as ObservationScreeningAssessment ).value is not null
+      and KCCQLifeQualityDate same day as KCCQSymptomsDate
+      and ( KCCQSymptoms as ObservationScreeningAssessment ).value is not null
+      and KCCQLifeQualityDate same day as KCCQPhysicalLimitsDate
+      and ( KCCQPhysicalLimits as ObservationScreeningAssessment ).value is not null
+      and KCCQLifeQualityDate same day as KCCQSocialLimitsDate
+      and ( KCCQSocialLimits as ObservationScreeningAssessment ).value is not null
+      and ( KCCQLifeQuality as ObservationScreeningAssessment ).value is not null
+    return KCCQLifeQualityDate</pre></details>
+<details class="def" id="d25" data-name="Has Encounter with Initial and Follow Up KCCQ Total Score Assessments" data-to="d3 d26"><summary>Has Encounter with Initial and Follow Up KCCQ Total Score Assessments</summary><pre>define &quot;Has Encounter with Initial and Follow Up KCCQ Total Score Assessments&quot;:
+  exists ( from
+      &quot;Qualifying Encounters&quot; ValidEncounters,
+      &quot;Date KCCQ Total Assessment Completed&quot; InitialKCCQTotalScore,
+      &quot;Date KCCQ Total Assessment Completed&quot; FollowupKCCQTotalScore
+      where ValidEncounters.period ends 180 days or more before day of end of &quot;Measurement Period&quot;
+        and InitialKCCQTotalScore 14 days or less on or before day of end of ValidEncounters.period
+        and date from FollowupKCCQTotalScore during day of Interval[date from InitialKCCQTotalScore + 30 days, date from InitialKCCQTotalScore + 180 days]
+      return ValidEncounters
+  )</pre></details>
+<details class="def" id="d26" data-name="Date KCCQ Total Assessment Completed" data-to="n33"><summary>Date KCCQ Total Assessment Completed</summary><pre>define &quot;Date KCCQ Total Assessment Completed&quot;:
+  ( ( [ObservationScreeningAssessment: &quot;Overall summary score [KCCQ]&quot;] ).isAssessmentPerformed ( ) ) KCCQSummaryScore
+    where ( KCCQSummaryScore as ObservationScreeningAssessment ).value is not null
+    return date from start of KCCQSummaryScore.effective.toInterval ( )</pre></details>
+    <details class="more"><summary>1 definition from shared libraries</summary><ul><li id="x1" data-name="Has Hospice Services" data-sub="Hospice" data-to="n34 n35 n36 n37 n38"><code>Hospice</code> Has Hospice Services</li></ul></details>
+    <ul hidden><li id="n1" data-name="Heart Failure" data-sub="ConditionEncounterDiagnosis + 1 more"></li><li id="n2" data-name="Office Visit" data-sub="Encounter"></li><li id="n3" data-name="Telephone Visits" data-sub="Encounter"></li><li id="n4" data-name="Virtual Encounter" data-sub="Encounter"></li><li id="n5" data-name="Severe cognitive impairment (finding)" data-sub="ConditionEncounterDiagnosis + 1 more"></li><li id="n6" data-name="PROMIS-10 Global Mental Health (GMH) score T-score" data-sub="ObservationScreeningAssessment"></li><li id="n7" data-name="PROMIS-10 Global Physical Health (GPH) score T-score" data-sub="ObservationScreeningAssessment"></li><li id="n8" data-name="PROMIS-29 Sleep disturbance score T-score" data-sub="ObservationScreeningAssessment"></li><li id="n9" data-name="PROMIS-29 Satisfaction with participation in social roles score T-score" data-sub="ObservationScreeningAssessment"></li><li id="n10" data-name="PROMIS-29 Physical function score T-score" data-sub="ObservationScreeningAssessment"></li><li id="n11" data-name="PROMIS-29 Pain interference score T-score" data-sub="ObservationScreeningAssessment"></li><li id="n12" data-name="PROMIS-29 Fatigue score T-score" data-sub="ObservationScreeningAssessment"></li><li id="n13" data-name="PROMIS-29 Depression score T-score" data-sub="ObservationScreeningAssessment"></li><li id="n14" data-name="PROMIS-29 Anxiety score T-score" data-sub="ObservationScreeningAssessment"></li><li id="n15" data-name="VR-12 Mental component summary (MCS) score - oblique method T-score" data-sub="ObservationScreeningAssessment"></li><li id="n16" data-name="VR-12 Physical component summary (PCS) score - oblique method T-score" data-sub="ObservationScreeningAssessment"></li><li id="n17" data-name="VR-12 Mental component summary (MCS) score - orthogonal method T-score" data-sub="ObservationScreeningAssessment"></li><li id="n18" data-name="VR-12 Physical component summary (PCS) score - orthogonal method T-score" data-sub="ObservationScreeningAssessment"></li><li id="n19" data-name="VR-36 Mental component summary (MCS) score - oblique method T-score" data-sub="ObservationScreeningAssessment"></li><li id="n20" data-name="VR-36 Physical component summary (PCS) score - oblique method T-score" data-sub="ObservationScreeningAssessment"></li><li id="n21" data-name="VR-36 Mental component summary (MCS) score - orthogonal method T-score" data-sub="ObservationScreeningAssessment"></li><li id="n22" data-name="VR-36 Physical component summary (PCS) score - orthogonal method T-score" data-sub="ObservationScreeningAssessment"></li><li id="n23" data-name="Physical score [MLHFQ]" data-sub="ObservationScreeningAssessment"></li><li id="n24" data-name="Emotional score [MLHFQ]" data-sub="ObservationScreeningAssessment"></li><li id="n25" data-name="Kansas City Cardiomyopathy Questionnaire - 12 item [KCCQ-12]" data-sub="ObservationScreeningAssessment"></li><li id="n26" data-name="Overall summary score [KCCQ-12]" data-sub="ObservationScreeningAssessment"></li><li id="n27" data-name="Quality of life score [KCCQ]" data-sub="ObservationScreeningAssessment"></li><li id="n28" data-name="Symptom stability score [KCCQ]" data-sub="ObservationScreeningAssessment"></li><li id="n29" data-name="Self-efficacy score [KCCQ]" data-sub="ObservationScreeningAssessment"></li><li id="n30" data-name="Total symptom score [KCCQ]" data-sub="ObservationScreeningAssessment"></li><li id="n31" data-name="Physical limitation score [KCCQ]" data-sub="ObservationScreeningAssessment"></li><li id="n32" data-name="Social limitation score [KCCQ]" data-sub="ObservationScreeningAssessment"></li><li id="n33" data-name="Overall summary score [KCCQ]" data-sub="ObservationScreeningAssessment"></li><li id="n34" data-name="Hospice Diagnosis" data-sub="ConditionEncounterDiagnosis + 1 more"></li><li id="n35" data-name="Encounter Inpatient" data-sub="Encounter"></li><li id="n36" data-name="Hospice Encounter" data-sub="Encounter"></li><li id="n37" data-name="Hospice care [Minimum Data Set]" data-sub="ObservationScreeningAssessment"></li><li id="n38" data-name="Hospice Care Ambulatory" data-sub="Procedure + 1 more"></li></ul></section>
+  <section class="part" id="data"><h2>Data it needs</h2>
+    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>ConditionEncounterDiagnosis</td><td>Heart Failure</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.526.3.376/expansion" rel="noopener">2.16.840.1.113883.3.526.3.376</a></td></tr><tr><td>ConditionEncounterDiagnosis</td><td>Hospice Diagnosis</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.464.1003.1165/expansion" rel="noopener">2.16.840.1.113883.3.464.1003.1165</a></td></tr><tr><td>ConditionEncounterDiagnosis</td><td>Severe cognitive impairment (finding)</td><td class="mono"></td></tr><tr><td>ConditionProblemsHealthConcerns</td><td>Heart Failure</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.526.3.376/expansion" rel="noopener">2.16.840.1.113883.3.526.3.376</a></td></tr><tr><td>ConditionProblemsHealthConcerns</td><td>Hospice Diagnosis</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.464.1003.1165/expansion" rel="noopener">2.16.840.1.113883.3.464.1003.1165</a></td></tr><tr><td>ConditionProblemsHealthConcerns</td><td>Severe cognitive impairment (finding)</td><td class="mono"></td></tr><tr><td>Encounter</td><td>Encounter Inpatient</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.666.5.307/expansion" rel="noopener">2.16.840.1.113883.3.666.5.307</a></td></tr><tr><td>Encounter</td><td>Hospice Encounter</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.464.1003.1003/expansion" rel="noopener">2.16.840.1.113883.3.464.1003.1003</a></td></tr><tr><td>Encounter</td><td>Office Visit</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.464.1003.101.12.1001/expansion" rel="noopener">2.16.840.1.113883.3.464.1003.101.12.1001</a></td></tr><tr><td>Encounter</td><td>Telephone Visits</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.464.1003.101.12.1080/expansion" rel="noopener">2.16.840.1.113883.3.464.1003.101.12.1080</a></td></tr><tr><td>Encounter</td><td>Virtual Encounter</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.464.1003.101.12.1089/expansion" rel="noopener">2.16.840.1.113883.3.464.1003.101.12.1089</a></td></tr><tr><td>ObservationScreeningAssessment</td><td>Emotional score [MLHFQ]</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>Hospice care [Minimum Data Set]</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>Kansas City Cardiomyopathy Questionnaire - 12 item [KCCQ-12]</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>Overall summary score [KCCQ-12]</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>Overall summary score [KCCQ]</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>Physical limitation score [KCCQ]</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>Physical score [MLHFQ]</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>PROMIS-10 Global Mental Health (GMH) score T-score</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>PROMIS-10 Global Physical Health (GPH) score T-score</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>PROMIS-29 Anxiety score T-score</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>PROMIS-29 Depression score T-score</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>PROMIS-29 Fatigue score T-score</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>PROMIS-29 Pain interference score T-score</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>PROMIS-29 Physical function score T-score</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>PROMIS-29 Satisfaction with participation in social roles score T-score</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>PROMIS-29 Sleep disturbance score T-score</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>Quality of life score [KCCQ]</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>Self-efficacy score [KCCQ]</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>Social limitation score [KCCQ]</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>Symptom stability score [KCCQ]</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>Total symptom score [KCCQ]</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>VR-12 Mental component summary (MCS) score - oblique method T-score</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>VR-12 Mental component summary (MCS) score - orthogonal method T-score</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>VR-12 Physical component summary (PCS) score - oblique method T-score</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>VR-12 Physical component summary (PCS) score - orthogonal method T-score</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>VR-36 Mental component summary (MCS) score - oblique method T-score</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>VR-36 Mental component summary (MCS) score - orthogonal method T-score</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>VR-36 Physical component summary (PCS) score - oblique method T-score</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>VR-36 Physical component summary (PCS) score - orthogonal method T-score</td><td class="mono"></td></tr><tr><td>Procedure</td><td>Hospice Care Ambulatory</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.526.3.1584/expansion" rel="noopener">2.16.840.1.113883.3.526.3.1584</a></td></tr><tr><td>ServiceRequest</td><td>Hospice Care Ambulatory</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.526.3.1584/expansion" rel="noopener">2.16.840.1.113883.3.526.3.1584</a></td></tr></tbody></table></div></section>
+  <section class="part" id="known"><h2>What implementers found</h2>
+    <p class="note">Nothing recorded yet.</p>
+    <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=cms-dqm%2Ffunctional-status-assessments-for-heart-failure&amp;version=1.0.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=cms-dqm%2Ffunctional-status-assessments-for-heart-failure">Report a defect</a></div></section>
+  <section class="part" id="run"><h2>Run it</h2>
+    <p class="note">From a clone of the repository, on the test cases it carries. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">Running measures</a> covers your own patients and other engines.</p>
+    <pre class="cmd">pnpm oq test measures/cms-dqm-2026/functional-status-assessments-for-heart-failure
+pnpm oq fhir-bundle measures/cms-dqm-2026/functional-status-assessments-for-heart-failure</pre>
+    <details class="more"><summary>37 test cases</summary><div class="scroll"><table class="data"><thead><tr><th>Case</th><th>Initial population</th><th>Denominator</th><th>Denominator exclusion</th><th>Numerator</th></tr></thead><tbody><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/DENEXFail-HospiceEncB4MP.json">DENEXFail-HospiceEncB4MP</a><br>Hospice before MP</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/DENEXFail-SevereCogImpairmentAfterMP.json">DENEXFail-SevereCogImpairmentAfterMP</a><br>Patient has severe cognitive impairment that starts after the MP.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/DENEXFail-SevereCogImpairmentAfterMPEnc.json">DENEXFail-SevereCogImpairmentAfterMPEnc</a><br>Patient has severe cognitive impairment that starts after the MP Encounter</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/DENEXPass-HospiceDiagnosisOverlapsMP.json">DENEXPass-HospiceDiagnosisOverlapsMP</a><br>Patient has a hospice diagnosis that overlaps the measurement period.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/DENEXPass-HospiceDiagnosisOverlapsMPEnc.json">DENEXPass-HospiceDiagnosisOverlapsMPEnc</a><br>Patient has a hospice diagnosis that overlaps the measurement period during encounter</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/DENEXPass-HospiceDischargeToFacilityDuringMP.json">DENEXPass-HospiceDischargeToFacilityDuringMP</a><br>Patient has discharge to healthcare facility for hospice care that starts the year prior but ends during the measurement period.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/DENEXPass-HospiceDischargeToHomeDuringMP.json">DENEXPass-HospiceDischargeToHomeDuringMP</a><br>Patient has a hospice discharge during the measurement period.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/DENEXPass-HospiceEncDuringMP.json">DENEXPass-HospiceEncDuringMP</a><br>Hospice during MP</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/DENEXPass-HospiceObsValueIsYes.json">DENEXPass-HospiceObsValueIsYes</a><br>Patient has a hospice care observation that overlaps the measurement period.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/DENEXPass-HospiceProcedureStartsDuringMP.json">DENEXPass-HospiceProcedureStartsDuringMP</a><br>Patient has a hospice procedure on the last day of the measurement period.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/DENEXPass-HospiceServiceRequestDuringMP.json">DENEXPass-HospiceServiceRequestDuringMP</a><br>Patient has a hospice service request during the measurement period.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/DENEXPass-SevereCogImpairmentDuringMP.json">DENEXPass-SevereCogImpairmentDuringMP</a><br>Patient has severe cognitive impairment during the MP.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/DENEXPass-SevereCogImpairmentDuringMPEnc.json">DENEXPass-SevereCogImpairmentDuringMPEnc</a><br>Patient has severe cognitive impairment during the MP encounter.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/IPFail-17WithQualEnc.json">IPFail-17WithQualEnc</a><br>Patient is incorrect age</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/IPFail-OneQualifyingEncDuringMP.json">IPFail-OneQualifyingEncDuringMP</a><br>Patient is correct age and has diagnosis of heart failure. Patient only has one qualifying encounter during the MP</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/IPFail-OneQualifyingeEncounterDuringMP.json">IPFail-OneQualifyingeEncounterDuringMP</a><br>Patient is correct age and has diagnosis of heart failure. Patient only has one qualifying encounter during the MP</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/IPPass-18WithQualEnc.json">IPPass-18WithQualEnc</a><br>Patient is correct age</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/NUMERFAIL-FSAWithNoResults.json">NUMERFAIL-FSAWithNoResults</a><br>FSA with no result</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/NUMERFAIL-KCCQ12FollowUp181Days.json">NUMERFAIL-KCCQ12FollowUp181Days</a><br>Patient has all KCCQ12 with results but one follow up occurs 181 days after initial follow up.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/NUMERFAIL-KCCQ12FollowUp29Days.json">NUMERFAIL-KCCQ12FollowUp29Days</a><br>Patient has all KCCQ12 with results but one follow up occurs 29 days after initial follow up. </td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/NUMERFAIL-KCCQDomain181Days.json">NUMERFAIL-KCCQDomain181Days</a><br>Patient has one KCCQ Domain assessments that is 181 days after their initial FSA.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/NUMERFAIL-KCCQMissingFollowUp.json">NUMERFAIL-KCCQMissingFollowUp</a><br>Patient is missing one KCCQ Total Score Assessments with results.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/NUMERFAIL-PROMIS29MissingFSA.json">NUMERFAIL-PROMIS29MissingFSA</a><br>Patient has all FSA except for one PROMIS-29 Anxiety score T-score.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/NUMERFAIL-TwoPROMIS10WithNoResults.json">NUMERFAIL-TwoPROMIS10WithNoResults</a><br>Patient has all PROMIS10 Assessments during the correct timeframe but all FSA are missing results.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/NUMERFAIL-VR12ObliqueMissingResult.json">NUMERFAIL-VR12ObliqueMissingResult</a><br>Patient has all VR12 Oblique during the correct timeframe but VR-12 Physical component summary (PCS) score - oblique method T-score is missing result.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/NUMERFAIL-VR36ObliqueMissingResult.json">NUMERFAIL-VR36ObliqueMissingResult</a><br>Patient has all VR36 Oblique Assessments during the correct timeframe but one FSA is missing a result.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/NUMERFAIL-VR36OrthogonalMissingResult.json">NUMERFAIL-VR36OrthogonalMissingResult</a><br>Patient has all VR36 Orthogonal Assessments during the correct timeframe but one FSA is missing a result.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/NUMERPass-KCCQ12Resulted.json">NUMERPass-KCCQ12Resulted</a><br>Patient has all KCCQ12 Assessments with results during the correct timeframe</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/NUMERPass-KCCQDomain180Days.json">NUMERPass-KCCQDomain180Days</a><br>Patient has all KCCQ Domain assessments with results during the correct timeframe. Testing the 180 days boundary.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/NUMERPass-KCCQResulted.json">NUMERPass-KCCQResulted</a><br>Patient has all KCCQ Total Score Assessments with results during the correct timeframe.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/NUMERPass-MLHFQResulted180Days.json">NUMERPass-MLHFQResulted180Days</a><br>Patient has all MLHFQ with results during the correct timeframe. Testing the 180 days boundary.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/NUMERPass-PROMIS29Resulted.json">NUMERPass-PROMIS29Resulted</a><br>Patient has all PROMIS29 results during the correct timeframe.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/NUMERPass-TwoPROMIS10Resulted.json">NUMERPass-TwoPROMIS10Resulted</a><br>Two PROMIS 10 with results during correct timeframe</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/NUMERPass-VR12ObliqueResulted.json">NUMERPass-VR12ObliqueResulted</a><br>Patient has all VR12 Oblique results during the correct timeframe.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/NUMERPass-VR12OrthogonalResulted.json">NUMERPass-VR12OrthogonalResulted</a><br>Patient has all VR12 Orthogonal results during the correct timeframe</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/NUMERPass-VR36ObliqueResulted.json">NUMERPass-VR36ObliqueResulted</a><br>Patient has all VR36 oblique results during the correct timeframe</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/tests/NUMERPass-VR36OrthogonalResulted.json">NUMERPass-VR36OrthogonalResulted</a><br>Patient has all VR36 Orthogonal Assessments with results during the correct timeframe.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr></tbody></table></div></details></section>
+  <section class="part" id="files"><h2>Files and terms</h2>
+    <ul><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/README.md">README.md</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/openquality.yaml">openquality.yaml</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/fhir/Measure-CMS90FHIRFSAforHeartFailure.json">fhir/Measure-CMS90FHIRFSAforHeartFailure.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/functional-status-assessments-for-heart-failure/cql/CMS90FHIRFSAforHeartFailure.cql">cql/CMS90FHIRFSAforHeartFailure.cql</a></li></ul>
+    <p class="note">The upstream repository is offered under CC0-1.0. The Measure resource in this package carries its own copyright and disclaimer text, reproduced verbatim with this statement. Which of these governs the measure content is unresolved, and Open Quality takes no position on it. Read the notice before you reuse this package.</p>
+    <details class="more"><summary>copyright in fhir/Measure-CMS90FHIRFSAforHeartFailure.json</summary><p class="legal">This electronic clinical quality measure (Measure) and related data specifications are owned and stewarded by the Centers for Medicare \&amp; Medicaid Services (CMS). CMS contracted (Contract # 75FCMC18D0027/ Task Order #: 75FCMC24F0144) with the American Institutes for Research (AIR) to develop this electronic measure. AIR is not responsible for any use of the Measure. AIR makes no representations, warranties, or endorsement about the quality of any organization or physician that uses or reports performance measures and AIR has no liability to anyone who relies on such measures or specifications.
+
+Limited proprietary coding is contained in the Measure specifications for user convenience. Users of proprietary code sets should obtain all necessary licenses from the owners of the code sets. AIR disclaims all liability for use or accuracy of any third-party codes contained in the specifications.
+
+CPT(R) codes, descriptions and other data are copyright 2024. American Medical Association. All rights reserved. CPT is a trademark of the American Medical Association. Fee schedules, relative value units, conversion factors and/or related components are not assigned by the AMA, are not part of CPT, and the AMA is not recommending their use. The AMA does not directly or indirectly practice medicine or dispense medical services. The AMA assumes no liability for data contained or not contained herein. Applicable FARS/DFARS restrictions apply to government use.
+
+The American Dental Association (&quot;ADA&quot;) holds a copyright to the Current Dental Terminology (&quot;CDT&quot;) codes contained in certain measure specifications. The CDT codes in the measure specifications are included with the permission of the ADA. All uses of the CDT codes require a license from the ADA. No alteration, amendments, or modifications of the CDT or any portion thereof is allowed. Resale, transmission, or distribution of copies of the CDT or other portions of the CDT is also not allowed. To inquire about licensing, contact CDT-SNODENT@ada.org.
+
+The measure specifications contain coding from LOINC(R) (http://loinc.org). The LOINC table, LOINC codes, LOINC panels and form file, LOINC linguistic variants file, LOINC/RSNA Radiology Playbook, and LOINC/IEEE Medical Device Code Mapping Table are copyright 2004-2024 Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee, and are available at no cost under the license at http://loinc.org/terms-of-use.
+
+This material contains SNOMED Clinical Terms(R) (SNOMED CT\[R\]) copyright 2004-2024 International Health Terminology Standards Development Organisation. ICD-10 copyright 2024 World Health Organization. All Rights Reserved. &quot;HL7&quot; is the registered trademark of Health Level Seven International.
+</p></details><details class="more"><summary>disclaimer in fhir/Measure-CMS90FHIRFSAforHeartFailure.json</summary><p class="legal">The performance Measure is not a clinical guideline and does not establish a standard of medical care, and has not been tested for all potential applications. THE MEASURE AND SPECIFICATIONS ARE PROVIDED &quot;AS IS&quot; WITHOUT WARRANTY OF ANY KIND.
+
+Due to technical limitations, registered trademarks are indicated by (R) or \[R\] and unregistered trademarks are indicated by (TM) or \[TM\].
+</p></details></section>
+  <footer>Generated from the repository by <code>pnpm build-library</code>. How measures are sorted: <a href="/learn/measure-categories">Measure categories</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.</footer>
+</div>
+<script src="/measure.js" defer></script>
+</body>
+</html>

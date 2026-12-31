@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COVID-19 Vaccine: Percent of Residents Who Are Up to Date (SNF) — Open Quality</title>
+<meta name="description" content="The share of Medicare Part A stays in a skilled nursing facility in which the resident was recorded as up to date with COVID-19 vaccination. A higher rate is better.">
+<link rel="canonical" href="https://openquality.us/measures/snf-covid-19-vaccine-up-to-date">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/measures/snf-covid-19-vaccine-up-to-date">
+<meta property="og:title" content="COVID-19 Vaccine: Percent of Residents Who Are Up to Date (SNF) — Open Quality">
+<meta property="og:description" content="The share of Medicare Part A stays in a skilled nursing facility in which the resident was recorded as up to date with COVID-19 vaccination. A higher rate is better.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/measure.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/explore">Explore</a></div>
+  <div class="entry-head">
+    <h1>COVID-19 Vaccine: Percent of Residents Who Are Up to Date (SNF)</h1>
+    <p>The share of Medicare Part A stays in a skilled nursing facility in which the resident was recorded as up to date with COVID-19 vaccination. A higher rate is better.</p>
+    <div class="facts"><span class="fact mono">CMIT 01699</span><span class="fact mono">CMS ID S045.01</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">Skilled Nursing Facility Quality Reporting Program</span></div>
+    <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=pay-for-reporting">Pay for reporting</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a><a class="fact" href="/explore?runs=sql">SQL on FHIR</a></div>
+    
+    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
+    
+  </div>
+  <section class="part" id="flow"><h2>Who lands where</h2>
+    <p class="note">Each bar is the share of this package's 52 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
+    <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:59.6%"></i></span><span class="n">31 of 52</span><small>Medicare Part A stays that ended in the quarter, with a 5-day assessment and either a Part A discharge record or a death in the facility.</small></li><li><b>Denominator</b><span class="bar"><i style="width:59.6%"></i></span><span class="n">31 of 52</span><small>All stays in the initial population.</small></li><li><b>Numerator</b><span class="bar"><i style="width:44.2%"></i></span><span class="n">23 of 52</span><small>Stays in which the resident was up to date (O0350 = 1) on the Part A discharge record or, after a death in the facility, on the 5-day assessment.</small></li></ul></section>
+  <section class="part" id="logic"><h2>How the logic fits together</h2>
+    <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d20" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d21" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
+    <div class="map" id="map" hidden></div>
+    <h3>Definitions</h3>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/cql/SNFCOVID19VaccineUpToDate.cql">cql/SNFCOVID19VaccineUpToDate.cql</a>, without a CQL translator. The file is what runs.</p>
+    <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
+  &quot;Part A Stays&quot; Stay
+    return all Stay.answeringRecord</pre></details>
+<details class="def" id="d2" data-name="Part A Stays" data-to="d3 d19 d14"><summary>Part A Stays</summary><pre>define &quot;Part A Stays&quot;:
+  ( &quot;Stays With Discharge&quot; union &quot;Stays Ended By Death&quot; ) Stay
+    where Stay.endDate during &quot;Target Period&quot;</pre></details>
+<details class="def" id="d3" data-name="Stays With Discharge" data-to="d4 d17 d18"><summary>Stays With Discharge</summary><pre>define &quot;Stays With Discharge&quot;:
+  &quot;Newest Records&quot; Record
+    let fiveDay: First(&quot;Matched 5-Day Assessments&quot;(Record.facility, Record.stayStart, Record.stayEnd)),
+      death: First(&quot;Deaths Within&quot;(Record.facility, Record.stayStart, Record.stayEnd))
+    where Record.isPartADischarge
+      and fiveDay is not null
+    return all Tuple {
+      answeringRecord: if death is null then Record.observation else fiveDay.observation,
+      endDate: if death is null then Record.stayEnd else death.targetDate
+    }</pre></details>
+<details class="def" id="d4" data-name="Newest Records" data-to="d5 d7 n1"><summary>Newest Records</summary><pre>define &quot;Newest Records&quot;:
+  ( &quot;Newest Record Positions&quot; ) Position
+    return all &quot;PPS Records&quot;[Position]</pre></details>
+<details class="def" id="d5" data-name="Newest Record Positions" data-to="d6 d7 n2 n1"><summary>Newest Record Positions</summary><pre>define &quot;Newest Record Positions&quot;:
+  ( &quot;Positions&quot;(Count(&quot;PPS Records&quot;)) ) Position
+    aggregate all Selected starting ( List&lt;Integer&gt;{ } ):
+      if exists ( ( Selected ) Newer
+          where &quot;PPS Records&quot;[Newer].facility = &quot;PPS Records&quot;[Position].facility
+            and &quot;PPS Records&quot;[Position].placedOn on or after &quot;PPS Records&quot;[Newer].stayStart
+      ) then Selected
+        else flatten { Selected, { Position } }</pre></details>
+<details class="def" id="d6" data-name="Positions" data-to=""><summary>Positions</summary><pre>define function &quot;Positions&quot;(size Integer):
+  if size &lt; 1 then List&lt;Integer&gt;{ }
+    else ( expand { Interval[0, size - 1] } ) Unit
+      return all start of Unit</pre></details>
+<details class="def" id="d7" data-name="PPS Records" data-to="d8 d14 d15 d16"><summary>PPS Records</summary><pre>define &quot;PPS Records&quot;:
+  &quot;MDS Records&quot; Record
+    let placedOn: if Record.isPartADischarge
+        and Record.isOBRADischarge
+        and Record.stayEnd = Record.targetDate - 1 day then Record.stayEnd else Record.targetDate
+    where ( Record.isFiveDay or Record.isPartADischarge )
+      and Record.stayStart is not null
+      and ( placedOn during &quot;Target Period&quot;
+          or ( placedOn before start of &quot;Target Period&quot;
+              and Record.isFiveDay
+              and exists &quot;Later Deaths&quot;(Record.facility, Record.stayStart, Record.targetDate)
+              and not exists &quot;Discharges Before Period&quot;(Record.facility, Record.stayStart)
+          )
+      )
+    return all Tuple {
+      observation: Record.observation,
+      facility: Record.facility,
+      placedOn: placedOn,
+      targetDate: Record.targetDate,
+      stayStart: Record.stayStart,
+      stayEnd: Record.stayEnd,
+      isPartADischarge: Record.isPartADischarge,
+      typeRank: Record.typeRank,
+      issuedSecond: Record.issuedSecond,
+      recordId: Record.recordId
+    }
+    // Whole numbers only. Some engines do not see two equal dates as a tie.
+    sort by (difference in days between stayStart and @2100-01-01), (difference in days between targetDate and @2100-01-01), (-typeRank), (-issuedSecond), recordId desc</pre></details>
+<details class="def" id="d8" data-name="MDS Records" data-to="d9 d11 d12 d13"><summary>MDS Records</summary><pre>define &quot;MDS Records&quot;:
+  &quot;MDS Observations&quot; Observation
+    let tracking: &quot;Coded Answer&quot;(Observation, &quot;A0310F Entry/discharge reporting&quot;),
+      isOBRADischarge: &quot;Is Any Of&quot;(tracking, { &quot;Discharge, return not anticipated&quot;, &quot;Discharge, return anticipated&quot; }),
+      isDeath: Coalesce(tracking ~ &quot;Death in facility&quot;, false),
+      isFiveDay: Coalesce(&quot;Coded Answer&quot;(Observation, &quot;A0310B PPS assessment&quot;) ~ &quot;PPS 5-day&quot;, false),
+      isPartADischarge: Coalesce(&quot;Coded Answer&quot;(Observation, &quot;A0310H Part A PPS discharge&quot;) ~ &quot;Yes&quot;, false),
+      targetDate: case
+        when isOBRADischarge or isDeath then &quot;Date Answer&quot;(Observation, &quot;A2000 Discharge date&quot;)
+        when tracking ~ &quot;Not an entry or discharge record&quot; then &quot;Date Answer&quot;(Observation, &quot;A2300 Assessment reference date&quot;)
+        else null
+      end
+    where targetDate is not null
+    return all Tuple {
+      observation: Observation,
+      facility: Coalesce(First(Observation.performer.reference), ''),
+      targetDate: targetDate,
+      stayStart: &quot;Date Answer&quot;(Observation, &quot;A2400B Start of Medicare stay&quot;),
+      stayEnd: &quot;Date Answer&quot;(Observation, &quot;A2400C End of Medicare stay&quot;),
+      isOBRADischarge: isOBRADischarge,
+      isDeathInMedicareStay: isDeath
+        and Coalesce(&quot;Coded Answer&quot;(Observation, &quot;A2400A Medicare-covered stay&quot;) ~ &quot;Yes&quot;, false),
+      isFiveDay: isFiveDay,
+      isPartADischarge: isPartADischarge,
+      typeRank: case
+        when isFiveDay then 2
+        when isPartADischarge then 3
+        when isDeath then 4
+        else 1
+      end,
+      issuedSecond: Coalesce(difference in seconds between @2000-01-01T00:00:00.0Z and Observation.issued, minimum Integer),
+      recordId: Observation.id
+    }</pre></details>
+<details class="def" id="d9" data-name="MDS Observations" data-to="d10 n3"><summary>MDS Observations</summary><pre>define &quot;MDS Observations&quot;:
+  [ObservationScreeningAssessment: &quot;MDS Record Codes&quot;] Record
+    where Record.status in { 'final', 'amended', 'corrected' }</pre></details>
+<details class="def" id="d10" data-name="MDS Record Codes" data-to=""><summary>MDS Record Codes</summary><pre>define &quot;MDS Record Codes&quot;:
+  { &quot;MDS 3.0 RAI v1.20.1&quot;,
+    &quot;MDS 3.0 v1.20.1 NC&quot;,
+    &quot;MDS 3.0 v1.20.1 NQ&quot;,
+    &quot;MDS 3.0 v1.20.1 NP&quot;,
+    &quot;MDS 3.0 v1.20.1 ND&quot;,
+    &quot;MDS 3.0 v1.20.1 NPE&quot;,
+    &quot;MDS 3.0 v1.20.1 SP&quot;,
+    &quot;MDS 3.0 v1.20.1 SD&quot;,
+    &quot;MDS 3.0 v1.20.1 NT/ST&quot;,
+    &quot;MDS 3.0 RAI v1.19.1&quot;,
+    &quot;MDS 3.0 v1.19.1 NC&quot;,
+    &quot;MDS 3.0 v1.19.1 NQ&quot;,
+    &quot;MDS 3.0 v1.19.1 NP&quot;,
+    &quot;MDS 3.0 v1.19.1 ND&quot;,
+    &quot;MDS 3.0 v1.19.1 NPE&quot;,
+    &quot;MDS 3.0 v1.19.1 SP&quot;,
+    &quot;MDS 3.0 v1.19.1 SD&quot;,
+    &quot;MDS 3.0 v1.19.1 NT/ST&quot; }</pre></details>
+<details class="def" id="d11" data-name="Coded Answer" data-to=""><summary>Coded Answer</summary><pre>define function &quot;Coded Answer&quot;(record ObservationScreeningAssessment, item Code):
+  First(record.component Component
+      where Component.code ~ item
+      return all Component.value as Concept
+  )</pre></details>
+<details class="def" id="d12" data-name="Is Any Of" data-to=""><summary>Is Any Of</summary><pre>define function &quot;Is Any Of&quot;(answer Concept, choices List&lt;Code&gt;):
+  answer is not null
+    and exists ( (choices) Allowed where answer ~ Allowed )</pre></details>
+<details class="def" id="d13" data-name="Date Answer" data-to=""><summary>Date Answer</summary><pre>define function &quot;Date Answer&quot;(record ObservationScreeningAssessment, item Code):
+  date from First(record.component Component
+      where Component.code ~ item
+      return all Component.value as DateTime
+  )</pre></details>
+<details class="def" id="d14" data-name="Target Period" data-to=""><summary>Target Period</summary><pre>define &quot;Target Period&quot;:
+  Interval[date from start of &quot;Measurement Period&quot;, date from end of &quot;Measurement Period&quot;]</pre></details>
+<details class="def" id="d15" data-name="Later Deaths" data-to="d8 d14"><summary>Later Deaths</summary><pre>define function &quot;Later Deaths&quot;(facility String, stayStart Date, assessmentDate Date):
+  &quot;MDS Records&quot; Record
+    where Record.isDeathInMedicareStay
+      and Record.facility = facility
+      and Record.stayStart = stayStart
+      and Record.targetDate on or after assessmentDate
+      and Record.targetDate during &quot;Target Period&quot;
+    // Newest first
+    sort by (difference in days between targetDate and @2100-01-01), (-issuedSecond), recordId desc</pre></details>
+<details class="def" id="d16" data-name="Discharges Before Period" data-to="d8 d14"><summary>Discharges Before Period</summary><pre>define function &quot;Discharges Before Period&quot;(facility String, stayStart Date):
+  &quot;MDS Records&quot; Record
+    where Record.isPartADischarge
+      and Record.facility = facility
+      and Record.stayStart = stayStart
+      and Coalesce(Record.stayEnd, Record.targetDate) before start of &quot;Target Period&quot;</pre></details>
+<details class="def" id="d17" data-name="Matched 5-Day Assessments" data-to="d8"><summary>Matched 5-Day Assessments</summary><pre>define function &quot;Matched 5-Day Assessments&quot;(facility String, stayStart Date, stayEnd Date):
+  &quot;MDS Records&quot; Record
+    where Record.isFiveDay
+      and Record.facility = facility
+      and Record.stayStart = stayStart
+      and Record.targetDate on or after stayStart
+      and Record.targetDate on or before stayEnd
+    // Newest first
+    sort by (difference in days between targetDate and @2100-01-01), (-issuedSecond), recordId desc</pre></details>
+<details class="def" id="d18" data-name="Deaths Within" data-to="d8"><summary>Deaths Within</summary><pre>define function &quot;Deaths Within&quot;(facility String, stayStart Date, stayEnd Date):
+  &quot;MDS Records&quot; Record
+    where Record.isDeathInMedicareStay
+      and Record.facility = facility
+      and Record.targetDate on or after stayStart
+      and Record.targetDate on or before stayEnd
+    // Newest first
+    sort by (difference in days between targetDate and @2100-01-01), (-issuedSecond), recordId desc</pre></details>
+<details class="def" id="d19" data-name="Stays Ended By Death" data-to="d4 d15"><summary>Stays Ended By Death</summary><pre>define &quot;Stays Ended By Death&quot;:
+  &quot;Newest Records&quot; Record
+    let death: First(&quot;Later Deaths&quot;(Record.facility, Record.stayStart, Record.targetDate))
+    where not Record.isPartADischarge
+      and death is not null
+      and ( death.stayEnd is null or death.stayEnd on or after death.targetDate )
+    return all Tuple {
+      answeringRecord: Record.observation,
+      endDate: death.targetDate
+    }</pre></details>
+<details class="def" id="d20" data-name="Denominator" data-to="d1"><summary>Denominator</summary><pre>define &quot;Denominator&quot;:
+  &quot;Initial Population&quot;</pre></details>
+<details class="def" id="d21" data-name="Numerator" data-to="d20 d11"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
+  &quot;Denominator&quot; Record
+    where &quot;Coded Answer&quot;(Record, &quot;O0350 Up to date v1.20.1&quot;) ~ &quot;Patient is up to date&quot;
+      or &quot;Coded Answer&quot;(Record, &quot;O0350 Up to date v1.19.1&quot;) ~ &quot;Resident is up to date&quot;</pre></details>
+    
+    <ul hidden><li id="n1" data-name="Any code" data-sub="Position"></li><li id="n2" data-name="Any code" data-sub="Newer"></li><li id="n3" data-name="MDS Record Codes" data-sub="ObservationScreeningAssessment"></li></ul></section>
+  <section class="part" id="data"><h2>Data it needs</h2>
+    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Newer</td><td>No code filter</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>MDS Record Codes</td><td class="mono"></td></tr><tr><td>Position</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
+  <section class="part" id="guidelines"><h2>Beside current recommendations</h2>
+    <p class="note">Compared by an AI agent, not reviewed by a clinician. <a href="/learn/guidelines">All recommendations</a></p>
+    <div class="entry"><div class="eh"><span class="et">Measure asks something else</span><span class="es">CDC and ACIP, 2025-01-16</span></div><p><a class="elink" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11737654/" rel="noopener">COVID-19 vaccine for adults</a></p><p>January 2025 schedule: at least one 2024-25 dose at 19 to 64 and at least two from 65. A court has stayed votes by ACIP members appointed since June 2025. The advice in force now could not be read.</p><p>Uses the facility answer that the patient is up to date (MDS item O0350) for Medicare Part A stays. The CQL holds no dose count or season, so its meaning follows whatever definition CDC has in force.</p></div></section>
+  <section class="part" id="known"><h2>What implementers found</h2>
+    <p class="note">Nothing recorded yet.</p>
+    <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=community%2Fsnf-covid-19-vaccine-up-to-date&amp;version=0.1.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=community%2Fsnf-covid-19-vaccine-up-to-date">Report a defect</a></div></section>
+  <section class="part" id="run"><h2>Run it</h2>
+    <p class="note">From a clone of the repository, on the test cases it carries. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">Running measures</a> covers your own patients and other engines.</p>
+    <pre class="cmd">pnpm oq test measures/community/snf-covid-19-vaccine-up-to-date
+pnpm oq test-sql measures/community/snf-covid-19-vaccine-up-to-date
+pnpm oq fhir-bundle measures/community/snf-covid-19-vaccine-up-to-date</pre>
+    <details class="more"><summary>52 test cases</summary><div class="scroll"><table class="data"><thead><tr><th>Case</th><th>Initial population</th><th>Denominator</th><th>Numerator</th></tr></thead><tbody><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/amended-discharge.json">amended-discharge</a><br>The discharge record has status amended, which is a finished record. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/answer-absent.json">answer-absent</a><br>O0350 is absent from the discharge record. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/answer-dash.json">answer-dash</a><br>The discharge record has a dash for O0350. There is no exclusion for that. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/corrected-discharge.json">corrected-discharge</a><br>The discharge record was corrected and has status corrected. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/death-record-not-medicare-with-discharge.json">death-record-not-medicare-with-discharge</a><br>A death record on the last day of the stay says there was no Medicare stay since the last entry (A2400A = 0). The stay stays Type 1 and the discharge record (not up to date) decides. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/died-after-medicare-stay.json">died-after-medicare-stay</a><br>Medicare coverage ended February 14, the day before the death. The manual leaves this stay out.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/died-after-stay-closed-before-quarter.json">died-after-stay-closed-before-quarter</a><br>The Part A stay from December 10 ended December 20, 2025, with a Part A discharge record. The resident stayed in the facility and died January 15, 2026. The death record gives no end date for the Medicare stay. The stay belongs to the earlier quarter. Not counted.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/died-after-stay-closed-on-last-day-before-quarter.json">died-after-stay-closed-on-last-day-before-quarter</a><br>The Part A stay ended December 31, 2025, the last day before the quarter, and the resident died in the facility on January 15, 2026. The death record gives no end date for the Medicare stay. Not counted.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/died-assessed-before-discharge-inactivated.json">died-assessed-before-discharge-inactivated</a><br>As in the case with a stay closed December 20, 2025, but that discharge record was inactivated (entered-in-error). Nothing closed the stay before the death on January 15, 2026. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/died-day-after-discharge.json">died-day-after-discharge</a><br>The death is dated the day after the Part A stay ended. The stay stays Type 1 and the discharge record (not up to date) decides. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/died-day-after-quarter.json">died-day-after-quarter</a><br>Death on April 1, 2026. Not counted.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/died-day-before-quarter.json">died-day-before-quarter</a><br>Death on December 31, 2025. Not counted.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/died-first-day-assessed-before.json">died-first-day-assessed-before</a><br>5-day assessment on December 14, 2025, death on January 1, 2026. The stay ended in the quarter, so it counts. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/died-in-other-facility.json">died-in-other-facility</a><br>The 5-day assessment and the death record come from two facilities. Records of two facilities are not joined. No stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/died-in-second-stay-assessed-before.json">died-in-second-stay-assessed-before</a><br>One stay ended November 30, 2025. A second one started December 10, with a 5-day assessment on December 14, and ended with the death on January 15, 2026. The earlier discharge has another start date and does not close the second stay. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/died-last-day.json">died-last-day</a><br>Death on March 31, 2026, the last day of the quarter. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/died-no-medicare-stay.json">died-no-medicare-stay</a><br>The death record says there was no Medicare stay since the last entry (A2400A = 0). No stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/died-no-stay-end.json">died-no-stay-end</a><br>The death record gives no end date for the Medicare stay. The manual counts the stay. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/died-not-up-to-date.json">died-not-up-to-date</a><br>The resident died in the facility on February 15. The 5-day assessment says not up to date. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/died-on-assessment-day.json">died-on-assessment-day</a><br>The resident died on the date of the 5-day assessment. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/died-other-start.json">died-other-start</a><br>The death record gives another start date for the Medicare stay than the 5-day assessment. No stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/died-up-to-date.json">died-up-to-date</a><br>The resident died in the facility on February 15. There is no Part A discharge. The 5-day assessment says up to date. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/died-with-discharge-record.json">died-with-discharge-record</a><br>The stay has both a Part A discharge and a death record on its last day. It becomes a Type 2 stay, so the 5-day assessment (up to date) decides, not the discharge record. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/discharge-dated-in-next-quarter.json">discharge-dated-in-next-quarter</a><br>A Part A discharge that is not combined with an OBRA discharge is dated January 1, 2026, but coverage ended December 31, 2025. The stay ended before the quarter. Not counted.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/discharge-return-anticipated.json">discharge-return-anticipated</a><br>The Part A discharge is combined with an OBRA discharge with return anticipated (A0310F = 11). Coverage ended March 31 and the resident left on April 1, so the stay counts in this quarter. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/earlier-mds-version-not-up-to-date.json">earlier-mds-version-not-up-to-date</a><br>As in the case before, but the 5-day answer in MDS version 1.19.1 is not up to date. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/earlier-mds-version.json">earlier-mds-version</a><br>The stay started September 26, 2025. Its 5-day assessment of September 30 is coded with MDS version 1.19.1, where O0350 has another LOINC code and other answer codes. The resident died in the facility on January 2, 2026, so the 5-day answer (up to date) decides. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/ends-day-after.json">ends-day-after</a><br>The stay ended April 1, 2026. Not counted.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/ends-day-before-left-first-day.json">ends-day-before-left-first-day</a><br>Part A coverage ended December 31, 2025 and the resident left on January 1, 2026. The stay belongs to the earlier quarter. Not counted.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/ends-day-before.json">ends-day-before</a><br>The stay ended December 31, 2025. Not counted.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/ends-last-day-left-next-day.json">ends-last-day-left-next-day</a><br>Part A coverage ended March 31 and the resident left on April 1. The manual counts the stay in this quarter. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/ends-on-first-day.json">ends-on-first-day</a><br>The stay started in December and ended January 1, 2026, the first day of the quarter. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/ends-on-last-day.json">ends-on-last-day</a><br>The stay ended March 31, 2026, the last day of the quarter. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/five-day-before-stay.json">five-day-before-stay</a><br>The 5-day assessment is dated the day before the stay starts. No stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/five-day-other-facility.json">five-day-other-facility</a><br>The 5-day assessment comes from another facility. No stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/five-day-other-start.json">five-day-other-start</a><br>The 5-day assessment gives another start date than the discharge record. No stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/inactivated-death.json">inactivated-death</a><br>A 5-day assessment and a death record that was inactivated (entered-in-error). The stay has not ended. Not counted.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/inactivated-discharge.json">inactivated-discharge</a><br>The discharge record was inactivated (entered-in-error). No stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/inactivated-five-day.json">inactivated-five-day</a><br>The 5-day assessment was inactivated (entered-in-error). The discharge record has no match. No stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/next-stay-starts-on-last-day.json">next-stay-starts-on-last-day</a><br>The first stay ends February 24 and the next starts the same day. The search looks only before February 24, so the first stay is not found. One stay, up to date.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/no-five-day.json">no-five-day</a><br>A discharge record without a 5-day assessment. No stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/not-up-to-date-at-discharge.json">not-up-to-date-at-discharge</a><br>Up to date on the 5-day assessment, not on the discharge record. The discharge record decides. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/only-five-day.json">only-five-day</a><br>A 5-day assessment, no discharge and no death. The stay has not ended. Not counted.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/overlapping-stays.json">overlapping-stays</a><br>Two records in one facility give stays that overlap. The search goes back from the later start, so the earlier stay is not found. One stay.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/preliminary-discharge.json">preliminary-discharge</a><br>The discharge record has status preliminary. It is not finished, so there is no stay yet.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/stay-then-death.json">stay-then-death</a><br>A stay that ended in January and a second one that ended with the resident's death in March. Both count and both answers are up to date.</td><td class="num">2</td><td class="num">2</td><td class="num">2</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/stays-in-facility.json">stays-in-facility</a><br>Part A coverage ends and the resident stays in the facility. The Part A discharge is not combined with an OBRA discharge. The stay counts. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/swing-bed.json">swing-bed</a><br>A swing bed stay, coded with the two swing bed item sets. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/two-discharge-records.json">two-discharge-records</a><br>Two discharge records for the same stay and date. The one issued later (not up to date) counts. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/two-facilities.json">two-facilities</a><br>Stays in two facilities. Each is counted. Up to date in one.</td><td class="num">2</td><td class="num">2</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/two-stays-in-quarter.json">two-stays-in-quarter</a><br>Two stays in one facility, each with its own discharge record. Up to date only at the end of the second. Each stay counts.</td><td class="num">2</td><td class="num">2</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/tests/up-to-date-at-discharge.json">up-to-date-at-discharge</a><br>Part A stay from February 2 to 24, 2026. Not up to date on the 5-day assessment, up to date on the discharge record. The discharge record decides. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr></tbody></table></div></details></section>
+  <section class="part" id="files"><h2>Files and terms</h2>
+    <ul><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/README.md">README.md</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/openquality.yaml">openquality.yaml</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/fhir/Measure-SNFCOVID19VaccineUpToDate.json">fhir/Measure-SNFCOVID19VaccineUpToDate.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/cql/SNFCOVID19VaccineUpToDate.cql">cql/SNFCOVID19VaccineUpToDate.cql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/sql/snf-covid-19-vaccine-up-to-date.sql">sql/snf-covid-19-vaccine-up-to-date.sql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/views/mds_item.json">views/mds_item.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-covid-19-vaccine-up-to-date/views/mds_record_coding.json">views/mds_record_coding.json</a></li></ul>
+    <p class="note">Licence of this package: CC0-1.0.</p>
+    </section>
+  <footer>Generated from the repository by <code>pnpm build-library</code>. How measures are sorted: <a href="/learn/measure-categories">Measure categories</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.</footer>
+</div>
+<script src="/measure.js" defer></script>
+</body>
+</html>

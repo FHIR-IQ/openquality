@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Percent of Residents Who Were Physically Restrained (Long Stay) — Open Quality</title>
+<meta name="description" content="The share of long-stay nursing home residents whose most recent MDS 3.0 assessment in the episode records daily use of a trunk restraint, a limb restraint or a chair that prevents rising. A lower rate is better.">
+<link rel="canonical" href="https://openquality.us/measures/nursing-home-physical-restraints-long-stay">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/measures/nursing-home-physical-restraints-long-stay">
+<meta property="og:title" content="Percent of Residents Who Were Physically Restrained (Long Stay) — Open Quality">
+<meta property="og:description" content="The share of long-stay nursing home residents whose most recent MDS 3.0 assessment in the episode records daily use of a trunk restraint, a limb restraint or a chair that prevents rising. A lower rate is better.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/measure.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/explore">Explore</a></div>
+  <div class="entry-head">
+    <h1>Percent of Residents Who Were Physically Restrained (Long Stay)</h1>
+    <p>The share of long-stay nursing home residents whose most recent MDS 3.0 assessment in the episode records daily use of a trunk restraint, a limb restraint or a chair that prevents rising. A lower rate is better.</p>
+    <div class="facts"><span class="fact mono">CMIT 00529</span><span class="fact mono">CMS N027.02</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">Nursing Home Quality Initiative</span></div>
+    <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=patients">Patients</a><a class="fact" href="/explore?runs=cql">CQL</a><a class="fact" href="/explore?runs=sql">SQL on FHIR</a></div>
+    
+    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
+    <p class="note" style="margin-top:14px">Timing: It reads assessments already made.</p>
+  </div>
+  <section class="part" id="flow"><h2>Who lands where</h2>
+    <p class="note">Each bar is the share of this package's 86 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
+    <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:79.1%"></i></span><span class="n">68 of 86</span><small>Residents whose latest episode ends in the target period, or is ongoing at its end, with 101 or more days in the facility.</small></li><li><b>Denominator</b><span class="bar"><i style="width:74.4%"></i></span><span class="n">64 of 86</span><small>Long-stay residents with a target assessment.</small></li><li><b>Denominator exclusion</b><span class="bar"><i style="width:7%"></i></span><span class="n">6 of 86</span><small>Residents not in the numerator whose target assessment leaves any of the five restraint items unanswered.</small></li><li><b>Numerator</b><span class="bar"><i style="width:43%"></i></span><span class="n">37 of 86</span><small>Residents whose target assessment records daily use of a trunk restraint in bed, a limb restraint in bed, a trunk restraint out of bed, a limb restraint out of bed, or a chair that prevents rising.</small></li></ul></section>
+  <section class="part" id="logic"><h2>How the logic fits together</h2>
+    <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d23" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d25" aria-pressed="false">Denominator exclusion</button><button class="pick" type="button" data-start="d29" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
+    <div class="map" id="map" hidden></div>
+    <h3>Definitions</h3>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/cql/NursingHomePhysicalRestraintsLongStay.cql">cql/NursingHomePhysicalRestraintsLongStay.cql</a>, without a CQL translator. The file is what runs.</p>
+    <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
+  &quot;Is Long Stay Resident&quot;</pre></details>
+<details class="def" id="d2" data-name="Is Long Stay Resident" data-to="d3 d21"><summary>Is Long Stay Resident</summary><pre>define &quot;Is Long Stay Resident&quot;:
+  Coalesce(&quot;Episode End Date&quot; on or after day of date from start of &quot;Measurement Period&quot;
+      and &quot;Cumulative Days In Facility&quot; &gt;= 101, false
+  )</pre></details>
+<details class="def" id="d3" data-name="Episode End Date" data-to="d4"><summary>Episode End Date</summary><pre>define &quot;Episode End Date&quot;:
+  Last(&quot;Stays&quot; Stay sort by position).endDate</pre></details>
+<details class="def" id="d4" data-name="Stays" data-to="d5"><summary>Stays</summary><pre>define &quot;Stays&quot;:
+  &quot;Stay Bounds&quot; Stay
+    return all Tuple {
+      position: Stay.position,
+      endDate: Stay.endDate,
+      isAdmission: case
+        when Stay.previous is null then true
+        when Stay.previous.kind = 'discharge' then not (
+          Stay.previous.isReturnAnticipated
+            and difference in days between Stay.previous.targetDate and Stay.startDate &lt;= 30
+        )
+        else not Stay.entryIsReentry
+      end,
+      daysInFacility: if Stay.isOngoing
+        then (difference in days between Stay.startDate and Stay.endDate) + 1
+        else Max({ 1, difference in days between Stay.startDate and Stay.endDate })
+    }</pre></details>
+<details class="def" id="d5" data-name="Stay Bounds" data-to="d6 d8 d19 d20 d17 n1"><summary>Stay Bounds</summary><pre>define &quot;Stay Bounds&quot;:
+  &quot;Stay Starts&quot; Position
+    let first: &quot;Data Stream&quot;[Position],
+      previous: if Position = 0 then null else &quot;Data Stream&quot;[Position - 1],
+      nextStart: Min(&quot;Stay Starts&quot; Later where Later &gt; Position),
+      last: &quot;Data Stream&quot;[Coalesce(nextStart, Count(&quot;Data Stream&quot;)) - 1]
+    return all Tuple {
+      position: Position,
+      previous: previous,
+      entryIsReentry: first.isReentry,
+      startDate: case
+        when first.kind = 'entry' then first.entryDate
+        when previous is null then &quot;Tentative Entry Date&quot;(first.targetDate, first.entryDate, &quot;Longest Days Since Entry&quot;(first.isFiveDay, first.isOBRAAdmission, first.isOBRA))
+        else Max({
+          previous.targetDate + 1 day,
+          &quot;Tentative Entry Date&quot;(first.targetDate, first.entryDate, &quot;Longest Days Since Entry&quot;(first.isFiveDay, first.isOBRAAdmission, first.isOBRA))
+        })
+      end,
+      isOngoing: nextStart is null and last.kind != 'discharge',
+      endDate: if nextStart is null and last.kind != 'discharge' then &quot;Target Period End&quot; else last.targetDate
+    }</pre></details>
+<details class="def" id="d6" data-name="Stay Starts" data-to="d7 d8 n1"><summary>Stay Starts</summary><pre>define &quot;Stay Starts&quot;:
+  ( &quot;Positions&quot;(Count(&quot;Data Stream&quot;)) ) Position
+    where Position = 0
+      or &quot;Data Stream&quot;[Position].kind = 'entry'
+      or &quot;Data Stream&quot;[Position - 1].kind = 'discharge'</pre></details>
+<details class="def" id="d7" data-name="Positions" data-to=""><summary>Positions</summary><pre>define function &quot;Positions&quot;(size Integer):
+  if size &lt; 1 then List&lt;Integer&gt;{ }
+    else ( expand { Interval[0, size - 1] } ) Unit
+      return all start of Unit</pre></details>
+<details class="def" id="d8" data-name="Data Stream" data-to="d7 d9 n1"><summary>Data Stream</summary><pre>define &quot;Data Stream&quot;:
+  ( &quot;Positions&quot;(Count(&quot;Facility Records&quot;)) ) Position
+    let record: &quot;Facility Records&quot;[Position],
+      next: &quot;Facility Records&quot;[Position + 1]
+    where record.kind = 'assessment'
+      or next is null
+      or next.kind != record.kind
+    return all record</pre></details>
+<details class="def" id="d9" data-name="Facility Records" data-to="d10 d18"><summary>Facility Records</summary><pre>define &quot;Facility Records&quot;:
+  &quot;Dated Records&quot; Record
+    where Record.facility = &quot;Reporting Facility&quot;</pre></details>
+<details class="def" id="d10" data-name="Dated Records" data-to="d11 d17"><summary>Dated Records</summary><pre>define &quot;Dated Records&quot;:
+  &quot;MDS Records&quot; Record
+    where Record.targetDate on or before &quot;Target Period End&quot;
+    sort by (difference in days between @2000-01-01 and targetDate), rank, issuedSecond, recordId</pre></details>
+<details class="def" id="d11" data-name="MDS Records" data-to="d12 d14 d15 d16"><summary>MDS Records</summary><pre>define &quot;MDS Records&quot;:
+  &quot;MDS Observations&quot; Observation
+    let tracking: &quot;Coded Answer&quot;(Observation, &quot;A0310F Entry/discharge reporting&quot;),
+      obra: &quot;Coded Answer&quot;(Observation, &quot;A0310A OBRA reason for assessment&quot;),
+      isFiveDay: Coalesce(&quot;Coded Answer&quot;(Observation, &quot;A0310B PPS assessment&quot;) ~ &quot;PPS 5-day&quot;, false),
+      isOBRA: &quot;Is Any Of&quot;(obra, { &quot;OBRA admission&quot;, &quot;OBRA quarterly&quot;, &quot;OBRA annual&quot;, &quot;OBRA significant change&quot;, &quot;OBRA correction to comprehensive&quot;, &quot;OBRA correction to quarterly&quot; }),
+      kind: case
+        when tracking ~ &quot;Entry tracking record&quot; then 'entry'
+        when &quot;Is Any Of&quot;(tracking, { &quot;Discharge, return not anticipated&quot;, &quot;Discharge, return anticipated&quot;, &quot;Death in facility&quot; }) then 'discharge'
+        when tracking ~ &quot;Not an entry or discharge record&quot; then 'assessment'
+        else null
+      end,
+      entryDate: &quot;Date Answer&quot;(Observation, &quot;A1600 Entry date&quot;)
+    return all Tuple {
+      observation: Observation,
+      facility: Coalesce(First(Observation.performer.reference), ''),
+      kind: kind,
+      targetDate: case kind
+        when 'entry' then entryDate
+        when 'discharge' then &quot;Date Answer&quot;(Observation, &quot;A2000 Discharge date&quot;)
+        when 'assessment' then &quot;Date Answer&quot;(Observation, &quot;A2300 Assessment reference date&quot;)
+        else null
+      end,
+      entryDate: entryDate,
+      isReentry: Coalesce(&quot;Coded Answer&quot;(Observation, &quot;A1700 Type of entry&quot;) ~ &quot;Reentry&quot;, false),
+      isReturnAnticipated: Coalesce(tracking ~ &quot;Discharge, return anticipated&quot;, false),
+      isFiveDay: isFiveDay,
+      isOBRAAdmission: Coalesce(obra ~ &quot;OBRA admission&quot;, false),
+      isOBRA: isOBRA,
+      hasQualifyingReason: isOBRA
+        or isFiveDay
+        or &quot;Is Any Of&quot;(tracking, { &quot;Discharge, return not anticipated&quot;, &quot;Discharge, return anticipated&quot; }),
+      rank: case
+        when kind = 'entry' then 1
+        when tracking ~ &quot;Death in facility&quot; then 10
+        when tracking ~ &quot;Discharge, return anticipated&quot; then 9
+        when tracking ~ &quot;Discharge, return not anticipated&quot; then 8
+        when &quot;Is Any Of&quot;(obra, { &quot;OBRA admission&quot;, &quot;OBRA annual&quot;, &quot;OBRA significant change&quot;, &quot;OBRA correction to comprehensive&quot; }) then 7
+        when isOBRA then 6
+        when isFiveDay then 5
+        else 2
+      end,
+      issuedSecond: Coalesce(difference in seconds between @2000-01-01T00:00:00.0Z and Observation.issued, minimum Integer),
+      recordId: Observation.id
+    }</pre></details>
+<details class="def" id="d12" data-name="MDS Observations" data-to="d13 n2"><summary>MDS Observations</summary><pre>define &quot;MDS Observations&quot;:
+  [ObservationScreeningAssessment: &quot;MDS Record Codes&quot;] Record
+    where Record.status in { 'final', 'amended', 'corrected' }</pre></details>
+<details class="def" id="d13" data-name="MDS Record Codes" data-to=""><summary>MDS Record Codes</summary><pre>define &quot;MDS Record Codes&quot;:
+  { &quot;MDS 3.0 RAI v1.20.1&quot;,
+    &quot;MDS 3.0 RAI v1.19.1&quot;,
+    &quot;MDS 3.0 RAI v1.18.11&quot;,
+    &quot;MDS 3.0 RAI v1.17&quot;,
+    &quot;MDS 3.0 RAI v1.16.1&quot;,
+    &quot;MDS 3.0 RAI v1.15.1&quot;,
+    &quot;MDS 3.0 RAI v1.14.1&quot;,
+    &quot;MDS 3.0 earlier versions&quot;,
+    &quot;MDS 3.0 v1.20.1 NC&quot;,
+    &quot;MDS 3.0 v1.20.1 NQ&quot;,
+    &quot;MDS 3.0 v1.20.1 NP&quot;,
+    &quot;MDS 3.0 v1.20.1 ND&quot;,
+    &quot;MDS 3.0 v1.20.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.20.1 NPE&quot;,
+    &quot;MDS 3.0 v1.20.1 IPA&quot;,
+    &quot;MDS 3.0 v1.19.1 NC&quot;,
+    &quot;MDS 3.0 v1.19.1 NQ&quot;,
+    &quot;MDS 3.0 v1.19.1 NP&quot;,
+    &quot;MDS 3.0 v1.19.1 ND&quot;,
+    &quot;MDS 3.0 v1.19.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.19.1 NPE&quot;,
+    &quot;MDS 3.0 v1.19.1 IPA&quot;,
+    &quot;MDS 3.0 v1.18.11 NC&quot;,
+    &quot;MDS 3.0 v1.18.11 NQ&quot;,
+    &quot;MDS 3.0 v1.18.11 NP&quot;,
+    &quot;MDS 3.0 v1.18.11 ND&quot;,
+    &quot;MDS 3.0 v1.18.11 NT/ST&quot;,
+    &quot;MDS 3.0 v1.18.11 NPE&quot;,
+    &quot;MDS 3.0 v1.18.11 IPA&quot;,
+    &quot;MDS 3.0 v1.17 NC&quot;,
+    &quot;MDS 3.0 v1.17 NQ&quot;,
+    &quot;MDS 3.0 v1.17 NP&quot;,
+    &quot;MDS 3.0 v1.17 ND&quot;,
+    &quot;MDS 3.0 v1.17 NT/ST&quot;,
+    &quot;MDS 3.0 v1.17 NPE&quot;,
+    &quot;MDS 3.0 v1.17 IPA&quot;,
+    &quot;MDS 3.0 v1.17 OSA&quot;,
+    &quot;MDS 3.0 v1.16.1 NC&quot;,
+    &quot;MDS 3.0 v1.16.1 NQ&quot;,
+    &quot;MDS 3.0 v1.16.1 NP&quot;,
+    &quot;MDS 3.0 v1.16.1 ND/SD&quot;,
+    &quot;MDS 3.0 v1.16.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.16.1 NPE&quot;,
+    &quot;MDS 3.0 v1.16.1 NO/SO&quot;,
+    &quot;MDS 3.0 v1.16.1 NOD/SOD&quot;,
+    &quot;MDS 3.0 v1.16.1 NS/SS&quot;,
+    &quot;MDS 3.0 v1.16.1 NSD/SSD&quot;,
+    &quot;MDS 3.0 v1.15.1 NC&quot;,
+    &quot;MDS 3.0 v1.15.1 NQ&quot;,
+    &quot;MDS 3.0 v1.15.1 NP&quot;,
+    &quot;MDS 3.0 v1.15.1 ND/SD&quot;,
+    &quot;MDS 3.0 v1.15.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.15.1 NPE&quot;,
+    &quot;MDS 3.0 v1.15.1 NO/SO&quot;,
+    &quot;MDS 3.0 v1.15.1 NOD/SOD&quot;,
+    &quot;MDS 3.0 v1.15.1 NS/SS&quot;,
+    &quot;MDS 3.0 v1.15.1 NSD/SSD&quot;,
+    &quot;MDS 3.0 v1.14.1 NC&quot;,
+    &quot;MDS 3.0 v1.14.1 NP/NQ&quot;,
+    &quot;MDS 3.0 v1.14.1 ND/SD&quot;,
+    &quot;MDS 3.0 v1.14.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.14.1 NPE&quot;,
+    &quot;MDS 3.0 v1.14.1 NO/SO&quot;,
+    &quot;MDS 3.0 v1.14.1 NOD/SOD&quot;,
+    &quot;MDS 3.0 v1.14.1 NS/SS&quot;,
+    &quot;MDS 3.0 v1.14.1 NSD/SSD&quot; }</pre></details>
+<details class="def" id="d14" data-name="Coded Answer" data-to=""><summary>Coded Answer</summary><pre>define function &quot;Coded Answer&quot;(record ObservationScreeningAssessment, item Code):
+  First(record.component Component
+      where Component.code ~ item
+      return all Component.value as Concept
+  )</pre></details>
+<details class="def" id="d15" data-name="Is Any Of" data-to=""><summary>Is Any Of</summary><pre>define function &quot;Is Any Of&quot;(answer Concept, choices List&lt;Code&gt;):
+  answer is not null
+    and exists ( (choices) Allowed where answer ~ Allowed )</pre></details>
+<details class="def" id="d16" data-name="Date Answer" data-to=""><summary>Date Answer</summary><pre>define function &quot;Date Answer&quot;(record ObservationScreeningAssessment, item Code):
+  date from First(record.component Component
+      where Component.code ~ item
+      return all Component.value as DateTime
+  )</pre></details>
+<details class="def" id="d17" data-name="Target Period End" data-to=""><summary>Target Period End</summary><pre>define &quot;Target Period End&quot;:
+  date from end of &quot;Measurement Period&quot;</pre></details>
+<details class="def" id="d18" data-name="Reporting Facility" data-to="d10"><summary>Reporting Facility</summary><pre>define &quot;Reporting Facility&quot;:
+  Last(&quot;Dated Records&quot;).facility</pre></details>
+<details class="def" id="d19" data-name="Tentative Entry Date" data-to=""><summary>Tentative Entry Date</summary><pre>define function &quot;Tentative Entry Date&quot;(targetDate Date, entryDate Date, longest Integer):
+  case
+    when longest is null then Coalesce(entryDate, targetDate)
+    when entryDate between targetDate - System.Quantity { value: longest, unit: 'days' } and targetDate then entryDate
+    else targetDate - System.Quantity { value: longest, unit: 'days' }
+  end</pre></details>
+<details class="def" id="d20" data-name="Longest Days Since Entry" data-to=""><summary>Longest Days Since Entry</summary><pre>define function &quot;Longest Days Since Entry&quot;(isFiveDay Boolean, isOBRAAdmission Boolean, isOBRA Boolean):
+  case
+    when isFiveDay then 7
+    when isOBRAAdmission then 13
+    when isOBRA then 106
+    else null
+  end</pre></details>
+<details class="def" id="d21" data-name="Cumulative Days In Facility" data-to="d4 d22"><summary>Cumulative Days In Facility</summary><pre>define &quot;Cumulative Days In Facility&quot;:
+  Sum(&quot;Stays&quot; Stay
+      where Stay.position &gt;= &quot;Episode Start Position&quot;
+      return all Stay.daysInFacility
+  )</pre></details>
+<details class="def" id="d22" data-name="Episode Start Position" data-to="d4"><summary>Episode Start Position</summary><pre>define &quot;Episode Start Position&quot;:
+  Max(&quot;Stays&quot; Stay where Stay.isAdmission return all Stay.position)</pre></details>
+<details class="def" id="d23" data-name="Denominator" data-to="d1 d24"><summary>Denominator</summary><pre>define &quot;Denominator&quot;:
+  &quot;Initial Population&quot;
+    and &quot;Target Assessment&quot; is not null</pre></details>
+<details class="def" id="d24" data-name="Target Assessment" data-to="d7 d8 d22 d3 n1"><summary>Target Assessment</summary><pre>define &quot;Target Assessment&quot;:
+  Last(( &quot;Positions&quot;(Count(&quot;Data Stream&quot;)) ) Position
+      let record: &quot;Data Stream&quot;[Position]
+      where Position &gt;= &quot;Episode Start Position&quot;
+        and record.hasQualifyingReason
+        and difference in days between record.targetDate and &quot;Episode End Date&quot; &lt;= 120
+      return all record
+  ).observation</pre></details>
+<details class="def" id="d25" data-name="Denominator Exclusions" data-to="d23 d26 d28"><summary>Denominator Exclusions</summary><pre>define &quot;Denominator Exclusions&quot;:
+  &quot;Denominator&quot;
+    and not &quot;Has Daily Physical Restraint&quot;
+    and &quot;Has Restraint Item Without Answer&quot;</pre></details>
+<details class="def" id="d26" data-name="Has Daily Physical Restraint" data-to="d27"><summary>Has Daily Physical Restraint</summary><pre>define &quot;Has Daily Physical Restraint&quot;:
+  exists ( &quot;Restraint Answers&quot; Restraint
+      where Restraint.answer ~ &quot;Used daily&quot;
+  )</pre></details>
+<details class="def" id="d27" data-name="Restraint Answers" data-to="d14 d24"><summary>Restraint Answers</summary><pre>define &quot;Restraint Answers&quot;:
+  ( { &quot;P0100B Trunk restraint in bed&quot;,
+    &quot;P0100C Limb restraint in bed&quot;,
+    &quot;P0100E Trunk restraint out of bed&quot;,
+    &quot;P0100F Limb restraint out of bed&quot;,
+    &quot;P0100G Chair prevents rising&quot; } ) Item
+    return all Tuple { answer: &quot;Coded Answer&quot;(&quot;Target Assessment&quot;, Item) }</pre></details>
+<details class="def" id="d28" data-name="Has Restraint Item Without Answer" data-to="d27 d15"><summary>Has Restraint Item Without Answer</summary><pre>define &quot;Has Restraint Item Without Answer&quot;:
+  exists ( &quot;Restraint Answers&quot; Restraint
+      where not &quot;Is Any Of&quot;(Restraint.answer, { &quot;Not used&quot;, &quot;Used less than daily&quot;, &quot;Used daily&quot; })
+  )</pre></details>
+<details class="def" id="d29" data-name="Numerator" data-to="d23 d26"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
+  &quot;Denominator&quot;
+    and &quot;Has Daily Physical Restraint&quot;</pre></details>
+    
+    <ul hidden><li id="n1" data-name="Any code" data-sub="Position"></li><li id="n2" data-name="MDS Record Codes" data-sub="ObservationScreeningAssessment"></li></ul></section>
+  <section class="part" id="data"><h2>Data it needs</h2>
+    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>ObservationScreeningAssessment</td><td>MDS Record Codes</td><td class="mono"></td></tr><tr><td>Position</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
+  <section class="part" id="known"><h2>What implementers found</h2>
+    <p class="note">Nothing recorded yet.</p>
+    <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=community%2Fnursing-home-physical-restraints-long-stay&amp;version=0.1.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=community%2Fnursing-home-physical-restraints-long-stay">Report a defect</a></div></section>
+  <section class="part" id="run"><h2>Run it</h2>
+    <p class="note">From a clone of the repository, on the test cases it carries. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">Running measures</a> covers your own patients and other engines.</p>
+    <pre class="cmd">pnpm oq test measures/community/nursing-home-physical-restraints-long-stay
+pnpm oq test-sql measures/community/nursing-home-physical-restraints-long-stay
+pnpm oq fhir-bundle measures/community/nursing-home-physical-restraints-long-stay</pre>
+    <details class="more"><summary>86 test cases</summary><div class="scroll"><table class="data"><thead><tr><th>Case</th><th>Initial population</th><th>Denominator</th><th>Denominator exclusion</th><th>Numerator</th></tr></thead><tbody><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/adjacent-discharge-records.json">adjacent-discharge-records</a><br>Two discharge records with nothing between them, January 5 and January 20. The later one ends the stay of October 5: 107 days. It is also the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/adjacent-entry-records.json">adjacent-entry-records</a><br>Two entry records with nothing between them. The later one, January 15, counts. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/amended-record-used.json">amended-record-used</a><br>The target assessment is an amended record with daily restraint. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/cancelled-record-ignored.json">cancelled-record-ignored</a><br>The later assessment, with daily restraint, is cancelled. The January assessment without restraint is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/corrected-record-used.json">corrected-record-used</a><br>The target assessment is a corrected record with daily restraint. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/daily-item-b.json">daily-item-b</a><br>Long-stay resident whose target assessment records daily use of a trunk restraint in bed (P0100B = 2). Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/daily-item-c.json">daily-item-c</a><br>Long-stay resident whose target assessment records daily use of a limb restraint in bed (P0100C = 2). Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/daily-item-e.json">daily-item-e</a><br>Long-stay resident whose target assessment records daily use of a trunk restraint in a chair or out of bed (P0100E = 2). Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/daily-item-f.json">daily-item-f</a><br>Long-stay resident whose target assessment records daily use of a limb restraint in a chair or out of bed (P0100F = 2). Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/daily-item-g.json">daily-item-g</a><br>Long-stay resident whose target assessment records daily use of a chair that prevents rising (P0100G = 2). Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/dash-and-daily.json">dash-and-daily</a><br>P0100B has a dash and P0100C records daily use. The exclusion applies only to residents outside the numerator, so this is a numerator case.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/dash-item-b.json">dash-item-b</a><br>P0100B (trunk restraint in bed) has a dash and no other measured item shows daily use. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/dash-item-c.json">dash-item-c</a><br>P0100C (limb restraint in bed) has a dash and no other measured item shows daily use. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/dash-item-e.json">dash-item-e</a><br>P0100E (trunk restraint in a chair or out of bed) has a dash and no other measured item shows daily use. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/dash-item-f.json">dash-item-f</a><br>P0100F (limb restraint in a chair or out of bed) has a dash and no other measured item shows daily use. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/dash-item-g.json">dash-item-g</a><br>P0100G (chair that prevents rising) has a dash and no other measured item shows daily use. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/dash-unmeasured-item.json">dash-unmeasured-item</a><br>Only the bed rail item (P0100A) has a dash. That item is not part of the exclusion.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/days-away-not-counted-100.json">days-away-not-counted-100</a><br>As the case with 101 days, but the resident returns on January 31, so 100 days were spent in the facility although more than 101 calendar days have passed.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/days-away-not-counted-101.json">days-away-not-counted-101</a><br>Two stays in one episode: December 1 to January 10 (40 days) and January 30 to March 31 (61 days). 101 days in the facility.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/death-in-facility.json">death-in-facility</a><br>Died February 20, 2026. The death record ends the episode but holds no clinical items, so the February 10 assessment is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/discharged-100-days.json">discharged-100-days</a><br>Entered November 1, 2025 and discharged February 9, 2026: 100 days. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/discharged-101-days.json">discharged-101-days</a><br>Entered November 1, 2025 and discharged February 10, 2026. The day of discharge is not counted, which leaves 101 days. The discharge assessment is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/discharged-after-period.json">discharged-after-period</a><br>The discharge assessment of April 1, 2026 shows daily restraint but falls after the target period. The resident counts as still there and the February assessment is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/discharged-before-period.json">discharged-before-period</a><br>Long stay that ended on December 31, 2025, the day before the target period. Outside the initial population.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/discharged-first-day.json">discharged-first-day</a><br>Long stay that ended on January 1, 2026, the first day of the target period.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/discharged-last-day.json">discharged-last-day</a><br>Long stay that ended on March 31, 2026, the last day of the target period. The discharge assessment, with daily restraint, is the target instead of the February assessment.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/inactivated-record-ignored.json">inactivated-record-ignored</a><br>The assessment with daily restraint was entered in error (an inactivated MDS record). The earlier assessment is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/item-missing.json">item-missing</a><br>The target assessment has no component for P0100E. This package treats a missing item like a dash, so the resident is excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/item-set-panel-discharge.json">item-set-panel-discharge</a><br>The last record is a discharge on December 31, 2025, coded with the discharge item set (ND). The episode ended before the target period.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/item-set-panel-latest-wins.json">item-set-panel-latest-wins</a><br>A December assessment with daily restraint has the whole-instrument code and the March assessment without restraint has the quarterly item set code. The March assessment is later, so it is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/item-set-panel-return-from-hospital.json">item-set-panel-return-from-hospital</a><br>Discharged December 31, return anticipated (ND item set code), and back on January 20 (tracking item set code), with no later assessment. The return keeps the episode open in the target period, and the discharge assessment with daily restraint is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/item-set-panel-target.json">item-set-panel-target</a><br>The entry record has the whole-instrument panel code; the February quarterly assessment, with daily restraint, has the panel code of the quarterly item set (NQ). Both are read. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/item-set-panels-every-record.json">item-set-panels-every-record</a><br>Every record has an item set code: entry in 2024 (tracking, version 1.18.11), discharge return anticipated January 5 (ND), reentry January 20 (tracking) and a significant change assessment February 10 (NC) with daily restraint. One long episode; the last record is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/latest-assessment-wins.json">latest-assessment-wins</a><br>Daily restraint in December 2025 and none in March 2026. Only the latest qualifying assessment is read.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/less-than-daily.json">less-than-daily</a><br>All five measured restraint items are answered &quot;used less than daily&quot;. Only daily use counts, so the resident is in the denominator and not the numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/missing-discharge-100-days.json">missing-discharge-100-days</a><br>As the case with 101 days, but the reentry is on January 31, which leaves 100 days. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/missing-discharge-101-days.json">missing-discharge-101-days</a><br>Entry November 1, assessment December 11, then a reentry on January 30 without a discharge record. The first stay ends on December 11, a day that is not counted: 40 days. The second has 61. Long stay with 101 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/missing-discharge-admission.json">missing-discharge-admission</a><br>As the case with a missing discharge before a reentry, but the entry record says admission. A new episode starts February 20. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/missing-discharge-reentry.json">missing-discharge-reentry</a><br>A reentry on February 20 follows an assessment of December 10 without a discharge between them. The earlier stay ends December 10 and the entry record says reentry, so the episode continues. The December assessment is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/missing-entry-5-day-in-range.json">missing-entry-5-day-in-range</a><br>The first record is a PPS 5-day assessment of December 28 with an entry date 7 days earlier, the longest gap accepted. Entry December 21 gives 101 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/missing-entry-5-day-out-of-range.json">missing-entry-5-day-out-of-range</a><br>The first record is a PPS 5-day assessment of December 29 with an entry date in June. The entry is set to 7 days before the assessment, December 22, which gives 100 days. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/missing-entry-admission-in-range.json">missing-entry-admission-in-range</a><br>The first record is an OBRA admission assessment of January 3 with an entry date 13 days earlier, the longest gap accepted. Entry December 21 gives 101 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/missing-entry-admission-out-of-range.json">missing-entry-admission-out-of-range</a><br>The first record is an OBRA admission assessment of January 4 with an entry date 15 days earlier. The entry is set to 13 days before the assessment, December 22, which gives 100 days. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/missing-entry-after-final-discharge.json">missing-entry-after-final-discharge</a><br>Discharged return not anticipated December 30; the next record is a quarterly assessment of February 15 and no entry record exists. A new stay starts December 31 at the earliest, with 91 days. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/missing-entry-discharge-only.json">missing-entry-discharge-only</a><br>The only record is a discharge assessment of February 1, 2026 with an entry date of October 1, 2025. The entry date is used as it is: 123 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/missing-entry-first-row-applies.json">missing-entry-first-row-applies</a><br>The first record is both a PPS 5-day and an OBRA admission assessment, dated January 3, with an entry date 13 days earlier. The 5-day limit is applied first, so the entry is set to December 27: 95 days. The admission limit would have given 101.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/missing-entry-quarterly-in-range.json">missing-entry-quarterly-in-range</a><br>The first record is a quarterly assessment of January 20 with an entry date of January 5, within 106 days. That entry date is used: 86 days. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/missing-entry-quarterly.json">missing-entry-quarterly</a><br>The first record is a quarterly assessment of January 20 whose entry date (June 1) is more than 106 days earlier. The entry is set to 106 days before the assessment, October 6, which still gives a long stay.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/missing-reentry.json">missing-reentry</a><br>Discharged return anticipated December 30; the next record is a quarterly assessment of February 15 and no entry record exists. The return is set to December 31, the day after the discharge, so the episode continues. Long stay.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/no-record-type-ignored.json">no-record-type-ignored</a><br>A March assessment with daily restraint has no A0310F answer, so it cannot be placed. The February assessment without restraint is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/no-records.json">no-records</a><br>A patient with no MDS record is not a resident of the facility.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/no-target-date-ignored.json">no-target-date-ignored</a><br>A March assessment with daily restraint has no assessment reference date, so it cannot be placed. The February assessment without restraint is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/non-qualifying-record-skipped.json">non-qualifying-record-skipped</a><br>The latest record is an interim payment assessment (A0310B = 08), which is not a qualifying reason. The earlier quarterly assessment, with daily restraint, is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/not-restrained.json">not-restrained</a><br>Resident since June 2025, still in the facility on March 31. The February quarterly assessment answers &quot;not used&quot; to every restraint item. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/older-mds-version.json">older-mds-version</a><br>Admitted in 2024 under MDS version 1.18.11 and still there. The entry record of the older version starts the episode, and the current target assessment shows daily restraint.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/ongoing-100-days.json">ongoing-100-days</a><br>Entered December 22, 2025 and still there on March 31, 2026: 100 days. Short stay, outside the initial population.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/ongoing-101-days.json">ongoing-101-days</a><br>Entered December 21, 2025 and still there on March 31, 2026: 101 days counting both days. Long stay.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/other-facility-days-not-counted.json">other-facility-days-not-counted</a><br>Six months in one facility, then admission to another on January 10. Episodes stay within one facility; the resident is short stay in the facility that holds the latest record.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/preliminary-record-ignored.json">preliminary-record-ignored</a><br>The only assessment within 120 days is preliminary, that is, not yet accepted. No target assessment.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/reason-a0310a-01.json">reason-a0310a-01</a><br>The target assessment has the OBRA reason &quot;admission&quot; (A0310A = 01), one of the six qualifying values.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/reason-a0310a-03.json">reason-a0310a-03</a><br>The target assessment has the OBRA reason &quot;annual&quot; (A0310A = 03), one of the six qualifying values.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/reason-a0310a-04.json">reason-a0310a-04</a><br>The target assessment has the OBRA reason &quot;significant change&quot; (A0310A = 04), one of the six qualifying values.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/reason-a0310a-05.json">reason-a0310a-05</a><br>The target assessment has the OBRA reason &quot;correction to comprehensive&quot; (A0310A = 05), one of the six qualifying values.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/reason-a0310a-06.json">reason-a0310a-06</a><br>The target assessment has the OBRA reason &quot;correction to quarterly&quot; (A0310A = 06), one of the six qualifying values.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/reason-discharge-return-anticipated.json">reason-discharge-return-anticipated</a><br>Discharged February 10, return anticipated, and not back by March 31. That discharge assessment, with daily restraint, is the target instead of the February 1 assessment.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/reason-pps-5-day.json">reason-pps-5-day</a><br>The target assessment is a PPS 5-day assessment (A0310B = 01) after a return from hospital, with no OBRA reason.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/return-after-30-days.json">return-after-30-days</a><br>Discharged return anticipated January 5 and back on February 4, 30 days later. The episode continues, so the resident is long stay.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/return-after-31-days.json">return-after-31-days</a><br>Discharged return anticipated January 5 and back on February 5, 31 days later. A new episode starts, with 55 days in the facility. Short stay, whatever A1700 says.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/return-not-anticipated.json">return-not-anticipated</a><br>Discharged return not anticipated January 5 and admitted again January 10. A new episode starts, so only the days since January 10 count. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/same-day-comprehensive-last.json">same-day-comprehensive-last</a><br>A quarterly and an annual assessment have the same reference date. The comprehensive one sorts last and is the target, although the quarterly one was issued later.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/same-day-comprehensive-listed-last.json">same-day-comprehensive-listed-last</a><br>As same-day-comprehensive-last, with the resources in the opposite order. The comprehensive assessment, with daily restraint, is still the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/same-day-discharge-and-return.json">same-day-discharge-and-return</a><br>Entry November 20, assessment November 30, discharge and return both on January 5, assessment February 10. The specification sorts an entry before a discharge of the same date, so the stays run to November 30 (10 days), January 5 (1 day) and from January 6 (85 days). 96 days. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/same-day-discharge-last-listed-first.json">same-day-discharge-last-listed-first</a><br>As same-day-discharge-last, with the resources in the opposite order.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/same-day-discharge-last.json">same-day-discharge-last</a><br>An assessment without restraint and a discharge assessment with daily restraint have the same date, February 10. The discharge sorts last, so it ends the episode and is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/same-day-later-processed-listed-last.json">same-day-later-processed-listed-last</a><br>As same-day-later-processed, with the resources in the opposite order. The one issued later, without restraint, is still the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/same-day-later-processed.json">same-day-later-processed</a><br>Two quarterly assessments have the same reference date. The one issued later, without restraint, sorts last and is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/same-day-processed-in-two-time-zones.json">same-day-processed-in-two-time-zones</a><br>Two quarterly assessments have the same reference date. The one with daily restraint was issued at 23:00 on February 12 five hours behind UTC, which is later than the other at 01:00 UTC on February 13. It is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/same-day-stay-counts-one.json">same-day-stay-counts-one</a><br>Admission November 1, discharge return anticipated November 11 (10 days), return and discharge on November 20 (1 day), return December 1 and discharge on March 1 (90 days). The same-day stay is what brings the total to 101.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/swing-bed-record-ignored.json">swing-bed-record-ignored</a><br>Discharged from the nursing home February 10, return not anticipated, with daily restraint. A swing bed PPS assessment (SP) from a hospital follows on February 20. It is not a nursing home record, so the nursing home episode stays the latest.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/target-120-days-before-death.json">target-120-days-before-death</a><br>Died March 1, 2026. The only assessment is dated November 1, 2025, 120 days before the death. The window runs back from the end of the episode, not of the target period, so it is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/target-120-days.json">target-120-days</a><br>The only assessment is dated December 1, 2025, 120 days before the end of the target period. It is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/target-121-days-before-death.json">target-121-days-before-death</a><br>As the case with 120 days, but the death is on March 2, 2026. The assessment is 121 days before it. No target assessment.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/target-121-days.json">target-121-days</a><br>The only assessment is dated November 30, 2025, 121 days before the end of the target period. Long-stay resident without a target assessment: outside the denominator.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/target-in-latest-episode-only.json">target-in-latest-episode-only</a><br>A long episode ends December 1 with return not anticipated; the next starts December 10 and has only an interim payment assessment. The December 1 assessment belongs to the earlier episode, so there is no target assessment.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/target-last-day-of-period.json">target-last-day-of-period</a><br>The later of two assessments, with daily restraint, is dated March 31, 2026, the last day of the target period. It is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/tests/unmeasured-items-daily.json">unmeasured-items-daily</a><br>Daily bed rail, other restraint in bed and other restraint out of bed (P0100A, D and H). The specification does not count these items.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr></tbody></table></div></details></section>
+  <section class="part" id="files"><h2>Files and terms</h2>
+    <ul><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/README.md">README.md</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/openquality.yaml">openquality.yaml</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/fhir/Measure-NursingHomePhysicalRestraintsLongStay.json">fhir/Measure-NursingHomePhysicalRestraintsLongStay.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/cql/NursingHomePhysicalRestraintsLongStay.cql">cql/NursingHomePhysicalRestraintsLongStay.cql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/sql/nursing-home-physical-restraints-long-stay.sql">sql/nursing-home-physical-restraints-long-stay.sql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/views/mds_item.json">views/mds_item.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-physical-restraints-long-stay/views/mds_record_coding.json">views/mds_record_coding.json</a></li></ul>
+    <p class="note">Licence of this package: CC0-1.0.</p>
+    </section>
+  <footer>Generated from the repository by <code>pnpm build-library</code>. How measures are sorted: <a href="/learn/measure-categories">Measure categories</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.</footer>
+</div>
+<script src="/measure.js" defer></script>
+</body>
+</html>

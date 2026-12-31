@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hospital Harm - Severe Hyperglycemia — Open Quality</title>
+<meta name="description" content="This measure assesses the number of inpatient hospital days for patients age 18 and older with a hyperglycemic event (harm) per the total qualifying inpatient hospital days for that encounter">
+<link rel="canonical" href="https://openquality.us/measures/hospital-harm-severe-hyperglycemia">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/measures/hospital-harm-severe-hyperglycemia">
+<meta property="og:title" content="Hospital Harm - Severe Hyperglycemia — Open Quality">
+<meta property="og:description" content="This measure assesses the number of inpatient hospital days for patients age 18 and older with a hyperglycemic event (harm) per the total qualifying inpatient hospital days for that encounter">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/measure.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/explore">Explore</a></div>
+  <div class="entry-head">
+    <h1>Hospital Harm - Severe Hyperglycemia</h1>
+    <p>This measure assesses the number of inpatient hospital days for patients age 18 and older with a hyperglycemic event (harm) per the total qualifying inpatient hospital days for that encounter</p>
+    <div class="facts"><span class="fact mono">CMS871FHIR</span><span class="fact">Centers for Medicare &amp; Medicaid Services (CMS)</span><span class="fact">Hospital Inpatient Quality Reporting Program</span><span class="fact">Medicare Promoting Interoperability Program</span></div>
+    <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=pay-for-reporting">Pay for reporting</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=ratio">Ratio</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a></div>
+    
+    
+    
+  </div>
+  <section class="part" id="flow"><h2>Who lands where</h2>
+    <p class="note">Each bar is the share of this package's 10 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
+    <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:100%"></i></span><span class="n">10 of 10</span><small>Inpatient hospitalizations for patients age 18 and older that end during the measurement period, as well as either: 
+
+
+- A diagnosis of diabetes that starts before or during the encounter; or 
+
+- Administration of at least one dose of insulin or any hypoglycemic medication during the encounter; or 
+
+- Presence of at least one glucose value &gt;=200 mg/dL at any time during the encounter</small></li><li><b>Denominator</b><span class="bar"><i style="width:100%"></i></span><span class="n">10 of 10</span><small>Equals Initial Population</small></li><li><b>Denominator exclusion</b><span class="bar"><i style="width:50%"></i></span><span class="n">5 of 10</span><small>Inpatient hospitalizations for patients with a glucose result of &gt;600 mg/dL anytime between 1 hour prior to the start of the encounter to 6 hours after the start of the encounter.
+
+-Inpatient hospitalizations for patients who have comfort care measures ordered or provided during the encounter.
+
+-Inpatient hospitalizations for patients who have a discharge disposition to hospice care at home or in a health care facility. 
+</small></li><li><b>Numerator</b><span class="bar"><i style="width:30%"></i></span><span class="n">3 of 10</span><small>Inpatient hospitalizations with a hyperglycemic event within the first 10 days of the encounter minus the first 24 hours, and minus the last period before discharge from the hospital if less than 24 hours
+
+A hyperglycemic event is defined as: 
+
+
+- A day with at least one glucose value &gt;300 mg/dL; 
+OR
+
+- A day where a glucose test and result was not found, and it was preceded by two consecutive days where at least one glucose value during each of the two days was &gt;=200 mg/dL</small></li><li><b>Numerator exclusion</b><span class="bar"><i style="width:20%"></i></span><span class="n">2 of 10</span><small>Inpatient hospitalizations for patients with a glucose result of &gt;600 mg/dL anytime between 1 hour prior to the start of the encounter to 6 hours after the start of the encounter.
+
+-Inpatient hospitalizations for patients who have comfort care measures ordered or provided during the encounter.
+
+-Inpatient hospitalizations for patients who have a discharge disposition to hospice care at home or in a health care facility. </small></li></ul></section>
+  <section class="part" id="logic"><h2>How the logic fits together</h2>
+    <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d7" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d8" aria-pressed="false">Denominator exclusion</button><button class="pick" type="button" data-start="d17" aria-pressed="false">Numerator</button><button class="pick" type="button" data-start="d26" aria-pressed="false">Numerator exclusion</button><button class="pick" type="button" data-start="d27" aria-pressed="false">Measure observation</button><button class="pick" type="button" data-start="d28" aria-pressed="false">Measure observation</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
+    <div class="map" id="map" hidden></div>
+    <h3>Definitions</h3>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hyperglycemia/cql/CMS871HHHyperFHIR.cql">cql/CMS871HHHyperFHIR.cql</a>, without a CQL translator. The file is what runs.</p>
+    <details class="def" id="d1" data-name="Initial Population" data-to="d2 d5 d6"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
+  &quot;Encounter with Existing Diabetes Diagnosis&quot;
+    union &quot;Encounter with Hypoglycemic Medication&quot;
+    union &quot;Encounter with Elevated Glucose Greater Than or Equal to 200&quot;</pre></details>
+<details class="def" id="d2" data-name="Encounter with Existing Diabetes Diagnosis" data-to="d3 x1 n1"><summary>Encounter with Existing Diabetes Diagnosis</summary><pre>define &quot;Encounter with Existing Diabetes Diagnosis&quot;:
+  &quot;Encounter with Hospitalization Period&quot; Hospitalization
+    with [&quot;ConditionEncounterDiagnosis&quot;: &quot;Diabetes&quot;] Diabetes
+      such that ( QICoreCommon.&quot;ToPrevalenceInterval&quot; ( Diabetes ) starts before end of Hospitalization.hospitalizationPeriod )
+    return Hospitalization.encounter</pre></details>
+<details class="def" id="d3" data-name="Encounter with Hospitalization Period" data-to="d4 x2"><summary>Encounter with Hospitalization Period</summary><pre>define &quot;Encounter with Hospitalization Period&quot;:
+  &quot;Qualifying Encounter&quot; QualifyingHospitalization
+    return Tuple {
+      encounter: QualifyingHospitalization,
+      hospitalizationPeriod: CQMCommon.&quot;HospitalizationWithObservation&quot; ( QualifyingHospitalization )
+    }</pre></details>
+<details class="def" id="d4" data-name="Qualifying Encounter" data-to="n2"><summary>Qualifying Encounter</summary><pre>define &quot;Qualifying Encounter&quot;:
+  [&quot;Encounter&quot;: &quot;Encounter Inpatient&quot;] InpatientEncounter
+    where AgeInYearsAt(date from start of InpatientEncounter.period) &gt;= 18
+      and InpatientEncounter.period ends during day of &quot;Measurement Period&quot;
+      and InpatientEncounter.status = 'finished'</pre></details>
+<details class="def" id="d5" data-name="Encounter with Hypoglycemic Medication" data-to="d3 x3 n3"><summary>Encounter with Hypoglycemic Medication</summary><pre>define &quot;Encounter with Hypoglycemic Medication&quot;:
+  from
+    &quot;Encounter with Hospitalization Period&quot; Hospitalization,
+    [&quot;MedicationAdministration&quot;: &quot;Hypoglycemics Treatment Medications&quot;] HypoglycemicMed
+    where HypoglycemicMed.status in { 'completed', 'in-progress' }
+          //and HypoglycemicMed.status != 'not-done'
+      
+      and QICoreCommon.&quot;ToInterval&quot; ( HypoglycemicMed.effective ) during Hospitalization.hospitalizationPeriod
+    return Hospitalization.encounter</pre></details>
+<details class="def" id="d6" data-name="Encounter with Elevated Glucose Greater Than or Equal to 200" data-to="d3 x4 n4"><summary>Encounter with Elevated Glucose Greater Than or Equal to 200</summary><pre>define &quot;Encounter with Elevated Glucose Greater Than or Equal to 200&quot;:
+  &quot;Encounter with Hospitalization Period&quot; Hospitalization
+    with [&quot;LaboratoryResultObservation&quot;: &quot;Glucose Lab Test Mass Per Volume&quot;] GlucoseTest
+      such that QICoreCommon.&quot;Earliest&quot; ( GlucoseTest.effective ) during Hospitalization.hospitalizationPeriod
+        and GlucoseTest.status in { 'final', 'amended', 'corrected' }
+            //and GlucoseTest.status != 'cancelled'
+        
+        and GlucoseTest.value &gt;= 200 'mg/dL'
+    return Hospitalization.encounter</pre></details>
+<details class="def" id="d7" data-name="Denominator" data-to="d1"><summary>Denominator</summary><pre>define &quot;Denominator&quot;:
+  &quot;Initial Population&quot;</pre></details>
+<details class="def" id="d8" data-name="Denominator Exclusions" data-to="d9"><summary>Denominator Exclusions</summary><pre>define &quot;Denominator Exclusions&quot;:
+  &quot;Encounter with Early Glucose Greater Than 600 or with Comfort or Hospice Care&quot;</pre></details>
+<details class="def" id="d9" data-name="Encounter with Early Glucose Greater Than 600 or with Comfort or Hospice Care" data-to="d10 d14 d16"><summary>Encounter with Early Glucose Greater Than 600 or with Comfort or Hospice Care</summary><pre>define &quot;Encounter with Early Glucose Greater Than 600 or with Comfort or Hospice Care&quot;:
+  &quot;Encounter with Glucose Greater Than 600 within 1 Hour Prior To and 6 Hours After Encounter Start&quot;
+    union &quot;Encounter with Comfort Measures during Hospitalization&quot;
+    union &quot;Encounter with Discharge for Hospice Care&quot;</pre></details>
+<details class="def" id="d10" data-name="Encounter with Glucose Greater Than 600 within 1 Hour Prior To and 6 Hours After Encounter Start" data-to="d1 d11 x4 x2"><summary>Encounter with Glucose Greater Than 600 within 1 Hour Prior To and 6 Hours After Encounter Start</summary><pre>define &quot;Encounter with Glucose Greater Than 600 within 1 Hour Prior To and 6 Hours After Encounter Start&quot;:
+  from
+    &quot;Initial Population&quot; InpatientHospitalization,
+    &quot;Initial Glucose Greater Than 600 within 1 Hour Prior To and 6 Hours After Encounter Start&quot; EarlyGlucoseResult
+    where EarlyGlucoseResult.value as Quantity &gt; 600 'mg/dL'
+      and EarlyGlucoseResult.status in { 'final', 'amended', 'corrected' }
+      and QICoreCommon.&quot;Earliest&quot; ( EarlyGlucoseResult.effective ) during Interval[( start of CQMCommon.&quot;HospitalizationWithObservation&quot; ( InpatientHospitalization ) - 1 hour ), ( start of CQMCommon.&quot;HospitalizationWithObservation&quot; ( InpatientHospitalization ) + 6 hours )]
+    return InpatientHospitalization</pre></details>
+<details class="def" id="d11" data-name="Initial Glucose Greater Than 600 within 1 Hour Prior To and 6 Hours After Encounter Start" data-to="d12 d13"><summary>Initial Glucose Greater Than 600 within 1 Hour Prior To and 6 Hours After Encounter Start</summary><pre>define &quot;Initial Glucose Greater Than 600 within 1 Hour Prior To and 6 Hours After Encounter Start&quot;:
+  &quot;Glucose Greater Than 600 within 1 Hour Prior To and 6 Hours After Encounter Start&quot; GlucoseResult600
+    where not ( GlucoseResult600.id in &quot;Glucose Tests Earlier Than Glucose Greater Than 600 within 1 Hour Prior To and 6 Hours After Encounter Start&quot;.id )</pre></details>
+<details class="def" id="d12" data-name="Glucose Greater Than 600 within 1 Hour Prior To and 6 Hours After Encounter Start" data-to="d1 x2 x4 n4"><summary>Glucose Greater Than 600 within 1 Hour Prior To and 6 Hours After Encounter Start</summary><pre>define &quot;Glucose Greater Than 600 within 1 Hour Prior To and 6 Hours After Encounter Start&quot;:
+  from
+    &quot;Initial Population&quot; InpatientHospitalization,
+    [&quot;LaboratoryResultObservation&quot;: &quot;Glucose Lab Test Mass Per Volume&quot;] GlucoseTest
+    let HospitalizationInterval: CQMCommon.&quot;HospitalizationWithObservation&quot; ( InpatientHospitalization ),
+    GlucoseTestTime: QICoreCommon.&quot;Earliest&quot; ( GlucoseTest.effective )
+    where GlucoseTest.value as Quantity &gt; 600 'mg/dL'
+      and GlucoseTest.status in { 'final', 'amended', 'corrected' }
+      and GlucoseTestTime during Interval[( start of HospitalizationInterval - 1 hour ), ( start of HospitalizationInterval + 6 hours )]
+    return GlucoseTest</pre></details>
+<details class="def" id="d13" data-name="Glucose Tests Earlier Than Glucose Greater Than 600 within 1 Hour Prior To and 6 Hours After Encounter Start" data-to="d1 d12 x2 x4 n4"><summary>Glucose Tests Earlier Than Glucose Greater Than 600 within 1 Hour Prior To and 6 Hours After Encounter Start</summary><pre>define &quot;Glucose Tests Earlier Than Glucose Greater Than 600 within 1 Hour Prior To and 6 Hours After Encounter Start&quot;:
+  from
+    &quot;Initial Population&quot; InpatientHospitalization,
+    &quot;Glucose Greater Than 600 within 1 Hour Prior To and 6 Hours After Encounter Start&quot; GlucoseResult600,
+    [&quot;LaboratoryResultObservation&quot;: &quot;Glucose Lab Test Mass Per Volume&quot;] EarlierGlucoseTest
+    let HospitalizationInterval: CQMCommon.&quot;HospitalizationWithObservation&quot; ( InpatientHospitalization ),
+    GlucoseTest600Time: QICoreCommon.&quot;Earliest&quot; ( GlucoseResult600.effective ),
+    EarlierGlucoseTestTime: QICoreCommon.&quot;Earliest&quot; ( EarlierGlucoseTest.effective )
+    where GlucoseTest600Time during Interval[( start of HospitalizationInterval - 1 hour ), ( start of HospitalizationInterval + 6 hour )]
+      and EarlierGlucoseTestTime during Interval[( start of HospitalizationInterval - 1 hour ), GlucoseTest600Time )
+      and EarlierGlucoseTest.id !~ GlucoseResult600.id
+    return GlucoseResult600</pre></details>
+<details class="def" id="d14" data-name="Encounter with Comfort Measures during Hospitalization" data-to="d1 d15 x2"><summary>Encounter with Comfort Measures during Hospitalization</summary><pre>define &quot;Encounter with Comfort Measures during Hospitalization&quot;:
+  &quot;Initial Population&quot; InpatientHospitalization
+    with &quot;Comfort Measures Care&quot; ComfortCare
+      such that Coalesce(ComfortCare.performed.toInterval(), ComfortCare.authoredOn.toInterval()) during CQMCommon.&quot;HospitalizationWithObservation&quot; ( InpatientHospitalization )</pre></details>
+<details class="def" id="d15" data-name="Comfort Measures Care" data-to="n5"><summary>Comfort Measures Care</summary><pre>define &quot;Comfort Measures Care&quot;:
+  [&quot;ServiceRequest&quot;: &quot;Comfort Measures&quot;]
+    union [&quot;Procedure&quot;: &quot;Comfort Measures&quot;]</pre></details>
+<details class="def" id="d16" data-name="Encounter with Discharge for Hospice Care" data-to="d1"><summary>Encounter with Discharge for Hospice Care</summary><pre>define &quot;Encounter with Discharge for Hospice Care&quot;:
+  &quot;Initial Population&quot; InpatientHospitalization
+    where InpatientHospitalization.hospitalization.dischargeDisposition in &quot;Discharged to Home for Hospice Care&quot;
+      or InpatientHospitalization.hospitalization.dischargeDisposition in &quot;Discharged to Health Care Facility for Hospice Care&quot;</pre></details>
+<details class="def" id="d17" data-name="Numerator" data-to="d18"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
+  &quot;Encounter with Hyperglycemic Events&quot;</pre></details>
+<details class="def" id="d18" data-name="Encounter with Hyperglycemic Events" data-to="d19"><summary>Encounter with Hyperglycemic Events</summary><pre>define &quot;Encounter with Hyperglycemic Events&quot;:
+  &quot;Days with Hyperglycemic Events&quot; HyperglycemicEventDays
+    where exists ( HyperglycemicEventDays.eligibleEventDays EligibleEventDay
+        where EligibleEventDay.hasHyperglycemicEvent
+    )
+    return HyperglycemicEventDays.encounter</pre></details>
+<details class="def" id="d19" data-name="Days with Hyperglycemic Events" data-to="d20"><summary>Days with Hyperglycemic Events</summary><pre>define &quot;Days with Hyperglycemic Events&quot;:
+  &quot;Days with Glucose Results&quot; EncounterWithResultDays
+    let eligibleEventDays: EncounterWithResultDays.relevantDays EncounterDay
+      where EncounterDay.dayNumber &gt; 1
+      return Tuple {
+        dayIndex: EncounterDay.dayNumber,
+        dayPeriod: EncounterDay.dayPeriod,
+        hasHyperglycemicEvent: ( EncounterDay.hasSevereResult
+            or ( EncounterDay.hasNoGlucoseTest
+                and EncounterWithResultDays.relevantDays[EncounterDay.dayNumber - 2].hasElevatedResult
+                and EncounterWithResultDays.relevantDays[EncounterDay.dayNumber - 3].hasElevatedResult
+            )
+        )
+      }
+    return Tuple {
+      encounter: EncounterWithResultDays.encounter,
+      relevantPeriod: EncounterWithResultDays.relevantPeriod,
+      eligibleEventDays: eligibleEventDays
+    }</pre></details>
+<details class="def" id="d20" data-name="Days with Glucose Results" data-to="d21 x4 n4"><summary>Days with Glucose Results</summary><pre>define &quot;Days with Glucose Results&quot;:
+  &quot;Days in Hospitalization&quot; InpatientHospitalDays
+    return Tuple {
+      encounter: InpatientHospitalDays.encounter,
+      relevantPeriod: InpatientHospitalDays.relevantPeriod,
+      relevantDays: ( InpatientHospitalDays.relevantDays EncounterDay
+          return Tuple {
+            dayNumber: EncounterDay.dayNumber,
+            dayPeriod: EncounterDay.dayPeriod,
+            hasSevereResult: exists ( [&quot;LaboratoryResultObservation&quot;: &quot;Glucose Lab Test Mass Per Volume&quot;] GlucoseTest
+                where GlucoseTest.status in { 'final', 'amended', 'corrected' }
+                  and GlucoseTest.value &gt; 300 'mg/dL'
+                  and QICoreCommon.&quot;Earliest&quot; ( GlucoseTest.effective ) during EncounterDay.dayPeriod
+            ),
+            hasElevatedResult: exists ( [&quot;LaboratoryResultObservation&quot;: &quot;Glucose Lab Test Mass Per Volume&quot;] GlucoseTest
+                where GlucoseTest.status in { 'final', 'amended', 'corrected' }
+                  and GlucoseTest.value &gt;= 200 'mg/dL'
+                  and QICoreCommon.&quot;Earliest&quot; ( GlucoseTest.effective ) during EncounterDay.dayPeriod
+            ),
+            hasNoGlucoseTest: not exists ( [&quot;LaboratoryResultObservation&quot;: &quot;Glucose Lab Test Mass Per Volume&quot;] GlucoseTest
+                where GlucoseTest.status in { 'final', 'amended', 'corrected' }
+                  and QICoreCommon.&quot;Earliest&quot; ( GlucoseTest.effective ) during EncounterDay.dayPeriod
+            )
+          }
+      )
+    }</pre></details>
+<details class="def" id="d21" data-name="Days in Hospitalization" data-to="d22 d23 d24 x2"><summary>Days in Hospitalization</summary><pre>define &quot;Days in Hospitalization&quot;:
+  &quot;Measurement Population&quot; EligibleInpatientHospitalization
+    let period: CQMCommon.&quot;HospitalizationWithObservation&quot; ( EligibleInpatientHospitalization ),
+    relevantPeriod: &quot;Hospital Days Max 10&quot;(period)
+    return Tuple {
+      encounter: EligibleInpatientHospitalization,
+      hospitalizationPeriod: period,
+      relevantPeriod: relevantPeriod,
+      relevantDays: &quot;Days In Period&quot;(relevantPeriod)
+    }</pre></details>
+<details class="def" id="d22" data-name="Measurement Population" data-to="d7"><summary>Measurement Population</summary><pre>define &quot;Measurement Population&quot;:
+  &quot;Denominator&quot;</pre></details>
+<details class="def" id="d23" data-name="Hospital Days Max 10" data-to=""><summary>Hospital Days Max 10</summary><pre>define function &quot;Hospital Days Max 10&quot;(Period Interval&lt;DateTime&gt;):
+  Interval[start of Period, Min({ 
+    end of Period, start of Period + 10 days }
+  )]</pre></details>
+<details class="def" id="d24" data-name="Days In Period" data-to="d25"><summary>Days In Period</summary><pre>define function &quot;Days In Period&quot;(Period Interval&lt;DateTime&gt;):
+  ( &quot;Interval To Day Numbers&quot;(Period) ) DayNumber
+    let startPeriod: start of Period + ( 24 hours * ( DayNumber - 1 ) ),
+    endPeriod: if ( hours between startPeriod and end of Period &lt; 24 ) then startPeriod 
+      else start of Period + ( 24 hours * DayNumber )
+    return Tuple {
+      dayNumber: DayNumber,
+      dayPeriod: Interval[startPeriod, endPeriod )
+    }</pre></details>
+<details class="def" id="d25" data-name="Interval To Day Numbers" data-to=""><summary>Interval To Day Numbers</summary><pre>define function &quot;Interval To Day Numbers&quot;(Period Interval&lt;DateTime&gt;):
+  ( expand { Interval[1, duration in days between start of Period and end of Period]} ) DayExpand
+    return end of DayExpand</pre></details>
+<details class="def" id="d26" data-name="Numerator Exclusions" data-to="d9"><summary>Numerator Exclusions</summary><pre>define &quot;Numerator Exclusions&quot;:
+  &quot;Encounter with Early Glucose Greater Than 600 or with Comfort or Hospice Care&quot;</pre></details>
+<details class="def" id="d27" data-name="Denominator Observations" data-to="d8 d19"><summary>Denominator Observations</summary><pre>define function &quot;Denominator Observations&quot;(QualifyingEncounter Encounter):
+  if QualifyingEncounter.id in &quot;Denominator Exclusions&quot;.id then singleton from ( &quot;Days with Hyperglycemic Events&quot; EncounterWithEventDays
+      where EncounterWithEventDays.encounter = QualifyingEncounter
+      return 0
+  ) 
+    else singleton from ( &quot;Days with Hyperglycemic Events&quot; EncounterWithEventDays
+      where EncounterWithEventDays.encounter = QualifyingEncounter
+      return Count(EncounterWithEventDays.eligibleEventDays)
+  )</pre></details>
+<details class="def" id="d28" data-name="Numerator Observations" data-to="d8 d19"><summary>Numerator Observations</summary><pre>define function &quot;Numerator Observations&quot;(QualifyingEncounter Encounter):
+  if QualifyingEncounter.id in &quot;Denominator Exclusions&quot;.id then singleton from ( &quot;Days with Hyperglycemic Events&quot; EncounterWithEventDays
+      where EncounterWithEventDays.encounter = QualifyingEncounter
+      return 0
+  ) 
+    else singleton from ( &quot;Days with Hyperglycemic Events&quot; EncounterWithEventDays
+      where EncounterWithEventDays.encounter = QualifyingEncounter
+      return Count(EncounterWithEventDays.eligibleEventDays EligibleEventDay
+          where EligibleEventDay.hasHyperglycemicEvent
+      )
+  )</pre></details>
+    <details class="more"><summary>4 definitions from shared libraries</summary><ul><li id="x1" data-name="ToPrevalenceInterval" data-sub="QICoreCommon" data-to=""><code>QICoreCommon</code> ToPrevalenceInterval</li><li id="x2" data-name="HospitalizationWithObservation" data-sub="CQMCommon" data-to="n6 n7"><code>CQMCommon</code> HospitalizationWithObservation</li><li id="x3" data-name="ToInterval" data-sub="QICoreCommon" data-to=""><code>QICoreCommon</code> ToInterval</li><li id="x4" data-name="Earliest" data-sub="QICoreCommon" data-to=""><code>QICoreCommon</code> Earliest</li></ul></details>
+    <ul hidden><li id="n1" data-name="Diabetes" data-sub="ConditionEncounterDiagnosis"></li><li id="n2" data-name="Encounter Inpatient" data-sub="Encounter"></li><li id="n3" data-name="Hypoglycemics Treatment Medications" data-sub="MedicationAdministration"></li><li id="n4" data-name="Glucose Lab Test Mass Per Volume" data-sub="LaboratoryResultObservation"></li><li id="n5" data-name="Comfort Measures" data-sub="Procedure + 1 more"></li><li id="n6" data-name="Emergency Department Visit" data-sub="Encounter"></li><li id="n7" data-name="Observation Services" data-sub="Encounter"></li></ul></section>
+  <section class="part" id="data"><h2>Data it needs</h2>
+    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>ConditionEncounterDiagnosis</td><td>Diabetes</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.464.1003.103.12.1001/expansion" rel="noopener">2.16.840.1.113883.3.464.1003.103.12.1001</a></td></tr><tr><td>Encounter</td><td>Emergency Department Visit</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.117.1.7.1.292/expansion" rel="noopener">2.16.840.1.113883.3.117.1.7.1.292</a></td></tr><tr><td>Encounter</td><td>Encounter Inpatient</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.666.5.307/expansion" rel="noopener">2.16.840.1.113883.3.666.5.307</a></td></tr><tr><td>Encounter</td><td>Observation Services</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1111.143/expansion" rel="noopener">2.16.840.1.113762.1.4.1111.143</a></td></tr><tr><td>LaboratoryResultObservation</td><td>Glucose Lab Test Mass Per Volume</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1248.34/expansion" rel="noopener">2.16.840.1.113762.1.4.1248.34</a></td></tr><tr><td>MedicationAdministration</td><td>Hypoglycemics Treatment Medications</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1196.394/expansion" rel="noopener">2.16.840.1.113762.1.4.1196.394</a></td></tr><tr><td>Procedure</td><td>Comfort Measures</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/1.3.6.1.4.1.33895.1.3.0.45/expansion" rel="noopener">1.3.6.1.4.1.33895.1.3.0.45</a></td></tr><tr><td>ServiceRequest</td><td>Comfort Measures</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/1.3.6.1.4.1.33895.1.3.0.45/expansion" rel="noopener">1.3.6.1.4.1.33895.1.3.0.45</a></td></tr></tbody></table></div></section>
+  <section class="part" id="known"><h2>What implementers found</h2>
+    <p class="note">Nothing recorded yet.</p>
+    <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=cms%2Fhospital-harm-severe-hyperglycemia&amp;version=0.3.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=cms%2Fhospital-harm-severe-hyperglycemia">Report a defect</a></div></section>
+  <section class="part" id="run"><h2>Run it</h2>
+    <p class="note">From a clone of the repository, on the test cases it carries. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">Running measures</a> covers your own patients and other engines.</p>
+    <pre class="cmd">pnpm oq test measures/cms-fhir-2026/hospital-harm-severe-hyperglycemia
+pnpm oq fhir-bundle measures/cms-fhir-2026/hospital-harm-severe-hyperglycemia</pre>
+    <details class="more"><summary>10 test cases</summary><div class="scroll"><table class="data"><thead><tr><th>Case</th><th>Initial population</th><th>Denominator</th><th>Denominator exclusion</th><th>Numerator</th><th>Numerator exclusion</th><th>Measure observation</th><th>Measure observation</th></tr></thead><tbody><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hyperglycemia/tests/DENEXFail-ComfortCareOrderedAfterEncounterEnds.json">DENEXFail-ComfortCareOrderedAfterEncounterEnds</a><br>Enc starts in ED prior to IP. Has glucose &gt;200 and &gt;18 age so meets IPP. Has comfort care ordered one minute after end of encounter so does not meet Denom Exclusion.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hyperglycemia/tests/DENEXPass-DischargeDispToFacilityWithHospiceCare.json">DENEXPass-DischargeDispToFacilityWithHospiceCare</a><br>Patient has discharge disposition to healthcare facility with hospice care. Meets denom exclusion</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hyperglycemia/tests/DENEXPass-DischargeDispToHomeWithHospiceCare.json">DENEXPass-DischargeDispToHomeWithHospiceCare</a><br>Patient has a discharge to home with hospice care</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hyperglycemia/tests/DENEXPass-Glucose610Within7HrInterval.json">DENEXPass-Glucose610Within7HrInterval</a><br>Enc with diabetes dx, encounter starts in Obs 3pm. Meets exclusion - initial test &gt; 600 within 1 hour prior to start of encounter (Obs visit start of 3pm) to 6 hours after start of the enc. </td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hyperglycemia/tests/NUMERFail-0GlucoseValue.json">NUMERFail-0GlucoseValue</a><br>Encounter with diabetes dx. Glucose on day 4 has value = 0 mg/dL. Previous 2 days have values GT 200 mg/dL. Day 4 is NOT considered a &quot;no glucose day&quot;. Numerator is therefore not met. Test is to validate CQM 6218 inquiry.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">4</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hyperglycemia/tests/NUMERFail-LabTestAfterEncounter.json">NUMERFail-LabTestAfterEncounter</a><br>Encounter with diagnosis and meds, elevated lab occurs 1 minute after end of encounter so does not meet Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hyperglycemia/tests/NUMERFail-ShortEncounter1.json">NUMERFail-ShortEncounter1</a><br>Encounter less than a day, diagnosis, meds, and elevated lab test. Therefore Num not met, no MO.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hyperglycemia/tests/NUMEXFail-HighGlucoseMoreThan1HourPriorToEncStart.json">NUMEXFail-HighGlucoseMoreThan1HourPriorToEncStart</a><br>Enc start 10/14 at 8am. Glucose 1001 at 6:59am, more than 1 hour prior to enc start, so does not meet denom exclusion. There are 4 hyperglycemic event days, and num is not excluded since this case is not excluded from denom. 
+Denex fails
+Numex fails</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td><td class="num">6</td><td class="num">4</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hyperglycemia/tests/NUMEXPass-ComfortCareExclusionAndHasNumEvent.json">NUMEXPass-ComfortCareExclusionAndHasNumEvent</a><br>Enc starts in ED prior to IP. Has glucose &gt;200, meets IPP. 
+Has comfort care while in ED. Meets Den Exclusion.
+Has hyper event (glucose 301 on 10/19) which meets Num criteria, but is excluded due to comfort care denom exclusion. 
+Meets Numex.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hyperglycemia/tests/NUMEXPass-HasNumCriteriaButMeetsDenexNumex.json">NUMEXPass-HasNumCriteriaButMeetsDenexNumex</a><br>IP w/glucose 1200 same time as IP start, meets denom exc. Has high glucose of 400 on day 3 (numerator), but meets num exc. Num exc criteria is same as denom exc criteria. So if case hits denom exc, num is always excluded even if meets num criteria.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr></tbody></table></div></details></section>
+  <section class="part" id="files"><h2>Files and terms</h2>
+    <ul><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hyperglycemia/README.md">README.md</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hyperglycemia/openquality.yaml">openquality.yaml</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hyperglycemia/fhir/Measure-CMS871HHHyperFHIR.json">fhir/Measure-CMS871HHHyperFHIR.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hyperglycemia/cql/CMS871HHHyperFHIR.cql">cql/CMS871HHHyperFHIR.cql</a></li></ul>
+    <p class="note">The upstream repository is offered under CC0-1.0. The Measure resource in this package carries its own copyright and disclaimer text, reproduced verbatim with this statement. Which of these governs the measure content is unresolved, and Open Quality takes no position on it. Read the notice before you reuse this package.</p>
+    <details class="more"><summary>copyright in fhir/Measure-CMS871HHHyperFHIR.json</summary><p class="legal">Limited proprietary coding is contained in the Measure specifications for user convenience. Users of proprietary code sets should obtain all necessary licenses from the owners of the code sets. American Institutes for Research(R), formerly IMPAQ International, disclaims all liability for use or accuracy of any third party codes contained in the specifications.
+
+LOINC(R) copyright 2004-2024 Regenstrief Institute, Inc. This material contains SNOMED Clinical Terms(R) (SNOMED CT[R]) copyright 2004-2024 International Health Terminology Standards Development Organisation. ICD-10 copyright 2024 World Health Organization. All Rights Reserved.</p></details><details class="more"><summary>disclaimer in fhir/Measure-CMS871HHHyperFHIR.json</summary><p class="legal">This performance measure is not a clinical guideline and does not establish a standard of medical care, and has not been tested for all potential applications.
+
+THE MEASURES AND SPECIFICATIONS ARE PROVIDED &quot;AS IS&quot; WITHOUT WARRANTY OF ANY KIND.
+
+Due to technical limitations, registered trademarks are indicated by (R) or [R] and unregistered trademarks are indicated by (TM) or [TM].</p></details></section>
+  <footer>Generated from the repository by <code>pnpm build-library</code>. How measures are sorted: <a href="/learn/measure-categories">Measure categories</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.</footer>
+</div>
+<script src="/measure.js" defer></script>
+</body>
+</html>

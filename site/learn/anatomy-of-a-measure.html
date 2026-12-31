@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anatomy of a measure — Open Quality</title>
+<meta name="description" content="The parts of a digital quality measure, shown file by file in one real package, with a worked example of six patients.">
+<link rel="canonical" href="https://openquality.us/learn/anatomy-of-a-measure">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/learn/anatomy-of-a-measure">
+<meta property="og:title" content="Anatomy of a measure — Open Quality">
+<meta property="og:description" content="The parts of a digital quality measure, shown file by file in one real package, with a worked example of six patients.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<style>
+  .crumbs{font-size:13px; color:var(--muted); padding-top:34px}
+  .crumbs a{color:var(--muted); text-decoration:none}
+  .crumbs a:hover{color:var(--accent)}
+  .entry-head{padding:10px 0 22px; border-bottom:1px solid var(--hairline)}
+  .entry-head h1{font-size:34px; margin:0 0 14px; max-width:760px}
+  .facts{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .fact{font-size:12px; font-weight:500; padding:3px 9px; border-radius:999px;
+    border:1px solid var(--hairline); color:var(--muted); white-space:nowrap}
+  .fact.on{border-color:var(--accent); color:var(--accent)}
+  .prose{max-width:760px; padding:30px 0 10px; font-size:16px}
+  .prose h2{font-size:21px; font-weight:600; letter-spacing:-.02em; margin:34px 0 10px}
+  .prose h3{font-size:16px; font-weight:600; margin:26px 0 8px}
+  .prose p{margin:0 0 16px}
+  .prose ul,.prose ol{margin:0 0 16px; padding-left:22px}
+  .prose li{margin:0 0 6px}
+  .prose a{color:var(--accent); text-decoration:none; border-bottom:1px solid var(--hairline)}
+  .prose a:hover{border-bottom-color:var(--accent)}
+  .prose code{background:var(--surface); border:1px solid var(--hairline);
+    border-radius:4px; padding:1px 5px}
+  .prose pre{background:var(--surface); border:1px solid var(--hairline);
+    border-radius:var(--radius); padding:14px 16px; overflow-x:auto; margin:0 0 18px}
+  .prose pre code{background:none; border:0; padding:0; font-size:12.5px; line-height:1.7}
+  .prose blockquote{margin:0 0 18px; padding:2px 0 2px 18px; border-left:2px solid var(--accent);
+    color:var(--ink)}
+  .prose table{border-collapse:collapse; width:100%; margin:0 0 18px; font-size:14px; display:block;
+    overflow-x:auto}
+  .prose th,.prose td{border:1px solid var(--hairline); padding:7px 10px; text-align:left}
+  .prose th{font-weight:600}
+  .prose hr{border:0; border-top:1px solid var(--hairline); margin:26px 0}
+  .prose strong{font-weight:600}
+  .after{border-top:1px solid var(--hairline); margin-top:30px; padding-top:24px; max-width:760px}
+  .after h2{font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--muted); margin:0 0 12px}
+  .after p{font-size:14px; color:var(--muted); margin:0 0 16px}
+
+  .toc{font-size:14px; max-width:760px; margin:24px 0 0; padding:0 0 0 18px; color:var(--muted)}
+  .toc a{color:var(--muted); text-decoration:none} .toc a:hover{color:var(--accent)}
+  .shelf{padding:26px 0; border-top:1px solid var(--hairline)}
+  .shelf h2{font-size:22px; font-weight:600; letter-spacing:-.02em; margin:0 0 16px}
+  .cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px}
+  .card{display:block; background:var(--surface); border:1px solid var(--hairline); border-radius:var(--radius); padding:16px 18px; text-decoration:none}
+  .card:hover{border-color:var(--accent)}
+  .card b{font-weight:600; font-size:16px} .card p{margin:6px 0 0; font-size:14px; line-height:1.55; color:var(--muted)}
+</style>
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/learn">Learn</a> &nbsp;/&nbsp; Start here</div>
+  <div class="entry-head">
+    <h1>Anatomy of a measure</h1>
+    <div class="facts"><span class="fact">Facts checked 2026-12-31</span>
+      <a class="fact" href="https://github.com/FHIR-IQ/openquality/blob/main/docs/guides/anatomy-of-a-measure.md">Source</a></div>
+    <ul class="toc"><li><a href="#the-files">The files</a></li><li><a href="#the-manifest">The manifest</a></li><li><a href="#the-populations">The populations</a></li><li><a href="#settings-that-change-the-meaning">Settings that change the meaning</a></li><li><a href="#included-libraries">Included libraries</a></li><li><a href="#value-sets">Value sets</a></li><li><a href="#test-cases-and-expected-results">Test cases and expected results</a></li><li><a href="#worked-example-six-patients">Worked example: six patients</a></li><li><a href="#sql-on-fhir">SQL on FHIR</a></li><li><a href="#reference-table">Reference table</a></li><li><a href="#next-steps">Next steps</a></li><li><a href="#sources">Sources</a></li></ul>
+  </div>
+  <article class="prose">
+<p>This page is a developer reference. It walks through one real package, <a href="/measures/breast-cancer-screening">Breast Cancer Screening</a> (CMS125), and says what each part does. Parts that this measure does not use are shown from other packages.</p>
+<p>The package is a copy of draft FHIR content published upstream. It is not the version that clinicians report from. For 2026, CMS publishes <a href="https://ecqi.healthit.gov/ecqm/ec/2026/cms0125v14">CMS125v14</a>, which is written against an older data model, QDM 5.6.</p>
+<h2 id="the-files">The files</h2>
+<pre><code class="language-text">breast-cancer-screening/
+  openquality.yaml     the manifest
+  README.md            intent, limitations, provenance, rights
+  fhir/Measure-CMS125FHIRBreastCancerScreening.json
+  cql/CMS125FHIRBreastCancerScreening.cql
+  tests/               66 synthetic patients, each with its expected result
+</code></pre>
+<p>You can open the <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/breast-cancer-screening">folder on GitHub</a>. The Measure says &quot;the numerator is the CQL definition called Numerator&quot;. The CQL says what that means.</p>
+<h2 id="the-manifest">The manifest</h2>
+<p><code>openquality.yaml</code> is this project&#39;s own format, not a FHIR one. It identifies the package and says where it came from.</p>
+<pre><code class="language-yaml">id: cms/breast-cancer-screening
+version: 0.4.0
+license: NOASSERTION
+measurementPeriod: 2026
+dataModel: qi-core
+dependencies:
+  - id: cms/lib-hospice
+    version: 6.18.0
+valueSets:
+  - oid: 2.16.840.1.113883.3.464.1003.108.12.1018
+    source: vsac
+provenance:
+  ref: d4e0edd01b7da2a3b43d5360156b43761438190a
+  relationship: derived
+</code></pre>
+<p>This is trimmed. <code>NOASSERTION</code> means the project claims no license over the content. The steward&#39;s copyright text is in the full file. Read it before you reuse the package.</p>
+<h2 id="the-populations">The populations</h2>
+<p>A measure sorts patients into groups called populations. The Measure resource names a CQL definition for each one:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;Numerator_1&quot;,
+  &quot;code&quot;: { &quot;coding&quot;: [ {
+    &quot;system&quot;: &quot;http://terminology.hl7.org/CodeSystem/measure-population&quot;,
+    &quot;code&quot;: &quot;numerator&quot; } ] },
+  &quot;criteria&quot;: {
+    &quot;language&quot;: &quot;text/cql-identifier&quot;,
+    &quot;expression&quot;: &quot;Numerator&quot;
+  }
+}
+</code></pre>
+<p>The meanings below follow the <a href="https://hl7.org/fhir/us/cqfmeasures/STU5/glossary.html">glossary of the HL7 Quality Measure guide</a>, version 5.0.0.</p>
+<h3 id="initial-population">Initial population</h3>
+<p>Everyone the measure looks at. All other groups are drawn from it. This is the real CQL:</p>
+<pre><code class="language-cql">define &quot;Initial Population&quot;:
+  AgeInYearsAt(date from
+    end of &quot;Measurement Period&quot;
+  ) in Interval[42, 74]
+    and Patient.sex = &#39;248152002&#39;
+    and exists AdultOutpatientEncounters.&quot;Qualifying Encounters&quot;
+</code></pre>
+<p>There are three tests: age at the end of the period, sex, and a qualifying visit. The second is a common trap. <code>Patient.sex</code> is read from the <code>us-core-sex</code> extension only. If your export has <code>gender</code> but not that extension, nobody qualifies and no error appears. See <a href="https://github.com/FHIR-IQ/openquality/blob/main/knowledge/corpus/2026-012-sex-read-from-one-extension-only.md">this knowledge entry</a>.</p>
+<h3 id="denominator">Denominator</h3>
+<p>The bottom of the fraction, before anyone is removed. Here it equals the initial population:</p>
+<pre><code class="language-cql">define &quot;Denominator&quot;:
+  &quot;Initial Population&quot;
+</code></pre>
+<h3 id="denominator-exclusions">Denominator exclusions</h3>
+<p>Patients who should not be counted at all, whatever their result. Trimmed:</p>
+<pre><code class="language-cql">define &quot;Denominator Exclusions&quot;:
+  Hospice.&quot;Has Hospice Services&quot;
+    or ...
+    or exists &quot;Bilateral Mastectomy Diagnosis&quot;
+    or exists &quot;Bilateral Mastectomy Procedure&quot;
+    or ...
+    or PalliativeCare.&quot;Has Palliative Care in the Measurement Period&quot;
+</code></pre>
+<p>See <a href="/learn/exclusions">Exclusions</a> for the patterns that recur across measures.</p>
+<h3 id="numerator">Numerator</h3>
+<p>The patients who got the care, or had the event, that the measure is about:</p>
+<pre><code class="language-cql">define &quot;Numerator&quot;:
+  exists ( ( ( [ObservationClinicalResult: &quot;Mammography&quot;] ).isDiagnosticStudyPerformed ( ) ) Mammogram
+      where Mammogram.effective.toInterval ( ) ends during day of
+        Interval[&quot;October 1 Two Years Prior to the Measurement Period&quot;, end of &quot;Measurement Period&quot;]
+  )
+</code></pre>
+<p>Read it from the inside out:</p>
+<ol>
+<li><code>[ObservationClinicalResult: &quot;Mammography&quot;]</code> retrieves observations whose code is in the Mammography value set.</li>
+<li><code>isDiagnosticStudyPerformed</code> keeps those that are final, amended or corrected and have the category <code>imaging</code>.</li>
+<li>The <code>where</code> line keeps those that end in the window. For 2026 the window opens on 2024-10-01.</li>
+</ol>
+<p>The resource type matters. The same mammogram sent as a <code>DiagnosticReport</code> or a <code>Procedure</code> is not found. See <a href="https://github.com/FHIR-IQ/openquality/blob/main/knowledge/cms125/2026-002-mammogram-sent-as-report-or-procedure.md">cms125-2026-002</a>.</p>
+<h3 id="denominator-exceptions">Denominator exceptions</h3>
+<p>An exception removes a patient only when the numerator is <strong>not</strong> met. An exclusion removes the patient either way. CMS125 has no exceptions. The <a href="/measures/heart-failure-hf-beta-blocker-therapy-for-left-ventricular-systolic-dysfunction-lvsd">heart failure beta blocker measure</a> does. Trimmed:</p>
+<pre><code class="language-cql">define &quot;Denominator Exceptions&quot;:
+  &quot;Has Consecutive Heart Rates Less than 50&quot;
+    or &quot;Has Hypotension Diagnosis&quot;
+    or &quot;Has Asthma Diagnosis&quot;
+    or ...
+</code></pre>
+<p>So a patient with asthma who takes a beta blocker counts as a success. One who does not is taken out of the denominator.</p>
+<h3 id="measure-population-and-measure-observation">Measure population and measure observation</h3>
+<p>Some measures report a time or a quantity, not a share. They have a measure population in place of a denominator, and a measure observation: a function that returns a number for each member. <a href="/measures/median-time-ed-arrival-to-departure">Median time from ED arrival to departure</a>, a draft package, does this:</p>
+<pre><code class="language-cql">define function &quot;Minutes From Arrival To Departure&quot;(EDEncounter Encounter):
+  difference in minutes between &quot;Arrival Time&quot;(EDEncounter) and &quot;ED Departure Time&quot;(EDEncounter)
+</code></pre>
+<p>Its Measure resource sets the aggregate method to <code>Median</code>.</p>
+<h2 id="settings-that-change-the-meaning">Settings that change the meaning</h2>
+<h3 id="scoring-type">Scoring type</h3>
+<p>Scoring decides which populations a measure may have. This is the <a href="https://hl7.org/fhir/us/cqfmeasures/measure-conformance.html">rule table in the HL7 guide</a>, shortened:</p>
+<table>
+<thead>
+<tr>
+<th>Scoring</th>
+<th>Result</th>
+<th>Needs</th>
+<th>Example here</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Proportion</td>
+<td>A share, 0 to 100%</td>
+<td>Initial population, denominator, numerator</td>
+<td><a href="/measures/breast-cancer-screening">Breast cancer screening</a></td>
+</tr>
+<tr>
+<td>Ratio</td>
+<td>One count over another</td>
+<td>Initial population, denominator, numerator; exceptions not allowed</td>
+<td><a href="/measures/hospital-harm-falls-with-injury">Falls with injury</a></td>
+</tr>
+<tr>
+<td>Continuous variable</td>
+<td>A mean, median or similar</td>
+<td>Initial population, measure population</td>
+<td><a href="/measures/median-time-ed-arrival-to-departure">Median ED time</a></td>
+</tr>
+<tr>
+<td>Cohort</td>
+<td>A list or count</td>
+<td>Initial population only</td>
+<td><a href="/measures/pqi-08-heart-failure">PQI 08, heart failure</a></td>
+</tr>
+</tbody></table>
+<h3 id="population-basis">Population basis</h3>
+<p>The basis is the thing you count. CMS125 has the basis <code>boolean</code>: each patient is in or out, once. The ED measure has the basis <code>Encounter</code>: one patient with three visits can count three times. The CQL must return the same type as the basis.</p>
+<h3 id="measurement-period">Measurement period</h3>
+<p>The period is a parameter, not a constant:</p>
+<pre><code class="language-cql">parameter &quot;Measurement Period&quot; Interval&lt;DateTime&gt;
+</code></pre>
+<p>Give the engine the full last day. In our tests an end of <code>2026-12-31</code>, with no time, missed events on December 31. An end of <code>2026-12-31T23:59:59.999Z</code> did not. The details are in <a href="https://github.com/FHIR-IQ/openquality/blob/main/knowledge/cms125/test-cases/2026-003-same-mammogram-three-resource-types.md">this test case</a>.</p>
+<h3 id="improvement-notation">Improvement notation</h3>
+<p>This says whether a higher score is good (<code>increase</code>) or bad (<code>decrease</code>). CMS125 is <code>increase</code>. Do not trust the code blindly: 15 packages copied from upstream have it backwards. <a href="https://github.com/FHIR-IQ/openquality/blob/main/knowledge/corpus/2026-011-improvement-direction-coded-backwards.md">corpus-2026-011</a> lists them.</p>
+<h3 id="stratifiers">Stratifiers</h3>
+<p>A stratifier splits the same result into groups. CMS125 reports a total and two age bands:</p>
+<pre><code class="language-cql">define &quot;Stratification 1&quot;:
+  AgeInYearsAt(date from
+    end of &quot;Measurement Period&quot;
+  ) in Interval[42, 51]
+</code></pre>
+<p>The second band is 52 to 74.</p>
+<h3 id="supplemental-data">Supplemental data</h3>
+<p>These are facts to report beside the result: race, ethnicity, payer and sex. They do not change who counts. In the CQL they are the definitions that start with <code>SDE</code>.</p>
+<h2 id="included-libraries">Included libraries</h2>
+<p>Shared logic lives in separate CQL libraries, each its own package here:</p>
+<pre><code class="language-cql">include AdultOutpatientEncounters version &#39;4.19.000&#39; called AdultOutpatientEncounters
+include Hospice version &#39;6.18.000&#39; called Hospice
+include PalliativeCare version &#39;1.18.000&#39; called PalliativeCare
+</code></pre>
+<p>CMS125 includes eight directly, and one of those brings in a ninth. To read a measure fully you must follow them. The visit test, for example, is in <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/lib-adultoutpatientencounters/cql/AdultOutpatientEncounters.cql"><code>lib-adultoutpatientencounters</code></a>.</p>
+<p><code>pnpm oq fhir-bundle &lt;package&gt;</code> writes the Measure and every library into one FHIR Bundle.</p>
+<h2 id="value-sets">Value sets</h2>
+<p>A value set is a named list of codes. The CQL points to it by URL:</p>
+<pre><code class="language-cql">valueset &quot;Mammography&quot;: &#39;http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.108.12.1018&#39;
+</code></pre>
+<p>The codes are not in this repository. You download them with your own free UMLS license from the National Library of Medicine&#39;s <a href="https://www.nlm.nih.gov/vsac/support/index.html">Value Set Authority Center</a>. <a href="/learn/quick-start-claude-code">Quick start</a> shows how, and <a href="/learn/code-systems">Code systems</a> explains the code systems.</p>
+<h2 id="test-cases-and-expected-results">Test cases and expected results</h2>
+<p>Each file in <code>tests/</code> is a FHIR Bundle with one synthetic patient, the records the logic needs, and a <code>MeasureReport</code> with the expected counts. The file name says what is tested. <code>NUMPass-MammogramOct1DuringInterval.json</code> has a mammogram on 2024-10-01, the first day of the window.</p>
+<p><code>pnpm oq test &lt;package&gt;</code> runs all of them and compares every population count. A match shows that the logic gives the expected answer for those patients. It does not show that the measure is clinically right.</p>
+<h2 id="worked-example-six-patients">Worked example: six patients</h2>
+<p>These are six of the 66 test patients. All are female, and each has one visit in 2026.</p>
+<table>
+<thead>
+<tr>
+<th>Test file</th>
+<th>What is in the record</th>
+<th>Initial population and denominator</th>
+<th>Exclusion</th>
+<th>Numerator</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>IPFail-41yoWOfficeVisEncJan1OfMP</code></td>
+<td>Age 41 at year end</td>
+<td>No</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>IPPass-42yoWOfficeVisEncJan1OfMP</code></td>
+<td>Age 42, no mammogram</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>DENEXPass-BilateralMastProcOnDec31OfMP</code></td>
+<td>Bilateral mastectomy, 2026-12-31</td>
+<td>Yes</td>
+<td>Yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>DENEXPass-HospiceEncOverlapsMP</code></td>
+<td>Hospice stay into 2026</td>
+<td>Yes</td>
+<td>Yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>NUMPass-MammogramOct1DuringInterval</code></td>
+<td>Mammogram, 2024-10-01</td>
+<td>Yes</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>NUMPass-MammogramDec31OfMPDuringInterval</code></td>
+<td>Mammogram, 2026-12-31</td>
+<td>Yes</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td><strong>5</strong></td>
+<td><strong>2</strong></td>
+<td><strong>2</strong></td>
+</tr>
+</tbody></table>
+<p>The <a href="https://hl7.org/fhir/us/cqfmeasures/measure-conformance.html">formula in the HL7 guide</a> is:</p>
+<pre><code class="language-text">rate = (numerator - numerator exclusions)
+       / (denominator - denominator exclusions - denominator exceptions)
+
+     = (2 - 0) / (5 - 2 - 0) = 2 / 3 = 66.7%
+</code></pre>
+<p>We ran <code>oq score</code> over a folder with these six files. It agrees:</p>
+<pre><code class="language-text">cms/breast-cancer-screening
+  Breast Cancer Screening
+  66.7% (higher is better); initial-population 5, denominator 5, denominator-exclusion 2, numerator 2; 1 patients with a gap
+</code></pre>
+<p>The one gap is the woman aged 42 with no mammogram. Note two things:</p>
+<ul>
+<li>The denominator is printed as 5, not 3, because it is counted before exclusions. The expected results in the test files do the same.</li>
+<li>By age band, worked out by hand: 0 of 1 for ages 42 to 51, and 2 of 2 for ages 52 to 74. A total can hide a gap in one group.</li>
+</ul>
+<h2 id="sql-on-fhir">SQL on FHIR</h2>
+<p>CMS125 has no SQL version here. Some draft packages do, such as <a href="/measures/postpartum-follow-up-care-coordination">Postpartum follow-up</a>. They add two folders:</p>
+<ul>
+<li><code>views/</code> holds ViewDefinitions. Each one flattens a FHIR resource into a table.</li>
+<li><code>sql/</code> holds one query. It returns a row per patient, with a 1 or 0 for each population.</li>
+</ul>
+<p><code>pnpm oq test-sql &lt;package&gt;</code> runs the query over the same test patients in DuckDB and PostgreSQL.</p>
+<h2 id="reference-table">Reference table</h2>
+<p>Paths are inside the CMS125 package unless another package is named. Elements are from <a href="https://hl7.org/fhir/R4/measure.html">FHIR R4 Measure</a>. Extension names start with <code>cqfm-</code> and come from the HL7 Quality Measure guide.</p>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>FHIR Measure element</th>
+<th>Where to look</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Steward, version</td>
+<td><code>publisher</code>, <code>version</code></td>
+<td><code>openquality.yaml</code></td>
+</tr>
+<tr>
+<td>Rights</td>
+<td><code>copyright</code>, <code>disclaimer</code></td>
+<td><code>rights.notices</code> in <code>openquality.yaml</code></td>
+</tr>
+<tr>
+<td>Logic library</td>
+<td><code>library</code></td>
+<td><code>cql/CMS125FHIRBreastCancerScreening.cql</code></td>
+</tr>
+<tr>
+<td>Initial population, denominator, numerator</td>
+<td><code>group.population</code>, by <code>code</code></td>
+<td>CQL definitions with the same names</td>
+</tr>
+<tr>
+<td>Exclusions</td>
+<td><code>group.population</code>, <code>denominator-exclusion</code></td>
+<td><code>Denominator Exclusions</code> in the CQL</td>
+</tr>
+<tr>
+<td>Exceptions</td>
+<td><code>group.population</code>, <code>denominator-exception</code></td>
+<td>Heart failure beta blocker package</td>
+</tr>
+<tr>
+<td>Measure population, observation</td>
+<td><code>group.population</code>, <code>measure-population</code> and <code>measure-observation</code></td>
+<td>Median ED time package</td>
+</tr>
+<tr>
+<td>Scoring</td>
+<td><code>scoring</code>; here, extension <code>cqfm-scoring</code> on <code>group</code></td>
+<td>Measure file</td>
+</tr>
+<tr>
+<td>Population basis</td>
+<td>extension <code>cqfm-populationBasis</code> on <code>group</code></td>
+<td>Measure file</td>
+</tr>
+<tr>
+<td>Improvement notation</td>
+<td><code>improvementNotation</code>; here, an extension on <code>group</code></td>
+<td>Measure file</td>
+</tr>
+<tr>
+<td>Measurement period</td>
+<td><code>effectivePeriod</code></td>
+<td><code>Measurement Period</code> parameter in the CQL</td>
+</tr>
+<tr>
+<td>Stratifier</td>
+<td><code>group.stratifier</code></td>
+<td><code>Stratification 1</code> and <code>2</code> in the CQL</td>
+</tr>
+<tr>
+<td>Supplemental data</td>
+<td><code>supplementalData</code></td>
+<td><code>SDE ...</code> definitions in the CQL</td>
+</tr>
+<tr>
+<td>Data needed</td>
+<td>contained <code>Library</code>, <code>effective-data-requirements</code></td>
+<td>Measure file</td>
+</tr>
+<tr>
+<td>Included libraries</td>
+<td><code>Library.relatedArtifact</code> in the emitted Bundle</td>
+<td><code>include</code> lines; <code>dependencies</code> in the manifest</td>
+</tr>
+<tr>
+<td>Value sets</td>
+<td>none directly</td>
+<td><code>valueset</code> lines; <code>valueSets</code> in the manifest</td>
+</tr>
+<tr>
+<td>Expected result</td>
+<td>a <code>MeasureReport</code>, not part of Measure</td>
+<td><code>tests/*.json</code></td>
+</tr>
+</tbody></table>
+<p>Scoring and improvement notation can sit on the Measure or on each group. In this file they are on the group only, so a reader that checks only the top level finds nothing.</p>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="/learn/quick-start-claude-code">Quick start</a> runs a package on your machine.</li>
+<li><a href="/learn/ehr-data-quality">EHR data quality</a> covers why a correct measure can still give a wrong rate.</li>
+<li><a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/authoring-measures.md">Authoring measures</a> covers writing one.</li>
+</ul>
+<p>An AI agent wrote this page. No human expert has reviewed it yet.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://hl7.org/fhir/us/cqfmeasures/measure-conformance.html">Quality Measure Implementation Guide 5.0.0, measure conformance</a> and <a href="https://hl7.org/fhir/us/cqfmeasures/STU5/glossary.html">glossary</a>, HL7 International, 2024-11-04. Read 2026-12-31.</li>
+<li><a href="https://hl7.org/fhir/R4/measure.html">Measure resource, FHIR R4 (4.0.1)</a>, HL7 International. Read 2026-12-31.</li>
+<li><a href="https://ecqi.healthit.gov/ecqm/ec/2026/cms0125v14">CMS125v14, Breast Cancer Screening, 2026 performance period</a>, eCQI Resource Center. Read 2026-12-31.</li>
+<li><a href="https://www.nlm.nih.gov/vsac/support/index.html">VSAC Support Center</a>, National Library of Medicine, last reviewed 2026-08-03. Read 2026-12-31.</li>
+<li>Package files and knowledge entries in <a href="https://github.com/FHIR-IQ/openquality">this repository</a>, linked where used.</li>
+</ul>
+
+  </article>
+  <footer>
+    Generated from <code>docs/guides</code> by <code>pnpm build-library</code>. Found a mistake? <a href="https://github.com/FHIR-IQ/openquality/issues/new">Tell us</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.
+  </footer>
+</div>
+</body>
+</html>

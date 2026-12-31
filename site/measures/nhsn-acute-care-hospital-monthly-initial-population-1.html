@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NHSN Acute Care Hospital Monthly Initial Population 1 — Open Quality</title>
+<meta name="description" content="Patients of all ages with inpatient (Inpt), emergency department (ED), observation (OBS), or short stay (SS) encounter type or with Inpt, ED, OBS, SS encounter class or with an Inpt, ED, OBS, SS location during the measurement period. ">
+<link rel="canonical" href="https://openquality.us/measures/nhsn-acute-care-hospital-monthly-initial-population-1">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/measures/nhsn-acute-care-hospital-monthly-initial-population-1">
+<meta property="og:title" content="NHSN Acute Care Hospital Monthly Initial Population 1 — Open Quality">
+<meta property="og:description" content="Patients of all ages with inpatient (Inpt), emergency department (ED), observation (OBS), or short stay (SS) encounter type or with Inpt, ED, OBS, SS encounter class or with an Inpt, ED, OBS, SS location during the measurement period. ">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/measure.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/explore">Explore</a></div>
+  <div class="entry-head">
+    <h1>NHSN Acute Care Hospital Monthly Initial Population 1</h1>
+    <p>Patients of all ages with inpatient (Inpt), emergency department (ED), observation (OBS), or short stay (SS) encounter type or with Inpt, ED, OBS, SS encounter class or with an Inpt, ED, OBS, SS location during the measurement period.
+</p>
+    <div class="facts"><span class="fact mono">NHSNACHMonthly1</span><span class="fact">Centers for Disease Control and Prevention (CDC)</span></div>
+    <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=cohort">Cohort</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a></div>
+    
+    
+    
+  </div>
+  <section class="part" id="flow"><h2>Who lands where</h2>
+    <p class="note">Each bar is the share of this package's 27 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
+    <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:100%"></i></span><span class="n">27 of 27</span><small>All inpatient encounters, as well as ED and OBS encounters that end within 1 hour of the start of the inpatient encounter, for patients of all ages where at least one diabetes medication was ordered or administered during the encounter that is during the measurement period.
+</small></li></ul></section>
+  <section class="part" id="logic"><h2>How the logic fits together</h2>
+    <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
+    <div class="map" id="map" hidden></div>
+    <h3>Definitions</h3>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/cql/NHSNAcuteCareHospitalMonthlyInitialPopulation1.cql">cql/NHSNAcuteCareHospitalMonthlyInitialPopulation1.cql</a>, without a CQL translator. The file is what runs.</p>
+    <details class="def" id="d1" data-name="Initial Population" data-to="d2 d4"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
+  &quot;Qualifying Encounters During Measurement Period&quot;
+    union &quot;Encounters with Patient Hospital Locations&quot;</pre></details>
+<details class="def" id="d2" data-name="Qualifying Encounters During Measurement Period" data-to="d3 n1 n2 n3 n4 n5"><summary>Qualifying Encounters During Measurement Period</summary><pre>define &quot;Qualifying Encounters During Measurement Period&quot;:
+  ( [Encounter: &quot;Encounter Inpatient&quot;]
+    union [Encounter: &quot;Emergency Department Visit&quot;]
+    union [Encounter: &quot;Observation Services&quot;]
+    union &quot;Encounters with NHSN Inpatient Class&quot;
+    union [Encounter: class ~ &quot;emergency&quot;]
+    union [Encounter: class ~ &quot;observation encounter&quot;] ) QualifyingEncounters
+    where QualifyingEncounters.status in { 'in-progress', 'finished', 'triaged', 'onleave', 'entered-in-error' }
+      and QualifyingEncounters.period overlaps &quot;Measurement Period&quot;</pre></details>
+<details class="def" id="d3" data-name="Encounters with NHSN Inpatient Class" data-to="n6"><summary>Encounters with NHSN Inpatient Class</summary><pre>define &quot;Encounters with NHSN Inpatient Class&quot;:
+  [Encounter] Enc
+    where Enc.class ~ QICoreCommon.&quot;inpatient encounter&quot;
+      or Enc.class ~ QICoreCommon.&quot;inpatient acute&quot;
+      or Enc.class ~ QICoreCommon.&quot;inpatient non-acute&quot;
+      or Enc.class ~ QICoreCommon.&quot;short stay&quot;</pre></details>
+<details class="def" id="d4" data-name="Encounters with Patient Hospital Locations" data-to="d5"><summary>Encounters with Patient Hospital Locations</summary><pre>define &quot;Encounters with Patient Hospital Locations&quot;:
+  &quot;Encounters&quot; Ens
+    where exists ( Ens.location EncounterLocation
+        where EncounterLocation.period overlaps Ens.period
+          and EncounterLocation.location.getLocation ( ).type in &quot;Inpatient, Emergency, and Observation Locations&quot;
+    )
+      and Ens.status in { 'in-progress', 'finished', 'triaged', 'onleave', 'entered-in-error' }
+      and Ens.period overlaps &quot;Measurement Period&quot;</pre></details>
+<details class="def" id="d5" data-name="Encounters" data-to="n6"><summary>Encounters</summary><pre>define &quot;Encounters&quot;:
+  [Encounter]</pre></details>
+    
+    <ul hidden><li id="n1" data-name="Encounter Inpatient" data-sub="Encounter"></li><li id="n2" data-name="Emergency Department Visit" data-sub="Encounter"></li><li id="n3" data-name="Observation Services" data-sub="Encounter"></li><li id="n4" data-name="emergency" data-sub="Encounter"></li><li id="n5" data-name="observation encounter" data-sub="Encounter"></li><li id="n6" data-name="Any code" data-sub="Encounter"></li></ul></section>
+  <section class="part" id="data"><h2>Data it needs</h2>
+    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Encounter</td><td>No code filter</td><td class="mono"></td></tr><tr><td>Encounter</td><td>emergency</td><td class="mono"></td></tr><tr><td>Encounter</td><td>Emergency Department Visit</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.117.1.7.1.292/expansion" rel="noopener">2.16.840.1.113883.3.117.1.7.1.292</a></td></tr><tr><td>Encounter</td><td>Encounter Inpatient</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.666.5.307/expansion" rel="noopener">2.16.840.1.113883.3.666.5.307</a></td></tr><tr><td>Encounter</td><td>observation encounter</td><td class="mono"></td></tr><tr><td>Encounter</td><td>Observation Services</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1111.143/expansion" rel="noopener">2.16.840.1.113762.1.4.1111.143</a></td></tr></tbody></table></div></section>
+  <section class="part" id="known"><h2>What implementers found</h2>
+    <p class="note">Nothing recorded yet.</p>
+    <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=cms-dqm%2Fnhsn-acute-care-hospital-monthly-initial-population-1&amp;version=0.0.0-draft">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=cms-dqm%2Fnhsn-acute-care-hospital-monthly-initial-population-1">Report a defect</a></div></section>
+  <section class="part" id="run"><h2>Run it</h2>
+    <p class="note">From a clone of the repository, on the test cases it carries. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">Running measures</a> covers your own patients and other engines.</p>
+    <pre class="cmd">pnpm oq test measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1
+pnpm oq fhir-bundle measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1</pre>
+    <details class="more"><summary>27 test cases</summary><div class="scroll"><table class="data"><thead><tr><th>Case</th><th>Initial population</th></tr></thead><tbody><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/025529dc-5384-4544-acb2-c2b6f7c9a23c.json">025529dc-5384-4544-acb2-c2b6f7c9a23c</a><br>NOT contamination: Both paired sets positive for S. epidermidis (true bacteremia)</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/0353da56-ca21-45d3-8f96-8954167143ae.json">0353da56-ca21-45d3-8f96-8954167143ae</a><br>Severe hypoglycemia (32 mg/dL) on admission day (day 1)</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/09431e3b-b1d9-491a-b6a3-76b3868e6213.json">09431e3b-b1d9-491a-b6a3-76b3868e6213</a><br>HOB positive event: Candida albicans (fungemia) on hospital day 5</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/16acd0ee-60e7-4573-b433-5a9c335c145b.json">16acd0ee-60e7-4573-b433-5a9c335c145b</a><br>Footnote**: ED insulin 30 min before admission, severe hypo after</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/19feaae6-8985-4444-9182-d3c785698710.json">19feaae6-8985-4444-9182-d3c785698710</a><br>Metric 4: Severe hypo (32 mg/dL) with resolution (85 mg/dL) 2 hours later</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/1c06a652-f116-4307-80b7-342c16d20de1.json">1c06a652-f116-4307-80b7-342c16d20de1</a><br>Footnote***: Moderate hypoglycemia (47 mg/dL) in 40-53 range</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/24ab1538-bc59-454b-bd24-961288f4eea8.json">24ab1538-bc59-454b-bd24-961288f4eea8</a><br>Blood culture contamination: 1 of 2 paired sets positive for S. epidermidis</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/2ce50e7f-4e04-4d5b-9d9a-2243958c2a92.json">2ce50e7f-4e04-4d5b-9d9a-2243958c2a92</a><br>Matching Commensal HOB: S. epidermidis from 2 cultures + 4 days Vancomycin</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/2ea03a1a-cefe-4eac-9e34-7bf434b30d2b.json">2ea03a1a-cefe-4eac-9e34-7bf434b30d2b</a><br>Measurable HOB: S. aureus bacteremia in patient with diabetes/HTN (no non-preventability)</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/36e30d76-0d86-4b72-ba89-4ebaacf48b31.json">36e30d76-0d86-4b72-ba89-4ebaacf48b31</a><br>Footnote*: Initial BG 35, repeat BG 95 within 5 min (erroneous reading)</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/3e86234e-4999-4e8e-a4a2-420d1343b079.json">3e86234e-4999-4e8e-a4a2-420d1343b079</a><br>HOB excluded: P. aeruginosa (day 2) and CR P. aeruginosa (day 6) - same species, different codes</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/4974042e-fff4-4a3d-905e-548c6593ce40.json">4974042e-fff4-4a3d-905e-548c6593ce40</a><br>Glucose exactly at 40 mg/dL - boundary condition (NOT &lt; 40)</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/4c8f4dd1-193e-4239-80ac-63e9ac2bd053.json">4c8f4dd1-193e-4239-80ac-63e9ac2bd053</a><br>Pre-admission hypoglycemia (32 mg/dL) - glucose before encounter start</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/4d192f80-7649-4afd-a842-528ef60fc904.json">4d192f80-7649-4afd-a842-528ef60fc904</a><br>HOB positive: E. coli on day 2 (COB), S. aureus on day 5 (HOB)</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/55f7d07e-a8ec-4abf-9bb3-b9b3f81d38d5.json">55f7d07e-a8ec-4abf-9bb3-b9b3f81d38d5</a><br>ICU patient with DKA on insulin drip, severe hypoglycemia (25 mg/dL)</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/5efcd4e7-f71b-48a6-badb-b1b88c02f161.json">5efcd4e7-f71b-48a6-badb-b1b88c02f161</a><br>Two severe hypoglycemia events (36 mg/dL and 28 mg/dL) during same encounter</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/6409f1eb-d338-4bf6-a3df-4da1eb997c48.json">6409f1eb-d338-4bf6-a3df-4da1eb997c48</a><br>ED-only encounter with severe hypoglycemia - included due to CQL location value set (potential CQL flaw)</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/70306180-c713-4fa4-9c39-ae3b15e15d22.json">70306180-c713-4fa4-9c39-ae3b15e15d22</a><br>HOB positive event: S. aureus blood culture on hospital day 4</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/7f26eb5a-f877-458b-b960-5de7ffa5b4d0.json">7f26eb5a-f877-458b-b960-5de7ffa5b4d0</a><br>Matching Commensal excluded: S. epidermidis from 2 cultures but only 2 days antibiotics</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/8a407b28-6668-43be-9148-31ed08b8c0c4.json">8a407b28-6668-43be-9148-31ed08b8c0c4</a><br>HOB excluded: Same E. coli organism on day 2 (COB) and day 5</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/8ffa77ff-8591-442d-84b1-6c6cb86fd09e.json">8ffa77ff-8591-442d-84b1-6c6cb86fd09e</a><br>Severe hypoglycemia (35 mg/dL) without antidiabetic medication (sepsis)</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/98561005-400a-4b9d-8902-f04605b6b168.json">98561005-400a-4b9d-8902-f04605b6b168</a><br>Footnote***: Mild hypoglycemia (62 mg/dL) in 54-70 range</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/a1ec5d8e-4926-456a-8523-786a93f2348b.json">a1ec5d8e-4926-456a-8523-786a93f2348b</a><br>Metric 1/2 Denominator: ADD given but no hypoglycemia (glucose 120 mg/dL)</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/bf9e53b4-e10c-4a11-a9be-8d5b944c1d51.json">bf9e53b4-e10c-4a11-a9be-8d5b944c1d51</a><br>Non-Measure HOB: E. coli bacteremia in patient with AML and neutropenia</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/c1b0ea0e-73e8-4b74-bbae-4cf2504fa9e4.json">c1b0ea0e-73e8-4b74-bbae-4cf2504fa9e4</a><br>Moderate hypoglycemia (45 mg/dL) - above severe threshold, excluded</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/d7aad5bd-638e-402a-92b3-2fb7f3f91151.json">d7aad5bd-638e-402a-92b3-2fb7f3f91151</a><br>Severe hypoglycemia (38 mg/dL) after oral sulfonylurea (glipizide)</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/tests/ec296057-82c9-41b2-9e32-8ec2ea4f3687.json">ec296057-82c9-41b2-9e32-8ec2ea4f3687</a><br>Severe hypoglycemia (35 mg/dL) after insulin administration on day 2</td><td class="num">1</td></tr></tbody></table></div></details></section>
+  <section class="part" id="files"><h2>Files and terms</h2>
+    <ul><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/README.md">README.md</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/openquality.yaml">openquality.yaml</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/fhir/Measure-NHSNAcuteCareHospitalMonthlyInitialPopulation1.json">fhir/Measure-NHSNAcuteCareHospitalMonthlyInitialPopulation1.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-dqm-2026/nhsn-acute-care-hospital-monthly-initial-population-1/cql/NHSNAcuteCareHospitalMonthlyInitialPopulation1.cql">cql/NHSNAcuteCareHospitalMonthlyInitialPopulation1.cql</a></li></ul>
+    <p class="note">The upstream repository is offered under CC0-1.0. The Measure resource in this package carries its own copyright and disclaimer text, reproduced verbatim with this statement. Which of these governs the measure content is unresolved, and Open Quality takes no position on it. Read the notice before you reuse this package.</p>
+    <details class="more"><summary>copyright in fhir/Measure-NHSNAcuteCareHospitalMonthlyInitialPopulation1.json</summary><p class="legal">UNKNOWN
+</p></details><details class="more"><summary>disclaimer in fhir/Measure-NHSNAcuteCareHospitalMonthlyInitialPopulation1.json</summary><p class="legal">UNKNOWN
+</p></details></section>
+  <footer>Generated from the repository by <code>pnpm build-library</code>. How measures are sorted: <a href="/learn/measure-categories">Measure categories</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.</footer>
+</div>
+<script src="/measure.js" defer></script>
+</body>
+</html>

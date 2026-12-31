@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Percent of Residents Who Newly Received an Antipsychotic Medication (Short Stay) — Open Quality</title>
+<meta name="description" content="The share of short-stay nursing home residents with no antipsychotic on their first MDS 3.0 assessment who have one on a later assessment of the same episode. Residents with schizophrenia, Tourette syndrome or Huntington disease are left out. A lower rate is better.">
+<link rel="canonical" href="https://openquality.us/measures/nursing-home-new-antipsychotic-short-stay">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/measures/nursing-home-new-antipsychotic-short-stay">
+<meta property="og:title" content="Percent of Residents Who Newly Received an Antipsychotic Medication (Short Stay) — Open Quality">
+<meta property="og:description" content="The share of short-stay nursing home residents with no antipsychotic on their first MDS 3.0 assessment who have one on a later assessment of the same episode. Residents with schizophrenia, Tourette syndrome or Huntington disease are left out. A lower rate is better.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/measure.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/explore">Explore</a></div>
+  <div class="entry-head">
+    <h1>Percent of Residents Who Newly Received an Antipsychotic Medication (Short Stay)</h1>
+    <p>The share of short-stay nursing home residents with no antipsychotic on their first MDS 3.0 assessment who have one on a later assessment of the same episode. Residents with schizophrenia, Tourette syndrome or Huntington disease are left out. A lower rate is better.</p>
+    <div class="facts"><span class="fact mono">CMIT 01183</span><span class="fact mono">CMS N011.03</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">Nursing Home Quality Initiative</span></div>
+    <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=patients">Patients</a><a class="fact" href="/explore?runs=cql">CQL</a><a class="fact" href="/explore?runs=sql">SQL on FHIR</a></div>
+    
+    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
+    <p class="note" style="margin-top:14px">Timing: It reads assessments already made.</p>
+  </div>
+  <section class="part" id="flow"><h2>Who lands where</h2>
+    <p class="note">Each bar is the share of this package's 67 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
+    <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:88.1%"></i></span><span class="n">59 of 67</span><small>Residents whose latest episode ends in the target period, or is ongoing at its end, with 100 or fewer days in the facility.</small></li><li><b>Denominator</b><span class="bar"><i style="width:76.1%"></i></span><span class="n">51 of 67</span><small>Short-stay residents with a target assessment and a separate initial assessment no more than 130 days before it.</small></li><li><b>Denominator exclusion</b><span class="bar"><i style="width:14.9%"></i></span><span class="n">10 of 67</span><small>Residents whose initial assessment shows an antipsychotic or leaves it unknown, whose later assessments all leave it unknown, or who have schizophrenia, Tourette syndrome or Huntington disease on any assessment of the scan.</small></li><li><b>Numerator</b><span class="bar"><i style="width:49.3%"></i></span><span class="n">33 of 67</span><small>Residents with an antipsychotic on at least one assessment of the look-back scan after the initial one.</small></li></ul></section>
+  <section class="part" id="logic"><h2>How the logic fits together</h2>
+    <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d23" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d29" aria-pressed="false">Denominator exclusion</button><button class="pick" type="button" data-start="d37" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
+    <div class="map" id="map" hidden></div>
+    <h3>Definitions</h3>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/cql/NursingHomeNewAntipsychoticShortStay.cql">cql/NursingHomeNewAntipsychoticShortStay.cql</a>, without a CQL translator. The file is what runs.</p>
+    <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
+  &quot;Is Short Stay Resident&quot;</pre></details>
+<details class="def" id="d2" data-name="Is Short Stay Resident" data-to="d3 d21"><summary>Is Short Stay Resident</summary><pre>define &quot;Is Short Stay Resident&quot;:
+  Coalesce(&quot;Episode End Date&quot; on or after day of date from start of &quot;Measurement Period&quot;
+      and &quot;Cumulative Days In Facility&quot; &lt;= 100, false
+  )</pre></details>
+<details class="def" id="d3" data-name="Episode End Date" data-to="d4"><summary>Episode End Date</summary><pre>define &quot;Episode End Date&quot;:
+  Last(&quot;Stays&quot; Stay sort by position).endDate</pre></details>
+<details class="def" id="d4" data-name="Stays" data-to="d5"><summary>Stays</summary><pre>define &quot;Stays&quot;:
+  &quot;Stay Bounds&quot; Stay
+    return all Tuple {
+      position: Stay.position,
+      endDate: Stay.endDate,
+      isAdmission: case
+        when Stay.previous is null then true
+        when Stay.previous.kind = 'discharge' then not (
+          Stay.previous.isReturnAnticipated
+            and difference in days between Stay.previous.targetDate and Stay.startDate &lt;= 30
+        )
+        else not Stay.entryIsReentry
+      end,
+      daysInFacility: if Stay.isOngoing
+        then (difference in days between Stay.startDate and Stay.endDate) + 1
+        else Max({ 1, difference in days between Stay.startDate and Stay.endDate })
+    }</pre></details>
+<details class="def" id="d5" data-name="Stay Bounds" data-to="d6 d8 d19 d20 d17 n1"><summary>Stay Bounds</summary><pre>define &quot;Stay Bounds&quot;:
+  &quot;Stay Starts&quot; Position
+    let first: &quot;Data Stream&quot;[Position],
+      previous: if Position = 0 then null else &quot;Data Stream&quot;[Position - 1],
+      nextStart: Min(&quot;Stay Starts&quot; Later where Later &gt; Position),
+      last: &quot;Data Stream&quot;[Coalesce(nextStart, Count(&quot;Data Stream&quot;)) - 1]
+    return all Tuple {
+      position: Position,
+      previous: previous,
+      entryIsReentry: first.isReentry,
+      startDate: case
+        when first.kind = 'entry' then first.entryDate
+        when previous is null then &quot;Tentative Entry Date&quot;(first.targetDate, first.entryDate, &quot;Longest Days Since Entry&quot;(first.isFiveDay, first.isOBRAAdmission, first.isOBRA))
+        else Max({
+          previous.targetDate + 1 day,
+          &quot;Tentative Entry Date&quot;(first.targetDate, first.entryDate, &quot;Longest Days Since Entry&quot;(first.isFiveDay, first.isOBRAAdmission, first.isOBRA))
+        })
+      end,
+      isOngoing: nextStart is null and last.kind != 'discharge',
+      endDate: if nextStart is null and last.kind != 'discharge' then &quot;Target Period End&quot; else last.targetDate
+    }</pre></details>
+<details class="def" id="d6" data-name="Stay Starts" data-to="d7 d8 n1"><summary>Stay Starts</summary><pre>define &quot;Stay Starts&quot;:
+  ( &quot;Positions&quot;(Count(&quot;Data Stream&quot;)) ) Position
+    where Position = 0
+      or &quot;Data Stream&quot;[Position].kind = 'entry'
+      or &quot;Data Stream&quot;[Position - 1].kind = 'discharge'</pre></details>
+<details class="def" id="d7" data-name="Positions" data-to=""><summary>Positions</summary><pre>define function &quot;Positions&quot;(size Integer):
+  if size &lt; 1 then List&lt;Integer&gt;{ }
+    else ( expand { Interval[0, size - 1] } ) Unit
+      return all start of Unit</pre></details>
+<details class="def" id="d8" data-name="Data Stream" data-to="d7 d9 n1"><summary>Data Stream</summary><pre>define &quot;Data Stream&quot;:
+  ( &quot;Positions&quot;(Count(&quot;Facility Records&quot;)) ) Position
+    let record: &quot;Facility Records&quot;[Position],
+      next: &quot;Facility Records&quot;[Position + 1]
+    where record.kind = 'assessment'
+      or next is null
+      or next.kind != record.kind
+    return all record</pre></details>
+<details class="def" id="d9" data-name="Facility Records" data-to="d10 d18"><summary>Facility Records</summary><pre>define &quot;Facility Records&quot;:
+  &quot;Dated Records&quot; Record
+    where Record.facility = &quot;Reporting Facility&quot;</pre></details>
+<details class="def" id="d10" data-name="Dated Records" data-to="d11 d17"><summary>Dated Records</summary><pre>define &quot;Dated Records&quot;:
+  &quot;MDS Records&quot; Record
+    where Record.targetDate on or before &quot;Target Period End&quot;
+    sort by (difference in days between @2000-01-01 and targetDate), rank, issuedSecond, recordId</pre></details>
+<details class="def" id="d11" data-name="MDS Records" data-to="d12 d14 d15 d16"><summary>MDS Records</summary><pre>define &quot;MDS Records&quot;:
+  &quot;MDS Observations&quot; Observation
+    let tracking: &quot;Coded Answer&quot;(Observation, &quot;A0310F Entry/discharge reporting&quot;),
+      obra: &quot;Coded Answer&quot;(Observation, &quot;A0310A OBRA reason for assessment&quot;),
+      isFiveDay: Coalesce(&quot;Coded Answer&quot;(Observation, &quot;A0310B PPS assessment&quot;) ~ &quot;PPS 5-day&quot;, false),
+      isOBRA: &quot;Is Any Of&quot;(obra, { &quot;OBRA admission&quot;, &quot;OBRA quarterly&quot;, &quot;OBRA annual&quot;, &quot;OBRA significant change&quot;, &quot;OBRA correction to comprehensive&quot;, &quot;OBRA correction to quarterly&quot; }),
+      kind: case
+        when tracking ~ &quot;Entry tracking record&quot; then 'entry'
+        when &quot;Is Any Of&quot;(tracking, { &quot;Discharge, return not anticipated&quot;, &quot;Discharge, return anticipated&quot;, &quot;Death in facility&quot; }) then 'discharge'
+        when tracking ~ &quot;Not an entry or discharge record&quot; then 'assessment'
+        else null
+      end,
+      entryDate: &quot;Date Answer&quot;(Observation, &quot;A1600 Entry date&quot;)
+    return all Tuple {
+      observation: Observation,
+      facility: Coalesce(First(Observation.performer.reference), ''),
+      kind: kind,
+      targetDate: case kind
+        when 'entry' then entryDate
+        when 'discharge' then &quot;Date Answer&quot;(Observation, &quot;A2000 Discharge date&quot;)
+        when 'assessment' then &quot;Date Answer&quot;(Observation, &quot;A2300 Assessment reference date&quot;)
+        else null
+      end,
+      entryDate: entryDate,
+      isReentry: Coalesce(&quot;Coded Answer&quot;(Observation, &quot;A1700 Type of entry&quot;) ~ &quot;Reentry&quot;, false),
+      isReturnAnticipated: Coalesce(tracking ~ &quot;Discharge, return anticipated&quot;, false),
+      isFiveDay: isFiveDay,
+      isOBRAAdmission: Coalesce(obra ~ &quot;OBRA admission&quot;, false),
+      isOBRA: isOBRA,
+      hasInitialReason: isFiveDay
+        or Coalesce(obra ~ &quot;OBRA admission&quot;, false)
+        or &quot;Is Any Of&quot;(tracking, { &quot;Discharge, return not anticipated&quot;, &quot;Discharge, return anticipated&quot; }),
+      hasQualifyingReason: isOBRA
+        or isFiveDay
+        or &quot;Is Any Of&quot;(tracking, { &quot;Discharge, return not anticipated&quot;, &quot;Discharge, return anticipated&quot; }),
+      rank: case
+        when kind = 'entry' then 1
+        when tracking ~ &quot;Death in facility&quot; then 10
+        when tracking ~ &quot;Discharge, return anticipated&quot; then 9
+        when tracking ~ &quot;Discharge, return not anticipated&quot; then 8
+        when &quot;Is Any Of&quot;(obra, { &quot;OBRA admission&quot;, &quot;OBRA annual&quot;, &quot;OBRA significant change&quot;, &quot;OBRA correction to comprehensive&quot; }) then 7
+        when isOBRA then 6
+        when isFiveDay then 5
+        else 2
+      end,
+      issuedSecond: Coalesce(difference in seconds between @2000-01-01T00:00:00.0Z and Observation.issued, minimum Integer),
+      recordId: Observation.id
+    }</pre></details>
+<details class="def" id="d12" data-name="MDS Observations" data-to="d13 n2"><summary>MDS Observations</summary><pre>define &quot;MDS Observations&quot;:
+  [ObservationScreeningAssessment: &quot;MDS Record Codes&quot;] Record
+    where Record.status in { 'final', 'amended', 'corrected' }</pre></details>
+<details class="def" id="d13" data-name="MDS Record Codes" data-to=""><summary>MDS Record Codes</summary><pre>define &quot;MDS Record Codes&quot;:
+  { &quot;MDS 3.0 RAI v1.20.1&quot;,
+    &quot;MDS 3.0 RAI v1.19.1&quot;,
+    &quot;MDS 3.0 RAI v1.18.11&quot;,
+    &quot;MDS 3.0 RAI v1.17&quot;,
+    &quot;MDS 3.0 RAI v1.16.1&quot;,
+    &quot;MDS 3.0 RAI v1.15.1&quot;,
+    &quot;MDS 3.0 RAI v1.14.1&quot;,
+    &quot;MDS 3.0 earlier versions&quot;,
+    &quot;MDS 3.0 v1.20.1 NC&quot;,
+    &quot;MDS 3.0 v1.20.1 NQ&quot;,
+    &quot;MDS 3.0 v1.20.1 NP&quot;,
+    &quot;MDS 3.0 v1.20.1 ND&quot;,
+    &quot;MDS 3.0 v1.20.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.20.1 NPE&quot;,
+    &quot;MDS 3.0 v1.20.1 IPA&quot;,
+    &quot;MDS 3.0 v1.19.1 NC&quot;,
+    &quot;MDS 3.0 v1.19.1 NQ&quot;,
+    &quot;MDS 3.0 v1.19.1 NP&quot;,
+    &quot;MDS 3.0 v1.19.1 ND&quot;,
+    &quot;MDS 3.0 v1.19.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.19.1 NPE&quot;,
+    &quot;MDS 3.0 v1.19.1 IPA&quot;,
+    &quot;MDS 3.0 v1.18.11 NC&quot;,
+    &quot;MDS 3.0 v1.18.11 NQ&quot;,
+    &quot;MDS 3.0 v1.18.11 NP&quot;,
+    &quot;MDS 3.0 v1.18.11 ND&quot;,
+    &quot;MDS 3.0 v1.18.11 NT/ST&quot;,
+    &quot;MDS 3.0 v1.18.11 NPE&quot;,
+    &quot;MDS 3.0 v1.18.11 IPA&quot;,
+    &quot;MDS 3.0 v1.17 NC&quot;,
+    &quot;MDS 3.0 v1.17 NQ&quot;,
+    &quot;MDS 3.0 v1.17 NP&quot;,
+    &quot;MDS 3.0 v1.17 ND&quot;,
+    &quot;MDS 3.0 v1.17 NT/ST&quot;,
+    &quot;MDS 3.0 v1.17 NPE&quot;,
+    &quot;MDS 3.0 v1.17 IPA&quot;,
+    &quot;MDS 3.0 v1.17 OSA&quot;,
+    &quot;MDS 3.0 v1.16.1 NC&quot;,
+    &quot;MDS 3.0 v1.16.1 NQ&quot;,
+    &quot;MDS 3.0 v1.16.1 NP&quot;,
+    &quot;MDS 3.0 v1.16.1 ND/SD&quot;,
+    &quot;MDS 3.0 v1.16.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.16.1 NPE&quot;,
+    &quot;MDS 3.0 v1.16.1 NO/SO&quot;,
+    &quot;MDS 3.0 v1.16.1 NOD/SOD&quot;,
+    &quot;MDS 3.0 v1.16.1 NS/SS&quot;,
+    &quot;MDS 3.0 v1.16.1 NSD/SSD&quot;,
+    &quot;MDS 3.0 v1.15.1 NC&quot;,
+    &quot;MDS 3.0 v1.15.1 NQ&quot;,
+    &quot;MDS 3.0 v1.15.1 NP&quot;,
+    &quot;MDS 3.0 v1.15.1 ND/SD&quot;,
+    &quot;MDS 3.0 v1.15.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.15.1 NPE&quot;,
+    &quot;MDS 3.0 v1.15.1 NO/SO&quot;,
+    &quot;MDS 3.0 v1.15.1 NOD/SOD&quot;,
+    &quot;MDS 3.0 v1.15.1 NS/SS&quot;,
+    &quot;MDS 3.0 v1.15.1 NSD/SSD&quot;,
+    &quot;MDS 3.0 v1.14.1 NC&quot;,
+    &quot;MDS 3.0 v1.14.1 NP/NQ&quot;,
+    &quot;MDS 3.0 v1.14.1 ND/SD&quot;,
+    &quot;MDS 3.0 v1.14.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.14.1 NPE&quot;,
+    &quot;MDS 3.0 v1.14.1 NO/SO&quot;,
+    &quot;MDS 3.0 v1.14.1 NOD/SOD&quot;,
+    &quot;MDS 3.0 v1.14.1 NS/SS&quot;,
+    &quot;MDS 3.0 v1.14.1 NSD/SSD&quot; }</pre></details>
+<details class="def" id="d14" data-name="Coded Answer" data-to=""><summary>Coded Answer</summary><pre>define function &quot;Coded Answer&quot;(record ObservationScreeningAssessment, item Code):
+  First(record.component Component
+      where Component.code ~ item
+      return all Component.value as Concept
+  )</pre></details>
+<details class="def" id="d15" data-name="Is Any Of" data-to=""><summary>Is Any Of</summary><pre>define function &quot;Is Any Of&quot;(answer Concept, choices List&lt;Code&gt;):
+  answer is not null
+    and exists ( (choices) Allowed where answer ~ Allowed )</pre></details>
+<details class="def" id="d16" data-name="Date Answer" data-to=""><summary>Date Answer</summary><pre>define function &quot;Date Answer&quot;(record ObservationScreeningAssessment, item Code):
+  date from First(record.component Component
+      where Component.code ~ item
+      return all Component.value as DateTime
+  )</pre></details>
+<details class="def" id="d17" data-name="Target Period End" data-to=""><summary>Target Period End</summary><pre>define &quot;Target Period End&quot;:
+  date from end of &quot;Measurement Period&quot;</pre></details>
+<details class="def" id="d18" data-name="Reporting Facility" data-to="d10"><summary>Reporting Facility</summary><pre>define &quot;Reporting Facility&quot;:
+  Last(&quot;Dated Records&quot;).facility</pre></details>
+<details class="def" id="d19" data-name="Tentative Entry Date" data-to=""><summary>Tentative Entry Date</summary><pre>define function &quot;Tentative Entry Date&quot;(targetDate Date, entryDate Date, longest Integer):
+  case
+    when longest is null then Coalesce(entryDate, targetDate)
+    when entryDate between targetDate - System.Quantity { value: longest, unit: 'days' } and targetDate then entryDate
+    else targetDate - System.Quantity { value: longest, unit: 'days' }
+  end</pre></details>
+<details class="def" id="d20" data-name="Longest Days Since Entry" data-to=""><summary>Longest Days Since Entry</summary><pre>define function &quot;Longest Days Since Entry&quot;(isFiveDay Boolean, isOBRAAdmission Boolean, isOBRA Boolean):
+  case
+    when isFiveDay then 7
+    when isOBRAAdmission then 13
+    when isOBRA then 106
+    else null
+  end</pre></details>
+<details class="def" id="d21" data-name="Cumulative Days In Facility" data-to="d4 d22"><summary>Cumulative Days In Facility</summary><pre>define &quot;Cumulative Days In Facility&quot;:
+  Sum(&quot;Stays&quot; Stay
+      where Stay.position &gt;= &quot;Episode Start Position&quot;
+      return all Stay.daysInFacility
+  )</pre></details>
+<details class="def" id="d22" data-name="Episode Start Position" data-to="d4"><summary>Episode Start Position</summary><pre>define &quot;Episode Start Position&quot;:
+  Max(&quot;Stays&quot; Stay where Stay.isAdmission return all Stay.position)</pre></details>
+<details class="def" id="d23" data-name="Denominator" data-to="d1 d24 d27"><summary>Denominator</summary><pre>define &quot;Denominator&quot;:
+  &quot;Initial Population&quot;
+    and &quot;Target Assessment&quot; is not null
+    and &quot;Initial Assessment Position&quot; is not null</pre></details>
+<details class="def" id="d24" data-name="Target Assessment" data-to="d25"><summary>Target Assessment</summary><pre>define &quot;Target Assessment&quot;:
+  &quot;Target Record&quot;.observation</pre></details>
+<details class="def" id="d25" data-name="Target Record" data-to="d8 d26 n3"><summary>Target Record</summary><pre>define &quot;Target Record&quot;:
+  &quot;Data Stream&quot;[&quot;Target Assessment Position&quot;]</pre></details>
+<details class="def" id="d26" data-name="Target Assessment Position" data-to="d7 d8 d22 d3 n1"><summary>Target Assessment Position</summary><pre>define &quot;Target Assessment Position&quot;:
+  Last(( &quot;Positions&quot;(Count(&quot;Data Stream&quot;)) ) Position
+      let record: &quot;Data Stream&quot;[Position]
+      where Position &gt;= &quot;Episode Start Position&quot;
+        and record.hasQualifyingReason
+        and difference in days between record.targetDate and &quot;Episode End Date&quot; &lt;= 120
+      return all Position
+  )</pre></details>
+<details class="def" id="d27" data-name="Initial Assessment Position" data-to="d28 d26 d8 d25 n4"><summary>Initial Assessment Position</summary><pre>define &quot;Initial Assessment Position&quot;:
+  if &quot;Earliest Admission Assessment Position&quot; &lt; &quot;Target Assessment Position&quot;
+    and difference in days between &quot;Data Stream&quot;[&quot;Earliest Admission Assessment Position&quot;].targetDate and &quot;Target Record&quot;.targetDate &lt;= 130
+    then &quot;Earliest Admission Assessment Position&quot;
+    else null</pre></details>
+<details class="def" id="d28" data-name="Earliest Admission Assessment Position" data-to="d7 d8 d22 n1"><summary>Earliest Admission Assessment Position</summary><pre>define &quot;Earliest Admission Assessment Position&quot;:
+  First(( &quot;Positions&quot;(Count(&quot;Data Stream&quot;)) ) Position
+      where Position &gt;= &quot;Episode Start Position&quot;
+        and &quot;Data Stream&quot;[Position].hasInitialReason
+      return all Position
+  )</pre></details>
+<details class="def" id="d29" data-name="Denominator Exclusions" data-to="d23 d30 d35 d36"><summary>Denominator Exclusions</summary><pre>define &quot;Denominator Exclusions&quot;:
+  &quot;Denominator&quot;
+    and ( &quot;Has No Antipsychotic Answer After Initial Assessment&quot;
+        or &quot;Has Excluding Diagnosis&quot;
+        or &quot;Initial Assessment Status&quot; in { 'received', 'unknown' }
+    )</pre></details>
+<details class="def" id="d30" data-name="Has No Antipsychotic Answer After Initial Assessment" data-to="d31"><summary>Has No Antipsychotic Answer After Initial Assessment</summary><pre>define &quot;Has No Antipsychotic Answer After Initial Assessment&quot;:
+  not exists ( &quot;Statuses After Initial Assessment&quot; Status
+      where Status != 'unknown'
+  )</pre></details>
+<details class="def" id="d31" data-name="Statuses After Initial Assessment" data-to="d32 d27 d33"><summary>Statuses After Initial Assessment</summary><pre>define &quot;Statuses After Initial Assessment&quot;:
+  &quot;Look-Back Scan&quot; Scanned
+    where Scanned.position != &quot;Initial Assessment Position&quot;
+    return all &quot;Antipsychotic Status&quot;(Scanned.observation)</pre></details>
+<details class="def" id="d32" data-name="Look-Back Scan" data-to="d7 d8 d22 d26 n1"><summary>Look-Back Scan</summary><pre>define &quot;Look-Back Scan&quot;:
+  ( &quot;Positions&quot;(Count(&quot;Data Stream&quot;)) ) Position
+    let record: &quot;Data Stream&quot;[Position]
+    where Position between &quot;Episode Start Position&quot; and &quot;Target Assessment Position&quot;
+      and record.hasQualifyingReason
+    return all Tuple { position: Position, observation: record.observation }</pre></details>
+<details class="def" id="d33" data-name="Antipsychotic Status" data-to="d34"><summary>Antipsychotic Status</summary><pre>define function &quot;Antipsychotic Status&quot;(record ObservationScreeningAssessment):
+  case
+    when &quot;Has Answer&quot;(record, &quot;N0415 Drug classes taken&quot;, &quot;Antipsychotic&quot;) then 'received'
+    when exists ( record.component Component
+        where Component.code ~ &quot;N0415 Drug classes taken&quot;
+    )
+      and not exists ( record.component Component
+          where Component.code ~ &quot;N0415 Drug classes taken&quot;
+            and Component.value is null
+      ) then 'not received'
+    else 'unknown'
+  end</pre></details>
+<details class="def" id="d34" data-name="Has Answer" data-to=""><summary>Has Answer</summary><pre>define function &quot;Has Answer&quot;(record ObservationScreeningAssessment, item Code, answer Code):
+  exists ( record.component Component
+      where Component.code ~ item
+        and ( Component.value as Concept ) ~ answer
+  )</pre></details>
+<details class="def" id="d35" data-name="Has Excluding Diagnosis" data-to="d32 d34"><summary>Has Excluding Diagnosis</summary><pre>define &quot;Has Excluding Diagnosis&quot;:
+  exists ( &quot;Look-Back Scan&quot; Scanned
+      where &quot;Has Answer&quot;(Scanned.observation, &quot;Section I Active diagnoses&quot;, &quot;Schizophrenia&quot;)
+        or &quot;Has Answer&quot;(Scanned.observation, &quot;Section I Active diagnoses&quot;, &quot;Tourette syndrome&quot;)
+        or &quot;Has Answer&quot;(Scanned.observation, &quot;Section I Active diagnoses&quot;, &quot;Huntington disease&quot;)
+  )</pre></details>
+<details class="def" id="d36" data-name="Initial Assessment Status" data-to="d33 d8 d27 n5"><summary>Initial Assessment Status</summary><pre>define &quot;Initial Assessment Status&quot;:
+  &quot;Antipsychotic Status&quot;(&quot;Data Stream&quot;[&quot;Initial Assessment Position&quot;].observation)</pre></details>
+<details class="def" id="d37" data-name="Numerator" data-to="d23 d38"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
+  &quot;Denominator&quot;
+    and &quot;Has Antipsychotic After Initial Assessment&quot;</pre></details>
+<details class="def" id="d38" data-name="Has Antipsychotic After Initial Assessment" data-to="d31"><summary>Has Antipsychotic After Initial Assessment</summary><pre>define &quot;Has Antipsychotic After Initial Assessment&quot;:
+  exists ( &quot;Statuses After Initial Assessment&quot; Status
+      where Status = 'received'
+  )</pre></details>
+    
+    <ul hidden><li id="n1" data-name="Any code" data-sub="Position"></li><li id="n2" data-name="MDS Record Codes" data-sub="ObservationScreeningAssessment"></li><li id="n3" data-name="Any code" data-sub="Target Assessment Position"></li><li id="n4" data-name="Any code" data-sub="Earliest Admission Assessment Position"></li><li id="n5" data-name="Any code" data-sub="Initial Assessment Position"></li></ul></section>
+  <section class="part" id="data"><h2>Data it needs</h2>
+    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Earliest Admission Assessment Position</td><td>No code filter</td><td class="mono"></td></tr><tr><td>Initial Assessment Position</td><td>No code filter</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>MDS Record Codes</td><td class="mono"></td></tr><tr><td>Position</td><td>No code filter</td><td class="mono"></td></tr><tr><td>Target Assessment Position</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
+  <section class="part" id="known"><h2>What implementers found</h2>
+    <p class="note">Nothing recorded yet.</p>
+    <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=community%2Fnursing-home-new-antipsychotic-short-stay&amp;version=0.1.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=community%2Fnursing-home-new-antipsychotic-short-stay">Report a defect</a></div></section>
+  <section class="part" id="run"><h2>Run it</h2>
+    <p class="note">From a clone of the repository, on the test cases it carries. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">Running measures</a> covers your own patients and other engines.</p>
+    <pre class="cmd">pnpm oq test measures/community/nursing-home-new-antipsychotic-short-stay
+pnpm oq test-sql measures/community/nursing-home-new-antipsychotic-short-stay
+pnpm oq fhir-bundle measures/community/nursing-home-new-antipsychotic-short-stay</pre>
+    <details class="more"><summary>67 test cases</summary><div class="scroll"><table class="data"><thead><tr><th>Case</th><th>Initial population</th><th>Denominator</th><th>Denominator exclusion</th><th>Numerator</th></tr></thead><tbody><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/absent-at-first.json">absent-at-first</a><br>Admitted May 1, initial assessment May 8, discharge assessment June 10. The drug class item is missing from the initial assessment. Read as unknown and excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/adjacent-discharge-records.json">adjacent-discharge-records</a><br>Entry March 2. Two discharge records in a row: April 6, return not anticipated, and April 11, return anticipated. Only the later one counts, so the return on April 16 continues the episode: 40 and 76 days. 116 days. Long stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/adjacent-entry-records.json">adjacent-entry-records</a><br>Two entry records in a row, March 22 and March 23. Only the later one counts. 100 days. Short stay.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/annual-assessment.json">annual-assessment</a><br>No antipsychotic on the assessments up to May 12. An annual assessment of June 4 shows an antipsychotic. It is one of the qualifying reasons, so it counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/assessment-after-period.json">assessment-after-period</a><br>No antipsychotic on the assessments of May 8 and June 10. One on the discharge assessment of July 1, after the target period. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/assessment-on-entry-date.json">assessment-on-entry-date</a><br>Entry March 2, away from March 11, back on April 1 and assessed the same day. The entry record sorts before the assessment, so there are two stays, of 9 and 91 days. 100 days. Short stay.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/correction-to-comprehensive.json">correction-to-comprehensive</a><br>No antipsychotic on the assessments up to May 12. A significant correction to a comprehensive assessment of June 4 shows an antipsychotic. It is one of the qualifying reasons, so it counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/correction-to-quarterly.json">correction-to-quarterly</a><br>No antipsychotic on the assessments up to May 12. A significant correction to a quarterly assessment of June 4 shows an antipsychotic. It is one of the qualifying reasons, so it counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/diagnoses-unanswered.json">diagnoses-unanswered</a><br>The active diagnoses have a dash on the discharge assessment, which has an antipsychotic. Only a checked diagnosis excludes. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/died-in-facility.json">died-in-facility</a><br>Assessments May 8 and May 25, the second with an antipsychotic. Died June 5. The death record is no assessment. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/discharge-as-initial.json">discharge-as-initial</a><br>Discharged May 4 before any other assessment, return anticipated, and back on May 10. That discharge assessment is the initial one. An antipsychotic on the assessment of June 1. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/discharge-on-last-day.json">discharge-on-last-day</a><br>An antipsychotic on the discharge assessment of June 30, the last day of the target period. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/earlier-episode-not-scanned.json">earlier-episode-not-scanned</a><br>Schizophrenia and an antipsychotic during an episode that ended April 20 with no return anticipated. Only the latest episode counts, and there an antipsychotic was started after the initial assessment. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/episode-ends-day-before.json">episode-ends-day-before</a><br>Admitted December 10, discharged December 31, 2025, the day before the target period.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/episode-ends-first-day.json">episode-ends-first-day</a><br>Admitted December 10, discharged January 1, 2026, the first day of the target period.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/first-record-is-reentry.json">first-record-is-reentry</a><br>The first record is an entry of April 11 marked as a reentry. No record comes before it, so it is an admission and starts the episode.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/huntington-at-discharge.json">huntington-at-discharge</a><br>Admitted May 1, initial assessment May 8, discharge assessment June 10. Huntington disease at discharge and no antipsychotic. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/indication-only.json">indication-only</a><br>Admitted May 1, initial assessment May 8, discharge assessment June 10. The discharge assessment has a noted indication for an antipsychotic (N0415 column 2) but not its use (column 1). Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/initial-130-days-before-target.json">initial-130-days-before-target</a><br>Entry February 1, initial assessment February 5, no discharge record, reentry June 1. 4 and 30 days. The target of June 15 is 130 days after the initial assessment. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/initial-131-days-before-target.json">initial-131-days-before-target</a><br>As the case with 130 days, but the target is dated June 16. The initial assessment counts as missing. Not in the denominator.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/initial-and-discharge-on-same-date.json">initial-and-discharge-on-same-date</a><br>An admission assessment without an antipsychotic and a discharge assessment with one, both dated May 12. The discharge sorts last, so it is the target and the other is the initial assessment. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/interim-payment-assessment-not-scanned.json">interim-payment-assessment-not-scanned</a><br>Admitted May 1, initial assessment May 8, discharge assessment June 10. An interim payment assessment of May 25 with an antipsychotic is not one of the qualifying reasons. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/item-set-panel-codes.json">item-set-panel-codes</a><br>Admitted May 1, initial assessment May 8, discharge assessment June 10. The records carry item set codes: tracking (NT/ST), PPS (NP) and discharge (ND).</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/item-set-panel-entry-only.json">item-set-panel-entry-only</a><br>The only record is an entry on June 28 with the tracking item set code. A short stay with no assessment.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/missing-discharge-then-admission.json">missing-discharge-then-admission</a><br>As the case with a reentry, but the second entry record is for an admission. It starts a new episode. 90 days. Short stay.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/missing-discharge-then-reentry.json">missing-discharge-then-reentry</a><br>Entry March 2, assessed March 13, then an entry record of April 2 for a reentry with no discharge before it. The first stay ends on the date of its assessment: 11 and 90 days. 101 days. Long stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/missing-entry-5-day-at-limit.json">missing-entry-5-day-at-limit</a><br>The first record is a 5-day assessment of March 29 with an entry date of March 22, 7 days earlier. That is the limit, so the entry date is used: 101 days. Long stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/missing-entry-5-day-over-limit.json">missing-entry-5-day-over-limit</a><br>The first record is a 5-day assessment of March 30 with an entry date of March 22, 8 days earlier. That is one day over the limit, so the stay starts on March 23: 100 days. Short stay.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/missing-entry-admission-at-limit.json">missing-entry-admission-at-limit</a><br>The first record is an admission assessment of April 4 with an entry date of March 22, 13 days earlier. That is the limit, so the entry date is used: 101 days. Long stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/missing-entry-admission-over-limit.json">missing-entry-admission-over-limit</a><br>The first record is an admission assessment of April 5 with an entry date of March 22, 14 days earlier. That is one day over the limit, so the stay starts on March 23: 100 days. Short stay.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/missing-entry-after-discharge.json">missing-entry-after-discharge</a><br>Entry March 22, discharged April 11 with return anticipated. The next record is a quarterly assessment of May 12 that repeats the old entry date. The new stay starts the day after the discharge: 20 and 80 days. 100 days. Short stay.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/missing-entry-quarterly.json">missing-entry-quarterly</a><br>The first record is a quarterly assessment of April 10 with an entry date of March 20. That is within 106 days, so it starts the stay: 103 days. Long stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/missing-entry-record.json">missing-entry-record</a><br>The first record is a 5-day assessment of March 30 with an entry date of March 10. That is more than 7 days earlier, so the stay starts on March 23: 100 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/moved-to-another-facility.json">moved-to-another-facility</a><br>An antipsychotic in facility A, left June 1, return anticipated. In facility B since June 2, no antipsychotic on the assessments of June 8 and June 20. Only the records of B count. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/never-received.json">never-received</a><br>Admitted May 1, initial assessment May 8, discharge assessment June 10. No antipsychotic on either. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/newly-received.json">newly-received</a><br>Admitted May 1, initial assessment May 8, discharge assessment June 10. No antipsychotic at first, one at discharge. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/no-assessment-yet.json">no-assessment-yet</a><br>Admitted June 28, with no assessment by June 30. Not in the denominator.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/no-initial-reason.json">no-initial-reason</a><br>The first assessment is for a significant change, which cannot be an initial assessment. The discharge assessment is the first that can, and it is the target. Not in the denominator.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/one-unknown-one-not-received.json">one-unknown-one-not-received</a><br>Admitted May 1, initial assessment May 8, discharge assessment June 10. Another assessment May 25. A dash on that one and no antipsychotic at discharge. Not unknown on all, so not excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/one-unknown-one-received.json">one-unknown-one-received</a><br>Admitted May 1, initial assessment May 8, discharge assessment June 10. Another assessment May 25. An antipsychotic on that one and a dash at discharge. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/only-one-assessment.json">only-one-assessment</a><br>Admitted May 1 with one assessment, May 8. It is the target assessment, so there is no initial assessment. Not in the denominator.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/other-drug-class-first.json">other-drug-class-first</a><br>Admitted May 1, initial assessment May 8, discharge assessment June 10. An antidepressant only at first, then an antidepressant and an antipsychotic. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/other-psychotic-disorder.json">other-psychotic-disorder</a><br>Admitted May 1, initial assessment May 8, discharge assessment June 10. A psychotic disorder other than schizophrenia. That is not an exclusion. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/partly-unknown-at-first.json">partly-unknown-at-first</a><br>Admitted May 1, initial assessment May 8, discharge assessment June 10. On the initial assessment an antidepressant is recorded and another answer of the same item is unknown. The unknown one can be the antipsychotic. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/received-at-first-only.json">received-at-first-only</a><br>Admitted May 1, initial assessment May 8, discharge assessment June 10. An antipsychotic on the initial assessment and none at discharge. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/received-at-first.json">received-at-first</a><br>Admitted May 1, initial assessment May 8, discharge assessment June 10. An antipsychotic on the initial assessment. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/received-in-between.json">received-in-between</a><br>Admitted May 1, initial assessment May 8, discharge assessment June 10. Another assessment May 25. An antipsychotic on that one only. The scan covers every later assessment, so numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/received-on-5-day-only.json">received-on-5-day-only</a><br>Admitted May 1, discharged May 4 with return anticipated and no antipsychotic: the initial assessment. Back May 10. An antipsychotic on the 5-day assessment of May 16 and none at discharge on June 10. The 5-day assessment is in the scan. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/record-entered-in-error.json">record-entered-in-error</a><br>Admitted May 1, initial assessment May 8, discharge assessment June 10. A May 25 assessment with an antipsychotic is entered in error. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/return-after-30-days.json">return-after-30-days</a><br>No antipsychotic on the assessments of May 8 and at discharge on May 15, return anticipated. Back on June 14, after 30 days, and on an antipsychotic on June 20. One episode, so the assessment of May 8 is the initial one. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/return-after-31-days.json">return-after-31-days</a><br>As the case with 30 days, but the return is on June 15. A new episode with one assessment. Not in the denominator.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/same-date-comprehensive-after-quarterly.json">same-date-comprehensive-after-quarterly</a><br>A quarterly assessment with an antipsychotic and an admission assessment without it, both dated May 12. The admission assessment sorts last and is the target, so there is no initial assessment. Not in the denominator.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/same-date-later-processed-last.json">same-date-later-processed-last</a><br>Two admission assessments dated May 12. The one processed later has an antipsychotic, so it is the target and the other is the initial assessment. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/same-date-quarterly-after-5-day.json">same-date-quarterly-after-5-day</a><br>A 5-day assessment without an antipsychotic and a quarterly one with it, both dated May 12. The quarterly sorts last and is the target. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/same-day-stay-counts-one-day.json">same-day-stay-counts-one-day</a><br>Entry March 11, away from March 21, back for a few hours on March 26, back again on April 2. 10 days, 1 day and 90 days. 101 days. Long stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/schizophrenia-at-discharge.json">schizophrenia-at-discharge</a><br>Admitted May 1, initial assessment May 8, discharge assessment June 10. Schizophrenia at discharge. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/schizophrenia-at-first.json">schizophrenia-at-first</a><br>Admitted May 1, initial assessment May 8, discharge assessment June 10. Schizophrenia on the initial assessment only. The scan for diagnoses includes that assessment. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/status-amended.json">status-amended</a><br>No antipsychotic on the assessments up to May 12. An assessment of June 4 shows an antipsychotic and has the status amended. It is read. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/status-corrected.json">status-corrected</a><br>No antipsychotic on the assessments up to May 12. An assessment of June 4 shows an antipsychotic and has the status corrected. It is read. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/status-preliminary.json">status-preliminary</a><br>No antipsychotic on the assessments up to May 12. An assessment of June 4 shows an antipsychotic and has the status preliminary. It is not read. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/stay-100-days.json">stay-100-days</a><br>Entry March 23, still there on June 30: 9, 30, 31 and 30 days. 100 days is a short stay.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/stay-101-days.json">stay-101-days</a><br>Entry March 22, still there on June 30. 101 days is a long stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/target-120-days-before-end.json">target-120-days-before-end</a><br>Entry February 25, assessments February 27 and March 2, no discharge record, reentry June 10. The assessment of March 2 is 120 days before June 30 and is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/target-121-days-before-end.json">target-121-days-before-end</a><br>As the case with 120 days, but the second assessment is dated March 1. No target assessment.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/tourette-in-between.json">tourette-in-between</a><br>Admitted May 1, initial assessment May 8, discharge assessment June 10. Another assessment May 25, with Tourette syndrome. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/unknown-afterwards.json">unknown-afterwards</a><br>Admitted May 1, initial assessment May 8, discharge assessment June 10. Another assessment May 25. The drug class item has a dash on both later assessments. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/tests/unknown-at-first.json">unknown-at-first</a><br>Admitted May 1, initial assessment May 8, discharge assessment June 10. The drug class item has a dash on the initial assessment. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr></tbody></table></div></details></section>
+  <section class="part" id="files"><h2>Files and terms</h2>
+    <ul><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/README.md">README.md</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/openquality.yaml">openquality.yaml</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/fhir/Measure-NursingHomeNewAntipsychoticShortStay.json">fhir/Measure-NursingHomeNewAntipsychoticShortStay.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/cql/NursingHomeNewAntipsychoticShortStay.cql">cql/NursingHomeNewAntipsychoticShortStay.cql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/sql/nursing-home-new-antipsychotic-short-stay.sql">sql/nursing-home-new-antipsychotic-short-stay.sql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/views/mds_item.json">views/mds_item.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-new-antipsychotic-short-stay/views/mds_record_coding.json">views/mds_record_coding.json</a></li></ul>
+    <p class="note">Licence of this package: CC0-1.0.</p>
+    </section>
+  <footer>Generated from the repository by <code>pnpm build-library</code>. How measures are sorted: <a href="/learn/measure-categories">Measure categories</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.</footer>
+</div>
+<script src="/measure.js" defer></script>
+</body>
+</html>

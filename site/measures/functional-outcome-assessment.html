@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Functional Outcome Assessment — Open Quality</title>
+<meta name="description" content="The share of visits by adults for which a current assessment of function with a standardized tool is on record and, if the assessment found deficits, a care plan was documented within two days.">
+<link rel="canonical" href="https://openquality.us/measures/functional-outcome-assessment">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/measures/functional-outcome-assessment">
+<meta property="og:title" content="Functional Outcome Assessment — Open Quality">
+<meta property="og:description" content="The share of visits by adults for which a current assessment of function with a standardized tool is on record and, if the assessment found deficits, a care plan was documented within two days.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/measure.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/explore">Explore</a></div>
+  <div class="entry-head">
+    <h1>Functional Outcome Assessment</h1>
+    <p>The share of visits by adults for which a current assessment of function with a standardized tool is on record and, if the assessment found deficits, a care plan was documented within two days.</p>
+    <div class="facts"><span class="fact mono">CMIT 00274</span><span class="fact mono">MIPS 182</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">Merit-based Incentive Payment System</span></div>
+    <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=value-based-care">Value-based care</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a><a class="fact" href="/explore?runs=sql">SQL on FHIR</a></div>
+    
+    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
+    
+  </div>
+  <section class="part" id="flow"><h2>Who lands where</h2>
+    <p class="note">Each bar is the share of this package's 40 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
+    <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:80%"></i></span><span class="n">32 of 40</span><small>Qualifying visits in the measurement period by patients aged 18 or older on the visit date.</small></li><li><b>Denominator</b><span class="bar"><i style="width:80%"></i></span><span class="n">32 of 40</span><small>The initial population.</small></li><li><b>Denominator exception</b><span class="bar"><i style="width:12.5%"></i></span><span class="n">5 of 40</span><small>Visits where the patient was reported as not eligible for the assessment or for a care plan, and no performance-met code was reported.</small></li><li><b>Numerator</b><span class="bar"><i style="width:42.5%"></i></span><span class="n">17 of 40</span><small>Visits for which a current assessment was reported, with a care plan if it found deficits.</small></li></ul></section>
+  <section class="part" id="logic"><h2>How the logic fits together</h2>
+    <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d5" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d6" aria-pressed="false">Denominator exception</button><button class="pick" type="button" data-start="d12" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
+    <div class="map" id="map" hidden></div>
+    <h3>Definitions</h3>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/cql/FunctionalOutcomeAssessment.cql">cql/FunctionalOutcomeAssessment.cql</a>, without a CQL translator. The file is what runs.</p>
+    <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
+  &quot;Encounters at Age 18 or Older in Measurement Period&quot;</pre></details>
+<details class="def" id="d2" data-name="Encounters at Age 18 or Older in Measurement Period" data-to="d3 n1"><summary>Encounters at Age 18 or Older in Measurement Period</summary><pre>define &quot;Encounters at Age 18 or Older in Measurement Period&quot;:
+  [Encounter] Visit
+    where Visit.hasQualifyingCode ( )
+      and Visit.status = 'finished'
+      and start of Visit.period during day of &quot;Measurement Period&quot;
+      and AgeInYearsAt(date from start of Visit.period) &gt;= 18</pre></details>
+<details class="def" id="d3" data-name="hasQualifyingCode" data-to="d4"><summary>hasQualifyingCode</summary><pre>define fluent function hasQualifyingCode(Visit Encounter):
+  exists ( Visit.type VisitType
+      where exists ( &quot;Qualifying Encounter Codes&quot; QualifyingCode
+          where VisitType ~ QualifyingCode
+      )
+  )</pre></details>
+<details class="def" id="d4" data-name="Qualifying Encounter Codes" data-to=""><summary>Qualifying Encounter Codes</summary><pre>define &quot;Qualifying Encounter Codes&quot;:
+  { &quot;CPT 92540&quot;,
+    &quot;CPT 92541&quot;,
+    &quot;CPT 92542&quot;,
+    &quot;CPT 92544&quot;,
+    &quot;CPT 92546&quot;,
+    &quot;CPT 92548&quot;,
+    &quot;CPT 92549&quot;,
+    &quot;CPT 92605&quot;,
+    &quot;CPT 92607&quot;,
+    &quot;CPT 92610&quot;,
+    &quot;CPT 92611&quot;,
+    &quot;CPT 92612&quot;,
+    &quot;CPT 92614&quot;,
+    &quot;CPT 92616&quot;,
+    &quot;CPT 96125&quot;,
+    &quot;CPT 92622&quot;,
+    &quot;CPT 92626&quot;,
+    &quot;CPT 97129&quot;,
+    &quot;CPT 97161&quot;,
+    &quot;CPT 97162&quot;,
+    &quot;CPT 97163&quot;,
+    &quot;CPT 97164&quot;,
+    &quot;CPT 97165&quot;,
+    &quot;CPT 97166&quot;,
+    &quot;CPT 97167&quot;,
+    &quot;CPT 97168&quot;,
+    &quot;CPT 98000&quot;,
+    &quot;CPT 98001&quot;,
+    &quot;CPT 98002&quot;,
+    &quot;CPT 98003&quot;,
+    &quot;CPT 98004&quot;,
+    &quot;CPT 98005&quot;,
+    &quot;CPT 98006&quot;,
+    &quot;CPT 98007&quot;,
+    &quot;CPT 98008&quot;,
+    &quot;CPT 98009&quot;,
+    &quot;CPT 98010&quot;,
+    &quot;CPT 98011&quot;,
+    &quot;CPT 98012&quot;,
+    &quot;CPT 98013&quot;,
+    &quot;CPT 98014&quot;,
+    &quot;CPT 98015&quot;,
+    &quot;CPT 98016&quot;,
+    &quot;CPT 98940&quot;,
+    &quot;CPT 98941&quot;,
+    &quot;CPT 98942&quot;,
+    &quot;CPT 98943&quot;,
+    &quot;CPT 99202&quot;,
+    &quot;CPT 99203&quot;,
+    &quot;CPT 99204&quot;,
+    &quot;CPT 99205&quot;,
+    &quot;CPT 99212&quot;,
+    &quot;CPT 99213&quot;,
+    &quot;CPT 99214&quot;,
+    &quot;CPT 99215&quot;,
+    &quot;CPT 99341&quot;,
+    &quot;CPT 99342&quot;,
+    &quot;CPT 99344&quot;,
+    &quot;CPT 99345&quot;,
+    &quot;CPT 99347&quot;,
+    &quot;CPT 99348&quot;,
+    &quot;CPT 99349&quot;,
+    &quot;CPT 99350&quot; }</pre></details>
+<details class="def" id="d5" data-name="Denominator" data-to="d1"><summary>Denominator</summary><pre>define &quot;Denominator&quot;:
+  &quot;Initial Population&quot;</pre></details>
+<details class="def" id="d6" data-name="Denominator Exceptions" data-to="d5 d7 d10"><summary>Denominator Exceptions</summary><pre>define &quot;Denominator Exceptions&quot;:
+  &quot;Denominator&quot; Visit
+    where Visit.hasNotEligibleReported ( )
+      and not Visit.hasPerformanceMetReported ( )</pre></details>
+<details class="def" id="d7" data-name="hasNotEligibleReported" data-to="d8 d9"><summary>hasNotEligibleReported</summary><pre>define fluent function hasNotEligibleReported(Visit Encounter):
+  exists ( &quot;Not Eligible Reports&quot; Report
+      where Report.isReportedFor ( Visit )
+  )</pre></details>
+<details class="def" id="d8" data-name="Not Eligible Reports" data-to="n2 n3"><summary>Not Eligible Reports</summary><pre>define &quot;Not Eligible Reports&quot;:
+  [Procedure: &quot;Not eligible for assessment reported&quot;]
+    union [Procedure: &quot;Not eligible for care plan reported&quot;]</pre></details>
+<details class="def" id="d9" data-name="isReportedFor" data-to=""><summary>isReportedFor</summary><pre>define fluent function isReportedFor(Report Procedure, Visit Encounter):
+  Report.status = 'completed'
+    and ( Report.encounter.references ( Visit.id )
+        or ( Report.encounter.reference is null
+            and Report.performed is not null
+            and date from start of Report.performed.toInterval ( ) same day as date from start of Visit.period
+        )
+    )</pre></details>
+<details class="def" id="d10" data-name="hasPerformanceMetReported" data-to="d11 d9"><summary>hasPerformanceMetReported</summary><pre>define fluent function hasPerformanceMetReported(Visit Encounter):
+  exists ( &quot;Performance Met Reports&quot; Report
+      where Report.isReportedFor ( Visit )
+  )</pre></details>
+<details class="def" id="d11" data-name="Performance Met Reports" data-to="n4 n5 n6"><summary>Performance Met Reports</summary><pre>define &quot;Performance Met Reports&quot;:
+  [Procedure: &quot;Deficits found and care plan within two days reported&quot;]
+    union [Procedure: &quot;No deficits found reported&quot;]
+    union [Procedure: &quot;Assessment in previous 30 days with care plan reported&quot;]</pre></details>
+<details class="def" id="d12" data-name="Numerator" data-to="d5 d10"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
+  &quot;Denominator&quot; Visit
+    where Visit.hasPerformanceMetReported ( )</pre></details>
+    
+    <ul hidden><li id="n1" data-name="Any code" data-sub="Encounter"></li><li id="n2" data-name="Not eligible for assessment reported" data-sub="Procedure"></li><li id="n3" data-name="Not eligible for care plan reported" data-sub="Procedure"></li><li id="n4" data-name="Deficits found and care plan within two days reported" data-sub="Procedure"></li><li id="n5" data-name="No deficits found reported" data-sub="Procedure"></li><li id="n6" data-name="Assessment in previous 30 days with care plan reported" data-sub="Procedure"></li></ul></section>
+  <section class="part" id="data"><h2>Data it needs</h2>
+    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Encounter</td><td>No code filter</td><td class="mono"></td></tr><tr><td>Procedure</td><td>Assessment in previous 30 days with care plan reported</td><td class="mono"></td></tr><tr><td>Procedure</td><td>Deficits found and care plan within two days reported</td><td class="mono"></td></tr><tr><td>Procedure</td><td>No deficits found reported</td><td class="mono"></td></tr><tr><td>Procedure</td><td>Not eligible for assessment reported</td><td class="mono"></td></tr><tr><td>Procedure</td><td>Not eligible for care plan reported</td><td class="mono"></td></tr></tbody></table></div></section>
+  <section class="part" id="known"><h2>What implementers found</h2>
+    <p class="note">Nothing recorded yet.</p>
+    <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=community%2Ffunctional-outcome-assessment&amp;version=0.1.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=community%2Ffunctional-outcome-assessment">Report a defect</a></div></section>
+  <section class="part" id="run"><h2>Run it</h2>
+    <p class="note">From a clone of the repository, on the test cases it carries. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">Running measures</a> covers your own patients and other engines.</p>
+    <pre class="cmd">pnpm oq test measures/community/functional-outcome-assessment
+pnpm oq test-sql measures/community/functional-outcome-assessment
+pnpm oq fhir-bundle measures/community/functional-outcome-assessment</pre>
+    <details class="more"><summary>40 test cases</summary><div class="scroll"><table class="data"><thead><tr><th>Case</th><th>Initial population</th><th>Denominator</th><th>Denominator exception</th><th>Numerator</th></tr></thead><tbody><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/age-17-on-visit-date.json">age-17-on-visit-date</a><br>Turns 18 the day after the visit, so is 17 on the visit date.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/age-18-on-visit-date.json">age-18-on-visit-date</a><br>Turns 18 on the day of the visit, so the visit counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/assessed-in-previous-30-days.json">assessed-in-previous-30-days</a><br>The code for an assessment and care plan in the previous 30 days is reported for the visit.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/deficits-with-care-plan.json">deficits-with-care-plan</a><br>Deficits found and a care plan reported for the visit.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/deficits-without-care-plan.json">deficits-without-care-plan</a><br>Deficits found and no care plan reported. Numerator not met.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/every-visit-code.json">every-visit-code</a><br>One visit for each of the 63 listed codes, each on its own day, with nothing reported.</td><td class="num">63</td><td class="num">63</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/four-visits-counted-separately.json">four-visits-counted-separately</a><br>Four visits: met, met by an earlier assessment, exception, nothing reported. Each visit counts once.</td><td class="num">4</td><td class="num">4</td><td class="num">1</td><td class="num">2</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/later-visit-within-30-days-no-report.json">later-visit-within-30-days-no-report</a><br>No deficits on June 1 and a visit on June 11 with no code. The second visit is not met, because no code was reported for it.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/linked-late-report-on-day-of-next-visit.json">linked-late-report-on-day-of-next-visit</a><br>Visits on June 15 and June 17. A code dated June 17 names the June 15 visit, so only that visit is met.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/linked-not-eligible-visit-stored-in-utc.json">linked-not-eligible-visit-stored-in-utc</a><br>The same evening visit with a not-eligible code dated June 15 that names it. Denominator exception.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/linked-plan-two-days-after-visit.json">linked-plan-two-days-after-visit</a><br>Visit on June 15 with deficits found. The care plan is documented on June 17 and the code recorded then names the visit, so it counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/linked-report-entered-in-error.json">linked-report-entered-in-error</a><br>The performance-met code names the visit but has status entered-in-error, so it does not count.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/linked-report-visit-stored-in-utc.json">linked-report-visit-stored-in-utc</a><br>An evening visit on June 15 local time, stored as 01:00 UTC on June 16. The code is dated June 15 and names the visit, so it counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/met-and-not-eligible-same-visit.json">met-and-not-eligible-same-visit</a><br>Both a performance-met code and a not-eligible code are reported for one visit. Performance met is checked first.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/no-assessment-reported.json">no-assessment-reported</a><br>The code for no assessment and no reason is reported. Numerator not met.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/no-deficits-found.json">no-deficits-found</a><br>An assessment with no deficits is reported. No care plan is needed.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/no-visit.json">no-visit</a><br>A performance-met code with no visit on record does not bring the patient in.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/not-eligible-and-not-met-same-visit.json">not-eligible-and-not-met-same-visit</a><br>Both a not-eligible code and a not-met code are reported for one visit. The exception is checked first.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/not-eligible-entered-in-error.json">not-eligible-entered-in-error</a><br>The not-eligible code has status entered-in-error, so there is no exception.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/not-eligible-for-assessment.json">not-eligible-for-assessment</a><br>The code for a patient not eligible for the assessment is reported. Denominator exception.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/not-eligible-for-care-plan.json">not-eligible-for-care-plan</a><br>The code for a patient not eligible for a care plan is reported. Denominator exception.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/nothing-reported.json">nothing-reported</a><br>A qualifying visit and no quality data code. In the denominator, numerator not met.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/report-day-after-visit.json">report-day-after-visit</a><br>The performance-met code is dated the day after the visit, so it does not describe the visit.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/report-day-before-visit.json">report-day-before-visit</a><br>The performance-met code is dated the day before the visit, so it does not describe the visit.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/report-entered-in-error.json">report-entered-in-error</a><br>The performance-met code has status entered-in-error, so it does not count.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/report-still-in-progress.json">report-still-in-progress</a><br>The performance-met code has status in-progress, so it is not yet documented.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/same-day-visits-linked-report.json">same-day-visits-linked-report</a><br>Two visits on one day. The code names the second visit, so only that visit is met.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/same-day-visits-unlinked-report.json">same-day-visits-unlinked-report</a><br>Two visits on one day and a code that names no visit. The code counts for both.</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">2</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/telehealth-visit.json">telehealth-visit</a><br>A virtual visit with CPT 98004. Telehealth visits count in this measure.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/turns-18-between-visits.json">turns-18-between-visits</a><br>Aged 17 at the first visit and 18 at the second, with a met code at each. Only the second visit counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/unlinked-plan-two-days-after-visit.json">unlinked-plan-two-days-after-visit</a><br>The same patient, but the code names no visit, so it is not matched. This is a stated limit of the package, not a rule in the specification.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/visit-cancelled.json">visit-cancelled</a><br>The only visit was cancelled.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/visit-code-not-listed.json">visit-code-not-listed</a><br>The only visit has CPT 99211, which the specification does not list.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/visit-code-starred-in-specification.json">visit-code-starred-in-specification</a><br>CPT 98943 is not covered by Medicare but the specification counts it.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/visit-day-after-period.json">visit-day-after-period</a><br>The only visit is on 2027-01-01, the day after the period.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/visit-day-before-period.json">visit-day-before-period</a><br>The only visit is on 2025-12-31, the day before the period.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/visit-first-day-of-period.json">visit-first-day-of-period</a><br>Visit on 2026-01-01, the first day of the period.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/visit-in-progress.json">visit-in-progress</a><br>The only visit is still in progress.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/visit-last-day-of-period.json">visit-last-day-of-period</a><br>Visit starts on 2026-12-31 and ends after midnight. It is dated by the day it starts, so it counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/tests/visit-starts-before-period-ends-in-it.json">visit-starts-before-period-ends-in-it</a><br>The only visit starts at 23:00 on 2025-12-31 and ends on 2026-01-01. It is dated by the day it starts, so it is outside the period.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr></tbody></table></div></details></section>
+  <section class="part" id="files"><h2>Files and terms</h2>
+    <ul><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/README.md">README.md</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/openquality.yaml">openquality.yaml</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/fhir/Measure-FunctionalOutcomeAssessment.json">fhir/Measure-FunctionalOutcomeAssessment.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/cql/FunctionalOutcomeAssessment.cql">cql/FunctionalOutcomeAssessment.cql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/sql/functional-outcome-assessment.sql">sql/functional-outcome-assessment.sql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/views/encounter_type_coding.json">views/encounter_type_coding.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/views/patient.json">views/patient.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/functional-outcome-assessment/views/procedure_coding.json">views/procedure_coding.json</a></li></ul>
+    <p class="note">Licence of this package: CC0-1.0.</p>
+    </section>
+  <footer>Generated from the repository by <code>pnpm build-library</code>. How measures are sorted: <a href="/learn/measure-categories">Measure categories</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.</footer>
+</div>
+<script src="/measure.js" defer></script>
+</body>
+</html>

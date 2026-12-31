@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hypercalcemia (Calcium Reporting for Dialysis Patients) — Open Quality</title>
+<meta name="description" content="The share of patient-months, for adults on dialysis, in which a total calcium result was reported that was not corrected for albumin.">
+<link rel="canonical" href="https://openquality.us/measures/dialysis-hypercalcemia">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/measures/dialysis-hypercalcemia">
+<meta property="og:title" content="Hypercalcemia (Calcium Reporting for Dialysis Patients) — Open Quality">
+<meta property="og:description" content="The share of patient-months, for adults on dialysis, in which a total calcium result was reported that was not corrected for albumin.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/measure.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/explore">Explore</a></div>
+  <div class="entry-head">
+    <h1>Hypercalcemia (Calcium Reporting for Dialysis Patients)</h1>
+    <p>The share of patient-months, for adults on dialysis, in which a total calcium result was reported that was not corrected for albumin.</p>
+    <div class="facts"><span class="fact mono">CMIT 00360</span><span class="fact mono">CBE 1454</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">End-Stage Renal Disease Quality Incentive Program</span></div>
+    <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=value-based-care">Value-based care</a><a class="fact" href="/explore?timing=prospective">Prospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=patients">Patients</a><a class="fact" href="/explore?runs=cql">CQL</a><a class="fact" href="/explore?runs=sql">SQL on FHIR</a></div>
+    
+    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
+    
+  </div>
+  <section class="part" id="flow"><h2>Who lands where</h2>
+    <p class="note">Each bar is the share of this package's 50 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
+    <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:84%"></i></span><span class="n">42 of 50</span><small>Patient-months for adults with a prescription for hemodialysis, hemodiafiltration or peritoneal dialysis on at least one day of the month.</small></li><li><b>Denominator</b><span class="bar"><i style="width:84%"></i></span><span class="n">42 of 50</span><small>The initial population.</small></li><li><b>Denominator exclusion</b><span class="bar"><i style="width:22%"></i></span><span class="n">11 of 50</span><small>Patient-months with fewer than 91 days of ESRD treatment before the month, or not at the same facility for the entire month.</small></li><li><b>Numerator</b><span class="bar"><i style="width:44%"></i></span><span class="n">22 of 50</span><small>Patient-months with a total uncorrected calcium value in serum or plasma.</small></li></ul></section>
+  <section class="part" id="logic"><h2>How the logic fits together</h2>
+    <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d7" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d8" aria-pressed="false">Denominator exclusion</button><button class="pick" type="button" data-start="d17" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
+    <div class="map" id="map" hidden></div>
+    <h3>Definitions</h3>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/cql/DialysisHypercalcemia.cql">cql/DialysisHypercalcemia.cql</a>, without a CQL translator. The file is what runs.</p>
+    <details class="def" id="d1" data-name="Initial Population" data-to="d2 d3 d4"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
+  &quot;Period Is One Calendar Month&quot;
+    and AgeInYearsAt(start of &quot;Reporting Month&quot;) &gt;= 18
+    and exists &quot;Dialysis Orders In Month&quot;</pre></details>
+<details class="def" id="d2" data-name="Period Is One Calendar Month" data-to="d3"><summary>Period Is One Calendar Month</summary><pre>define &quot;Period Is One Calendar Month&quot;:
+  day from start of &quot;Reporting Month&quot; = 1
+    and end of &quot;Reporting Month&quot; = start of &quot;Reporting Month&quot; + 1 month - 1 day</pre></details>
+<details class="def" id="d3" data-name="Reporting Month" data-to=""><summary>Reporting Month</summary><pre>define &quot;Reporting Month&quot;:
+  Interval[date from start of &quot;Measurement Period&quot;, date from end of &quot;Measurement Period&quot;]</pre></details>
+<details class="def" id="d4" data-name="Dialysis Orders In Month" data-to="d5 d6 d3"><summary>Dialysis Orders In Month</summary><pre>define &quot;Dialysis Orders In Month&quot;:
+  &quot;Dialysis Orders&quot; Request
+    where date from &quot;Order Period&quot;(Request).low on or before end of &quot;Reporting Month&quot;
+      and ( &quot;Order Period&quot;(Request).high is null
+          or date from &quot;Order Period&quot;(Request).high on or after start of &quot;Reporting Month&quot; )</pre></details>
+<details class="def" id="d5" data-name="Dialysis Orders" data-to="d6 n1"><summary>Dialysis Orders</summary><pre>define &quot;Dialysis Orders&quot;:
+  [ServiceRequest] Request
+    where Request.intent in { 'order', 'original-order', 'filler-order', 'instance-order' }
+      and ( Request.code ~ &quot;Hemodialysis Types&quot;
+          or Request.code ~ &quot;Hemodiafiltration Types&quot;
+          or Request.code ~ &quot;Peritoneal Dialysis Types&quot; )
+      and &quot;Order Period&quot;(Request).low is not null
+      and ( Request.status = 'active'
+          or ( Request.status = 'completed' and &quot;Order Period&quot;(Request).high is not null ) )</pre></details>
+<details class="def" id="d6" data-name="Order Period" data-to=""><summary>Order Period</summary><pre>define function &quot;Order Period&quot;(request ServiceRequest):
+  Coalesce(
+    (request.occurrence as Timing).repeat.bounds as Interval&lt;DateTime&gt;,
+    request.occurrence as Interval&lt;DateTime&gt;
+  )</pre></details>
+<details class="def" id="d7" data-name="Denominator" data-to="d1"><summary>Denominator</summary><pre>define &quot;Denominator&quot;:
+  &quot;Initial Population&quot;</pre></details>
+<details class="def" id="d8" data-name="Denominator Exclusions" data-to="d9 d12"><summary>Denominator Exclusions</summary><pre>define &quot;Denominator Exclusions&quot;:
+  &quot;On ESRD Treatment Fewer Than 91 Days&quot;
+    or &quot;Not Assigned To The Same Facility For The Entire Month&quot;</pre></details>
+<details class="def" id="d9" data-name="On ESRD Treatment Fewer Than 91 Days" data-to="d10 d3"><summary>On ESRD Treatment Fewer Than 91 Days</summary><pre>define &quot;On ESRD Treatment Fewer Than 91 Days&quot;:
+  difference in days between &quot;First Date Of ESRD Treatment&quot; and start of &quot;Reporting Month&quot; &lt; 91</pre></details>
+<details class="def" id="d10" data-name="First Date Of ESRD Treatment" data-to="d11 d5 d6"><summary>First Date Of ESRD Treatment</summary><pre>define &quot;First Date Of ESRD Treatment&quot;:
+  Min(
+    &quot;Recorded Dates Chronic Dialysis Began&quot;
+      union (&quot;Dialysis Orders&quot; Request return date from &quot;Order Period&quot;(Request).low)
+  )</pre></details>
+<details class="def" id="d11" data-name="Recorded Dates Chronic Dialysis Began" data-to="n2"><summary>Recorded Dates Chronic Dialysis Began</summary><pre>define &quot;Recorded Dates Chronic Dialysis Began&quot;:
+  [SimpleObservation] Recorded
+    where Recorded.status in { 'final', 'amended', 'corrected' }
+      and Recorded.code ~ &quot;Date chronic dialysis began&quot;
+      and Recorded.value as DateTime is not null
+    return date from (Recorded.value as DateTime)</pre></details>
+<details class="def" id="d12" data-name="Not Assigned To The Same Facility For The Entire Month" data-to="d13 d14 d15 d4"><summary>Not Assigned To The Same Facility For The Entire Month</summary><pre>define &quot;Not Assigned To The Same Facility For The Entire Month&quot;:
+  &quot;Died Before The Last Day Of The Month&quot;
+    or not exists (
+      &quot;Facilities In Month&quot; Facility
+        where &quot;Cover The Entire Month&quot;(
+          &quot;Dialysis Orders In Month&quot; Request
+            where exists (Request.performer Performer where Performer.reference = Facility)
+        )
+    )</pre></details>
+<details class="def" id="d13" data-name="Died Before The Last Day Of The Month" data-to="d3"><summary>Died Before The Last Day Of The Month</summary><pre>define &quot;Died Before The Last Day Of The Month&quot;:
+  Coalesce(date from (Patient.deceased as DateTime) before end of &quot;Reporting Month&quot;, false)</pre></details>
+<details class="def" id="d14" data-name="Facilities In Month" data-to="d4"><summary>Facilities In Month</summary><pre>define &quot;Facilities In Month&quot;:
+  distinct (
+    flatten (
+      &quot;Dialysis Orders In Month&quot; Request
+        return (
+          Request.performer Performer
+            where Performer.reference is not null
+            return Performer.reference
+        )
+    )
+  )</pre></details>
+<details class="def" id="d15" data-name="Cover The Entire Month" data-to="d16 d3"><summary>Cover The Entire Month</summary><pre>define function &quot;Cover The Entire Month&quot;(requests List&lt;ServiceRequest&gt;):
+  exists (
+    (collapse (requests Request return &quot;Days In Month&quot;(Request)) per day) Covered
+      where Covered includes &quot;Reporting Month&quot;
+  )</pre></details>
+<details class="def" id="d16" data-name="Days In Month" data-to="d6 d3"><summary>Days In Month</summary><pre>define function &quot;Days In Month&quot;(request ServiceRequest):
+  Interval[
+    Max({ date from &quot;Order Period&quot;(request).low, start of &quot;Reporting Month&quot; }),
+    Min({ Coalesce(date from &quot;Order Period&quot;(request).high, end of &quot;Reporting Month&quot;), end of &quot;Reporting Month&quot; })
+  ]</pre></details>
+<details class="def" id="d17" data-name="Numerator" data-to="d18"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
+  exists &quot;Calcium Results In Month&quot;</pre></details>
+<details class="def" id="d18" data-name="Calcium Results In Month" data-to="d19 d3 n3"><summary>Calcium Results In Month</summary><pre>define &quot;Calcium Results In Month&quot;:
+  [LaboratoryResultObservation] Result
+    where Result.status in { 'final', 'amended', 'corrected' }
+      and Result.code ~ &quot;Total Uncorrected Calcium&quot;
+      and (Result.value as Quantity).value is not null
+      and &quot;Day Measured&quot;(Result.effective) during &quot;Reporting Month&quot;</pre></details>
+<details class="def" id="d19" data-name="Day Measured" data-to=""><summary>Day Measured</summary><pre>define function &quot;Day Measured&quot;(effective Choice&lt;DateTime, Interval&lt;DateTime&gt;&gt;):
+  date from Coalesce(
+    effective as DateTime,
+    (effective as Interval&lt;DateTime&gt;).high,
+    (effective as Interval&lt;DateTime&gt;).low
+  )</pre></details>
+    
+    <ul hidden><li id="n1" data-name="Any code" data-sub="ServiceRequest"></li><li id="n2" data-name="Any code" data-sub="SimpleObservation"></li><li id="n3" data-name="Any code" data-sub="LaboratoryResultObservation"></li></ul></section>
+  <section class="part" id="data"><h2>Data it needs</h2>
+    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>LaboratoryResultObservation</td><td>No code filter</td><td class="mono"></td></tr><tr><td>ServiceRequest</td><td>No code filter</td><td class="mono"></td></tr><tr><td>SimpleObservation</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
+  <section class="part" id="guidelines"><h2>Beside current recommendations</h2>
+    <p class="note">Compared by an AI agent, not reviewed by a clinician. <a href="/learn/guidelines">All recommendations</a></p>
+    <div class="entry"><div class="eh"><span class="et">Measure asks something else</span><span class="es">KDIGO, grade 2C, 2017</span></div><p><a class="elink" href="https://kdigo.org/guidelines/ckd-mbd/" rel="noopener">Calcium in chronic kidney disease</a></p><p>Suggests avoiding high blood calcium. Part of the 2017 update on mineral and bone disorder.</p><p>A reporting measure. &quot;Numerator&quot; is met when a calcium result exists for the month in an adult on dialysis. It does not test whether calcium is high.</p></div></section>
+  <section class="part" id="known"><h2>What implementers found</h2>
+    <p class="note">Nothing recorded yet.</p>
+    <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=community%2Fdialysis-hypercalcemia&amp;version=0.1.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=community%2Fdialysis-hypercalcemia">Report a defect</a></div></section>
+  <section class="part" id="run"><h2>Run it</h2>
+    <p class="note">From a clone of the repository, on the test cases it carries. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">Running measures</a> covers your own patients and other engines.</p>
+    <pre class="cmd">pnpm oq test measures/community/dialysis-hypercalcemia
+pnpm oq test-sql measures/community/dialysis-hypercalcemia
+pnpm oq fhir-bundle measures/community/dialysis-hypercalcemia</pre>
+    <details class="more"><summary>50 test cases</summary><div class="scroll"><table class="data"><thead><tr><th>Case</th><th>Initial population</th><th>Denominator</th><th>Denominator exclusion</th><th>Numerator</th></tr></thead><tbody><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/calcium-amended.json">calcium-amended</a><br>An amended result counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/calcium-corrected-for-albumin.json">calcium-corrected-for-albumin</a><br>A calcium corrected for albumin does not count.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/calcium-corrected.json">calcium-corrected</a><br>A corrected result counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/calcium-day-after.json">calcium-day-after</a><br>A result on April 1 belongs to the next month.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/calcium-day-before.json">calcium-day-before</a><br>A result on February 28 belongs to the month before.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/calcium-entered-in-error.json">calcium-entered-in-error</a><br>A result entered in error does not count.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/calcium-first-day.json">calcium-first-day</a><br>A result on March 1 is in the month.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/calcium-high.json">calcium-high</a><br>A calcium of 11.5 mg/dL counts, because the measure asks only whether a value was reported.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/calcium-in-mmol.json">calcium-in-mmol</a><br>Calcium reported in mmol/L counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/calcium-ionized.json">calcium-ionized</a><br>Ionized calcium is not total calcium.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/calcium-last-day.json">calcium-last-day</a><br>A result on March 31 is in the month.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/calcium-late-evening-last-day.json">calcium-late-evening-last-day</a><br>A result at 23:30 on March 31, local time, belongs to March, although it is already April in UTC.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/calcium-over-period-ends-after-month.json">calcium-over-period-ends-after-month</a><br>The collection period ends on April 1, after the month.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/calcium-over-period-ends-first-day.json">calcium-over-period-ends-first-day</a><br>The collection period ends on the first day that counts, so the result counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/calcium-preliminary.json">calcium-preliminary</a><br>A preliminary result does not count.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/calcium-without-value.json">calcium-without-value</a><br>A final result that carries a reason for missing data and no number was not a reported value.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/changes-dialysis-type.json">changes-dialysis-type</a><br>A change from hemodialysis to peritoneal dialysis at the same facility stays in the measure.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/died-after-month.json">died-after-month</a><br>The patient died on April 1.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/died-day-before-last.json">died-day-before-last</a><br>The patient died on March 30, before the last day of the month.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/died-in-month.json">died-in-month</a><br>The patient died on March 20 and the prescription was left open.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/died-last-day.json">died-last-day</a><br>The patient died on March 31. The manual excludes only deaths before the last day.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/earlier-prescription-than-recorded-date.json">earlier-prescription-than-recorded-date</a><br>The recorded start of chronic dialysis is in January, and a prescription from 2024 is earlier.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/ends-day-before-last.json">ends-day-before-last</a><br>Treatment at the facility ends on March 30, so one day is missing.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/ends-last-day.json">ends-last-day</a><br>Treatment at the facility ends on March 31 and covers every day.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/esrd-90-days.json">esrd-90-days</a><br>Dialysis began on December 1, 2025, which is 90 days before March 1.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/esrd-91-days.json">esrd-91-days</a><br>Dialysis began on November 30, 2025, which is 91 days before March 1.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/facility-not-recorded.json">facility-not-recorded</a><br>The prescription names no facility.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/gap-between-prescriptions.json">gap-between-prescriptions</a><br>No prescription covers March 16.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/hemodiafiltration.json">hemodiafiltration</a><br>Hemodiafiltration patients are counted with hemodialysis patients.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/new-prescription-same-facility.json">new-prescription-same-facility</a><br>The facility renews the prescription on March 16. No day is missing.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/no-calcium.json">no-calcium</a><br>The same patient with no calcium result. The month stays in the denominator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/no-dialysis.json">no-dialysis</a><br>An adult with a result and no dialysis prescription.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/numerator-met.json">numerator-met</a><br>An adult on hemodialysis at one facility for two years, with a calcium result in the month.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/peritoneal-dialysis.json">peritoneal-dialysis</a><br>Peritoneal dialysis patients are included.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/prescription-completed-without-end.json">prescription-completed-without-end</a><br>A completed prescription with no end date does not show when treatment stopped.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/prescription-ended-before-month.json">prescription-ended-before-month</a><br>Treatment ended on February 28.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/prescription-ends-first-day.json">prescription-ends-first-day</a><br>Treatment ended on March 1, so the patient is in the population and excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/prescription-on-hold.json">prescription-on-hold</a><br>A prescription that is on hold does not show that the patient is on dialysis.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/prescription-proposed.json">prescription-proposed</a><br>A proposal for dialysis is not a prescription.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/prescription-revoked.json">prescription-revoked</a><br>A revoked prescription does not count.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/prescription-starts-after-month.json">prescription-starts-after-month</a><br>The prescription starts on April 1, so there was no dialysis in March.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/prescription-starts-last-day.json">prescription-starts-last-day</a><br>A long-term patient whose prescription starts on March 31 is in the population and excluded, because the rest of the month is not covered.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/recent-prescription-older-dialysis.json">recent-prescription-older-dialysis</a><br>The only prescription began in January, and the recorded start of chronic dialysis is in 2023.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/recorded-start-preliminary.json">recorded-start-preliminary</a><br>The only prescription began in January. A recorded start in 2023 is preliminary and does not count.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/second-facility-in-month.json">second-facility-in-month</a><br>A second facility treats the patient for one week, and the first facility covers the entire month.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/starts-first-day.json">starts-first-day</a><br>The facility's prescription starts on March 1 and covers every day.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/starts-second-day.json">starts-second-day</a><br>The facility's prescription starts on March 2, so one day is missing.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/transfer-mid-month.json">transfer-mid-month</a><br>The patient moves to another facility on March 16.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/turns-18-after-first-day.json">turns-18-after-first-day</a><br>The patient turns 18 on March 2 and was 17 on the first day of the month.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/tests/turns-18-on-first-day.json">turns-18-on-first-day</a><br>The patient turns 18 on March 1, the day age is measured.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr></tbody></table></div></details></section>
+  <section class="part" id="files"><h2>Files and terms</h2>
+    <ul><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/README.md">README.md</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/openquality.yaml">openquality.yaml</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/fhir/Measure-DialysisHypercalcemia.json">fhir/Measure-DialysisHypercalcemia.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/cql/DialysisHypercalcemia.cql">cql/DialysisHypercalcemia.cql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/sql/dialysis-hypercalcemia.sql">sql/dialysis-hypercalcemia.sql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/views/observation_coding.json">views/observation_coding.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/views/order_coding.json">views/order_coding.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/views/order_performer.json">views/order_performer.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/dialysis-hypercalcemia/views/patient.json">views/patient.json</a></li></ul>
+    <p class="note">Licence of this package: CC0-1.0.</p>
+    </section>
+  <footer>Generated from the repository by <code>pnpm build-library</code>. How measures are sorted: <a href="/learn/measure-categories">Measure categories</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.</footer>
+</div>
+<script src="/measure.js" defer></script>
+</body>
+</html>

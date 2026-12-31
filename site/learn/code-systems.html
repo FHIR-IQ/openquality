@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code systems and value sets for quality measures — Open Quality</title>
+<meta name="description" content="Who owns each code system, its licence, release cycle and FHIR URL, how value sets and versions go wrong, and how to check a code with a terminology server.">
+<link rel="canonical" href="https://openquality.us/learn/code-systems">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/learn/code-systems">
+<meta property="og:title" content="Code systems and value sets for quality measures — Open Quality">
+<meta property="og:description" content="Who owns each code system, its licence, release cycle and FHIR URL, how value sets and versions go wrong, and how to check a code with a terminology server.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<style>
+  .crumbs{font-size:13px; color:var(--muted); padding-top:34px}
+  .crumbs a{color:var(--muted); text-decoration:none}
+  .crumbs a:hover{color:var(--accent)}
+  .entry-head{padding:10px 0 22px; border-bottom:1px solid var(--hairline)}
+  .entry-head h1{font-size:34px; margin:0 0 14px; max-width:760px}
+  .facts{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .fact{font-size:12px; font-weight:500; padding:3px 9px; border-radius:999px;
+    border:1px solid var(--hairline); color:var(--muted); white-space:nowrap}
+  .fact.on{border-color:var(--accent); color:var(--accent)}
+  .prose{max-width:760px; padding:30px 0 10px; font-size:16px}
+  .prose h2{font-size:21px; font-weight:600; letter-spacing:-.02em; margin:34px 0 10px}
+  .prose h3{font-size:16px; font-weight:600; margin:26px 0 8px}
+  .prose p{margin:0 0 16px}
+  .prose ul,.prose ol{margin:0 0 16px; padding-left:22px}
+  .prose li{margin:0 0 6px}
+  .prose a{color:var(--accent); text-decoration:none; border-bottom:1px solid var(--hairline)}
+  .prose a:hover{border-bottom-color:var(--accent)}
+  .prose code{background:var(--surface); border:1px solid var(--hairline);
+    border-radius:4px; padding:1px 5px}
+  .prose pre{background:var(--surface); border:1px solid var(--hairline);
+    border-radius:var(--radius); padding:14px 16px; overflow-x:auto; margin:0 0 18px}
+  .prose pre code{background:none; border:0; padding:0; font-size:12.5px; line-height:1.7}
+  .prose blockquote{margin:0 0 18px; padding:2px 0 2px 18px; border-left:2px solid var(--accent);
+    color:var(--ink)}
+  .prose table{border-collapse:collapse; width:100%; margin:0 0 18px; font-size:14px; display:block;
+    overflow-x:auto}
+  .prose th,.prose td{border:1px solid var(--hairline); padding:7px 10px; text-align:left}
+  .prose th{font-weight:600}
+  .prose hr{border:0; border-top:1px solid var(--hairline); margin:26px 0}
+  .prose strong{font-weight:600}
+  .after{border-top:1px solid var(--hairline); margin-top:30px; padding-top:24px; max-width:760px}
+  .after h2{font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--muted); margin:0 0 12px}
+  .after p{font-size:14px; color:var(--muted); margin:0 0 16px}
+
+  .toc{font-size:14px; max-width:760px; margin:24px 0 0; padding:0 0 0 18px; color:var(--muted)}
+  .toc a{color:var(--muted); text-decoration:none} .toc a:hover{color:var(--accent)}
+  .shelf{padding:26px 0; border-top:1px solid var(--hairline)}
+  .shelf h2{font-size:22px; font-weight:600; letter-spacing:-.02em; margin:0 0 16px}
+  .cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px}
+  .card{display:block; background:var(--surface); border:1px solid var(--hairline); border-radius:var(--radius); padding:16px 18px; text-decoration:none}
+  .card:hover{border-color:var(--accent)}
+  .card b{font-weight:600; font-size:16px} .card p{margin:6px 0 0; font-size:14px; line-height:1.55; color:var(--muted)}
+</style>
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/learn">Learn</a> &nbsp;/&nbsp; Data</div>
+  <div class="entry-head">
+    <h1>Code systems and value sets for quality measures</h1>
+    <div class="facts"><span class="fact">Facts checked 2026-12-31</span>
+      <a class="fact" href="https://github.com/FHIR-IQ/openquality/blob/main/docs/guides/code-systems.md">Source</a></div>
+    <ul class="toc"><li><a href="#the-code-systems">The code systems</a></li><li><a href="#the-exact-fhir-url">The exact FHIR URL</a></li><li><a href="#value-sets">Value sets</a></li><li><a href="#ask-a-terminology-server">Ask a terminology server</a></li><li><a href="#what-goes-wrong">What goes wrong</a></li><li><a href="#how-this-repository-checks-codes">How this repository checks codes</a></li><li><a href="#before-you-run-a-measure">Before you run a measure</a></li><li><a href="#sources">Sources</a></li></ul>
+  </div>
+  <article class="prose">
+<p>A measure finds patients by code. If the code, its system or its version is wrong, the measure does not fail. It finds nobody.</p>
+<p>This page is a reference for the code systems that US quality measures use, then a guide to the faults we have seen.</p>
+<h2 id="the-code-systems">The code systems</h2>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Owner</th>
+<th>What it codes in measures</th>
+<th>Licence position</th>
+<th>New versions</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>LOINC</td>
+<td><a href="https://www.regenstrief.org/article/loinc-version-2-83-enhances-global-health-data-exchange/">Regenstrief</a></td>
+<td>Lab tests, vital signs, surveys, documents</td>
+<td><a href="https://hl7.org/fhir/R4/loinc.html">No cost, under the LOINC licence</a></td>
+<td>Twice a year. 2.83 came out August 19, 2026</td>
+</tr>
+<tr>
+<td>SNOMED CT</td>
+<td>SNOMED International. NLM issues the US Edition</td>
+<td>Diagnoses, procedures, findings, reasons</td>
+<td><a href="https://www.nlm.nih.gov/healthit/snomedct/snomed_licensing.html">Free in the US through a UMLS licence</a>. Fees may apply in non-member countries</td>
+<td><a href="https://www.nlm.nih.gov/healthit/snomedct/us_edition.html">US Edition in March and September</a></td>
+</tr>
+<tr>
+<td>ICD-10-CM</td>
+<td><a href="https://www.cdc.gov/nchs/icd/icd-10-cm/files.html">CDC, NCHS</a></td>
+<td>Diagnoses on claims and visits</td>
+<td>Public files</td>
+<td>October 1, with an update on April 1</td>
+</tr>
+<tr>
+<td>ICD-10-PCS</td>
+<td><a href="https://www.cms.gov/medicare/coding-billing/icd-10-codes">CMS</a></td>
+<td>Inpatient procedures</td>
+<td>Public files</td>
+<td>October 1, with an update on April 1</td>
+</tr>
+<tr>
+<td>CPT</td>
+<td>American Medical Association</td>
+<td>Outpatient procedures and visits</td>
+<td><a href="https://www.ama-assn.org/practice-management/cpt/cpt-licensing-frequently-asked-questions-faqs">Copyright AMA. Use needs a licence</a></td>
+<td>Yearly</td>
+</tr>
+<tr>
+<td>HCPCS Level II</td>
+<td><a href="https://www.cms.gov/medicare/coding-billing/healthcare-common-procedure-system">CMS</a></td>
+<td>Supplies, drugs given in clinic, some services</td>
+<td>Public files</td>
+<td><a href="https://www.cms.gov/medicare/coding-billing/healthcare-common-procedure-system/quarterly-update">Quarterly</a></td>
+</tr>
+<tr>
+<td>RxNorm</td>
+<td><a href="https://www.nlm.nih.gov/research/umls/rxnorm/docs/rxnormfiles.html">NLM</a></td>
+<td>Drugs, by ingredient, strength and form</td>
+<td>UMLS licence for the full files. None for the Current Prescribable Content</td>
+<td>Monthly, with weekly updates</td>
+</tr>
+<tr>
+<td>NDC</td>
+<td><a href="https://www.fda.gov/drugs/drug-approvals-and-databases/national-drug-code-directory">FDA</a></td>
+<td>Drug packages on pharmacy claims</td>
+<td>Public files</td>
+<td>Daily</td>
+</tr>
+<tr>
+<td>CVX</td>
+<td><a href="https://www2.cdc.gov/vaccines/iis/iisstandards/vaccines.asp?rpt=cvx">CDC</a></td>
+<td>Vaccines given</td>
+<td>Public list</td>
+<td>As vaccines change</td>
+</tr>
+<tr>
+<td>UCUM</td>
+<td><a href="https://ucum.org/license">Regenstrief</a></td>
+<td>Units</td>
+<td>Free, under the UCUM licence</td>
+<td>Occasional. <a href="https://ucum.org/ucum">2.3 is dated December 8, 2026</a></td>
+</tr>
+<tr>
+<td>NUBC codes</td>
+<td><a href="https://www.nubc.org/license">American Hospital Association</a></td>
+<td>Revenue codes, type of bill, discharge status</td>
+<td>Licensed</td>
+<td>Set by the NUBC</td>
+</tr>
+</tbody></table>
+<p>HCPCS Level I <strong>is</strong> CPT. A CPT licence question therefore also applies to Level I codes in a HCPCS file.</p>
+<h2 id="the-exact-fhir-url">The exact FHIR URL</h2>
+<p>FHIR compares the system as text. One letter wrong means no match. These come from <a href="https://terminology.hl7.org/">HL7 Terminology 7.6.0</a>.</p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>URL</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>LOINC</td>
+<td><code>http://loinc.org</code></td>
+</tr>
+<tr>
+<td>SNOMED CT</td>
+<td><code>http://snomed.info/sct</code></td>
+</tr>
+<tr>
+<td>ICD-10-CM</td>
+<td><code>http://hl7.org/fhir/sid/icd-10-cm</code></td>
+</tr>
+<tr>
+<td>ICD-10-PCS</td>
+<td><code>http://www.cms.gov/Medicare/Coding/ICD10</code></td>
+</tr>
+<tr>
+<td>CPT</td>
+<td><code>http://www.ama-assn.org/go/cpt</code></td>
+</tr>
+<tr>
+<td>HCPCS Level II</td>
+<td><code>http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets</code></td>
+</tr>
+<tr>
+<td>RxNorm</td>
+<td><code>http://www.nlm.nih.gov/research/umls/rxnorm</code></td>
+</tr>
+<tr>
+<td>NDC</td>
+<td><code>http://hl7.org/fhir/sid/ndc</code></td>
+</tr>
+<tr>
+<td>CVX</td>
+<td><code>http://hl7.org/fhir/sid/cvx</code></td>
+</tr>
+<tr>
+<td>UCUM</td>
+<td><code>http://unitsofmeasure.org</code></td>
+</tr>
+<tr>
+<td>Revenue codes</td>
+<td><code>https://www.nubc.org/CodeSystem/RevenueCodes</code></td>
+</tr>
+<tr>
+<td>Discharge status</td>
+<td><code>https://www.nubc.org/CodeSystem/PatDischargeStatus</code></td>
+</tr>
+</tbody></table>
+<p>HCPCS is a trap. HL7 also lists the same URL with <code>https</code>, and the CARIN Blue Button guide for claims uses that form. Measures here that read such claims, like <a href="/measures/hospice-visits-last-days-of-life">hospice visits</a>, accept both.</p>
+<h2 id="value-sets">Value sets</h2>
+<p>A value set is a named list of codes, such as &quot;HbA1c Laboratory Test&quot;. Most CMS measures name value sets held in the <a href="https://www.nlm.nih.gov/vsac/support/usingvsac/vsacfhirapi.html">Value Set Authority Center</a> (VSAC), run by the National Library of Medicine. You need a free UMLS licence and an API key to download them.</p>
+<p>Each set has a number called an OID. In FHIR and CQL it becomes a URL:</p>
+<pre><code class="language-cql">valueset &quot;HbA1c Laboratory Test&quot;:
+  &#39;http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.198.12.1013&#39;
+</code></pre>
+<p>Always cite the OID or the URL, never the name alone. VSAC&#39;s own guide says <a href="https://www.nlm.nih.gov/vsac/support/usingvsac/vsacfhirapi.html">names are not unique</a>.</p>
+<p>Three words that people mix up:</p>
+<ul>
+<li><strong>Definition:</strong> the rule or list that says what belongs in the set.</li>
+<li><strong>Expansion:</strong> the actual codes on a given day, for given code system versions.</li>
+<li><strong>Version:</strong> which definition you used. Without it, two people can run one measure on different codes.</li>
+</ul>
+<p>For reporting, use the expansion published for your measurement year. CMS posted <a href="https://mmshub.cms.gov/news/2026/2026-05/now-available-updated-ecqm-specifications-and-implementation-resources-2027">the 2027 eCQM value sets in May 2026</a>.</p>
+<h2 id="ask-a-terminology-server">Ask a terminology server</h2>
+<p>These calls go to HL7&#39;s public test server, <code>tx.fhir.org</code>. It needs no account. Send codes only, never patient data, and use VSAC for reporting. We ran each call on 2026-12-31.</p>
+<p><strong>Is this a real code?</strong></p>
+<pre><code class="language-bash">curl -s -H &#39;Accept: application/fhir+json&#39; \
+  &#39;https://tx.fhir.org/r4/CodeSystem/$validate-code?url=http://loinc.org&amp;code=4548-4&#39;
+</code></pre>
+<p>The answer, shortened:</p>
+<pre><code class="language-json">{ &quot;resourceType&quot;: &quot;Parameters&quot;, &quot;parameter&quot;: [
+  { &quot;name&quot;: &quot;result&quot;, &quot;valueBoolean&quot;: true },
+  { &quot;name&quot;: &quot;version&quot;, &quot;valueString&quot;: &quot;2.83&quot; },
+  { &quot;name&quot;: &quot;display&quot;, &quot;valueString&quot;: &quot;Hemoglobin A1c/Hemoglobin.total in Blood&quot; } ] }
+</code></pre>
+<p>Change the last digit to 4548-5 and <code>result</code> is false.</p>
+<p><strong>Is this code in this value set?</strong></p>
+<pre><code class="language-bash">curl -s -H &#39;Accept: application/fhir+json&#39; \
+  &#39;https://tx.fhir.org/r4/ValueSet/$validate-code?url=http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.198.12.1013&amp;system=http://loinc.org&amp;code=2345-7&#39;
+</code></pre>
+<p>This gives false. 2345-7 is a real LOINC code for glucose, but it is not in the HbA1c set.</p>
+<p><strong>How many codes are in the set?</strong></p>
+<pre><code class="language-bash">curl -s -H &#39;Accept: application/fhir+json&#39; \
+  &#39;https://tx.fhir.org/r4/ValueSet/$expand?url=http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.198.12.1013&amp;count=0&#39;
+</code></pre>
+<p><code>count=0</code> <a href="https://hl7.org/fhir/R4/valueset-operation-expand.html">asks for the size only</a>. The total was 5, against LOINC 2.83. Leave <code>count</code> out to get the codes.</p>
+<h2 id="what-goes-wrong">What goes wrong</h2>
+<h3 id="only-the-first-page-was-loaded">Only the first page was loaded</h3>
+<p>Servers send long lists in pages. In one upstream repository, <a href="https://github.com/FHIR-IQ/openquality/blob/main/knowledge/corpus/2026-013-value-sets-published-with-one-page-of-codes.md">45 of 1,529 value set files</a> stop at about 1,000 codes. One file holds 1,000 of 3,412 injury codes. Compare the number of codes you hold with <code>expansion.total</code>, every time.</p>
+<h3 id="the-wrong-edition-of-snomed-ct">The wrong edition of SNOMED CT</h3>
+<p>The US Edition adds codes to the International Edition. The code for an annual wellness visit, 444971000124105, exists only in the US Edition. The public server uses the International Edition unless told otherwise.</p>
+<table>
+<thead>
+<tr>
+<th>Request for value set 2.16.840.1.113883.3.526.3.1240</th>
+<th>Codes returned</th>
+<th>CMS122 test cases that match</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Default</td>
+<td>6</td>
+<td>55 of 56</td>
+</tr>
+<tr>
+<td>With the US Edition named</td>
+<td>8</td>
+<td>56 of 56</td>
+</tr>
+</tbody></table>
+<p>No error appeared in the first run. To name the US Edition, add this to the <code>$expand</code> call:</p>
+<pre><code class="language-text">&amp;system-version=http://snomed.info/sct%7Chttp://snomed.info/sct/731000124108
+</code></pre>
+<h3 id="a-copied-list-went-out-of-date">A copied list went out of date</h3>
+<p><a href="/measures/glycemic-status-assessment-sql-on-fhir">One package here</a> lists three HbA1c codes in its SQL-on-FHIR view. The public test server returned five for the published set today. <a href="https://github.com/FHIR-IQ/openquality/blob/main/knowledge/cms122/2026-002-value-set-versus-enumerated-loinc.md">The entry</a> warned that the two would drift. If you must copy a list, record its source and date, and compare it on every release.</p>
+<h3 id="codes-changed-inside-the-year">Codes changed inside the year</h3>
+<p>ICD-10 codes change on October 1, and often again on April 1. A calendar-year measure therefore spans two or three versions. A set made in spring does not hold a code that starts in October.</p>
+<h3 id="the-format-is-different">The format is different</h3>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>In FHIR</th>
+<th>Often found in files</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ICD-10-CM</td>
+<td><code>E11.9</code></td>
+<td><code>E119</code></td>
+</tr>
+<tr>
+<td>NDC</td>
+<td><a href="https://www.fda.gov/drugs/electronic-drug-registration-and-listing-system-edrls/national-drug-code-format">10 digits in several layouts</a>, often stored as 11</td>
+<td>9 or 10 digits, after a spreadsheet removed leading zeros</td>
+</tr>
+<tr>
+<td>Revenue code</td>
+<td><code>0116</code></td>
+<td><code>116</code></td>
+</tr>
+<tr>
+<td>UCUM</td>
+<td><code>mm[Hg]</code>, <code>mg/dL</code></td>
+<td><code>mmHg</code>, <code>MG/DL</code></td>
+</tr>
+</tbody></table>
+<p>The server rejected <code>E119</code>, <code>mmHg</code> and <code>MG/DL</code>. On March 7, 2033, the FDA <a href="https://www.fda.gov/drugs/electronic-drug-registration-and-listing-system-edrls/national-drug-code-format">moves NDC to one 12-digit format</a>, with a three-year transition for labels.</p>
+<h3 id="a-real-code-with-the-wrong-meaning">A real code with the wrong meaning</h3>
+<p>This is the hardest to see. The code exists, the label beside it looks right, and they do not describe the same thing. Only reading both side by side finds it.</p>
+<h2 id="how-this-repository-checks-codes">How this repository checks codes</h2>
+<p><a href="https://github.com/FHIR-IQ/openquality/blob/main/TERMINOLOGY.md">TERMINOLOGY.md</a> has the rules. In short:</p>
+<ul>
+<li>Packages name value sets by OID or URL and do not carry the lists.</li>
+<li>LOINC and SNOMED CT names may be shown.</li>
+<li>CPT codes may be cited by number. A CPT description in a file is an error, and the package fails Level 1.</li>
+</ul>
+<p>For packages written here, a tool looks up every code in the CQL and the test cases:</p>
+<pre><code class="language-bash">node --import tsx tools/check-codes.ts dialysis-hypercalcemia
+</code></pre>
+<p>One of its 28 lines:</p>
+<pre><code class="language-text">ok      http://loinc.org 17861-6  author: Calcium, mass per volume  server: Calcium [Mass/volume] in Serum or Plasma
+</code></pre>
+<p><code>ok</code> means only that the code exists. A person or a reviewing agent must compare the two descriptions. The server does not hold the NUBC systems, so revenue and discharge codes need another check.</p>
+<h2 id="before-you-run-a-measure">Before you run a measure</h2>
+<ol>
+<li>List every code system and value set the measure names.</li>
+<li>Download expansions for your measurement year, and record the versions.</li>
+<li>Compare each set&#39;s code count with its stated total.</li>
+<li>Check that no set is empty.</li>
+<li>Match the system URLs in your data against the table above.</li>
+<li>Count how many of your records hit each value set. A set with no hits is a mapping fault until you show that it is not.</li>
+</ol>
+<p>See <a href="/learn/ehr-data-quality">EHR data quality</a> for unmapped codes and <a href="/learn/claims-data-quality">claims data quality</a> for code positions on claims.</p>
+<p>An AI agent wrote this page. No human expert has reviewed it yet. The licence notes are a summary, not legal advice.</p>
+<h2 id="sources">Sources</h2>
+<p>All read on 2026-12-31.</p>
+<ul>
+<li>LOINC Version 2.83. Regenstrief Institute, August 19, 2026. <a href="https://www.regenstrief.org/article/loinc-version-2-83-enhances-global-health-data-exchange/">https://www.regenstrief.org/article/loinc-version-2-83-enhances-global-health-data-exchange/</a></li>
+<li>Using LOINC with FHIR, R4. HL7. <a href="https://hl7.org/fhir/R4/loinc.html">https://hl7.org/fhir/R4/loinc.html</a>. The LOINC site refused automated reading, so its licence page was not read.</li>
+<li>SNOMED CT United States Edition, and SNOMED CT Licensing. National Library of Medicine. <a href="https://www.nlm.nih.gov/healthit/snomedct/us_edition.html">https://www.nlm.nih.gov/healthit/snomedct/us_edition.html</a>, <a href="https://www.nlm.nih.gov/healthit/snomedct/snomed_licensing.html">https://www.nlm.nih.gov/healthit/snomedct/snomed_licensing.html</a></li>
+<li>RxNorm Files. National Library of Medicine. <a href="https://www.nlm.nih.gov/research/umls/rxnorm/docs/rxnormfiles.html">https://www.nlm.nih.gov/research/umls/rxnorm/docs/rxnormfiles.html</a></li>
+<li>ICD-10-CM Files. CDC, National Center for Health Statistics. <a href="https://www.cdc.gov/nchs/icd/icd-10-cm/files.html">https://www.cdc.gov/nchs/icd/icd-10-cm/files.html</a></li>
+<li>ICD-10 Codes, HCPCS and HCPCS Quarterly Update pages. CMS. <a href="https://www.cms.gov/medicare/coding-billing/icd-10-codes">https://www.cms.gov/medicare/coding-billing/icd-10-codes</a>, <a href="https://www.cms.gov/medicare/coding-billing/healthcare-common-procedure-system">https://www.cms.gov/medicare/coding-billing/healthcare-common-procedure-system</a>, <a href="https://www.cms.gov/medicare/coding-billing/healthcare-common-procedure-system/quarterly-update">https://www.cms.gov/medicare/coding-billing/healthcare-common-procedure-system/quarterly-update</a></li>
+<li>CPT Licensing FAQ. American Medical Association. <a href="https://www.ama-assn.org/practice-management/cpt/cpt-licensing-frequently-asked-questions-faqs">https://www.ama-assn.org/practice-management/cpt/cpt-licensing-frequently-asked-questions-faqs</a></li>
+<li>National Drug Code Directory, and NDC Format. FDA. <a href="https://www.fda.gov/drugs/drug-approvals-and-databases/national-drug-code-directory">https://www.fda.gov/drugs/drug-approvals-and-databases/national-drug-code-directory</a>, <a href="https://www.fda.gov/drugs/electronic-drug-registration-and-listing-system-edrls/national-drug-code-format">https://www.fda.gov/drugs/electronic-drug-registration-and-listing-system-edrls/national-drug-code-format</a></li>
+<li>CVX code list. CDC. <a href="https://www2.cdc.gov/vaccines/iis/iisstandards/vaccines.asp?rpt=cvx">https://www2.cdc.gov/vaccines/iis/iisstandards/vaccines.asp?rpt=cvx</a></li>
+<li>UCUM specification 2.3, December 8, 2026, and licence. Regenstrief Institute. <a href="https://ucum.org/ucum">https://ucum.org/ucum</a>, <a href="https://ucum.org/license">https://ucum.org/license</a></li>
+<li>UB-04 licence page. National Uniform Billing Committee. <a href="https://www.nubc.org/license">https://www.nubc.org/license</a></li>
+<li>HL7 Terminology 7.6.0. HL7, December 30, 2026. <a href="https://terminology.hl7.org/">https://terminology.hl7.org/</a></li>
+<li>VSAC FHIR API. National Library of Medicine. <a href="https://www.nlm.nih.gov/vsac/support/usingvsac/vsacfhirapi.html">https://www.nlm.nih.gov/vsac/support/usingvsac/vsacfhirapi.html</a></li>
+<li>Updated eCQM specifications for 2027. CMS, May 14, 2026. <a href="https://mmshub.cms.gov/news/2026/2026-05/now-available-updated-ecqm-specifications-and-implementation-resources-2027">https://mmshub.cms.gov/news/2026/2026-05/now-available-updated-ecqm-specifications-and-implementation-resources-2027</a></li>
+<li>ValueSet $expand, R4. HL7. <a href="https://hl7.org/fhir/R4/valueset-operation-expand.html">https://hl7.org/fhir/R4/valueset-operation-expand.html</a></li>
+</ul>
+
+  </article>
+  <footer>
+    Generated from <code>docs/guides</code> by <code>pnpm build-library</code>. Found a mistake? <a href="https://github.com/FHIR-IQ/openquality/issues/new">Tell us</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.
+  </footer>
+</div>
+</body>
+</html>

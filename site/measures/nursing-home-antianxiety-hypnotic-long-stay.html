@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Percent of Residents Who Used Antianxiety or Hypnotic Medication (Long Stay) — Open Quality</title>
+<meta name="description" content="The share of long-stay nursing home residents whose most recent MDS 3.0 assessment in the episode records an antianxiety or hypnotic drug. Residents in hospice care or with a life expectancy under six months are left out. A lower rate is better.">
+<link rel="canonical" href="https://openquality.us/measures/nursing-home-antianxiety-hypnotic-long-stay">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/measures/nursing-home-antianxiety-hypnotic-long-stay">
+<meta property="og:title" content="Percent of Residents Who Used Antianxiety or Hypnotic Medication (Long Stay) — Open Quality">
+<meta property="og:description" content="The share of long-stay nursing home residents whose most recent MDS 3.0 assessment in the episode records an antianxiety or hypnotic drug. Residents in hospice care or with a life expectancy under six months are left out. A lower rate is better.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/measure.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/explore">Explore</a></div>
+  <div class="entry-head">
+    <h1>Percent of Residents Who Used Antianxiety or Hypnotic Medication (Long Stay)</h1>
+    <p>The share of long-stay nursing home residents whose most recent MDS 3.0 assessment in the episode records an antianxiety or hypnotic drug. Residents in hospice care or with a life expectancy under six months are left out. A lower rate is better.</p>
+    <div class="facts"><span class="fact mono">CMIT 00527</span><span class="fact mono">CMS N036.03</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">Nursing Home Quality Initiative</span></div>
+    <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=patients">Patients</a><a class="fact" href="/explore?runs=cql">CQL</a><a class="fact" href="/explore?runs=sql">SQL on FHIR</a></div>
+    
+    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
+    <p class="note" style="margin-top:14px">Timing: It reads assessments already made.</p>
+  </div>
+  <section class="part" id="flow"><h2>Who lands where</h2>
+    <p class="note">Each bar is the share of this package's 47 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
+    <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:83%"></i></span><span class="n">39 of 47</span><small>Residents whose latest episode ends in the target period, or is ongoing at its end, with 101 or more days in the facility.</small></li><li><b>Denominator</b><span class="bar"><i style="width:76.6%"></i></span><span class="n">36 of 47</span><small>Long-stay residents with a target assessment.</small></li><li><b>Denominator exclusion</b><span class="bar"><i style="width:14.9%"></i></span><span class="n">7 of 47</span><small>Residents with hospice care or a life expectancy under six months on the target assessment, and residents outside the numerator whose drug class items are unanswered.</small></li><li><b>Numerator</b><span class="bar"><i style="width:44.7%"></i></span><span class="n">21 of 47</span><small>Residents whose target assessment records an antianxiety or a hypnotic drug.</small></li></ul></section>
+  <section class="part" id="logic"><h2>How the logic fits together</h2>
+    <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d23" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d25" aria-pressed="false">Denominator exclusion</button><button class="pick" type="button" data-start="d32" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
+    <div class="map" id="map" hidden></div>
+    <h3>Definitions</h3>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/cql/NursingHomeAntianxietyHypnoticLongStay.cql">cql/NursingHomeAntianxietyHypnoticLongStay.cql</a>, without a CQL translator. The file is what runs.</p>
+    <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
+  &quot;Is Long Stay Resident&quot;</pre></details>
+<details class="def" id="d2" data-name="Is Long Stay Resident" data-to="d3 d21"><summary>Is Long Stay Resident</summary><pre>define &quot;Is Long Stay Resident&quot;:
+  Coalesce(&quot;Episode End Date&quot; on or after day of date from start of &quot;Measurement Period&quot;
+      and &quot;Cumulative Days In Facility&quot; &gt;= 101, false
+  )</pre></details>
+<details class="def" id="d3" data-name="Episode End Date" data-to="d4"><summary>Episode End Date</summary><pre>define &quot;Episode End Date&quot;:
+  Last(&quot;Stays&quot; Stay sort by position).endDate</pre></details>
+<details class="def" id="d4" data-name="Stays" data-to="d5"><summary>Stays</summary><pre>define &quot;Stays&quot;:
+  &quot;Stay Bounds&quot; Stay
+    return all Tuple {
+      position: Stay.position,
+      endDate: Stay.endDate,
+      isAdmission: case
+        when Stay.previous is null then true
+        when Stay.previous.kind = 'discharge' then not (
+          Stay.previous.isReturnAnticipated
+            and difference in days between Stay.previous.targetDate and Stay.startDate &lt;= 30
+        )
+        else not Stay.entryIsReentry
+      end,
+      daysInFacility: if Stay.isOngoing
+        then (difference in days between Stay.startDate and Stay.endDate) + 1
+        else Max({ 1, difference in days between Stay.startDate and Stay.endDate })
+    }</pre></details>
+<details class="def" id="d5" data-name="Stay Bounds" data-to="d6 d8 d19 d20 d17 n1"><summary>Stay Bounds</summary><pre>define &quot;Stay Bounds&quot;:
+  &quot;Stay Starts&quot; Position
+    let first: &quot;Data Stream&quot;[Position],
+      previous: if Position = 0 then null else &quot;Data Stream&quot;[Position - 1],
+      nextStart: Min(&quot;Stay Starts&quot; Later where Later &gt; Position),
+      last: &quot;Data Stream&quot;[Coalesce(nextStart, Count(&quot;Data Stream&quot;)) - 1]
+    return all Tuple {
+      position: Position,
+      previous: previous,
+      entryIsReentry: first.isReentry,
+      startDate: case
+        when first.kind = 'entry' then first.entryDate
+        when previous is null then &quot;Tentative Entry Date&quot;(first.targetDate, first.entryDate, &quot;Longest Days Since Entry&quot;(first.isFiveDay, first.isOBRAAdmission, first.isOBRA))
+        else Max({
+          previous.targetDate + 1 day,
+          &quot;Tentative Entry Date&quot;(first.targetDate, first.entryDate, &quot;Longest Days Since Entry&quot;(first.isFiveDay, first.isOBRAAdmission, first.isOBRA))
+        })
+      end,
+      isOngoing: nextStart is null and last.kind != 'discharge',
+      endDate: if nextStart is null and last.kind != 'discharge' then &quot;Target Period End&quot; else last.targetDate
+    }</pre></details>
+<details class="def" id="d6" data-name="Stay Starts" data-to="d7 d8 n1"><summary>Stay Starts</summary><pre>define &quot;Stay Starts&quot;:
+  ( &quot;Positions&quot;(Count(&quot;Data Stream&quot;)) ) Position
+    where Position = 0
+      or &quot;Data Stream&quot;[Position].kind = 'entry'
+      or &quot;Data Stream&quot;[Position - 1].kind = 'discharge'</pre></details>
+<details class="def" id="d7" data-name="Positions" data-to=""><summary>Positions</summary><pre>define function &quot;Positions&quot;(size Integer):
+  if size &lt; 1 then List&lt;Integer&gt;{ }
+    else ( expand { Interval[0, size - 1] } ) Unit
+      return all start of Unit</pre></details>
+<details class="def" id="d8" data-name="Data Stream" data-to="d7 d9 n1"><summary>Data Stream</summary><pre>define &quot;Data Stream&quot;:
+  ( &quot;Positions&quot;(Count(&quot;Facility Records&quot;)) ) Position
+    let record: &quot;Facility Records&quot;[Position],
+      next: &quot;Facility Records&quot;[Position + 1]
+    where record.kind = 'assessment'
+      or next is null
+      or next.kind != record.kind
+    return all record</pre></details>
+<details class="def" id="d9" data-name="Facility Records" data-to="d10 d18"><summary>Facility Records</summary><pre>define &quot;Facility Records&quot;:
+  &quot;Dated Records&quot; Record
+    where Record.facility = &quot;Reporting Facility&quot;</pre></details>
+<details class="def" id="d10" data-name="Dated Records" data-to="d11 d17"><summary>Dated Records</summary><pre>define &quot;Dated Records&quot;:
+  &quot;MDS Records&quot; Record
+    where Record.targetDate on or before &quot;Target Period End&quot;
+    sort by (difference in days between @2000-01-01 and targetDate), rank, issuedSecond, recordId</pre></details>
+<details class="def" id="d11" data-name="MDS Records" data-to="d12 d14 d15 d16"><summary>MDS Records</summary><pre>define &quot;MDS Records&quot;:
+  &quot;MDS Observations&quot; Observation
+    let tracking: &quot;Coded Answer&quot;(Observation, &quot;A0310F Entry/discharge reporting&quot;),
+      obra: &quot;Coded Answer&quot;(Observation, &quot;A0310A OBRA reason for assessment&quot;),
+      isFiveDay: Coalesce(&quot;Coded Answer&quot;(Observation, &quot;A0310B PPS assessment&quot;) ~ &quot;PPS 5-day&quot;, false),
+      isOBRA: &quot;Is Any Of&quot;(obra, { &quot;OBRA admission&quot;, &quot;OBRA quarterly&quot;, &quot;OBRA annual&quot;, &quot;OBRA significant change&quot;, &quot;OBRA correction to comprehensive&quot;, &quot;OBRA correction to quarterly&quot; }),
+      kind: case
+        when tracking ~ &quot;Entry tracking record&quot; then 'entry'
+        when &quot;Is Any Of&quot;(tracking, { &quot;Discharge, return not anticipated&quot;, &quot;Discharge, return anticipated&quot;, &quot;Death in facility&quot; }) then 'discharge'
+        when tracking ~ &quot;Not an entry or discharge record&quot; then 'assessment'
+        else null
+      end,
+      entryDate: &quot;Date Answer&quot;(Observation, &quot;A1600 Entry date&quot;)
+    return all Tuple {
+      observation: Observation,
+      facility: Coalesce(First(Observation.performer.reference), ''),
+      kind: kind,
+      targetDate: case kind
+        when 'entry' then entryDate
+        when 'discharge' then &quot;Date Answer&quot;(Observation, &quot;A2000 Discharge date&quot;)
+        when 'assessment' then &quot;Date Answer&quot;(Observation, &quot;A2300 Assessment reference date&quot;)
+        else null
+      end,
+      entryDate: entryDate,
+      isReentry: Coalesce(&quot;Coded Answer&quot;(Observation, &quot;A1700 Type of entry&quot;) ~ &quot;Reentry&quot;, false),
+      isReturnAnticipated: Coalesce(tracking ~ &quot;Discharge, return anticipated&quot;, false),
+      isFiveDay: isFiveDay,
+      isOBRAAdmission: Coalesce(obra ~ &quot;OBRA admission&quot;, false),
+      isOBRA: isOBRA,
+      hasQualifyingReason: isOBRA
+        or isFiveDay
+        or &quot;Is Any Of&quot;(tracking, { &quot;Discharge, return not anticipated&quot;, &quot;Discharge, return anticipated&quot; }),
+      rank: case
+        when kind = 'entry' then 1
+        when tracking ~ &quot;Death in facility&quot; then 10
+        when tracking ~ &quot;Discharge, return anticipated&quot; then 9
+        when tracking ~ &quot;Discharge, return not anticipated&quot; then 8
+        when &quot;Is Any Of&quot;(obra, { &quot;OBRA admission&quot;, &quot;OBRA annual&quot;, &quot;OBRA significant change&quot;, &quot;OBRA correction to comprehensive&quot; }) then 7
+        when isOBRA then 6
+        when isFiveDay then 5
+        else 2
+      end,
+      issuedSecond: Coalesce(difference in seconds between @2000-01-01T00:00:00.0Z and Observation.issued, minimum Integer),
+      recordId: Observation.id
+    }</pre></details>
+<details class="def" id="d12" data-name="MDS Observations" data-to="d13 n2"><summary>MDS Observations</summary><pre>define &quot;MDS Observations&quot;:
+  [ObservationScreeningAssessment: &quot;MDS Record Codes&quot;] Record
+    where Record.status in { 'final', 'amended', 'corrected' }</pre></details>
+<details class="def" id="d13" data-name="MDS Record Codes" data-to=""><summary>MDS Record Codes</summary><pre>define &quot;MDS Record Codes&quot;:
+  { &quot;MDS 3.0 RAI v1.20.1&quot;,
+    &quot;MDS 3.0 RAI v1.19.1&quot;,
+    &quot;MDS 3.0 RAI v1.18.11&quot;,
+    &quot;MDS 3.0 RAI v1.17&quot;,
+    &quot;MDS 3.0 RAI v1.16.1&quot;,
+    &quot;MDS 3.0 RAI v1.15.1&quot;,
+    &quot;MDS 3.0 RAI v1.14.1&quot;,
+    &quot;MDS 3.0 earlier versions&quot;,
+    &quot;MDS 3.0 v1.20.1 NC&quot;,
+    &quot;MDS 3.0 v1.20.1 NQ&quot;,
+    &quot;MDS 3.0 v1.20.1 NP&quot;,
+    &quot;MDS 3.0 v1.20.1 ND&quot;,
+    &quot;MDS 3.0 v1.20.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.20.1 NPE&quot;,
+    &quot;MDS 3.0 v1.20.1 IPA&quot;,
+    &quot;MDS 3.0 v1.19.1 NC&quot;,
+    &quot;MDS 3.0 v1.19.1 NQ&quot;,
+    &quot;MDS 3.0 v1.19.1 NP&quot;,
+    &quot;MDS 3.0 v1.19.1 ND&quot;,
+    &quot;MDS 3.0 v1.19.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.19.1 NPE&quot;,
+    &quot;MDS 3.0 v1.19.1 IPA&quot;,
+    &quot;MDS 3.0 v1.18.11 NC&quot;,
+    &quot;MDS 3.0 v1.18.11 NQ&quot;,
+    &quot;MDS 3.0 v1.18.11 NP&quot;,
+    &quot;MDS 3.0 v1.18.11 ND&quot;,
+    &quot;MDS 3.0 v1.18.11 NT/ST&quot;,
+    &quot;MDS 3.0 v1.18.11 NPE&quot;,
+    &quot;MDS 3.0 v1.18.11 IPA&quot;,
+    &quot;MDS 3.0 v1.17 NC&quot;,
+    &quot;MDS 3.0 v1.17 NQ&quot;,
+    &quot;MDS 3.0 v1.17 NP&quot;,
+    &quot;MDS 3.0 v1.17 ND&quot;,
+    &quot;MDS 3.0 v1.17 NT/ST&quot;,
+    &quot;MDS 3.0 v1.17 NPE&quot;,
+    &quot;MDS 3.0 v1.17 IPA&quot;,
+    &quot;MDS 3.0 v1.17 OSA&quot;,
+    &quot;MDS 3.0 v1.16.1 NC&quot;,
+    &quot;MDS 3.0 v1.16.1 NQ&quot;,
+    &quot;MDS 3.0 v1.16.1 NP&quot;,
+    &quot;MDS 3.0 v1.16.1 ND/SD&quot;,
+    &quot;MDS 3.0 v1.16.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.16.1 NPE&quot;,
+    &quot;MDS 3.0 v1.16.1 NO/SO&quot;,
+    &quot;MDS 3.0 v1.16.1 NOD/SOD&quot;,
+    &quot;MDS 3.0 v1.16.1 NS/SS&quot;,
+    &quot;MDS 3.0 v1.16.1 NSD/SSD&quot;,
+    &quot;MDS 3.0 v1.15.1 NC&quot;,
+    &quot;MDS 3.0 v1.15.1 NQ&quot;,
+    &quot;MDS 3.0 v1.15.1 NP&quot;,
+    &quot;MDS 3.0 v1.15.1 ND/SD&quot;,
+    &quot;MDS 3.0 v1.15.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.15.1 NPE&quot;,
+    &quot;MDS 3.0 v1.15.1 NO/SO&quot;,
+    &quot;MDS 3.0 v1.15.1 NOD/SOD&quot;,
+    &quot;MDS 3.0 v1.15.1 NS/SS&quot;,
+    &quot;MDS 3.0 v1.15.1 NSD/SSD&quot;,
+    &quot;MDS 3.0 v1.14.1 NC&quot;,
+    &quot;MDS 3.0 v1.14.1 NP/NQ&quot;,
+    &quot;MDS 3.0 v1.14.1 ND/SD&quot;,
+    &quot;MDS 3.0 v1.14.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.14.1 NPE&quot;,
+    &quot;MDS 3.0 v1.14.1 NO/SO&quot;,
+    &quot;MDS 3.0 v1.14.1 NOD/SOD&quot;,
+    &quot;MDS 3.0 v1.14.1 NS/SS&quot;,
+    &quot;MDS 3.0 v1.14.1 NSD/SSD&quot; }</pre></details>
+<details class="def" id="d14" data-name="Coded Answer" data-to=""><summary>Coded Answer</summary><pre>define function &quot;Coded Answer&quot;(record ObservationScreeningAssessment, item Code):
+  First(record.component Component
+      where Component.code ~ item
+      return all Component.value as Concept
+  )</pre></details>
+<details class="def" id="d15" data-name="Is Any Of" data-to=""><summary>Is Any Of</summary><pre>define function &quot;Is Any Of&quot;(answer Concept, choices List&lt;Code&gt;):
+  answer is not null
+    and exists ( (choices) Allowed where answer ~ Allowed )</pre></details>
+<details class="def" id="d16" data-name="Date Answer" data-to=""><summary>Date Answer</summary><pre>define function &quot;Date Answer&quot;(record ObservationScreeningAssessment, item Code):
+  date from First(record.component Component
+      where Component.code ~ item
+      return all Component.value as DateTime
+  )</pre></details>
+<details class="def" id="d17" data-name="Target Period End" data-to=""><summary>Target Period End</summary><pre>define &quot;Target Period End&quot;:
+  date from end of &quot;Measurement Period&quot;</pre></details>
+<details class="def" id="d18" data-name="Reporting Facility" data-to="d10"><summary>Reporting Facility</summary><pre>define &quot;Reporting Facility&quot;:
+  Last(&quot;Dated Records&quot;).facility</pre></details>
+<details class="def" id="d19" data-name="Tentative Entry Date" data-to=""><summary>Tentative Entry Date</summary><pre>define function &quot;Tentative Entry Date&quot;(targetDate Date, entryDate Date, longest Integer):
+  case
+    when longest is null then Coalesce(entryDate, targetDate)
+    when entryDate between targetDate - System.Quantity { value: longest, unit: 'days' } and targetDate then entryDate
+    else targetDate - System.Quantity { value: longest, unit: 'days' }
+  end</pre></details>
+<details class="def" id="d20" data-name="Longest Days Since Entry" data-to=""><summary>Longest Days Since Entry</summary><pre>define function &quot;Longest Days Since Entry&quot;(isFiveDay Boolean, isOBRAAdmission Boolean, isOBRA Boolean):
+  case
+    when isFiveDay then 7
+    when isOBRAAdmission then 13
+    when isOBRA then 106
+    else null
+  end</pre></details>
+<details class="def" id="d21" data-name="Cumulative Days In Facility" data-to="d4 d22"><summary>Cumulative Days In Facility</summary><pre>define &quot;Cumulative Days In Facility&quot;:
+  Sum(&quot;Stays&quot; Stay
+      where Stay.position &gt;= &quot;Episode Start Position&quot;
+      return all Stay.daysInFacility
+  )</pre></details>
+<details class="def" id="d22" data-name="Episode Start Position" data-to="d4"><summary>Episode Start Position</summary><pre>define &quot;Episode Start Position&quot;:
+  Max(&quot;Stays&quot; Stay where Stay.isAdmission return all Stay.position)</pre></details>
+<details class="def" id="d23" data-name="Denominator" data-to="d1 d24"><summary>Denominator</summary><pre>define &quot;Denominator&quot;:
+  &quot;Initial Population&quot;
+    and &quot;Target Assessment&quot; is not null</pre></details>
+<details class="def" id="d24" data-name="Target Assessment" data-to="d7 d8 d22 d3 n1"><summary>Target Assessment</summary><pre>define &quot;Target Assessment&quot;:
+  Last(( &quot;Positions&quot;(Count(&quot;Data Stream&quot;)) ) Position
+      let record: &quot;Data Stream&quot;[Position]
+      where Position &gt;= &quot;Episode Start Position&quot;
+        and record.hasQualifyingReason
+        and difference in days between record.targetDate and &quot;Episode End Date&quot; &lt;= 120
+      return all record
+  ).observation</pre></details>
+<details class="def" id="d25" data-name="Denominator Exclusions" data-to="d23 d26 d28 d30 d31"><summary>Denominator Exclusions</summary><pre>define &quot;Denominator Exclusions&quot;:
+  &quot;Denominator&quot;
+    and ( ( not &quot;Received Antianxiety Or Hypnotic Drug&quot; and &quot;Drug Classes Are Unanswered&quot; )
+        or &quot;Has Life Expectancy Under Six Months&quot;
+        or &quot;Receives Hospice Care&quot; )</pre></details>
+<details class="def" id="d26" data-name="Received Antianxiety Or Hypnotic Drug" data-to="d27 d24"><summary>Received Antianxiety Or Hypnotic Drug</summary><pre>define &quot;Received Antianxiety Or Hypnotic Drug&quot;:
+  &quot;Is Checked&quot;(&quot;Target Assessment&quot;, &quot;N0415 Drug classes received&quot;, &quot;Antianxiety&quot;)
+    or &quot;Is Checked&quot;(&quot;Target Assessment&quot;, &quot;N0415 Drug classes received&quot;, &quot;Hypnotic&quot;)</pre></details>
+<details class="def" id="d27" data-name="Is Checked" data-to=""><summary>Is Checked</summary><pre>define function &quot;Is Checked&quot;(record ObservationScreeningAssessment, item Code, box Code):
+  exists ( record.component Component
+      where Component.code ~ item
+        and (Component.value as Concept) ~ box
+  )</pre></details>
+<details class="def" id="d28" data-name="Drug Classes Are Unanswered" data-to="d29 d24"><summary>Drug Classes Are Unanswered</summary><pre>define &quot;Drug Classes Are Unanswered&quot;:
+  &quot;Is Checklist Unanswered&quot;(&quot;Target Assessment&quot;, &quot;N0415 Drug classes received&quot;)</pre></details>
+<details class="def" id="d29" data-name="Is Checklist Unanswered" data-to=""><summary>Is Checklist Unanswered</summary><pre>define function &quot;Is Checklist Unanswered&quot;(record ObservationScreeningAssessment, item Code):
+  not exists ( record.component Component
+      where Component.code ~ item
+        and Component.value is not null
+  )
+    or exists ( record.component Component
+        where Component.code ~ item
+          and Component.value is null
+    )</pre></details>
+<details class="def" id="d30" data-name="Has Life Expectancy Under Six Months" data-to="d14 d24"><summary>Has Life Expectancy Under Six Months</summary><pre>define &quot;Has Life Expectancy Under Six Months&quot;:
+  Coalesce(&quot;Coded Answer&quot;(&quot;Target Assessment&quot;, &quot;J1400 Life expectancy under 6 months&quot;) ~ &quot;Yes&quot;, false)</pre></details>
+<details class="def" id="d31" data-name="Receives Hospice Care" data-to="d27 d24"><summary>Receives Hospice Care</summary><pre>define &quot;Receives Hospice Care&quot;:
+  &quot;Is Checked&quot;(&quot;Target Assessment&quot;, &quot;O0110b Treatments while a resident&quot;, &quot;Hospice care&quot;)</pre></details>
+<details class="def" id="d32" data-name="Numerator" data-to="d23 d25 d26"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
+  &quot;Denominator&quot;
+    and not &quot;Denominator Exclusions&quot;
+    and &quot;Received Antianxiety Or Hypnotic Drug&quot;</pre></details>
+    
+    <ul hidden><li id="n1" data-name="Any code" data-sub="Position"></li><li id="n2" data-name="MDS Record Codes" data-sub="ObservationScreeningAssessment"></li></ul></section>
+  <section class="part" id="data"><h2>Data it needs</h2>
+    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>ObservationScreeningAssessment</td><td>MDS Record Codes</td><td class="mono"></td></tr><tr><td>Position</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
+  <section class="part" id="known"><h2>What implementers found</h2>
+    <p class="note">Nothing recorded yet.</p>
+    <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=community%2Fnursing-home-antianxiety-hypnotic-long-stay&amp;version=0.1.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=community%2Fnursing-home-antianxiety-hypnotic-long-stay">Report a defect</a></div></section>
+  <section class="part" id="run"><h2>Run it</h2>
+    <p class="note">From a clone of the repository, on the test cases it carries. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">Running measures</a> covers your own patients and other engines.</p>
+    <pre class="cmd">pnpm oq test measures/community/nursing-home-antianxiety-hypnotic-long-stay
+pnpm oq test-sql measures/community/nursing-home-antianxiety-hypnotic-long-stay
+pnpm oq fhir-bundle measures/community/nursing-home-antianxiety-hypnotic-long-stay</pre>
+    <details class="more"><summary>47 test cases</summary><div class="scroll"><table class="data"><thead><tr><th>Case</th><th>Initial population</th><th>Denominator</th><th>Denominator exclusion</th><th>Numerator</th></tr></thead><tbody><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/amended-record-used.json">amended-record-used</a><br>The target assessment has the status amended and records an antianxiety drug. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/antianxiety-drug.json">antianxiety-drug</a><br>The target assessment records an antianxiety drug (N0415B1). Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/both-drugs.json">both-drugs</a><br>The target assessment records both an antianxiety and a hypnotic drug. Counted once.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/corrected-record-used.json">corrected-record-used</a><br>The target assessment is a corrected record that records an antianxiety drug.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/dash-and-hypnotic.json">dash-and-hypnotic</a><br>A hypnotic is recorded and the item also has a dash. A dash excludes only residents outside the numerator. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/dash-and-other-class.json">dash-and-other-class</a><br>The drug class item has a dash and an antidepressant. The dash stands for one of the two classes measured. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/days-away-not-counted-100.json">days-away-not-counted-100</a><br>As the case with 101 days, but the resident returns on January 31. 100 days in the facility. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/days-away-not-counted-101.json">days-away-not-counted-101</a><br>Two stays in one episode: December 1 to January 10 (40 days) and January 30 to March 31 (61 days). 101 days in the facility.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/death-in-facility.json">death-in-facility</a><br>Died February 20, 2026. The death record ends the episode but holds no clinical items, so the February 10 assessment, which records an antianxiety drug, is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/discharged-100-days.json">discharged-100-days</a><br>Entered November 1, 2025 and discharged February 9, 2026: 100 days. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/discharged-101-days.json">discharged-101-days</a><br>Entered November 1, 2025 and discharged February 10, 2026. The day of discharge is not counted, which leaves 101 days. The discharge assessment is the target and records an antianxiety drug.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/discharged-after-period.json">discharged-after-period</a><br>The discharge assessment of April 1, 2026 records an antianxiety drug but falls after the target period. The resident counts as still there and the February assessment is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/discharged-before-period.json">discharged-before-period</a><br>Long stay that ended on December 31, 2025, the day before the target period. Outside the initial population.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/discharged-first-day.json">discharged-first-day</a><br>Long stay that ended on January 1, 2026, the first day of the target period. The discharge assessment records an antianxiety drug.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/discharged-last-day.json">discharged-last-day</a><br>Long stay that ended on March 31, 2026, the last day of the target period. The discharge assessment, which records an antianxiety drug, is the target instead of the February assessment.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/drug-item-dash.json">drug-item-dash</a><br>The drug class item has a dash and no drug class is recorded. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/drug-item-missing.json">drug-item-missing</a><br>The target assessment has no component for the drug class item. This package treats a missing item like a dash. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/hospice-dash.json">hospice-dash</a><br>O0110K1b has a dash and a hypnotic is recorded. The specification excludes on the answer yes only. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/hospice-no-drug.json">hospice-no-drug</a><br>Hospice care while a resident (O0110K1b), no drug. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/hospice-on-earlier-assessment.json">hospice-on-earlier-assessment</a><br>An earlier assessment records hospice care and the target assessment does not. Only the target assessment is read. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/hospice-with-drug.json">hospice-with-drug</a><br>Hospice care while a resident (O0110K1b), listed after dialysis, and a hypnotic. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/hypnotic-drug.json">hypnotic-drug</a><br>The target assessment records a hypnotic drug (N0415D1). Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/hypnotic-listed-after-other-class.json">hypnotic-listed-after-other-class</a><br>An antidepressant is listed before the hypnotic. Every checked box is read, not only the first. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/inactivated-record-ignored.json">inactivated-record-ignored</a><br>A March assessment that records an antianxiety drug was entered in error (an inactivated MDS record). The February assessment is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/item-set-panel-codes.json">item-set-panel-codes</a><br>The records carry the LOINC codes of their item sets instead of the whole-instrument code: tracking record of 2024, quarterly assessments (NQ). The latest one records an antianxiety drug.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/latest-assessment-wins.json">latest-assessment-wins</a><br>The December 2025 assessment records an antianxiety drug and the March 2026 assessment records neither drug class. The March one is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/life-expectancy-dash.json">life-expectancy-dash</a><br>J1400 has a dash and there is no drug. The specification excludes on the answer yes only. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/life-expectancy-no-drug.json">life-expectancy-no-drug</a><br>Life expectancy under six months (J1400 = 1), no drug. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/life-expectancy-with-drug.json">life-expectancy-with-drug</a><br>Life expectancy under six months (J1400 = 1) and an antianxiety drug. The exclusion applies whatever the drugs. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/missing-entry-record.json">missing-entry-record</a><br>No entry record exists. The first record is a quarterly assessment whose entry date is more than 106 days earlier, so the entry is set to 106 days before it. Still a long stay.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/neither-drug.json">neither-drug</a><br>Resident since June 2025, still in the facility on March 31. The February quarterly assessment has &quot;none of the above&quot; for drug classes. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/no-records.json">no-records</a><br>A patient with no MDS record is not a resident of the facility.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/non-qualifying-record-skipped.json">non-qualifying-record-skipped</a><br>The latest record is an interim payment assessment (A0310B = 08), which is not a qualifying reason. The earlier quarterly assessment, which records an antianxiety drug, is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/ongoing-100-days.json">ongoing-100-days</a><br>Entered December 22, 2025 and still there on March 31, 2026: 100 days. Short stay, outside the initial population.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/ongoing-101-days.json">ongoing-101-days</a><br>Entered December 21, 2025 and still there on March 31, 2026: 101 days counting both days. Long stay. The target assessment records an antianxiety drug.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/other-drug-classes.json">other-drug-classes</a><br>The target assessment records an antipsychotic and an antidepressant. The measure does not count these classes.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/other-facility-days-not-counted.json">other-facility-days-not-counted</a><br>Six months in one facility, then admission to another on January 10. Episodes stay within one facility; the resident is short stay in the facility that holds the latest record.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/other-treatment-only.json">other-treatment-only</a><br>Dialysis is the only treatment recorded. It is not hospice care, so the resident is not excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/preliminary-record-ignored.json">preliminary-record-ignored</a><br>The only assessment within 120 days is preliminary, that is, not yet accepted. No target assessment.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/return-after-30-days.json">return-after-30-days</a><br>Discharged return anticipated January 5 and back on February 4, 30 days later. The episode continues, so the resident is long stay. The target assessment records an antianxiety drug.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/return-after-31-days.json">return-after-31-days</a><br>Discharged return anticipated January 5 and back on February 5, 31 days later. A new episode starts, with 55 days in the facility. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/return-not-anticipated.json">return-not-anticipated</a><br>Discharged return not anticipated January 5 and admitted again January 10. A new episode starts, so only the days since January 10 count. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/same-day-later-processed.json">same-day-later-processed</a><br>Two quarterly assessments have the same reference date. The one issued later, which records neither drug class, is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/target-120-days.json">target-120-days</a><br>The latest assessment is dated December 1, 2025, 120 days before the end of the target period. It is the target and records an antianxiety drug.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/target-121-days.json">target-121-days</a><br>The latest assessment is dated November 30, 2025, 121 days before the end of the target period. Long-stay resident without a target assessment: outside the denominator.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/target-5-day-assessment.json">target-5-day-assessment</a><br>The target assessment is a PPS 5-day assessment with no OBRA reason (A0310B = 01), a qualifying reason, and records an antianxiety drug. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/tests/target-in-latest-episode-only.json">target-in-latest-episode-only</a><br>A long episode ends December 1 with return not anticipated and a discharge assessment that records an antianxiety drug. The next starts December 10 and has only an interim payment assessment. No target assessment.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr></tbody></table></div></details></section>
+  <section class="part" id="files"><h2>Files and terms</h2>
+    <ul><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/README.md">README.md</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/openquality.yaml">openquality.yaml</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/fhir/Measure-NursingHomeAntianxietyHypnoticLongStay.json">fhir/Measure-NursingHomeAntianxietyHypnoticLongStay.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/cql/NursingHomeAntianxietyHypnoticLongStay.cql">cql/NursingHomeAntianxietyHypnoticLongStay.cql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/sql/nursing-home-antianxiety-hypnotic-long-stay.sql">sql/nursing-home-antianxiety-hypnotic-long-stay.sql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/views/mds_item.json">views/mds_item.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-antianxiety-hypnotic-long-stay/views/mds_record_coding.json">views/mds_record_coding.json</a></li></ul>
+    <p class="note">Licence of this package: CC0-1.0.</p>
+    </section>
+  <footer>Generated from the repository by <code>pnpm build-library</code>. How measures are sorted: <a href="/learn/measure-categories">Measure categories</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.</footer>
+</div>
+<script src="/measure.js" defer></script>
+</body>
+</html>

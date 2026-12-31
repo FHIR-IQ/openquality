@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FHIR implementation guides for measure teams — Open Quality</title>
+<meta name="description" content="Which FHIR implementation guide covers which data, the version published now, whether a US rule names it, and what a quality measure reads from it.">
+<link rel="canonical" href="https://openquality.us/learn/fhir-implementation-guides">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/learn/fhir-implementation-guides">
+<meta property="og:title" content="FHIR implementation guides for measure teams — Open Quality">
+<meta property="og:description" content="Which FHIR implementation guide covers which data, the version published now, whether a US rule names it, and what a quality measure reads from it.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<style>
+  .crumbs{font-size:13px; color:var(--muted); padding-top:34px}
+  .crumbs a{color:var(--muted); text-decoration:none}
+  .crumbs a:hover{color:var(--accent)}
+  .entry-head{padding:10px 0 22px; border-bottom:1px solid var(--hairline)}
+  .entry-head h1{font-size:34px; margin:0 0 14px; max-width:760px}
+  .facts{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .fact{font-size:12px; font-weight:500; padding:3px 9px; border-radius:999px;
+    border:1px solid var(--hairline); color:var(--muted); white-space:nowrap}
+  .fact.on{border-color:var(--accent); color:var(--accent)}
+  .prose{max-width:760px; padding:30px 0 10px; font-size:16px}
+  .prose h2{font-size:21px; font-weight:600; letter-spacing:-.02em; margin:34px 0 10px}
+  .prose h3{font-size:16px; font-weight:600; margin:26px 0 8px}
+  .prose p{margin:0 0 16px}
+  .prose ul,.prose ol{margin:0 0 16px; padding-left:22px}
+  .prose li{margin:0 0 6px}
+  .prose a{color:var(--accent); text-decoration:none; border-bottom:1px solid var(--hairline)}
+  .prose a:hover{border-bottom-color:var(--accent)}
+  .prose code{background:var(--surface); border:1px solid var(--hairline);
+    border-radius:4px; padding:1px 5px}
+  .prose pre{background:var(--surface); border:1px solid var(--hairline);
+    border-radius:var(--radius); padding:14px 16px; overflow-x:auto; margin:0 0 18px}
+  .prose pre code{background:none; border:0; padding:0; font-size:12.5px; line-height:1.7}
+  .prose blockquote{margin:0 0 18px; padding:2px 0 2px 18px; border-left:2px solid var(--accent);
+    color:var(--ink)}
+  .prose table{border-collapse:collapse; width:100%; margin:0 0 18px; font-size:14px; display:block;
+    overflow-x:auto}
+  .prose th,.prose td{border:1px solid var(--hairline); padding:7px 10px; text-align:left}
+  .prose th{font-weight:600}
+  .prose hr{border:0; border-top:1px solid var(--hairline); margin:26px 0}
+  .prose strong{font-weight:600}
+  .after{border-top:1px solid var(--hairline); margin-top:30px; padding-top:24px; max-width:760px}
+  .after h2{font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--muted); margin:0 0 12px}
+  .after p{font-size:14px; color:var(--muted); margin:0 0 16px}
+
+  .toc{font-size:14px; max-width:760px; margin:24px 0 0; padding:0 0 0 18px; color:var(--muted)}
+  .toc a{color:var(--muted); text-decoration:none} .toc a:hover{color:var(--accent)}
+  .shelf{padding:26px 0; border-top:1px solid var(--hairline)}
+  .shelf h2{font-size:22px; font-weight:600; letter-spacing:-.02em; margin:0 0 16px}
+  .cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px}
+  .card{display:block; background:var(--surface); border:1px solid var(--hairline); border-radius:var(--radius); padding:16px 18px; text-decoration:none}
+  .card:hover{border-color:var(--accent)}
+  .card b{font-weight:600; font-size:16px} .card p{margin:6px 0 0; font-size:14px; line-height:1.55; color:var(--muted)}
+</style>
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/learn">Learn</a> &nbsp;/&nbsp; Standards</div>
+  <div class="entry-head">
+    <h1>FHIR implementation guides for measure teams</h1>
+    <div class="facts"><span class="fact">Facts checked 2026-12-31</span>
+      <a class="fact" href="https://github.com/FHIR-IQ/openquality/blob/main/docs/guides/fhir-implementation-guides.md">Source</a></div>
+    <ul class="toc"><li><a href="#i-have-this-data-which-guide">I have this data, which guide?</a></li><li><a href="#current-versions-and-the-versions-rules-name">Current versions and the versions rules name</a></li><li><a href="#what-each-guide-is-for">What each guide is for</a></li><li><a href="#example-one-hospital-claim-field-by-field">Example: one hospital claim, field by field</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#sources">Sources</a></li></ul>
+  </div>
+  <article class="prose">
+<p>FHIR defines general records such as Patient, Observation and ExplanationOfBenefit. An implementation guide (IG) narrows them for one job: which fields are required, which code systems to use, and which API calls to support. A measure team meets about twenty of them. This page says which one covers your data, which version is current, and which versions a US rule names.</p>
+<p>The published version and the regulated version are often different. Check both before you write &quot;conformant&quot; in a contract.</p>
+<h2 id="i-have-this-data-which-guide">I have this data, which guide?</h2>
+<table>
+<thead>
+<tr>
+<th>I have</th>
+<th>Start with</th>
+<th>What a measure gets</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Clinical data from a certified EHR</td>
+<td>US Core</td>
+<td>Conditions, labs, vital signs, medications, encounters</td>
+</tr>
+<tr>
+<td>Clinical data for an eCQM written in CQL</td>
+<td>QI-Core</td>
+<td>US Core plus what measures need, such as &quot;not done, with a reason&quot;</td>
+</tr>
+<tr>
+<td>Paid claims from a health plan</td>
+<td>CARIN Blue Button</td>
+<td>Diagnoses, procedures, dates, bill type, discharge status</td>
+</tr>
+<tr>
+<td>Claims and clinical data from another payer</td>
+<td>Da Vinci PDex</td>
+<td>Payer-held clinical data, claims, prior authorizations</td>
+</tr>
+<tr>
+<td>A plan&#39;s provider directory</td>
+<td>PDex Plan-Net</td>
+<td>Networks, locations, specialties</td>
+</tr>
+<tr>
+<td>A list of members assigned to a provider</td>
+<td>Da Vinci ATR</td>
+<td>Who belongs in the denominator</td>
+</tr>
+<tr>
+<td>Data for thousands of patients</td>
+<td>Bulk Data Access</td>
+<td>Files of FHIR resources, one JSON record per line</td>
+</tr>
+<tr>
+<td>Chart documents a payer asked for</td>
+<td>Da Vinci CDex</td>
+<td>C-CDA documents, PDFs or FHIR resources</td>
+</tr>
+<tr>
+<td>FHIR data to query with SQL</td>
+<td>SQL on FHIR</td>
+<td>Flat tables defined once and reused</td>
+</tr>
+<tr>
+<td>Measure logic to publish</td>
+<td>Quality Measure IG and CRMI</td>
+<td>Measure and Library resources, versions, packages</td>
+</tr>
+<tr>
+<td>Measure results or gap lists to send</td>
+<td>DEQM</td>
+<td>MeasureReport resources and gaps in care</td>
+</tr>
+<tr>
+<td>Coverage details from an ID card</td>
+<td>CARIN Digital Insurance Card</td>
+<td>Member and plan identifiers</td>
+</tr>
+</tbody></table>
+<h2 id="current-versions-and-the-versions-rules-name">Current versions and the versions rules name</h2>
+<p>Published versions and dates come from each guide&#39;s history file on hl7.org, read on 2026-12-31. Ballots are drafts and are not counted as current. &quot;Named in regulation&quot; means listed in <a href="https://www.ecfr.gov/current/title-45/section-170.215">45 CFR 170.215</a>, where the Office of the National Coordinator for Health IT (ONC) adopts API standards for HHS.</p>
+<h3 id="measures-and-clinical-data">Measures and clinical data</h3>
+<table>
+<thead>
+<tr>
+<th>Guide</th>
+<th>Current version</th>
+<th>Named in regulation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://hl7.org/fhir/us/core/history.html">US Core</a></td>
+<td>9.0.0, 2026-05-31</td>
+<td>6.1.0</td>
+</tr>
+<tr>
+<td><a href="https://hl7.org/fhir/us/qicore/history.html">QI-Core</a></td>
+<td>7.0.2, 2026-04-04</td>
+<td>Not listed</td>
+</tr>
+<tr>
+<td><a href="https://hl7.org/fhir/us/cqfmeasures/history.html">Quality Measure IG</a> (cqfmeasures)</td>
+<td>5.0.0, 2024-11-04</td>
+<td>Not listed</td>
+</tr>
+<tr>
+<td><a href="https://hl7.org/fhir/uv/crmi/history.html">CRMI</a></td>
+<td>2.0.0, 2026-07-02</td>
+<td>Not listed</td>
+</tr>
+<tr>
+<td><a href="https://hl7.org/fhir/us/davinci-deqm/history.html">DEQM</a>, includes Gaps in Care</td>
+<td>5.0.0, 2025-05-19</td>
+<td>Not listed</td>
+</tr>
+<tr>
+<td><a href="https://hl7.org/fhir/uv/bulkdata/history.html">Bulk Data Access</a></td>
+<td>4.0.0, 2026-12-18</td>
+<td>1.0.0</td>
+</tr>
+<tr>
+<td><a href="https://hl7.org/fhir/uv/sql-on-fhir/3.0.0-202609-ballot/en/index.html">SQL on FHIR</a></td>
+<td>2.0.0 at its original site; 3.0.0 is a ballot, 2026-08-14</td>
+<td>Not listed</td>
+</tr>
+</tbody></table>
+<h3 id="claims-payers-and-prior-authorization">Claims, payers and prior authorization</h3>
+<table>
+<thead>
+<tr>
+<th>Guide</th>
+<th>Current version</th>
+<th>Named in regulation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://hl7.org/fhir/us/carin-bb/history.html">CARIN Blue Button</a></td>
+<td>2.2.0, 2026-03-27</td>
+<td>2.2.0</td>
+</tr>
+<tr>
+<td><a href="https://hl7.org/fhir/us/insurance-card/history.html">CARIN Digital Insurance Card</a></td>
+<td>1.1.0, 2024-04-16</td>
+<td>Not listed</td>
+</tr>
+<tr>
+<td><a href="https://hl7.org/fhir/us/davinci-pdex/history.html">Da Vinci PDex</a></td>
+<td>2.2.0, 2026-08-22</td>
+<td>2.1.0</td>
+</tr>
+<tr>
+<td><a href="https://hl7.org/fhir/us/davinci-pdex-plan-net/history.html">PDex Plan-Net</a></td>
+<td>1.2.0, 2025-02-25</td>
+<td>1.2.0</td>
+</tr>
+<tr>
+<td><a href="https://hl7.org/fhir/us/davinci-hrex/history.html">Da Vinci HRex</a></td>
+<td>1.2.0, 2026-03-24</td>
+<td>Not listed</td>
+</tr>
+<tr>
+<td><a href="https://hl7.org/fhir/us/davinci-atr/history.html">Da Vinci ATR</a></td>
+<td>2.1.0, 2025-05-16</td>
+<td>Not listed</td>
+</tr>
+<tr>
+<td><a href="https://hl7.org/fhir/us/davinci-crd/history.html">Da Vinci CRD</a></td>
+<td>2.2.1, 2026-03-27</td>
+<td>2.2.1</td>
+</tr>
+<tr>
+<td><a href="https://hl7.org/fhir/us/davinci-dtr/history.html">Da Vinci DTR</a></td>
+<td>2.2.0, 2026-03-27</td>
+<td>2.2.0</td>
+</tr>
+<tr>
+<td><a href="https://hl7.org/fhir/us/davinci-pas/history.html">Da Vinci PAS</a></td>
+<td>2.2.1, 2026-03-27</td>
+<td>2.2.1</td>
+</tr>
+<tr>
+<td><a href="https://hl7.org/fhir/us/davinci-cdex/history.html">Da Vinci CDex</a></td>
+<td>2.1.0, 2025-02-11</td>
+<td>2.1.0</td>
+</tr>
+<tr>
+<td><a href="https://hl7.org/fhir/us/davinci-ra/history.html">Da Vinci Risk Adjustment</a></td>
+<td>2.1.0, 2025-07-02</td>
+<td>Not listed</td>
+</tr>
+<tr>
+<td><a href="https://hl7.org/fhir/us/davinci-vbpr/history.html">Da Vinci VBPR</a></td>
+<td>1.1.0, 2025-12-08</td>
+<td>Not listed</td>
+</tr>
+</tbody></table>
+<h3 id="what-named-does-and-does-not-mean">What &quot;named&quot; does and does not mean</h3>
+<ul>
+<li><strong>Listed is not the same as required of you.</strong> CRD, DTR and PAS are tied to EHR certification criteria in <a href="https://www.ecfr.gov/current/title-45/section-170.315">45 CFR 170.315(g)(31) to (33)</a>. For payers, the 2024 CMS rule (CMS-0057-F) requires FHIR 4.0.1, US Core and other base standards, and only <a href="https://www.federalregister.gov/documents/2024/02/08/2024-00895/medicare-and-medicaid-programs-patient-protection-and-affordable-care-act-advancing-interoperability">recommends</a> CARIN Blue Button, PDex, CRD, DTR and PAS.</li>
+<li><strong>That may change.</strong> A <a href="https://www.federalregister.gov/documents/2026/04/14/2026-07205/medicare-and-medicaid-programs-patient-protection-and-affordable-care-act-interoperability-standards">proposed rule of April 14, 2026</a> (CMS-0062-P) would make those payer guides mandatory from October 1, 2027. We found no final rule by December 31, 2026.</li>
+<li><strong>Payer rules point to an empty paragraph.</strong> The Medicare Advantage API rule, <a href="https://www.ecfr.gov/current/title-42/section-422.119">42 CFR 422.119(c)</a>, still points to the paragraph that held US Core 3.1.1. The Medicaid and federal exchange rules do the same. That version expired on January 1, 2026, and <a href="https://www.federalregister.gov/documents/2026/10/28/2026-21943/health-data-technology-and-interoperability-onc-deregulatory-actions-to-unleash-prosperity">ONC&#39;s October 2026 rule</a> removed it. US Core 6.1.0 is the only version now in the list. The proposed rule would update the references.</li>
+<li><strong>Newer versions can be allowed.</strong> ONC approves some for voluntary use in certified software. The <a href="https://healthit.gov/resources/2026-standards-version-advancement-process-svap-fact-sheet/">2026 list</a> adds US Core 9.0.0, and 7.0.0 and 8.0.0 stay available. Section 422.119(c)(4) lets Medicare Advantage plans use ONC-approved updates, with conditions.</li>
+</ul>
+<h2 id="what-each-guide-is-for">What each guide is for</h2>
+<h3 id="guides-that-carry-the-measure">Guides that carry the measure</h3>
+<p><strong>US Core</strong> sets the minimum profiles for US clinical data. It follows the federal data list, USCDI. Most measure inputs start here.</p>
+<p><strong>QI-Core</strong> builds on US Core for quality measures and decision support. Most CQL in this library declares <code>using QICore version &#39;6.0.0&#39;</code>, which is older than the current 7.0.2. Do not mix versions without testing. Watch <a href="https://hl7.org/fhir/us/quality-core/1.0.0-202609-ballot/en/index.html">US Quality Core</a> too: a first ballot, dated 2026-08-13, profiles the federal USCDI+ Quality data list. It says itself that it is not an update to federal health IT certification rules.</p>
+<p><strong>Quality Measure IG</strong> says how to write a measure as FHIR <code>Measure</code> and <code>Library</code> resources with CQL: populations, scoring and stratifiers.</p>
+<p><strong>CRMI</strong> covers publishing those artifacts: versions, dependencies and packaging. In this repository <code>pnpm oq fhir-bundle &lt;package&gt;</code> writes a Bundle in the shape of the CRMI package operation.</p>
+<p><strong>DEQM</strong> moves data and results. It defines individual, summary and subject-list MeasureReports. Gaps in Care is part of it, with a <code>care-gaps</code> operation and a status for each gap.</p>
+<h3 id="guides-that-carry-the-data">Guides that carry the data</h3>
+<p><strong>CARIN Blue Button</strong> presents adjudicated claims as ExplanationOfBenefit. It has profiles for inpatient, outpatient, professional, pharmacy and oral claims. Each also has a &quot;Basis&quot; profile without the financial requirements.</p>
+<p><strong>CARIN Digital Insurance Card</strong> puts the contents of the ID card in Coverage, Patient and Organization. A measure might use it to check plan identity. It is not an enrollment history.</p>
+<p><strong>PDex</strong> shares payer-held data with members, providers and other payers. It also profiles ExplanationOfBenefit for prior authorizations. Filter these out before you count claims.</p>
+<p><strong>PDex Plan-Net</strong> describes plans, networks, organizations and practitioners. Use it for attribution by specialty or location, not for clinical logic.</p>
+<p><strong>HRex</strong> holds the shared profiles and operations that other Da Vinci guides build on. You rarely choose it directly.</p>
+<p><strong>ATR</strong> exchanges the member list for a value-based contract as a FHIR Group. It can set who is measured. It does not say who was continuously enrolled under a measure&#39;s own rules.</p>
+<p><strong>CDex</strong> lets a payer request clinical data or attachments from a provider. It can support chart review for measures that claims cannot answer.</p>
+<p><strong>Bulk Data</strong> exports data for a whole group in the background. It is transport only. It does not fix missing or poorly coded data.</p>
+<p><strong>SQL on FHIR</strong> defines a <code>ViewDefinition</code>, which turns resources into rows. Many community packages here carry views and SQL. See <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">how to run them</a>.</p>
+<h3 id="guides-that-sit-next-to-quality">Guides that sit next to quality</h3>
+<p><strong>CRD, DTR and PAS</strong> support prior authorization. See <a href="/learn/electronic-prior-authorization">Electronic prior authorization</a>.</p>
+<p><strong>Risk Adjustment</strong> reports coding gaps between payer and provider. A coding gap is not a care gap, even though both can travel in a MeasureReport.</p>
+<p><strong>VBPR</strong> reports financial and quality performance under a contract. It reuses DEQM&#39;s summary report and ATR&#39;s Group.</p>
+<h2 id="example-one-hospital-claim-field-by-field">Example: one hospital claim, field by field</h2>
+<p>Four Prevention Quality Indicator (PQI) packages count hospital admissions from claims: <a href="/measures/pqi-01-diabetes-short-term-complications">PQI 01</a>, <a href="/measures/pqi-05-copd-asthma-older-adults">PQI 05</a>, <a href="/measures/pqi-08-heart-failure">PQI 08</a> and <a href="/measures/pqi-15-asthma-younger-adults">PQI 15</a>. They read ExplanationOfBenefit in the shape of the CARIN inpatient profile, because QI-Core has no profile for that type. All four are drafts written by AI agents and await human clinical review.</p>
+<p>This is how PQI 08 reads one synthetic claim from its <code>one-admission</code> test case.</p>
+<table>
+<thead>
+<tr>
+<th>Claim fact</th>
+<th>ExplanationOfBenefit field</th>
+<th>Value in the test</th>
+<th>How PQI 08 uses it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Final claim</td>
+<td><code>status</code>, <code>use</code>, <code>outcome</code></td>
+<td><code>active</code>, <code>claim</code>, <code>complete</code></td>
+<td>All three must match</td>
+</tr>
+<tr>
+<td>Institutional</td>
+<td><code>type</code></td>
+<td><code>institutional</code></td>
+<td>Must match</td>
+</tr>
+<tr>
+<td>Inpatient</td>
+<td><code>subType</code></td>
+<td><code>inpatient</code></td>
+<td>Must match</td>
+</tr>
+<tr>
+<td>Stay dates</td>
+<td><code>supportingInfo</code>, category <code>admissionperiod</code>, <code>timingPeriod</code></td>
+<td>2026-03-10 to 2026-03-14</td>
+<td>Start gives age; end gives the discharge date</td>
+</tr>
+<tr>
+<td>Billing dates</td>
+<td><code>billablePeriod</code></td>
+<td>Same dates</td>
+<td>Fallback for the stay dates</td>
+</tr>
+<tr>
+<td>Bill type</td>
+<td><code>supportingInfo</code>, category <code>typeofbill</code></td>
+<td><code>0111</code></td>
+<td>If present, must be hospital inpatient. First and continuing interim bills and voids are left out; the last bill of a series counts</td>
+</tr>
+<tr>
+<td>Discharge status</td>
+<td><code>supportingInfo</code>, category <code>discharge-status</code></td>
+<td><code>01</code></td>
+<td><code>30</code>, still a patient, is left out</td>
+</tr>
+<tr>
+<td>Point of origin</td>
+<td><code>supportingInfo</code>, category <code>pointoforigin</code></td>
+<td><code>1</code></td>
+<td>Transfers in are excluded</td>
+</tr>
+<tr>
+<td>Principal diagnosis</td>
+<td><code>diagnosis</code>, type <code>principal</code></td>
+<td><code>I50.23</code></td>
+<td>Must be on the heart failure list</td>
+</tr>
+<tr>
+<td>DRG</td>
+<td><code>supportingInfo</code>, category <code>drg</code></td>
+<td>Absent</td>
+<td><code>999</code>, ungroupable, is excluded</td>
+</tr>
+<tr>
+<td>Procedures</td>
+<td><code>procedure</code></td>
+<td>Absent</td>
+<td>Listed cardiac procedures are excluded</td>
+</tr>
+</tbody></table>
+<p>The same claim as JSON, cut down to three of those facts:</p>
+<pre><code class="language-json">{
+  &quot;resourceType&quot;: &quot;ExplanationOfBenefit&quot;,
+  &quot;status&quot;: &quot;active&quot;,
+  &quot;use&quot;: &quot;claim&quot;,
+  &quot;outcome&quot;: &quot;complete&quot;,
+  &quot;supportingInfo&quot;: [{
+    &quot;sequence&quot;: 1,
+    &quot;category&quot;: { &quot;coding&quot;: [{
+      &quot;system&quot;: &quot;http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType&quot;,
+      &quot;code&quot;: &quot;admissionperiod&quot; }] },
+    &quot;timingPeriod&quot;: { &quot;start&quot;: &quot;2026-03-10&quot;, &quot;end&quot;: &quot;2026-03-14&quot; }
+  }],
+  &quot;diagnosis&quot;: [{
+    &quot;sequence&quot;: 1,
+    &quot;diagnosisCodeableConcept&quot;: { &quot;coding&quot;: [{
+      &quot;system&quot;: &quot;http://hl7.org/fhir/sid/icd-10-cm&quot;, &quot;code&quot;: &quot;I50.23&quot; }] },
+    &quot;type&quot;: [{ &quot;coding&quot;: [{
+      &quot;system&quot;: &quot;http://terminology.hl7.org/CodeSystem/ex-diagnosistype&quot;,
+      &quot;code&quot;: &quot;principal&quot; }] }]
+  }]
+}
+</code></pre>
+<p>Three traps:</p>
+<ol>
+<li><strong>A valid claim can still lack what you need.</strong> In <a href="https://hl7.org/fhir/us/carin-bb/STU2.2/StructureDefinition-C4BB-ExplanationOfBenefit-Inpatient-Institutional.html">CARIN Blue Button 2.2.0</a> the admission period is required. Bill type, point of origin, discharge status and DRG are optional. Count how often each is filled in.</li>
+<li><strong>Codes must match exactly.</strong> ICD-10-CM needs its decimal point: <code>I50.23</code>, not <code>I5023</code>.</li>
+<li><strong>Cancelled and replaced claims must be resolved first.</strong> The logic does not match a replacement bill to the original.</li>
+</ol>
+<p><a href="/learn/claims-data-quality">Claims data quality</a> has more checks.</p>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>Write down the exact version of every guide, not just its name.</li>
+<li>Ask the sender for its CapabilityStatement and ten sample records.</li>
+<li>Validate the samples against that version.</li>
+<li>Measure how often each field your logic reads is filled in. Conformance does not tell you this.</li>
+<li>Check the history page again before go-live. US Core, CRMI and Plan-Net posted new ballots in late 2026.</li>
+</ul>
+<p>An AI agent wrote this page, and no human expert has reviewed it yet.</p>
+<h2 id="sources">Sources</h2>
+<p>All read on 2026-12-31.</p>
+<ul>
+<li>HL7 International, version history file (<code>package-list.json</code>) for each guide in the tables, at hl7.org/fhir. The history pages linked in the tables show the same releases.</li>
+<li>HL7 International, home pages of the guides described above, in the versions listed. SQL on FHIR and US Quality Core: ballot versions, August 2026.</li>
+<li>HL7 International, <a href="https://hl7.org/fhir/us/carin-bb/STU2.2/StructureDefinition-C4BB-ExplanationOfBenefit-Inpatient-Institutional.html">CARIN Blue Button 2.2.0 inpatient profile</a>, March 27, 2026, read from the published package.</li>
+<li>eCFR, <a href="https://www.ecfr.gov/current/title-45/section-170.215">45 CFR 170.215</a>, <a href="https://www.ecfr.gov/current/title-45/section-170.315">45 CFR 170.315</a> and <a href="https://www.ecfr.gov/current/title-42/section-422.119">42 CFR 422.119</a>, text as of December 28, 2026.</li>
+<li>CMS, <a href="https://www.federalregister.gov/documents/2024/02/08/2024-00895/medicare-and-medicaid-programs-patient-protection-and-affordable-care-act-advancing-interoperability">Interoperability and Prior Authorization final rule, CMS-0057-F</a>, February 8, 2024.</li>
+<li>CMS, <a href="https://www.federalregister.gov/documents/2026/04/14/2026-07205/medicare-and-medicaid-programs-patient-protection-and-affordable-care-act-interoperability-standards">Interoperability Standards and Prior Authorization for Drugs proposed rule, CMS-0062-P</a>, April 14, 2026.</li>
+<li>ONC, <a href="https://www.federalregister.gov/documents/2026/10/28/2026-21943/health-data-technology-and-interoperability-onc-deregulatory-actions-to-unleash-prosperity">Deregulatory Actions final rule (HTI-5)</a>, October 28, 2026.</li>
+<li>ONC, <a href="https://healthit.gov/resources/2026-standards-version-advancement-process-svap-fact-sheet/">2026 SVAP fact sheet</a>, 2026.</li>
+<li>Open Quality, <a href="https://github.com/FHIR-IQ/openquality/tree/main/measures/community/pqi-08-heart-failure">PQI 08 package</a>: CQL, README and test cases.</li>
+</ul>
+
+  </article>
+  <footer>
+    Generated from <code>docs/guides</code> by <code>pnpm build-library</code>. Found a mistake? <a href="https://github.com/FHIR-IQ/openquality/issues/new">Tell us</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.
+  </footer>
+</div>
+</body>
+</html>

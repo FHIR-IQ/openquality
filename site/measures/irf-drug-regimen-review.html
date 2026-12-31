@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drug Regimen Review Conducted with Follow-Up for Identified Issues (IRF) — Open Quality</title>
+<meta name="description" content="The share of Medicare stays in an inpatient rehabilitation facility in which the patient's medicines were reviewed at admission and each clinically significant issue, then and later in the stay, was taken to a physician and dealt with by midnight of the next day. A higher rate is better.">
+<link rel="canonical" href="https://openquality.us/measures/irf-drug-regimen-review">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/measures/irf-drug-regimen-review">
+<meta property="og:title" content="Drug Regimen Review Conducted with Follow-Up for Identified Issues (IRF) — Open Quality">
+<meta property="og:description" content="The share of Medicare stays in an inpatient rehabilitation facility in which the patient's medicines were reviewed at admission and each clinically significant issue, then and later in the stay, was taken to a physician and dealt with by midnight of the next day. A higher rate is better.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/measure.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/explore">Explore</a></div>
+  <div class="entry-head">
+    <h1>Drug Regimen Review Conducted with Follow-Up for Identified Issues (IRF)</h1>
+    <p>The share of Medicare stays in an inpatient rehabilitation facility in which the patient's medicines were reviewed at admission and each clinically significant issue, then and later in the stay, was taken to a physician and dealt with by midnight of the next day. A higher rate is better.</p>
+    <div class="facts"><span class="fact mono">CMIT 00225</span><span class="fact mono">CMS ID I021.01</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">Inpatient Rehabilitation Facility Quality Reporting Program</span></div>
+    <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=pay-for-reporting">Pay for reporting</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a><a class="fact" href="/explore?runs=sql">SQL on FHIR</a></div>
+    <p class="note" style="margin-top:14px">Other versions of this measure, with their own rules, are used in: Home Health Quality Reporting Program, Long-Term Care Hospital Quality Reporting Program, Skilled Nursing Facility Quality Reporting Program.</p>
+    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
+    
+  </div>
+  <section class="part" id="flow"><h2>Who lands where</h2>
+    <p class="note">Each bar is the share of this package's 38 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
+    <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:76.3%"></i></span><span class="n">29 of 38</span><small>Medicare stays with a discharge date in the period, without duplicates and overlapping stays.</small></li><li><b>Denominator</b><span class="bar"><i style="width:76.3%"></i></span><span class="n">29 of 38</span><small>All stays in the initial population.</small></li><li><b>Numerator</b><span class="bar"><i style="width:52.6%"></i></span><span class="n">20 of 38</span><small>Stays with a review at admission that found no issue, found no medicines in use, or found issues that were handled in time, and with every later issue handled in time or none found.</small></li></ul></section>
+  <section class="part" id="logic"><h2>How the logic fits together</h2>
+    <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d9" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d10" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
+    <div class="map" id="map" hidden></div>
+    <h3>Definitions</h3>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/cql/IRFDrugRegimenReview.cql">cql/IRFDrugRegimenReview.cql</a>, without a CQL translator. The file is what runs.</p>
+    <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
+  &quot;IRF Stays&quot; Stay
+    return all Stay.observation</pre></details>
+<details class="def" id="d2" data-name="IRF Stays" data-to="d3"><summary>IRF Stays</summary><pre>define &quot;IRF Stays&quot;:
+  &quot;Records Without Duplicates&quot; Stay
+    where not exists ( &quot;Records Without Duplicates&quot; Other
+        where Other.facility = Stay.facility
+          and ( ( Other.admissionDate after Stay.admissionDate
+                and Other.admissionDate before Stay.dischargeDate
+            )
+              or ( Other.admissionDate before Stay.admissionDate
+                  and Stay.admissionDate before Other.dischargeDate
+              )
+          )
+    )</pre></details>
+<details class="def" id="d3" data-name="Records Without Duplicates" data-to="d4 d5 n1 n2"><summary>Records Without Duplicates</summary><pre>define &quot;Records Without Duplicates&quot;:
+  ( &quot;Positions&quot;(Count(&quot;Medicare Records&quot;)) ) Position
+    let record: &quot;Medicare Records&quot;[Position]
+    where not exists ( (&quot;Positions&quot;(Count(&quot;Medicare Records&quot;))) Better
+        where Better &lt; Position
+          and &quot;Medicare Records&quot;[Better].facility = record.facility
+          and &quot;Medicare Records&quot;[Better].admissionDate = record.admissionDate
+    )
+    return all record</pre></details>
+<details class="def" id="d4" data-name="Positions" data-to=""><summary>Positions</summary><pre>define function &quot;Positions&quot;(size Integer):
+  if size &lt; 1 then List&lt;Integer&gt;{ }
+    else ( expand { Interval[0, size - 1] } ) Unit
+      return all start of Unit</pre></details>
+<details class="def" id="d5" data-name="Medicare Records" data-to="d6 d7 d8"><summary>Medicare Records</summary><pre>define &quot;Medicare Records&quot;:
+  &quot;IRF-PAI Observations&quot; Observation
+    let admissionDate: &quot;Date Answer&quot;(Observation, &quot;Item 12 Admission date&quot;),
+      dischargeDate: &quot;Date Answer&quot;(Observation, &quot;Item 40 Discharge date&quot;)
+    where admissionDate is not null
+      and dischargeDate during Interval[date from start of &quot;Measurement Period&quot;, date from end of &quot;Measurement Period&quot;]
+      and exists ( (&quot;Coded Answers&quot;(Observation, &quot;A1400 Payer information&quot;)) Payer
+          where Payer ~ &quot;Original Medicare&quot;
+            or Payer ~ &quot;Medicare Advantage&quot;
+      )
+    return all Tuple {
+      observation: Observation,
+      facility: Coalesce(First(Observation.performer.reference), ''),
+      admissionDate: admissionDate,
+      dischargeDate: dischargeDate,
+      issuedSecond: Coalesce(difference in seconds between @2000-01-01T00:00:00.0Z and Observation.issued, minimum Integer),
+      recordId: Observation.id
+    }
+    // Whole numbers only. Some engines do not see two equal dates as a tie.
+    sort by (difference in days between dischargeDate and @2100-01-01), (-issuedSecond), recordId desc</pre></details>
+<details class="def" id="d6" data-name="IRF-PAI Observations" data-to=""><summary>IRF-PAI Observations</summary><pre>define &quot;IRF-PAI Observations&quot;:
+  [ObservationScreeningAssessment: { &quot;IRF-PAI v4.4&quot;, &quot;IRF-PAI v4.2&quot; }] Record
+    where Record.status in { 'final', 'amended', 'corrected' }</pre></details>
+<details class="def" id="d7" data-name="Date Answer" data-to=""><summary>Date Answer</summary><pre>define function &quot;Date Answer&quot;(record ObservationScreeningAssessment, item Code):
+  date from First(record.component Component
+      where Component.code ~ item
+      return all Component.value as DateTime
+  )</pre></details>
+<details class="def" id="d8" data-name="Coded Answers" data-to=""><summary>Coded Answers</summary><pre>define function &quot;Coded Answers&quot;(record ObservationScreeningAssessment, item Code):
+  ( record.component Component
+      where Component.code ~ item
+      return all Component.value as Concept
+  ) Answer
+    where Answer is not null</pre></details>
+<details class="def" id="d9" data-name="Denominator" data-to="d1"><summary>Denominator</summary><pre>define &quot;Denominator&quot;:
+  &quot;Initial Population&quot;</pre></details>
+<details class="def" id="d10" data-name="Numerator" data-to="d9 d11 d13"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
+  &quot;Denominator&quot; Record
+    where &quot;Is Admission Review Complete&quot;(Record)
+      and &quot;Is Follow-Up During Stay Complete&quot;(Record)</pre></details>
+<details class="def" id="d11" data-name="Is Admission Review Complete" data-to="d12"><summary>Is Admission Review Complete</summary><pre>define function &quot;Is Admission Review Complete&quot;(record ObservationScreeningAssessment):
+  &quot;Coded Answer&quot;(record, &quot;N2001 Drug regimen review&quot;) ~ &quot;No issues found&quot;
+    or &quot;Coded Answer&quot;(record, &quot;N2001 Drug regimen review&quot;) ~ &quot;Not taking any medications&quot;
+    or ( &quot;Coded Answer&quot;(record, &quot;N2001 Drug regimen review&quot;) ~ &quot;Issues found&quot;
+        and &quot;Coded Answer&quot;(record, &quot;N2003 Medication follow-up&quot;) ~ &quot;Yes&quot;
+    )</pre></details>
+<details class="def" id="d12" data-name="Coded Answer" data-to="d8"><summary>Coded Answer</summary><pre>define function &quot;Coded Answer&quot;(record ObservationScreeningAssessment, item Code):
+  First(&quot;Coded Answers&quot;(record, item))</pre></details>
+<details class="def" id="d13" data-name="Is Follow-Up During Stay Complete" data-to="d12"><summary>Is Follow-Up During Stay Complete</summary><pre>define function &quot;Is Follow-Up During Stay Complete&quot;(record ObservationScreeningAssessment):
+  &quot;Coded Answer&quot;(record, &quot;N2005 Medication intervention&quot;) ~ &quot;Yes&quot;
+    or &quot;Coded Answer&quot;(record, &quot;N2005 Medication intervention&quot;) ~ &quot;No issues during the stay&quot;</pre></details>
+    
+    <ul hidden><li id="n1" data-name="Any code" data-sub="Position"></li><li id="n2" data-name="Any code" data-sub="Better"></li></ul></section>
+  <section class="part" id="data"><h2>Data it needs</h2>
+    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Better</td><td>No code filter</td><td class="mono"></td></tr><tr><td>Position</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
+  <section class="part" id="known"><h2>What implementers found</h2>
+    <p class="note">Nothing recorded yet.</p>
+    <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=community%2Firf-drug-regimen-review&amp;version=0.1.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=community%2Firf-drug-regimen-review">Report a defect</a></div></section>
+  <section class="part" id="run"><h2>Run it</h2>
+    <p class="note">From a clone of the repository, on the test cases it carries. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">Running measures</a> covers your own patients and other engines.</p>
+    <pre class="cmd">pnpm oq test measures/community/irf-drug-regimen-review
+pnpm oq test-sql measures/community/irf-drug-regimen-review
+pnpm oq fhir-bundle measures/community/irf-drug-regimen-review</pre>
+    <details class="more"><summary>38 test cases</summary><div class="scroll"><table class="data"><thead><tr><th>Case</th><th>Initial population</th><th>Denominator</th><th>Numerator</th></tr></thead><tbody><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/admission-issue-not-followed-up.json">admission-issue-not-followed-up</a><br>Issues at admission were not handled in time (N2003 = 0). Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/amended-record.json">amended-record</a><br>The record has status amended, which is a finished record. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/corrected-record.json">corrected-record</a><br>The record has status corrected. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/discharged-day-after.json">discharged-day-after</a><br>Discharged January 1, 2027. Not counted.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/discharged-day-before.json">discharged-day-before</a><br>Discharged December 31, 2025. Not counted.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/discharged-first-day.json">discharged-first-day</a><br>Admitted December 20, 2025 and discharged January 1, 2026, the first day of the year. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/discharged-last-day.json">discharged-last-day</a><br>Discharged December 31, 2026, the last day of the year, on IRF-PAI version 4.4. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/duplicate-later-discharge.json">duplicate-later-discharge</a><br>Two records with the same admission date. The one with the later discharge date counts, and it is not in the numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/duplicate-later-issued.json">duplicate-later-issued</a><br>Two records with the same admission and discharge dates. The one issued later counts. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/entered-in-error.json">entered-in-error</a><br>The record was inactivated. Not counted.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/follow-up-item-absent.json">follow-up-item-absent</a><br>Issues at admission and no N2003 on the record. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/follow-up-item-dash.json">follow-up-item-dash</a><br>Issues at admission and a dash for N2003. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/inactivated-duplicate.json">inactivated-duplicate</a><br>Two records with the same admission date. The one with the later discharge date does not meet the numerator, but it was inactivated (entered-in-error), so the other one counts. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/issues-followed-up.json">issues-followed-up</a><br>Issues at admission (N2001 = 1) handled by midnight of the next day (N2003 = 1), and every later issue followed up (N2005 = 1). Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/later-issue-not-followed-up.json">later-issue-not-followed-up</a><br>No issues at admission, but not every later issue was followed up in time (N2005 = 0). Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/medicaid-only.json">medicaid-only</a><br>The only payer is Medicaid. The measure counts Medicare stays. Not counted.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/medicare-advantage.json">medicare-advantage</a><br>The payer is Medicare Advantage. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/medicare-with-other-payer.json">medicare-with-other-payer</a><br>Two payers, private insurance and original Medicare. One Medicare payer is enough. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/nested-stays-and-a-later-one.json">nested-stays-and-a-later-one</a><br>A stay inside another one is removed with it. A third stay in September counts. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/no-admission-date.json">no-admission-date</a><br>The record has no admission date. It cannot be placed. Not counted.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/no-discharge-date.json">no-discharge-date</a><br>The record has no discharge date. Not counted.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/no-issue-then-issue-handled.json">no-issue-then-issue-handled</a><br>No issues at admission. One came up later and was followed up in time (N2005 = 1). Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/no-issues.json">no-issues</a><br>Stay from April 6 to April 20, 2026. No issues at admission (N2001 = 0) and none during the stay (N2005 = 9). Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/no-medications-then-issue-handled.json">no-medications-then-issue-handled</a><br>No medications at admission. An issue came up later and was followed up in time. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/no-medications.json">no-medications</a><br>The patient takes no medications (N2001 = 9, N2005 = 9). Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/overlap-in-two-facilities.json">overlap-in-two-facilities</a><br>The dates overlap, but the stays are in different facilities. Both count.</td><td class="num">2</td><td class="num">2</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/overlap-with-inactivated-record.json">overlap-with-inactivated-record</a><br>An inactivated record (entered-in-error) overlaps the stay. It is not read, so the stay counts. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/overlap-with-other-payer.json">overlap-with-other-payer</a><br>A record paid by Medicaid only overlaps the Medicare stay. It is not a stay for this measure and does not remove the other one. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/overlap-with-stay-outside-period.json">overlap-with-stay-outside-period</a><br>A record discharged in January 2027 overlaps the stay. Only stays discharged in the year are compared, so the stay counts. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/overlapping-stays.json">overlapping-stays</a><br>The second stay starts the day before the first ends. The manual removes both.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/payer-absent.json">payer-absent</a><br>No payer is recorded. Not counted.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/preliminary-record.json">preliminary-record</a><br>The record has status preliminary. It is not finished. Not counted.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/review-item-absent.json">review-item-absent</a><br>N2001 is absent. A Yes for N2003 does not replace it. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/review-item-dash.json">review-item-dash</a><br>A dash for N2001: the review was not assessed. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/same-day-return.json">same-day-return</a><br>The second stay starts on the day the first ends. The stays do not overlap. Both count.</td><td class="num">2</td><td class="num">2</td><td class="num">2</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/stay-item-absent.json">stay-item-absent</a><br>N2005 is absent. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/stay-item-dash.json">stay-item-dash</a><br>A dash for N2005. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/tests/two-stays.json">two-stays</a><br>Two stays in the same facility. The first meets both criteria, the second does not. Each counts.</td><td class="num">2</td><td class="num">2</td><td class="num">1</td></tr></tbody></table></div></details></section>
+  <section class="part" id="files"><h2>Files and terms</h2>
+    <ul><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/README.md">README.md</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/openquality.yaml">openquality.yaml</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/fhir/Measure-IRFDrugRegimenReview.json">fhir/Measure-IRFDrugRegimenReview.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/cql/IRFDrugRegimenReview.cql">cql/IRFDrugRegimenReview.cql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/sql/irf-drug-regimen-review.sql">sql/irf-drug-regimen-review.sql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/views/irf_pai_item.json">views/irf_pai_item.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/irf-drug-regimen-review/views/irf_pai_record_coding.json">views/irf_pai_record_coding.json</a></li></ul>
+    <p class="note">Licence of this package: CC0-1.0.</p>
+    </section>
+  <footer>Generated from the repository by <code>pnpm build-library</code>. How measures are sorted: <a href="/learn/measure-categories">Measure categories</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.</footer>
+</div>
+<script src="/measure.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Percent of Residents Assessed and Appropriately Given the Seasonal Influenza Vaccine (Long Stay) — Open Quality</title>
+<meta name="description" content="The share of long-stay nursing home residents whose last MDS 3.0 assessment of the influenza season shows that they had the influenza vaccine, declined it or could not have it for a medical reason. A higher rate is better.">
+<link rel="canonical" href="https://openquality.us/measures/nursing-home-influenza-vaccine-long-stay">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/measures/nursing-home-influenza-vaccine-long-stay">
+<meta property="og:title" content="Percent of Residents Assessed and Appropriately Given the Seasonal Influenza Vaccine (Long Stay) — Open Quality">
+<meta property="og:description" content="The share of long-stay nursing home residents whose last MDS 3.0 assessment of the influenza season shows that they had the influenza vaccine, declined it or could not have it for a medical reason. A higher rate is better.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/measure.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/explore">Explore</a></div>
+  <div class="entry-head">
+    <h1>Percent of Residents Assessed and Appropriately Given the Seasonal Influenza Vaccine (Long Stay)</h1>
+    <p>The share of long-stay nursing home residents whose last MDS 3.0 assessment of the influenza season shows that they had the influenza vaccine, declined it or could not have it for a medical reason. A higher rate is better.</p>
+    <div class="facts"><span class="fact mono">CMIT 00528</span><span class="fact mono">CMS N016.03</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">Nursing Home Quality Initiative</span></div>
+    <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?timing=prospective">Prospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=patients">Patients</a><a class="fact" href="/explore?runs=cql">CQL</a><a class="fact" href="/explore?runs=sql">SQL on FHIR</a></div>
+    
+    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
+    
+  </div>
+  <section class="part" id="flow"><h2>Who lands where</h2>
+    <p class="note">Each bar is the share of this package's 60 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
+    <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:76.7%"></i></span><span class="n">46 of 60</span><small>Residents whose latest episode ends from October 1 to March 31, or is ongoing on March 31, with 101 or more days in the facility.</small></li><li><b>Denominator</b><span class="bar"><i style="width:71.7%"></i></span><span class="n">43 of 60</span><small>Residents of the initial population with a selected influenza vaccination assessment.</small></li><li><b>Denominator exclusion</b><span class="bar"><i style="width:1.7%"></i></span><span class="n">1 of 60</span><small>Residents 179 days old or less on the target date of that assessment.</small></li><li><b>Numerator</b><span class="bar"><i style="width:51.7%"></i></span><span class="n">31 of 60</span><small>Residents whose selected assessment records the influenza vaccine as given in the facility, given elsewhere, declined, or medically contraindicated.</small></li></ul></section>
+  <section class="part" id="logic"><h2>How the logic fits together</h2>
+    <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d25" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d29" aria-pressed="false">Denominator exclusion</button><button class="pick" type="button" data-start="d30" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
+    <div class="map" id="map" hidden></div>
+    <h3>Definitions</h3>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/cql/NursingHomeInfluenzaVaccineLongStay.cql">cql/NursingHomeInfluenzaVaccineLongStay.cql</a>, without a CQL translator. The file is what runs.</p>
+    <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
+  &quot;Is Long Stay Resident&quot;</pre></details>
+<details class="def" id="d2" data-name="Is Long Stay Resident" data-to="d3 d22 d23"><summary>Is Long Stay Resident</summary><pre>define &quot;Is Long Stay Resident&quot;:
+  Coalesce(&quot;Episode End Date&quot; on or after day of &quot;Target Period Start&quot;
+      and &quot;Cumulative Days In Facility&quot; &gt;= 101, false
+  )</pre></details>
+<details class="def" id="d3" data-name="Episode End Date" data-to="d4"><summary>Episode End Date</summary><pre>define &quot;Episode End Date&quot;:
+  Last(&quot;Stays&quot; Stay sort by position).endDate</pre></details>
+<details class="def" id="d4" data-name="Stays" data-to="d5"><summary>Stays</summary><pre>define &quot;Stays&quot;:
+  &quot;Stay Bounds&quot; Stay
+    return all Tuple {
+      position: Stay.position,
+      endDate: Stay.endDate,
+      isAdmission: case
+        when Stay.previous is null then true
+        when Stay.previous.kind = 'discharge' then not (
+          Stay.previous.isReturnAnticipated
+            and difference in days between Stay.previous.targetDate and Stay.startDate &lt;= 30
+        )
+        else not Stay.entryIsReentry
+      end,
+      daysInFacility: if Stay.isOngoing
+        then (difference in days between Stay.startDate and Stay.endDate) + 1
+        else Max({ 1, difference in days between Stay.startDate and Stay.endDate })
+    }</pre></details>
+<details class="def" id="d5" data-name="Stay Bounds" data-to="d6 d8 d20 d21 d17 n1"><summary>Stay Bounds</summary><pre>define &quot;Stay Bounds&quot;:
+  &quot;Stay Starts&quot; Position
+    let first: &quot;Data Stream&quot;[Position],
+      previous: if Position = 0 then null else &quot;Data Stream&quot;[Position - 1],
+      nextStart: Min(&quot;Stay Starts&quot; Later where Later &gt; Position),
+      last: &quot;Data Stream&quot;[Coalesce(nextStart, Count(&quot;Data Stream&quot;)) - 1]
+    return all Tuple {
+      position: Position,
+      previous: previous,
+      entryIsReentry: first.isReentry,
+      startDate: case
+        when first.kind = 'entry' then first.entryDate
+        when previous is null then &quot;Tentative Entry Date&quot;(first.targetDate, first.entryDate, &quot;Longest Days Since Entry&quot;(first.isFiveDay, first.isOBRAAdmission, first.isOBRA))
+        else Max({
+          previous.targetDate + 1 day,
+          &quot;Tentative Entry Date&quot;(first.targetDate, first.entryDate, &quot;Longest Days Since Entry&quot;(first.isFiveDay, first.isOBRAAdmission, first.isOBRA))
+        })
+      end,
+      isOngoing: nextStart is null and last.kind != 'discharge',
+      endDate: if nextStart is null and last.kind != 'discharge' then &quot;Target Period End&quot; else last.targetDate
+    }</pre></details>
+<details class="def" id="d6" data-name="Stay Starts" data-to="d7 d8 n1"><summary>Stay Starts</summary><pre>define &quot;Stay Starts&quot;:
+  ( &quot;Positions&quot;(Count(&quot;Data Stream&quot;)) ) Position
+    where Position = 0
+      or &quot;Data Stream&quot;[Position].kind = 'entry'
+      or &quot;Data Stream&quot;[Position - 1].kind = 'discharge'</pre></details>
+<details class="def" id="d7" data-name="Positions" data-to=""><summary>Positions</summary><pre>define function &quot;Positions&quot;(size Integer):
+  if size &lt; 1 then List&lt;Integer&gt;{ }
+    else ( expand { Interval[0, size - 1] } ) Unit
+      return all start of Unit</pre></details>
+<details class="def" id="d8" data-name="Data Stream" data-to="d7 d9 n1"><summary>Data Stream</summary><pre>define &quot;Data Stream&quot;:
+  ( &quot;Positions&quot;(Count(&quot;Facility Records&quot;)) ) Position
+    let record: &quot;Facility Records&quot;[Position],
+      next: &quot;Facility Records&quot;[Position + 1]
+    where record.kind = 'assessment'
+      or next is null
+      or next.kind != record.kind
+    return all record</pre></details>
+<details class="def" id="d9" data-name="Facility Records" data-to="d10 d19"><summary>Facility Records</summary><pre>define &quot;Facility Records&quot;:
+  &quot;Dated Records&quot; Record
+    where Record.facility = &quot;Reporting Facility&quot;</pre></details>
+<details class="def" id="d10" data-name="Dated Records" data-to="d11 d17"><summary>Dated Records</summary><pre>define &quot;Dated Records&quot;:
+  &quot;MDS Records&quot; Record
+    where Record.targetDate on or before &quot;Target Period End&quot;
+    sort by (difference in days between @2000-01-01 and targetDate), rank, issuedSecond, recordId</pre></details>
+<details class="def" id="d11" data-name="MDS Records" data-to="d12 d14 d15 d16"><summary>MDS Records</summary><pre>define &quot;MDS Records&quot;:
+  &quot;MDS Observations&quot; Observation
+    let tracking: &quot;Coded Answer&quot;(Observation, &quot;A0310F Entry/discharge reporting&quot;),
+      obra: &quot;Coded Answer&quot;(Observation, &quot;A0310A OBRA reason for assessment&quot;),
+      isFiveDay: Coalesce(&quot;Coded Answer&quot;(Observation, &quot;A0310B PPS assessment&quot;) ~ &quot;PPS 5-day&quot;, false),
+      isOBRA: &quot;Is Any Of&quot;(obra, { &quot;OBRA admission&quot;, &quot;OBRA quarterly&quot;, &quot;OBRA annual&quot;, &quot;OBRA significant change&quot;, &quot;OBRA correction to comprehensive&quot;, &quot;OBRA correction to quarterly&quot; }),
+      kind: case
+        when tracking ~ &quot;Entry tracking record&quot; then 'entry'
+        when &quot;Is Any Of&quot;(tracking, { &quot;Discharge, return not anticipated&quot;, &quot;Discharge, return anticipated&quot;, &quot;Death in facility&quot; }) then 'discharge'
+        when tracking ~ &quot;Not an entry or discharge record&quot; then 'assessment'
+        else null
+      end,
+      entryDate: &quot;Date Answer&quot;(Observation, &quot;A1600 Entry date&quot;)
+    return all Tuple {
+      observation: Observation,
+      facility: Coalesce(First(Observation.performer.reference), ''),
+      kind: kind,
+      targetDate: case kind
+        when 'entry' then entryDate
+        when 'discharge' then &quot;Date Answer&quot;(Observation, &quot;A2000 Discharge date&quot;)
+        when 'assessment' then &quot;Date Answer&quot;(Observation, &quot;A2300 Assessment reference date&quot;)
+        else null
+      end,
+      entryDate: entryDate,
+      isReentry: Coalesce(&quot;Coded Answer&quot;(Observation, &quot;A1700 Type of entry&quot;) ~ &quot;Reentry&quot;, false),
+      isReturnAnticipated: Coalesce(tracking ~ &quot;Discharge, return anticipated&quot;, false),
+      isFiveDay: isFiveDay,
+      isOBRAAdmission: Coalesce(obra ~ &quot;OBRA admission&quot;, false),
+      isOBRA: isOBRA,
+      hasQualifyingReason: isOBRA
+        or isFiveDay
+        or &quot;Is Any Of&quot;(tracking, { &quot;Discharge, return not anticipated&quot;, &quot;Discharge, return anticipated&quot; }),
+      rank: case
+        when kind = 'entry' then 1
+        when tracking ~ &quot;Death in facility&quot; then 10
+        when tracking ~ &quot;Discharge, return anticipated&quot; then 9
+        when tracking ~ &quot;Discharge, return not anticipated&quot; then 8
+        when &quot;Is Any Of&quot;(obra, { &quot;OBRA admission&quot;, &quot;OBRA annual&quot;, &quot;OBRA significant change&quot;, &quot;OBRA correction to comprehensive&quot; }) then 7
+        when isOBRA then 6
+        when isFiveDay then 5
+        else 2
+      end,
+      issuedSecond: Coalesce(difference in seconds between @2000-01-01T00:00:00.0Z and Observation.issued, minimum Integer),
+      recordId: Observation.id
+    }</pre></details>
+<details class="def" id="d12" data-name="MDS Observations" data-to="d13 n2"><summary>MDS Observations</summary><pre>define &quot;MDS Observations&quot;:
+  [ObservationScreeningAssessment: &quot;MDS Record Codes&quot;] Record
+    where Record.status in { 'final', 'amended', 'corrected' }</pre></details>
+<details class="def" id="d13" data-name="MDS Record Codes" data-to=""><summary>MDS Record Codes</summary><pre>define &quot;MDS Record Codes&quot;:
+  { &quot;MDS 3.0 RAI v1.20.1&quot;,
+    &quot;MDS 3.0 RAI v1.19.1&quot;,
+    &quot;MDS 3.0 RAI v1.18.11&quot;,
+    &quot;MDS 3.0 RAI v1.17&quot;,
+    &quot;MDS 3.0 RAI v1.16.1&quot;,
+    &quot;MDS 3.0 RAI v1.15.1&quot;,
+    &quot;MDS 3.0 RAI v1.14.1&quot;,
+    &quot;MDS 3.0 earlier versions&quot;,
+    &quot;MDS 3.0 v1.20.1 NC&quot;,
+    &quot;MDS 3.0 v1.20.1 NQ&quot;,
+    &quot;MDS 3.0 v1.20.1 NP&quot;,
+    &quot;MDS 3.0 v1.20.1 ND&quot;,
+    &quot;MDS 3.0 v1.20.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.20.1 NPE&quot;,
+    &quot;MDS 3.0 v1.20.1 IPA&quot;,
+    &quot;MDS 3.0 v1.19.1 NC&quot;,
+    &quot;MDS 3.0 v1.19.1 NQ&quot;,
+    &quot;MDS 3.0 v1.19.1 NP&quot;,
+    &quot;MDS 3.0 v1.19.1 ND&quot;,
+    &quot;MDS 3.0 v1.19.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.19.1 NPE&quot;,
+    &quot;MDS 3.0 v1.19.1 IPA&quot;,
+    &quot;MDS 3.0 v1.18.11 NC&quot;,
+    &quot;MDS 3.0 v1.18.11 NQ&quot;,
+    &quot;MDS 3.0 v1.18.11 NP&quot;,
+    &quot;MDS 3.0 v1.18.11 ND&quot;,
+    &quot;MDS 3.0 v1.18.11 NT/ST&quot;,
+    &quot;MDS 3.0 v1.18.11 NPE&quot;,
+    &quot;MDS 3.0 v1.18.11 IPA&quot;,
+    &quot;MDS 3.0 v1.17 NC&quot;,
+    &quot;MDS 3.0 v1.17 NQ&quot;,
+    &quot;MDS 3.0 v1.17 NP&quot;,
+    &quot;MDS 3.0 v1.17 ND&quot;,
+    &quot;MDS 3.0 v1.17 NT/ST&quot;,
+    &quot;MDS 3.0 v1.17 NPE&quot;,
+    &quot;MDS 3.0 v1.17 IPA&quot;,
+    &quot;MDS 3.0 v1.17 OSA&quot;,
+    &quot;MDS 3.0 v1.16.1 NC&quot;,
+    &quot;MDS 3.0 v1.16.1 NQ&quot;,
+    &quot;MDS 3.0 v1.16.1 NP&quot;,
+    &quot;MDS 3.0 v1.16.1 ND/SD&quot;,
+    &quot;MDS 3.0 v1.16.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.16.1 NPE&quot;,
+    &quot;MDS 3.0 v1.16.1 NO/SO&quot;,
+    &quot;MDS 3.0 v1.16.1 NOD/SOD&quot;,
+    &quot;MDS 3.0 v1.16.1 NS/SS&quot;,
+    &quot;MDS 3.0 v1.16.1 NSD/SSD&quot;,
+    &quot;MDS 3.0 v1.15.1 NC&quot;,
+    &quot;MDS 3.0 v1.15.1 NQ&quot;,
+    &quot;MDS 3.0 v1.15.1 NP&quot;,
+    &quot;MDS 3.0 v1.15.1 ND/SD&quot;,
+    &quot;MDS 3.0 v1.15.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.15.1 NPE&quot;,
+    &quot;MDS 3.0 v1.15.1 NO/SO&quot;,
+    &quot;MDS 3.0 v1.15.1 NOD/SOD&quot;,
+    &quot;MDS 3.0 v1.15.1 NS/SS&quot;,
+    &quot;MDS 3.0 v1.15.1 NSD/SSD&quot;,
+    &quot;MDS 3.0 v1.14.1 NC&quot;,
+    &quot;MDS 3.0 v1.14.1 NP/NQ&quot;,
+    &quot;MDS 3.0 v1.14.1 ND/SD&quot;,
+    &quot;MDS 3.0 v1.14.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.14.1 NPE&quot;,
+    &quot;MDS 3.0 v1.14.1 NO/SO&quot;,
+    &quot;MDS 3.0 v1.14.1 NOD/SOD&quot;,
+    &quot;MDS 3.0 v1.14.1 NS/SS&quot;,
+    &quot;MDS 3.0 v1.14.1 NSD/SSD&quot; }</pre></details>
+<details class="def" id="d14" data-name="Coded Answer" data-to=""><summary>Coded Answer</summary><pre>define function &quot;Coded Answer&quot;(record ObservationScreeningAssessment, item Code):
+  First(record.component Component
+      where Component.code ~ item
+      return all Component.value as Concept
+  )</pre></details>
+<details class="def" id="d15" data-name="Is Any Of" data-to=""><summary>Is Any Of</summary><pre>define function &quot;Is Any Of&quot;(answer Concept, choices List&lt;Code&gt;):
+  answer is not null
+    and exists ( (choices) Allowed where answer ~ Allowed )</pre></details>
+<details class="def" id="d16" data-name="Date Answer" data-to=""><summary>Date Answer</summary><pre>define function &quot;Date Answer&quot;(record ObservationScreeningAssessment, item Code):
+  date from First(record.component Component
+      where Component.code ~ item
+      return all Component.value as DateTime
+  )</pre></details>
+<details class="def" id="d17" data-name="Target Period End" data-to="d18"><summary>Target Period End</summary><pre>define &quot;Target Period End&quot;:
+  Date(&quot;Season Start Year&quot; + 1, 3, 31)</pre></details>
+<details class="def" id="d18" data-name="Season Start Year" data-to=""><summary>Season Start Year</summary><pre>define &quot;Season Start Year&quot;:
+  year from start of &quot;Measurement Period&quot;</pre></details>
+<details class="def" id="d19" data-name="Reporting Facility" data-to="d10"><summary>Reporting Facility</summary><pre>define &quot;Reporting Facility&quot;:
+  Last(&quot;Dated Records&quot;).facility</pre></details>
+<details class="def" id="d20" data-name="Tentative Entry Date" data-to=""><summary>Tentative Entry Date</summary><pre>define function &quot;Tentative Entry Date&quot;(targetDate Date, entryDate Date, longest Integer):
+  case
+    when longest is null then Coalesce(entryDate, targetDate)
+    when entryDate between targetDate - System.Quantity { value: longest, unit: 'days' } and targetDate then entryDate
+    else targetDate - System.Quantity { value: longest, unit: 'days' }
+  end</pre></details>
+<details class="def" id="d21" data-name="Longest Days Since Entry" data-to=""><summary>Longest Days Since Entry</summary><pre>define function &quot;Longest Days Since Entry&quot;(isFiveDay Boolean, isOBRAAdmission Boolean, isOBRA Boolean):
+  case
+    when isFiveDay then 7
+    when isOBRAAdmission then 13
+    when isOBRA then 106
+    else null
+  end</pre></details>
+<details class="def" id="d22" data-name="Target Period Start" data-to="d18"><summary>Target Period Start</summary><pre>define &quot;Target Period Start&quot;:
+  Date(&quot;Season Start Year&quot;, 10, 1)</pre></details>
+<details class="def" id="d23" data-name="Cumulative Days In Facility" data-to="d4 d24"><summary>Cumulative Days In Facility</summary><pre>define &quot;Cumulative Days In Facility&quot;:
+  Sum(&quot;Stays&quot; Stay
+      where Stay.position &gt;= &quot;Episode Start Position&quot;
+      return all Stay.daysInFacility
+  )</pre></details>
+<details class="def" id="d24" data-name="Episode Start Position" data-to="d4"><summary>Episode Start Position</summary><pre>define &quot;Episode Start Position&quot;:
+  Max(&quot;Stays&quot; Stay where Stay.isAdmission return all Stay.position)</pre></details>
+<details class="def" id="d25" data-name="Denominator" data-to="d1 d26"><summary>Denominator</summary><pre>define &quot;Denominator&quot;:
+  &quot;Initial Population&quot;
+    and &quot;Influenza Vaccination Assessment&quot; is not null</pre></details>
+<details class="def" id="d26" data-name="Influenza Vaccination Assessment" data-to="d27"><summary>Influenza Vaccination Assessment</summary><pre>define &quot;Influenza Vaccination Assessment&quot;:
+  &quot;Influenza Vaccination Record&quot;.observation</pre></details>
+<details class="def" id="d27" data-name="Influenza Vaccination Record" data-to="d11 d19 d22 d28 d17"><summary>Influenza Vaccination Record</summary><pre>define &quot;Influenza Vaccination Record&quot;:
+  Last(&quot;MDS Records&quot; Record
+      where Record.facility = &quot;Reporting Facility&quot;
+        and Record.hasQualifyingReason
+        and Record.targetDate between &quot;Target Period Start&quot; and &quot;Selection Period End&quot;
+        and Record.entryDate on or before &quot;Target Period End&quot;
+      sort by (difference in days between @2000-01-01 and targetDate), rank, issuedSecond, recordId
+  )</pre></details>
+<details class="def" id="d28" data-name="Selection Period End" data-to="d18"><summary>Selection Period End</summary><pre>define &quot;Selection Period End&quot;:
+  Date(&quot;Season Start Year&quot; + 1, 6, 30)</pre></details>
+<details class="def" id="d29" data-name="Denominator Exclusions" data-to="d25 d27"><summary>Denominator Exclusions</summary><pre>define &quot;Denominator Exclusions&quot;:
+  &quot;Denominator&quot;
+    and Coalesce(AgeInDaysAt(&quot;Influenza Vaccination Record&quot;.targetDate) &lt;= 179, false)</pre></details>
+<details class="def" id="d30" data-name="Numerator" data-to="d25 d31 d32"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
+  &quot;Denominator&quot;
+    and ( &quot;Received Influenza Vaccine In Facility&quot;
+        or &quot;Has Other Accepted Influenza Vaccine Answer&quot;
+    )</pre></details>
+<details class="def" id="d31" data-name="Received Influenza Vaccine In Facility" data-to="d14 d26"><summary>Received Influenza Vaccine In Facility</summary><pre>define &quot;Received Influenza Vaccine In Facility&quot;:
+  Coalesce(&quot;Coded Answer&quot;(&quot;Influenza Vaccination Assessment&quot;, &quot;O0250A Influenza vaccine received in facility&quot;) ~ &quot;Yes&quot;, false)</pre></details>
+<details class="def" id="d32" data-name="Has Other Accepted Influenza Vaccine Answer" data-to="d15 d14 d26"><summary>Has Other Accepted Influenza Vaccine Answer</summary><pre>define &quot;Has Other Accepted Influenza Vaccine Answer&quot;:
+  &quot;Is Any Of&quot;(&quot;Coded Answer&quot;(&quot;Influenza Vaccination Assessment&quot;, &quot;O0250C Reason influenza vaccine not received&quot;), {
+    &quot;Received outside of this facility&quot;,
+    &quot;Not eligible, medical contraindication&quot;,
+    &quot;Offered and declined&quot;
+  })</pre></details>
+    
+    <ul hidden><li id="n1" data-name="Any code" data-sub="Position"></li><li id="n2" data-name="MDS Record Codes" data-sub="ObservationScreeningAssessment"></li></ul></section>
+  <section class="part" id="data"><h2>Data it needs</h2>
+    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>ObservationScreeningAssessment</td><td>MDS Record Codes</td><td class="mono"></td></tr><tr><td>Position</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
+  <section class="part" id="guidelines"><h2>Beside current recommendations</h2>
+    <p class="note">Compared by an AI agent, not reviewed by a clinician. <a href="/learn/guidelines">All recommendations</a></p>
+    <div class="entry"><div class="eh"><span class="et">Measure asks something else</span><span class="es">CDC and ACIP, 2025-01-16</span></div><p><a class="elink" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11737654/" rel="noopener">Influenza vaccine for adults</a></p><p>January 2025 schedule: one dose every year, with a high-dose, recombinant or adjuvanted product preferred at 65 and over. Later changes to the CDC schedule could not be read.</p><p>Reports residents who received the vaccine in or outside the facility, were offered it and declined, or could not have it for medical reasons (&quot;Has Other Accepted Influenza Vaccine Answer&quot;). A high score is not the same as a high vaccination rate. No define checks the product at 65 and over.</p></div></section>
+  <section class="part" id="known"><h2>What implementers found</h2>
+    <p class="note">Nothing recorded yet.</p>
+    <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=community%2Fnursing-home-influenza-vaccine-long-stay&amp;version=0.1.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=community%2Fnursing-home-influenza-vaccine-long-stay">Report a defect</a></div></section>
+  <section class="part" id="run"><h2>Run it</h2>
+    <p class="note">From a clone of the repository, on the test cases it carries. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">Running measures</a> covers your own patients and other engines.</p>
+    <pre class="cmd">pnpm oq test measures/community/nursing-home-influenza-vaccine-long-stay
+pnpm oq test-sql measures/community/nursing-home-influenza-vaccine-long-stay
+pnpm oq fhir-bundle measures/community/nursing-home-influenza-vaccine-long-stay</pre>
+    <details class="more"><summary>60 test cases</summary><div class="scroll"><table class="data"><thead><tr><th>Case</th><th>Initial population</th><th>Denominator</th><th>Denominator exclusion</th><th>Numerator</th></tr></thead><tbody><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/adjacent-discharge-records.json">adjacent-discharge-records</a><br>Entry December 1. Two discharge records in a row: January 5, return not anticipated, and January 10, return anticipated. Only the later one counts, so the return on January 15 continues the episode: 40 and 76 days. 116 days. Long stay.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/adjacent-entry-records.json">adjacent-entry-records</a><br>Two entry records in a row, December 21 and December 22. Only the later one counts. 100 days. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/age-179-days.json">age-179-days</a><br>Resident since October 1, 2025. 179 days old on the date of the selected assessment. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/age-180-days.json">age-180-days</a><br>Resident since October 1, 2025. 180 days old on the date of the selected assessment. Not excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/annual-assessment.json">annual-assessment</a><br>Not offered on the assessment of February 10. An annual assessment of March 5 shows the vaccine as given. It is one of the qualifying reasons, so it counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/assessed-in-autumn-only.json">assessed-in-autumn-only</a><br>Assessed October 15 and not again by June 30. The 120-day limit of other measures does not apply here.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/assessed-july-1.json">assessed-july-1</a><br>As the case of June 30, but the later assessment is dated July 1. The March assessment is selected.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/assessed-june-30.json">assessed-june-30</a><br>Not offered on the March assessment, vaccinated according to the one of June 30, the last day of the selection period.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/assessed-october-1.json">assessed-october-1</a><br>Assessed October 1, died December 20. The first day of the selection period counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/assessed-september-30.json">assessed-september-30</a><br>Assessed September 30, died December 20. No assessment since October 1, so not in the denominator.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/assessment-on-entry-date.json">assessment-on-entry-date</a><br>Entry December 1, away from December 10, back on December 31 and assessed the same day. The entry record sorts before the assessment, so there are two stays, of 9 and 91 days. 100 days. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/contraindicated.json">contraindicated</a><br>Resident since June 2025 and still there on March 31. Assessed February 10. The resident has a medical contraindication. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/correction-to-comprehensive.json">correction-to-comprehensive</a><br>Not offered on the assessment of February 10. A significant correction to a comprehensive assessment of March 5 shows the vaccine as given. It is one of the qualifying reasons, so it counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/correction-to-quarterly.json">correction-to-quarterly</a><br>Not offered on the assessment of February 10. A significant correction to a quarterly assessment of March 5 shows the vaccine as given. It is one of the qualifying reasons, so it counts.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/days-after-march-not-counted.json">days-after-march-not-counted</a><br>Admitted February 1 and still there on June 30, 150 days. Days are counted to March 31 only: 59. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/days-away-not-counted-100.json">days-away-not-counted-100</a><br>Entry December 1, in hospital from December 31 to January 21. 30 and 70 days make 100. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/discharge-and-quarterly-on-same-date.json">discharge-and-quarterly-on-same-date</a><br>A quarterly and a discharge assessment, both dated February 10. The discharge sorts last, so its answer decides. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/discharged-march-31.json">discharged-march-31</a><br>Entry December 21, discharged March 31. The day of discharge is not counted: 100 days. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/entry-date-missing-on-assessment.json">entry-date-missing-on-assessment</a><br>The only assessment, of February 10, has no entry date (A1600). The selection needs one up to March 31, so no assessment is selected. Not in the denominator.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/episode-ends-october-1.json">episode-ends-october-1</a><br>Discharged October 1, the first day of the target period, after 122 days. The discharge assessment is selected.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/episode-ends-september-30.json">episode-ends-september-30</a><br>Discharged September 30, the day before the target period.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/first-record-is-reentry.json">first-record-is-reentry</a><br>The first record is an entry of November 1 marked as a reentry. No record comes before it, so it is an admission and starts the episode.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/interim-payment-assessment-not-selected.json">interim-payment-assessment-not-selected</a><br>An interim payment assessment of March 1 is not one of the qualifying reasons. The February assessment is selected.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/item-set-panel-codes.json">item-set-panel-codes</a><br>The records carry item set codes: tracking (NT/ST) for the entry and quarterly (NQ) for the assessment.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/item-set-panel-return.json">item-set-panel-return</a><br>Discharged September 25, return anticipated, and back on October 5 (tracking item set code), with no assessment by June 30. A long stay in the target period with nothing to select.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/items-unknown.json">items-unknown</a><br>Resident since June 2025 and still there on March 31. Assessed February 10. Both vaccine items have a dash. The specification has no exclusion for that. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/later-assessment-decides.json">later-assessment-decides</a><br>Vaccinated according to the November assessment, not offered according to the February one. The latest assessment decides, as the specification says.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/missing-discharge-then-admission.json">missing-discharge-then-admission</a><br>As the case with a reentry, but the second entry record is for an admission. It starts a new episode. 90 days. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/missing-discharge-then-reentry.json">missing-discharge-then-reentry</a><br>Entry December 1, assessed December 12, then an entry record of January 1 for a reentry with no discharge before it. The first stay ends on the date of its assessment: 11 and 90 days. 101 days. Long stay.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/missing-entry-107-days.json">missing-entry-107-days</a><br>The first record is a quarterly assessment of January 5 with an entry date of December 15. That is within 106 days, so it starts the stay: 107 days. Long stay.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/missing-entry-5-day-at-limit.json">missing-entry-5-day-at-limit</a><br>The first record is a 5-day assessment of December 28 with an entry date of December 21, 7 days earlier. That is the limit, so the entry date is used: 101 days. Long stay.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/missing-entry-5-day-over-limit.json">missing-entry-5-day-over-limit</a><br>The first record is a 5-day assessment of December 29 with an entry date of December 21, 8 days earlier. That is one day over the limit, so the stay starts on December 22: 100 days. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/missing-entry-admission-at-limit.json">missing-entry-admission-at-limit</a><br>The first record is an admission assessment of January 3 with an entry date of December 21, 13 days earlier. That is the limit, so the entry date is used: 101 days. Long stay.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/missing-entry-admission-over-limit.json">missing-entry-admission-over-limit</a><br>The first record is an admission assessment of January 4 with an entry date of December 21, 14 days earlier. That is one day over the limit, so the stay starts on December 22: 100 days. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/missing-entry-after-discharge.json">missing-entry-after-discharge</a><br>Entry December 21, discharged January 10 with return anticipated. The next record is a quarterly assessment of February 10 that repeats the old entry date. The new stay starts the day after the discharge: 20 and 80 days. 100 days. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/missing-entry-out-of-range.json">missing-entry-out-of-range</a><br>The first record is a 5-day assessment of December 29 with an entry date of December 1. That is more than 7 days earlier, so the stay starts on December 22: 100 days. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/missing-entry-record.json">missing-entry-record</a><br>The first record is a quarterly assessment of December 10 with an entry date of November 1, 39 days earlier. That is within 106 days, so it starts the stay: 151 days.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/not-in-facility-in-season.json">not-in-facility-in-season</a><br>Resident since June 2025 and still there on March 31. Assessed February 10. The reason given is that the resident was not in the facility during the season (O0250C = 1). Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/not-offered.json">not-offered</a><br>Resident since June 2025 and still there on March 31. Assessed February 10. The vaccine was not offered. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/offered-and-declined.json">offered-and-declined</a><br>Resident since June 2025 and still there on March 31. Assessed February 10. The resident declined the vaccine. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/other-facility-after-march.json">other-facility-after-march</a><br>In facility A since June, vaccinated. Moved to facility B on May 5, where the vaccine was not offered. On March 31 the latest record is from A, so only its records count.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/other-reason.json">other-reason</a><br>Resident since June 2025 and still there on March 31. Assessed February 10. The reason is none of the above. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/received-elsewhere.json">received-elsewhere</a><br>Resident since June 2025 and still there on March 31. Assessed February 10. The vaccine was given outside the facility. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/received-in-facility.json">received-in-facility</a><br>Resident since June 2025 and still there on March 31. Assessed February 10. The vaccine was given in the facility. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/record-entered-in-error.json">record-entered-in-error</a><br>A March assessment that says vaccinated is entered in error. The February assessment decides.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/reentered-april-1.json">reentered-april-1</a><br>As the case of March 31, but the return is on April 1. The assessment of April 7 has an entry date after March 31, so the discharge assessment of March 20 is selected.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/reentered-march-31.json">reentered-march-31</a><br>In hospital from March 20 to March 31. The assessment of April 6 has an entry date of March 31, so it is selected.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/return-after-30-days.json">return-after-30-days</a><br>In hospital from January 10 to February 9, 30 days. The episode goes on, so the days since June count. Long stay.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/return-after-31-days.json">return-after-31-days</a><br>In hospital from January 10 to February 10, 31 days. The return starts a new episode of 50 days. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/return-not-anticipated.json">return-not-anticipated</a><br>Entry December 1, discharged January 10 with no return anticipated, back on January 15. The latest episode has 76 days. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/same-date-comprehensive-after-quarterly.json">same-date-comprehensive-after-quarterly</a><br>A quarterly assessment and one for a significant change, both dated February 10. The second is comprehensive and sorts last, so its answer decides. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/same-date-later-processed-last.json">same-date-later-processed-last</a><br>Two quarterly assessments dated February 10. The one processed one second later decides. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/same-date-quarterly-after-5-day.json">same-date-quarterly-after-5-day</a><br>A 5-day and a quarterly assessment, both dated February 10. The quarterly sorts last, so its answer decides. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/same-day-stay-counts-one-day.json">same-day-stay-counts-one-day</a><br>Entry December 10, away from December 20, back for a few hours on December 25, back again on January 1. 10 days, 1 day and 90 days. 101 days. Long stay.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/status-amended.json">status-amended</a><br>Not offered on the assessment of February 10. An assessment of March 5 shows the vaccine as given and has the status amended. It is read. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/status-corrected.json">status-corrected</a><br>Not offered on the assessment of February 10. An assessment of March 5 shows the vaccine as given and has the status corrected. It is read. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/status-preliminary.json">status-preliminary</a><br>Not offered on the assessment of February 10. An assessment of March 5 shows the vaccine as given and has the status preliminary. It is not read. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/stay-100-days.json">stay-100-days</a><br>Entry December 22, still there on March 31. 100 days is a short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/stay-101-days.json">stay-101-days</a><br>Entry December 21, still there on March 31: 11, 31, 28 and 31 days. 101 days is a long stay.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/tests/vaccine-shortage.json">vaccine-shortage</a><br>Resident since June 2025 and still there on March 31. Assessed February 10. The vaccine could not be obtained because of a shortage. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr></tbody></table></div></details></section>
+  <section class="part" id="files"><h2>Files and terms</h2>
+    <ul><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/README.md">README.md</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/openquality.yaml">openquality.yaml</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/fhir/Measure-NursingHomeInfluenzaVaccineLongStay.json">fhir/Measure-NursingHomeInfluenzaVaccineLongStay.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/cql/NursingHomeInfluenzaVaccineLongStay.cql">cql/NursingHomeInfluenzaVaccineLongStay.cql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/sql/nursing-home-influenza-vaccine-long-stay.sql">sql/nursing-home-influenza-vaccine-long-stay.sql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/views/mds_item.json">views/mds_item.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/views/mds_record_coding.json">views/mds_record_coding.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-influenza-vaccine-long-stay/views/patient.json">views/patient.json</a></li></ul>
+    <p class="note">Licence of this package: CC0-1.0.</p>
+    </section>
+  <footer>Generated from the repository by <code>pnpm build-library</code>. How measures are sorted: <a href="/learn/measure-categories">Measure categories</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.</footer>
+</div>
+<script src="/measure.js" defer></script>
+</body>
+</html>

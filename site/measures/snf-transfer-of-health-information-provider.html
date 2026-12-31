@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transfer of Health Information to the Provider (SNF) — Open Quality</title>
+<meta name="description" content="The share of Medicare Part A stays in a skilled nursing facility, ended by a move to another provider, in which the facility gave that provider a current reconciled medication list. A higher rate is better.">
+<link rel="canonical" href="https://openquality.us/measures/snf-transfer-of-health-information-provider">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/measures/snf-transfer-of-health-information-provider">
+<meta property="og:title" content="Transfer of Health Information to the Provider (SNF) — Open Quality">
+<meta property="og:description" content="The share of Medicare Part A stays in a skilled nursing facility, ended by a move to another provider, in which the facility gave that provider a current reconciled medication list. A higher rate is better.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/measure.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/explore">Explore</a></div>
+  <div class="entry-head">
+    <h1>Transfer of Health Information to the Provider (SNF)</h1>
+    <p>The share of Medicare Part A stays in a skilled nursing facility, ended by a move to another provider, in which the facility gave that provider a current reconciled medication list. A higher rate is better.</p>
+    <div class="facts"><span class="fact mono">CMIT 00728</span><span class="fact mono">CMS ID S043.02</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">Skilled Nursing Facility Quality Reporting Program</span></div>
+    <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=pay-for-reporting">Pay for reporting</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a><a class="fact" href="/explore?runs=sql">SQL on FHIR</a></div>
+    <p class="note" style="margin-top:14px">Other versions of this measure, with their own rules, are used in: Home Health Quality Reporting Program, Inpatient Rehabilitation Facility Quality Reporting Program, Long-Term Care Hospital Quality Reporting Program.</p>
+    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
+    
+  </div>
+  <section class="part" id="flow"><h2>Who lands where</h2>
+    <p class="note">Each bar is the share of this package's 60 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
+    <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:70%"></i></span><span class="n">42 of 60</span><small>Medicare Part A stays that ended in the period, with a 5-day assessment and a Part A discharge record, and without a death in the facility.</small></li><li><b>Denominator</b><span class="bar"><i style="width:60%"></i></span><span class="n">36 of 60</span><small>Stays that ended with a move to a hospital, another facility, home health care or hospice (A2105 answers 02 to 12).</small></li><li><b>Numerator</b><span class="bar"><i style="width:53.3%"></i></span><span class="n">32 of 60</span><small>Stays in the denominator in which the next provider was given a current reconciled medication list (A2121 = 1).</small></li></ul></section>
+  <section class="part" id="logic"><h2>How the logic fits together</h2>
+    <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d16" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d18" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
+    <div class="map" id="map" hidden></div>
+    <h3>Definitions</h3>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/cql/SNFTransferOfHealthInformationProvider.cql">cql/SNFTransferOfHealthInformationProvider.cql</a>, without a CQL translator. The file is what runs.</p>
+    <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
+  &quot;Type 1 Stays&quot; Stay
+    return all Stay.dischargeRecord</pre></details>
+<details class="def" id="d2" data-name="Type 1 Stays" data-to="d3 d13 d14 d15"><summary>Type 1 Stays</summary><pre>define &quot;Type 1 Stays&quot;:
+  &quot;Newest Records&quot; Record
+    where Record.isPartADischarge
+      and Record.stayEnd during &quot;Target Period&quot;
+      and exists &quot;Matched 5-Day Assessments&quot;(Record.facility, Record.stayStart, Record.stayEnd)
+      and not exists &quot;Deaths Within&quot;(Record.facility, Record.stayStart, Record.stayEnd)
+    return all Tuple {
+      dischargeRecord: Record.observation,
+      startDate: Record.stayStart,
+      endDate: Record.stayEnd
+    }</pre></details>
+<details class="def" id="d3" data-name="Newest Records" data-to="d4 d6 n1"><summary>Newest Records</summary><pre>define &quot;Newest Records&quot;:
+  ( &quot;Newest Record Positions&quot; ) Position
+    return all &quot;PPS Records&quot;[Position]</pre></details>
+<details class="def" id="d4" data-name="Newest Record Positions" data-to="d5 d6 n2 n1"><summary>Newest Record Positions</summary><pre>define &quot;Newest Record Positions&quot;:
+  ( &quot;Positions&quot;(Count(&quot;PPS Records&quot;)) ) Position
+    aggregate all Selected starting ( List&lt;Integer&gt;{ } ):
+      if exists ( ( Selected ) Newer
+          where &quot;PPS Records&quot;[Newer].facility = &quot;PPS Records&quot;[Position].facility
+            and &quot;PPS Records&quot;[Position].placedOn on or after &quot;PPS Records&quot;[Newer].stayStart
+      ) then Selected
+        else flatten { Selected, { Position } }</pre></details>
+<details class="def" id="d5" data-name="Positions" data-to=""><summary>Positions</summary><pre>define function &quot;Positions&quot;(size Integer):
+  if size &lt; 1 then List&lt;Integer&gt;{ }
+    else ( expand { Interval[0, size - 1] } ) Unit
+      return all start of Unit</pre></details>
+<details class="def" id="d6" data-name="PPS Records" data-to="d7 d13"><summary>PPS Records</summary><pre>define &quot;PPS Records&quot;:
+  &quot;MDS Records&quot; Record
+    let placedOn: if Record.isPartADischarge
+        and Record.isOBRADischarge
+        and Record.stayEnd = Record.targetDate - 1 day then Record.stayEnd else Record.targetDate
+    where ( Record.isFiveDay or Record.isPartADischarge )
+      and Record.stayStart is not null
+      and placedOn during &quot;Target Period&quot;
+    return all Tuple {
+      observation: Record.observation,
+      facility: Record.facility,
+      placedOn: placedOn,
+      targetDate: Record.targetDate,
+      stayStart: Record.stayStart,
+      stayEnd: Record.stayEnd,
+      isPartADischarge: Record.isPartADischarge,
+      typeRank: Record.typeRank,
+      issuedSecond: Record.issuedSecond,
+      recordId: Record.recordId
+    }
+    // Whole numbers only. Some engines do not see two equal dates as a tie.
+    sort by (difference in days between stayStart and @2100-01-01), (difference in days between targetDate and @2100-01-01), (-typeRank), (-issuedSecond), recordId desc</pre></details>
+<details class="def" id="d7" data-name="MDS Records" data-to="d8 d10 d11 d12"><summary>MDS Records</summary><pre>define &quot;MDS Records&quot;:
+  &quot;MDS Observations&quot; Observation
+    let tracking: &quot;Coded Answer&quot;(Observation, &quot;A0310F Entry/discharge reporting&quot;),
+      isOBRADischarge: &quot;Is Any Of&quot;(tracking, { &quot;Discharge, return not anticipated&quot;, &quot;Discharge, return anticipated&quot; }),
+      isDeath: Coalesce(tracking ~ &quot;Death in facility&quot;, false),
+      isFiveDay: Coalesce(&quot;Coded Answer&quot;(Observation, &quot;A0310B PPS assessment&quot;) ~ &quot;PPS 5-day&quot;, false),
+      isPartADischarge: Coalesce(&quot;Coded Answer&quot;(Observation, &quot;A0310H Part A PPS discharge&quot;) ~ &quot;Yes&quot;, false),
+      targetDate: case
+        when isOBRADischarge or isDeath then &quot;Date Answer&quot;(Observation, &quot;A2000 Discharge date&quot;)
+        when tracking ~ &quot;Not an entry or discharge record&quot; then &quot;Date Answer&quot;(Observation, &quot;A2300 Assessment reference date&quot;)
+        else null
+      end
+    where targetDate is not null
+    return all Tuple {
+      observation: Observation,
+      facility: Coalesce(First(Observation.performer.reference), ''),
+      targetDate: targetDate,
+      stayStart: &quot;Date Answer&quot;(Observation, &quot;A2400B Start of Medicare stay&quot;),
+      stayEnd: &quot;Date Answer&quot;(Observation, &quot;A2400C End of Medicare stay&quot;),
+      isOBRADischarge: isOBRADischarge,
+      isDeathInMedicareStay: isDeath
+        and Coalesce(&quot;Coded Answer&quot;(Observation, &quot;A2400A Medicare-covered stay&quot;) ~ &quot;Yes&quot;, false),
+      isFiveDay: isFiveDay,
+      isPartADischarge: isPartADischarge,
+      typeRank: case
+        when isFiveDay then 2
+        when isPartADischarge then 3
+        when isDeath then 4
+        else 1
+      end,
+      issuedSecond: Coalesce(difference in seconds between @2000-01-01T00:00:00.0Z and Observation.issued, minimum Integer),
+      recordId: Observation.id
+    }</pre></details>
+<details class="def" id="d8" data-name="MDS Observations" data-to="d9 n3"><summary>MDS Observations</summary><pre>define &quot;MDS Observations&quot;:
+  [ObservationScreeningAssessment: &quot;MDS Record Codes&quot;] Record
+    where Record.status in { 'final', 'amended', 'corrected' }</pre></details>
+<details class="def" id="d9" data-name="MDS Record Codes" data-to=""><summary>MDS Record Codes</summary><pre>define &quot;MDS Record Codes&quot;:
+  { &quot;MDS 3.0 RAI v1.20.1&quot;,
+    &quot;MDS 3.0 v1.20.1 NC&quot;,
+    &quot;MDS 3.0 v1.20.1 NQ&quot;,
+    &quot;MDS 3.0 v1.20.1 NP&quot;,
+    &quot;MDS 3.0 v1.20.1 ND&quot;,
+    &quot;MDS 3.0 v1.20.1 NPE&quot;,
+    &quot;MDS 3.0 v1.20.1 SP&quot;,
+    &quot;MDS 3.0 v1.20.1 SD&quot;,
+    &quot;MDS 3.0 v1.20.1 NT/ST&quot;,
+    &quot;MDS 3.0 RAI v1.19.1&quot;,
+    &quot;MDS 3.0 v1.19.1 NC&quot;,
+    &quot;MDS 3.0 v1.19.1 NQ&quot;,
+    &quot;MDS 3.0 v1.19.1 NP&quot;,
+    &quot;MDS 3.0 v1.19.1 ND&quot;,
+    &quot;MDS 3.0 v1.19.1 NPE&quot;,
+    &quot;MDS 3.0 v1.19.1 SP&quot;,
+    &quot;MDS 3.0 v1.19.1 SD&quot;,
+    &quot;MDS 3.0 v1.19.1 NT/ST&quot; }</pre></details>
+<details class="def" id="d10" data-name="Coded Answer" data-to=""><summary>Coded Answer</summary><pre>define function &quot;Coded Answer&quot;(record ObservationScreeningAssessment, item Code):
+  First(record.component Component
+      where Component.code ~ item
+      return all Component.value as Concept
+  )</pre></details>
+<details class="def" id="d11" data-name="Is Any Of" data-to=""><summary>Is Any Of</summary><pre>define function &quot;Is Any Of&quot;(answer Concept, choices List&lt;Code&gt;):
+  answer is not null
+    and exists ( (choices) Allowed where answer ~ Allowed )</pre></details>
+<details class="def" id="d12" data-name="Date Answer" data-to=""><summary>Date Answer</summary><pre>define function &quot;Date Answer&quot;(record ObservationScreeningAssessment, item Code):
+  date from First(record.component Component
+      where Component.code ~ item
+      return all Component.value as DateTime
+  )</pre></details>
+<details class="def" id="d13" data-name="Target Period" data-to=""><summary>Target Period</summary><pre>define &quot;Target Period&quot;:
+  Interval[date from start of &quot;Measurement Period&quot;, date from end of &quot;Measurement Period&quot;]</pre></details>
+<details class="def" id="d14" data-name="Matched 5-Day Assessments" data-to="d7"><summary>Matched 5-Day Assessments</summary><pre>define function &quot;Matched 5-Day Assessments&quot;(facility String, stayStart Date, stayEnd Date):
+  &quot;MDS Records&quot; Record
+    where Record.isFiveDay
+      and Record.facility = facility
+      and Record.stayStart = stayStart
+      and Record.targetDate on or after stayStart
+      and Record.targetDate on or before stayEnd
+    // Newest first
+    sort by (difference in days between targetDate and @2100-01-01), (-issuedSecond), recordId desc</pre></details>
+<details class="def" id="d15" data-name="Deaths Within" data-to="d7"><summary>Deaths Within</summary><pre>define function &quot;Deaths Within&quot;(facility String, stayStart Date, stayEnd Date):
+  &quot;MDS Records&quot; Record
+    where Record.isDeathInMedicareStay
+      and Record.facility = facility
+      and Record.targetDate on or after stayStart
+      and Record.targetDate on or before stayEnd</pre></details>
+<details class="def" id="d16" data-name="Denominator" data-to="d1 d11 d10 d17"><summary>Denominator</summary><pre>define &quot;Denominator&quot;:
+  &quot;Initial Population&quot; DischargeRecord
+    where &quot;Is Any Of&quot;(&quot;Coded Answer&quot;(DischargeRecord, &quot;A2105 Discharge status&quot;), &quot;Subsequent Provider Answers&quot;)</pre></details>
+<details class="def" id="d17" data-name="Subsequent Provider Answers" data-to=""><summary>Subsequent Provider Answers</summary><pre>define &quot;Subsequent Provider Answers&quot;:
+  { &quot;Nursing home&quot;,
+    &quot;Skilled nursing facility&quot;,
+    &quot;Short-term general hospital&quot;,
+    &quot;Long-term care hospital&quot;,
+    &quot;Inpatient rehabilitation facility&quot;,
+    &quot;Inpatient psychiatric facility&quot;,
+    &quot;Intermediate care facility&quot;,
+    &quot;Hospice at home&quot;,
+    &quot;Hospice in an institution&quot;,
+    &quot;Critical access hospital&quot;,
+    &quot;Home health&quot; }</pre></details>
+<details class="def" id="d18" data-name="Numerator" data-to="d16 d10"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
+  &quot;Denominator&quot; DischargeRecord
+    where &quot;Coded Answer&quot;(DischargeRecord, &quot;A2121 Medication list given to provider&quot;) ~ &quot;List provided&quot;</pre></details>
+    
+    <ul hidden><li id="n1" data-name="Any code" data-sub="Position"></li><li id="n2" data-name="Any code" data-sub="Newer"></li><li id="n3" data-name="MDS Record Codes" data-sub="ObservationScreeningAssessment"></li></ul></section>
+  <section class="part" id="data"><h2>Data it needs</h2>
+    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Newer</td><td>No code filter</td><td class="mono"></td></tr><tr><td>ObservationScreeningAssessment</td><td>MDS Record Codes</td><td class="mono"></td></tr><tr><td>Position</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
+  <section class="part" id="known"><h2>What implementers found</h2>
+    <p class="note">Nothing recorded yet.</p>
+    <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=community%2Fsnf-transfer-of-health-information-provider&amp;version=0.1.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=community%2Fsnf-transfer-of-health-information-provider">Report a defect</a></div></section>
+  <section class="part" id="run"><h2>Run it</h2>
+    <p class="note">From a clone of the repository, on the test cases it carries. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">Running measures</a> covers your own patients and other engines.</p>
+    <pre class="cmd">pnpm oq test measures/community/snf-transfer-of-health-information-provider
+pnpm oq test-sql measures/community/snf-transfer-of-health-information-provider
+pnpm oq fhir-bundle measures/community/snf-transfer-of-health-information-provider</pre>
+    <details class="more"><summary>60 test cases</summary><div class="scroll"><table class="data"><thead><tr><th>Case</th><th>Initial population</th><th>Denominator</th><th>Numerator</th></tr></thead><tbody><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/amended-discharge.json">amended-discharge</a><br>The discharge record has status amended, which is a finished record. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/corrected-discharge.json">corrected-discharge</a><br>The discharge record was corrected and has status corrected. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/death-after-stay.json">death-after-stay</a><br>The resident died in the facility the day after the Part A stay ended. The stay remains Type 1. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/death-in-stay.json">death-in-stay</a><br>A death in facility record on the last day of the stay, in a Medicare stay. This is a Type 2 stay, which the measure leaves out.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/death-not-in-medicare-stay.json">death-not-in-medicare-stay</a><br>The death record says the resident had no Medicare stay since the last entry (A2400A = 0). It does not change the stay. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/death-other-facility.json">death-other-facility</a><br>A death record dated within the stay comes from another facility. Records of two facilities are not joined, so the stay remains Type 1. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/destination-dash.json">destination-dash</a><br>A2105 has a dash. Not one of the provider answers. Initial population only.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/destination-deceased.json">destination-deceased</a><br>A2105 = 13 (deceased) on a Part A discharge record. Not one of the provider answers. Initial population only.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/destination-not-listed.json">destination-not-listed</a><br>Destination not listed (A2105 = 99). Initial population only.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/discharge-dated-in-next-year.json">discharge-dated-in-next-year</a><br>A Part A discharge that is not combined with an OBRA discharge is dated January 1, 2026, but coverage ended December 31, 2025. The stay ended before the period. Not counted.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/discharge-without-stay-end.json">discharge-without-stay-end</a><br>The discharge record has a dash for the end of the Medicare stay (A2400C). The stay has no end date, so it is in no period. No stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/discharge-without-stay-start.json">discharge-without-stay-start</a><br>The discharge record has a dash for the start of the Medicare stay (A2400B). It cannot be matched with a 5-day assessment. No stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/earlier-mds-version.json">earlier-mds-version</a><br>The stay began September 26, 2025. Its 5-day assessment is coded with MDS version 1.19.1, in use until the end of that month, and its discharge with 1.20.1. It ended January 2, 2026. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/ends-after-year.json">ends-after-year</a><br>The stay ended January 1, 2027, the day after the period. Not counted.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/ends-before-year-left-first-day.json">ends-before-year-left-first-day</a><br>Part A coverage ended December 31, 2025 and the resident left on January 1, 2026. The stay belongs to 2025. Not counted.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/ends-before-year.json">ends-before-year</a><br>The stay ended December 31, 2025, the day before the period. Not counted.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/ends-last-day-left-next-day.json">ends-last-day-left-next-day</a><br>Part A coverage ended December 31, 2026 and the resident left on January 1, 2027. The manual counts this stay in 2026. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/ends-on-first-day-of-year.json">ends-on-first-day-of-year</a><br>The stay started December 10, 2025 and ended January 1, 2026, the first day of the period. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/ends-on-last-day-of-year.json">ends-on-last-day-of-year</a><br>The stay ended December 31, 2026, the last day of the period. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/five-day-after-stay.json">five-day-after-stay</a><br>The 5-day assessment is dated the day after the stay ends. No stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/five-day-before-stay.json">five-day-before-stay</a><br>The 5-day assessment is dated the day before the stay starts. It is outside the stay, so it does not match. No stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/five-day-on-first-day.json">five-day-on-first-day</a><br>The 5-day assessment is dated on the first day of the stay, which is inside it. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/five-day-on-last-day.json">five-day-on-last-day</a><br>A stay of three days. The 5-day assessment is dated on its last day, which is inside it. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/five-day-other-facility.json">five-day-other-facility</a><br>The 5-day assessment comes from another facility. No stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/five-day-other-start.json">five-day-other-start</a><br>The 5-day assessment gives March 3 as the start of the stay and the discharge record March 2. They do not match. No stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/home-without-services.json">home-without-services</a><br>Went home without services (A2105 = 01). Nobody takes over care, so the stay is in the initial population only.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/inactivated-death.json">inactivated-death</a><br>A death record on the last day of the stay was inactivated (entered-in-error). The stay remains Type 1. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/inactivated-discharge.json">inactivated-discharge</a><br>The discharge record was inactivated (entered-in-error). No stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/inactivated-five-day.json">inactivated-five-day</a><br>The 5-day assessment was inactivated (entered-in-error). The discharge record has no match. No stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/list-item-absent.json">list-item-absent</a><br>Moved to another skilled nursing facility. A2121 is absent from the record. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/list-item-dash.json">list-item-dash</a><br>Moved to another skilled nursing facility. A2121 has a dash. The specification has no exclusion for that. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/list-not-provided.json">list-not-provided</a><br>Moved to a short-term general hospital without a medication list (A2121 = 0). Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/list-provided.json">list-provided</a><br>Part A stay from March 2 to March 27, 2026. The resident goes home with home health care (A2105 = 12) and the agency gets the medication list. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/next-stay-starts-on-departure-day.json">next-stay-starts-on-departure-day</a><br>Part A coverage ended March 26, the resident left March 27, and a new stay starts March 27. The first stay ended the day before, so both count.</td><td class="num">2</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/next-stay-starts-on-last-day.json">next-stay-starts-on-last-day</a><br>The first stay ends March 27 and the next starts the same day. The search looks only before March 27, so the first stay is not found. One stay.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/no-five-day.json">no-five-day</a><br>The discharge record has no 5-day assessment in the same stay. No stay is reported.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/nursing-home-item-sets.json">nursing-home-item-sets</a><br>The 5-day assessment is coded with the nursing home PPS item set and the discharge with the nursing home discharge item set. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/one-record-dated-after-stay.json">one-record-dated-after-stay</a><br>One record is all three assessments, but Part A coverage ended March 4 and the record is dated March 5. As a 5-day assessment it falls outside the stay. No stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/one-record-for-both.json">one-record-for-both</a><br>One record is the 5-day assessment, the Part A discharge and the OBRA discharge, all dated March 5. It is its own match. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/only-five-day.json">only-five-day</a><br>A 5-day assessment and no discharge yet. No stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/other-assessment-ignored.json">other-assessment-ignored</a><br>A quarterly assessment inside the stay changes nothing. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/overlapping-stays.json">overlapping-stays</a><br>Two records in one facility give stays that overlap: March 2 to 27 and March 20 to April 10. The search goes back from the later start, so the earlier stay is not found. One stay.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/preliminary-discharge.json">preliminary-discharge</a><br>The discharge record has status preliminary. It is not finished, so there is no stay yet.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/preliminary-five-day.json">preliminary-five-day</a><br>The 5-day assessment has status preliminary. The discharge record has no match. No stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/same-stay-two-discharge-records.json">same-stay-two-discharge-records</a><br>Two discharge records for the same stay and date. The one issued later (list not given) counts. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/second-stay-ongoing.json">second-stay-ongoing</a><br>A finished stay in March, then a new stay with a 5-day assessment only. The first stay counts. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/stays-in-facility.json">stays-in-facility</a><br>Part A coverage ends March 27 and the resident stays in the facility. The Part A discharge is not combined with an OBRA discharge and has no A2105. Initial population only.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/swing-bed.json">swing-bed</a><br>A swing bed stay, coded with the two swing bed item sets. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/to-acute-hospital.json">to-acute-hospital</a><br>Discharge status 04, one of the eleven provider answers, and the list was given. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/to-critical-access-hospital.json">to-critical-access-hospital</a><br>Discharge status 11, one of the eleven provider answers, and the list was given. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/to-hospice-at-home.json">to-hospice-at-home</a><br>Discharge status 09, one of the eleven provider answers, and the list was given. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/to-hospice-institution.json">to-hospice-institution</a><br>Discharge status 10, one of the eleven provider answers, and the list was given. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/to-inpatient-rehabilitation.json">to-inpatient-rehabilitation</a><br>Discharge status 06, one of the eleven provider answers, and the list was given. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/to-intermediate-care.json">to-intermediate-care</a><br>Discharge status 08, one of the eleven provider answers, and the list was given. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/to-long-term-care-hospital.json">to-long-term-care-hospital</a><br>Discharge status 05, one of the eleven provider answers, and the list was given. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/to-nursing-home.json">to-nursing-home</a><br>Discharge status 02, one of the eleven provider answers, and the list was given. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/to-psychiatric-hospital.json">to-psychiatric-hospital</a><br>Discharge status 07, one of the eleven provider answers, and the list was given. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/to-skilled-nursing-facility.json">to-skilled-nursing-facility</a><br>Discharge status 03, one of the eleven provider answers, and the list was given. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/two-facilities.json">two-facilities</a><br>Stays that overlap in time in two facilities. Each facility is searched on its own, so both count. One gave the list.</td><td class="num">2</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/tests/two-stays-in-year.json">two-stays-in-year</a><br>Two stays in the same facility, in March and June. The list was given at the end of the first only. Each stay counts.</td><td class="num">2</td><td class="num">2</td><td class="num">1</td></tr></tbody></table></div></details></section>
+  <section class="part" id="files"><h2>Files and terms</h2>
+    <ul><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/README.md">README.md</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/openquality.yaml">openquality.yaml</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/fhir/Measure-SNFTransferOfHealthInformationProvider.json">fhir/Measure-SNFTransferOfHealthInformationProvider.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/cql/SNFTransferOfHealthInformationProvider.cql">cql/SNFTransferOfHealthInformationProvider.cql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/sql/snf-transfer-of-health-information-provider.sql">sql/snf-transfer-of-health-information-provider.sql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/views/mds_item.json">views/mds_item.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/snf-transfer-of-health-information-provider/views/mds_record_coding.json">views/mds_record_coding.json</a></li></ul>
+    <p class="note">Licence of this package: CC0-1.0.</p>
+    </section>
+  <footer>Generated from the repository by <code>pnpm build-library</code>. How measures are sorted: <a href="/learn/measure-categories">Measure categories</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.</footer>
+</div>
+<script src="/measure.js" defer></script>
+</body>
+</html>

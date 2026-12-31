@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checking EHR data before you trust a measure — Open Quality</title>
+<meta name="description" content="Ten checks to run on an EHR export before you believe a quality rate, with SQL, the direction each fault moves the rate, and what conformance tests miss.">
+<link rel="canonical" href="https://openquality.us/learn/ehr-data-quality">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/learn/ehr-data-quality">
+<meta property="og:title" content="Checking EHR data before you trust a measure — Open Quality">
+<meta property="og:description" content="Ten checks to run on an EHR export before you believe a quality rate, with SQL, the direction each fault moves the rate, and what conformance tests miss.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<style>
+  .crumbs{font-size:13px; color:var(--muted); padding-top:34px}
+  .crumbs a{color:var(--muted); text-decoration:none}
+  .crumbs a:hover{color:var(--accent)}
+  .entry-head{padding:10px 0 22px; border-bottom:1px solid var(--hairline)}
+  .entry-head h1{font-size:34px; margin:0 0 14px; max-width:760px}
+  .facts{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .fact{font-size:12px; font-weight:500; padding:3px 9px; border-radius:999px;
+    border:1px solid var(--hairline); color:var(--muted); white-space:nowrap}
+  .fact.on{border-color:var(--accent); color:var(--accent)}
+  .prose{max-width:760px; padding:30px 0 10px; font-size:16px}
+  .prose h2{font-size:21px; font-weight:600; letter-spacing:-.02em; margin:34px 0 10px}
+  .prose h3{font-size:16px; font-weight:600; margin:26px 0 8px}
+  .prose p{margin:0 0 16px}
+  .prose ul,.prose ol{margin:0 0 16px; padding-left:22px}
+  .prose li{margin:0 0 6px}
+  .prose a{color:var(--accent); text-decoration:none; border-bottom:1px solid var(--hairline)}
+  .prose a:hover{border-bottom-color:var(--accent)}
+  .prose code{background:var(--surface); border:1px solid var(--hairline);
+    border-radius:4px; padding:1px 5px}
+  .prose pre{background:var(--surface); border:1px solid var(--hairline);
+    border-radius:var(--radius); padding:14px 16px; overflow-x:auto; margin:0 0 18px}
+  .prose pre code{background:none; border:0; padding:0; font-size:12.5px; line-height:1.7}
+  .prose blockquote{margin:0 0 18px; padding:2px 0 2px 18px; border-left:2px solid var(--accent);
+    color:var(--ink)}
+  .prose table{border-collapse:collapse; width:100%; margin:0 0 18px; font-size:14px; display:block;
+    overflow-x:auto}
+  .prose th,.prose td{border:1px solid var(--hairline); padding:7px 10px; text-align:left}
+  .prose th{font-weight:600}
+  .prose hr{border:0; border-top:1px solid var(--hairline); margin:26px 0}
+  .prose strong{font-weight:600}
+  .after{border-top:1px solid var(--hairline); margin-top:30px; padding-top:24px; max-width:760px}
+  .after h2{font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--muted); margin:0 0 12px}
+  .after p{font-size:14px; color:var(--muted); margin:0 0 16px}
+
+  .toc{font-size:14px; max-width:760px; margin:24px 0 0; padding:0 0 0 18px; color:var(--muted)}
+  .toc a{color:var(--muted); text-decoration:none} .toc a:hover{color:var(--accent)}
+  .shelf{padding:26px 0; border-top:1px solid var(--hairline)}
+  .shelf h2{font-size:22px; font-weight:600; letter-spacing:-.02em; margin:0 0 16px}
+  .cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px}
+  .card{display:block; background:var(--surface); border:1px solid var(--hairline); border-radius:var(--radius); padding:16px 18px; text-decoration:none}
+  .card:hover{border-color:var(--accent)}
+  .card b{font-weight:600; font-size:16px} .card p{margin:6px 0 0; font-size:14px; line-height:1.55; color:var(--muted)}
+</style>
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/learn">Learn</a> &nbsp;/&nbsp; Data</div>
+  <div class="entry-head">
+    <h1>Checking EHR data before you trust a measure</h1>
+    <div class="facts"><span class="fact">Facts checked 2026-12-31</span>
+      <a class="fact" href="https://github.com/FHIR-IQ/openquality/blob/main/docs/guides/ehr-data-quality.md">Source</a></div>
+    <ul class="toc"><li><a href="#three-questions-in-order">Three questions, in order</a></li><li><a href="#what-a-conformance-test-tells-you-and-what-it-does-not">What a conformance test tells you, and what it does not</a></li><li><a href="#ten-checks">Ten checks</a></li><li><a href="#what-each-fault-does-to-a-rate">What each fault does to a rate</a></li><li><a href="#a-working-order">A working order</a></li><li><a href="#sources">Sources</a></li></ul>
+  </div>
+  <article class="prose">
+<p>A quality measure does not report bad data. It returns a number. We took one synthetic patient from the published test cases for <a href="/measures/diabetes-glycemic-status-assessment-greater-than-9">CMS122</a>, the measure of poor glycemic control. Her HbA1c is 9.1%, so she belongs in the numerator, and for this measure a lower rate is better. We changed one thing at a time and ran <code>oq score</code> on 2026-12-31.</p>
+<table>
+<thead>
+<tr>
+<th>What we changed</th>
+<th>In the denominator</th>
+<th>In the numerator</th>
+<th>What a report would show</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Nothing</td>
+<td>yes</td>
+<td>yes</td>
+<td>Poor control. Correct</td>
+</tr>
+<tr>
+<td>Result sent as the text <code>9.1 %</code></td>
+<td>yes</td>
+<td><strong>no</strong></td>
+<td>Looks controlled</td>
+</tr>
+<tr>
+<td>Result sent as 80 mmol/mol</td>
+<td>yes</td>
+<td><strong>no</strong></td>
+<td>Looks controlled</td>
+</tr>
+<tr>
+<td>Result date is only <code>2026-06</code></td>
+<td>yes</td>
+<td><strong>no</strong></td>
+<td>Looks controlled</td>
+</tr>
+<tr>
+<td>Result date is only <code>2026-12</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>Looks untested</td>
+</tr>
+<tr>
+<td>Local lab code instead of LOINC</td>
+<td>yes</td>
+<td>yes</td>
+<td>Looks untested</td>
+</tr>
+<tr>
+<td>Status <code>preliminary</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>Looks untested</td>
+</tr>
+<tr>
+<td>Diabetes recorded as a problem list entry only</td>
+<td><strong>no</strong></td>
+<td>no</td>
+<td>Not in the measure at all</td>
+</tr>
+</tbody></table>
+<p>None of these gave an error. Three of them made poor control look like good control. The results are for one engine (fqm-execution) and one patient. Another engine may treat some of them differently.</p>
+<h2 id="three-questions-in-order">Three questions, in order</h2>
+<p>The <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5051581/">harmonized framework of Kahn and colleagues</a> (2016) sorts data quality into three groups. The order below is our advice, not theirs: a missing or badly formed value cannot be judged as true or false.</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Framework term</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Is the value in the expected form?</td>
+<td>Conformance</td>
+<td>The unit is a UCUM code. The code is LOINC</td>
+</tr>
+<tr>
+<td>Is the value there?</td>
+<td>Completeness</td>
+<td>Every visit has a status and a date</td>
+</tr>
+<tr>
+<td>Can the value be true?</td>
+<td>Plausibility</td>
+<td>Discharge is after admission. One person has one record</td>
+</tr>
+</tbody></table>
+<p>The paper also separates two ways to check. <strong>Verification</strong> compares the data with your own rules. <strong>Validation</strong> compares it with something outside, such as a lab system or a published national rate. You need both. A feed that lost one clinic can pass every internal rule.</p>
+<h2 id="what-a-conformance-test-tells-you-and-what-it-does-not">What a conformance test tells you, and what it does not</h2>
+<p>EHR software certified to the federal <a href="https://www.ecfr.gov/current/title-45/section-170.315">(g)(10) criterion</a> must share a set of data called USCDI through a FHIR API. On 2026-12-28 the federal rules named <a href="https://www.ecfr.gov/current/title-45/section-170.213">USCDI version 3</a> and <a href="https://www.ecfr.gov/current/title-45/section-170.215">US Core 6.1.0</a>. The newest US Core is <a href="https://hl7.org/fhir/us/core/">9.0.0</a>, which <a href="https://hl7.org/fhir/us/core/uscdi.html">matches USCDI v6</a>. Developers <a href="https://healthit.gov/blog/standards/advancements-in-health-it-oncs-2026-approved-svap-standards/">may adopt it voluntarily</a> since August 29, 2026.</p>
+<p>The <a href="https://github.com/onc-healthit/onc-certification-g10-test-kit">(g)(10) test kit</a>, built on Inferno, checks this. It acts as a client, sends requests and tests the answers against the standards.</p>
+<table>
+<thead>
+<tr>
+<th>A pass tells you</th>
+<th>A pass does not tell you</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The software <strong>can</strong> send the element</td>
+<td>Your clinics fill the element in</td>
+</tr>
+<tr>
+<td>The test records had valid structure</td>
+<td>Your local lab codes are mapped to LOINC</td>
+</tr>
+<tr>
+<td>The API follows the standard</td>
+<td>The measure looks in the same resource your EHR uses</td>
+</tr>
+</tbody></table>
+<p>The reason is in the rule itself. &quot;Must support&quot; means a server <a href="https://hl7.org/fhir/us/core/must-support.html">must be capable of populating the element</a>. When the data is missing, an optional element is <a href="https://hl7.org/fhir/us/core/general-requirements.html">left out</a>. If a system has text and no code, US Core tells it to send the text alone for most coded fields. That is valid, and a value set will never match it.</p>
+<h2 id="ten-checks">Ten checks</h2>
+<p>The SQL uses four flat tables: <code>patient</code>, <code>lab</code>, <code>vital</code> and <code>condition</code>, with one row per record. Change the names to fit yours. Every query on this page was run on small made-up tables in DuckDB and PostgreSQL.</p>
+<h3 id="1-local-codes-that-nobody-mapped">1. Local codes that nobody mapped</h3>
+<pre><code class="language-sql">SELECT code_text, COUNT(*) AS results, COUNT(DISTINCT patient_id) AS patients
+FROM lab
+WHERE code_system IS NULL OR code_system &lt;&gt; &#39;http://loinc.org&#39;
+GROUP BY code_text
+ORDER BY results DESC;
+</code></pre>
+<p>Read the top 50 names with someone from the lab. Look for the tests your measures need, not for a high overall percentage.</p>
+<h3 id="2-numbers-sent-as-text-and-units">2. Numbers sent as text, and units</h3>
+<pre><code class="language-sql">SELECT code, value_unit,
+       COUNT(*) AS results,
+       SUM(CASE WHEN value_num IS NULL AND value_text IS NOT NULL THEN 1 ELSE 0 END) AS text_only,
+       MIN(value_num) AS lowest, MAX(value_num) AS highest
+FROM lab
+GROUP BY code, value_unit
+ORDER BY code, results DESC;
+</code></pre>
+<p>One test with two units is a warning. So is an HbA1c of 80 with the unit <code>%</code>. In CQL, this definition finds results with no number:</p>
+<pre><code class="language-cql">define &quot;HbA1c Without A Number&quot;:
+  [LaboratoryResultObservation: &quot;HbA1c Laboratory Test&quot;] Result
+    where Result.status in { &#39;final&#39;, &#39;amended&#39;, &#39;corrected&#39; }
+      and not (Result.value is Quantity)
+</code></pre>
+<p>We added it to a copy of CMS122 and ran it on the changed records above. It found the text result and nothing else.</p>
+<h3 id="3-blood-pressure-in-two-pieces">3. Blood pressure in two pieces</h3>
+<p>US Core puts <a href="https://hl7.org/fhir/us/core/StructureDefinition-us-core-blood-pressure.html">systolic and diastolic in one Observation</a>, as components. <a href="/measures/controlling-high-blood-pressure">CMS165</a> reads them there. We split a reading of 139 over 89 into two Observations. The patient went from controlled to not controlled.</p>
+<pre><code class="language-sql">SELECT code, COUNT(*) AS standalone_rows
+FROM vital
+WHERE code IN (&#39;8480-6&#39;, &#39;8462-4&#39;) AND parent_observation_id IS NULL
+GROUP BY code;
+</code></pre>
+<h3 id="4-status">4. Status</h3>
+<p>The shared <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/lib-status/cql/Status.cql">Status library</a> keeps lab results that are <code>final</code>, <code>amended</code> or <code>corrected</code>. For visits it keeps only <code>finished</code>.</p>
+<pre><code class="language-sql">SELECT status, COUNT(*) AS results,
+       ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS percent
+FROM lab
+GROUP BY status
+ORDER BY results DESC;
+</code></pre>
+<p>A site where every visit stays <code>in-progress</code> has an empty denominator.</p>
+<h3 id="5-dates-with-no-day">5. Dates with no day</h3>
+<p>FHIR allows <code>2026-06</code>. A comparison by day may then have no answer, and the patient falls out of one side of the measure without a message.</p>
+<pre><code class="language-sql">SELECT LENGTH(effective) AS date_length, COUNT(*) AS results
+FROM lab
+GROUP BY LENGTH(effective)
+ORDER BY date_length;
+</code></pre>
+<p>A length of 4 is a year and 7 is a month. A missing start can do the opposite and make a condition <a href="https://github.com/FHIR-IQ/openquality/blob/main/knowledge/corpus/2026-014-condition-with-an-unknown-start.md">look present for all time</a>.</p>
+<h3 id="6-the-right-fact-in-the-wrong-resource">6. The right fact in the wrong resource</h3>
+<p><a href="/measures/breast-cancer-screening">CMS125</a> counts a mammogram only when it comes as an <code>Observation</code>. A contributor looked at exports from nine practices on eight EHRs. Where mammograms had a LOINC code from the value set, they came only as a <code>DiagnosticReport</code> or a <code>Procedure</code>, so the measure found none. The sample is small, and we have not seen the exports. We did reproduce the effect with <a href="https://github.com/FHIR-IQ/openquality/blob/main/knowledge/cms125/test-cases/2026-003-same-mammogram-three-resource-types.md">three synthetic patients</a>. See the <a href="https://github.com/FHIR-IQ/openquality/blob/main/knowledge/cms125/2026-002-mammogram-sent-as-report-or-procedure.md">full entry</a>.</p>
+<p>For each concept a measure needs, count it in <strong>every</strong> resource type before you run the measure.</p>
+<h3 id="7-problem-list-or-visit-diagnosis">7. Problem list or visit diagnosis</h3>
+<p>QI-Core has one profile for problem list entries and another for visit diagnoses. Measures differ in which they read:</p>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Reads the qualifying diagnosis from</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CMS122, diabetes</td>
+<td>Visit diagnoses only</td>
+</tr>
+<tr>
+<td><a href="/measures/preventive-care-and-screening-screening-for-high-blood-pressure-and-follow-up-documented">CMS22</a>, hypertension exclusion</td>
+<td>Problem list and health concern entries only</td>
+</tr>
+</tbody></table>
+<pre><code class="language-sql">SELECT
+  COUNT(*) FILTER (WHERE on_problem_list AND NOT on_visit) AS problem_list_only,
+  COUNT(*) FILTER (WHERE on_visit AND NOT on_problem_list) AS visit_only,
+  COUNT(*) FILTER (WHERE on_visit AND on_problem_list) AS both_places
+FROM (
+  SELECT patient_id,
+         BOOL_OR(category = &#39;problem-list-item&#39;) AS on_problem_list,
+         BOOL_OR(category = &#39;encounter-diagnosis&#39;) AS on_visit
+  FROM condition
+  WHERE code LIKE &#39;E11%&#39;
+  GROUP BY patient_id
+) AS diabetes;
+</code></pre>
+<h3 id="8-the-same-person-twice">8. The same person twice</h3>
+<pre><code class="language-sql">SELECT LOWER(family_name) AS family_name, birth_date, COUNT(*) AS records
+FROM patient
+GROUP BY LOWER(family_name), birth_date
+HAVING COUNT(*) &gt; 1
+ORDER BY records DESC;
+</code></pre>
+<p>This finds candidates, including twins and people who share a name. A person must confirm each match. If the visit is on one record and the test on the other, the patient has a gap that does not exist.</p>
+<h3 id="9-not-done-with-no-reason-or-read-as-done">9. &quot;Not done&quot; with no reason, or read as done</h3>
+<p>A refused screening can be a denominator exception, but only if the record says it was not done and gives an accepted reason. <a href="/measures/preventive-care-and-screening-screening-for-depression-and-follow-up-plan">CMS2</a> looks for a cancelled Observation for this. If the reason is missing, the patient stays in the denominator. If your loader drops the status, a refusal can look like a completed service.</p>
+<h3 id="10-sex-in-the-element-the-logic-reads">10. Sex, in the element the logic reads</h3>
+<p>Four measures here read sex from the <code>us-core-sex</code> extension and nowhere else. If it is absent, three of them, including breast cancer screening, can return <a href="https://github.com/FHIR-IQ/openquality/blob/main/knowledge/corpus/2026-012-sex-read-from-one-extension-only.md">an empty population</a>. <code>gender</code> does not help.</p>
+<h2 id="what-each-fault-does-to-a-rate">What each fault does to a rate</h2>
+<p>&quot;Up&quot; and &quot;down&quot; mean the number, not better or worse. The thresholds are the author&#39;s advice. They come from no standard, so set your own before you look at the data.</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Why it moves the rate</th>
+<th>Screening rate</th>
+<th>CMS122 poor control rate</th>
+<th>Stop and fix when</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Unmapped codes</td>
+<td>Evidence is not found</td>
+<td>Down</td>
+<td>Up</td>
+<td>Any high-volume test the measure needs is unmapped</td>
+</tr>
+<tr>
+<td>Text results</td>
+<td>The value cannot be compared</td>
+<td>Often no change</td>
+<td>Down</td>
+<td>Over 1% of results for that test</td>
+</tr>
+<tr>
+<td>Wrong units</td>
+<td>The comparison fails or is false</td>
+<td>No change</td>
+<td>Either</td>
+<td>Any unexpected unit</td>
+</tr>
+<tr>
+<td>Split blood pressure</td>
+<td>No complete reading</td>
+<td>Not used</td>
+<td>Not used. CMS165 goes down</td>
+<td>Any</td>
+</tr>
+<tr>
+<td>Status not final</td>
+<td>The record is ignored</td>
+<td>Down</td>
+<td>Up</td>
+<td>Over 2%, or one site differs from the rest</td>
+</tr>
+<tr>
+<td>Date without a day</td>
+<td>The comparison has no answer</td>
+<td>Down</td>
+<td>Either</td>
+<td>Over 1% of records the measure uses</td>
+</tr>
+<tr>
+<td>Wrong resource type</td>
+<td>Evidence is not found</td>
+<td>Down</td>
+<td>Up</td>
+<td>Any concept found only outside the expected type</td>
+</tr>
+<tr>
+<td>Problem list only</td>
+<td>The patient is not selected</td>
+<td>Denominator changes</td>
+<td>Denominator falls</td>
+<td>Over 5% of patients with the condition</td>
+</tr>
+<tr>
+<td>Duplicate patients</td>
+<td>Evidence is split</td>
+<td>Usually down</td>
+<td>Usually up</td>
+<td>Over 1% of patients</td>
+</tr>
+<tr>
+<td>No reason for &quot;not done&quot;</td>
+<td>The exception is lost</td>
+<td>Down</td>
+<td>Not used</td>
+<td>Over 10% of refusals</td>
+</tr>
+</tbody></table>
+<h2 id="a-working-order">A working order</h2>
+<ol>
+<li>List what the measure reads. The CQL names every resource type and value set.</li>
+<li>Run the ten checks by site and by month. A total hides the one clinic that changed its lab interface.</li>
+<li>Fix the mapping, not the measure. Record each change you make to the data.</li>
+<li>Read 30 charts: ten in the numerator, ten with a gap, ten who were left out. The third group finds the errors that a rate never shows.</li>
+<li>Repeat after every EHR upgrade and every new value set release.</li>
+</ol>
+<p>For the claims side, see <a href="/learn/claims-data-quality">claims data quality</a>. For codes and units, see <a href="/learn/code-systems">code systems</a>. For making test patients like the ones above, see <a href="/learn/synthetic-data">synthetic data</a>.</p>
+<p>An AI agent wrote this page. No human expert has reviewed it yet.</p>
+<h2 id="sources">Sources</h2>
+<p>All read on 2026-12-31.</p>
+<ul>
+<li>A Harmonized Data Quality Assessment Terminology and Framework for the Secondary Use of Electronic Health Record Data. Kahn and others, eGEMs, 2016. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5051581/">https://pmc.ncbi.nlm.nih.gov/articles/PMC5051581/</a></li>
+<li>45 CFR 170.213, 170.215 and 170.315(g)(10), text in force on 2026-12-28. Electronic Code of Federal Regulations. <a href="https://www.ecfr.gov/current/title-45/section-170.213">https://www.ecfr.gov/current/title-45/section-170.213</a>, <a href="https://www.ecfr.gov/current/title-45/section-170.215">https://www.ecfr.gov/current/title-45/section-170.215</a>, <a href="https://www.ecfr.gov/current/title-45/section-170.315">https://www.ecfr.gov/current/title-45/section-170.315</a></li>
+<li>US Core Implementation Guide 9.0.0: home, USCDI, Must Support, General Requirements and Blood Pressure pages. HL7, 2026. <a href="https://hl7.org/fhir/us/core/">https://hl7.org/fhir/us/core/</a></li>
+<li>Advancements in Health IT: ONC&#39;s 2026 Approved SVAP Standards. ONC, June 30, 2026. <a href="https://healthit.gov/blog/standards/advancements-in-health-it-oncs-2026-approved-svap-standards/">https://healthit.gov/blog/standards/advancements-in-health-it-oncs-2026-approved-svap-standards/</a></li>
+<li>ONC Certification (g)(10) Standardized API Test Kit, README and release 8.1.1. ONC, December 8, 2026. <a href="https://github.com/onc-healthit/onc-certification-g10-test-kit">https://github.com/onc-healthit/onc-certification-g10-test-kit</a></li>
+<li>CQL, test cases and knowledge entries in this repository. <a href="https://github.com/FHIR-IQ/openquality">https://github.com/FHIR-IQ/openquality</a></li>
+</ul>
+
+  </article>
+  <footer>
+    Generated from <code>docs/guides</code> by <code>pnpm build-library</code>. Found a mistake? <a href="https://github.com/FHIR-IQ/openquality/issues/new">Tell us</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.
+  </footer>
+</div>
+</body>
+</html>

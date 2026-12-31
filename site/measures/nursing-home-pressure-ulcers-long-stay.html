@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Percent of Residents with Pressure Ulcers (Long Stay) — Open Quality</title>
+<meta name="description" content="The share of long-stay nursing home residents whose latest MDS 3.0 assessment in the episode counts at least one pressure ulcer of stage 2, 3 or 4, or one that cannot be staged. A lower rate is better.">
+<link rel="canonical" href="https://openquality.us/measures/nursing-home-pressure-ulcers-long-stay">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/measures/nursing-home-pressure-ulcers-long-stay">
+<meta property="og:title" content="Percent of Residents with Pressure Ulcers (Long Stay) — Open Quality">
+<meta property="og:description" content="The share of long-stay nursing home residents whose latest MDS 3.0 assessment in the episode counts at least one pressure ulcer of stage 2, 3 or 4, or one that cannot be staged. A lower rate is better.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/measure.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/explore">Explore</a></div>
+  <div class="entry-head">
+    <h1>Percent of Residents with Pressure Ulcers (Long Stay)</h1>
+    <p>The share of long-stay nursing home residents whose latest MDS 3.0 assessment in the episode counts at least one pressure ulcer of stage 2, 3 or 4, or one that cannot be staged. A lower rate is better.</p>
+    <div class="facts"><span class="fact mono">CMIT 00512</span><span class="fact mono">CMS N045.02</span><span class="fact">Centers for Medicare &amp; Medicaid Services</span><span class="fact">Nursing Home Quality Initiative</span></div>
+    <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=patients">Patients</a><a class="fact" href="/explore?runs=cql">CQL</a><a class="fact" href="/explore?runs=sql">SQL on FHIR</a></div>
+    
+    <p class="warn">Draft. It was written from the public specification and no clinician has reviewed it. Do not use it for reporting or care. Its README lists what it leaves out.</p>
+    <p class="note" style="margin-top:14px">Timing: It reads assessments already made.</p>
+  </div>
+  <section class="part" id="flow"><h2>Who lands where</h2>
+    <p class="note">Each bar is the share of this package's 62 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
+    <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:87.1%"></i></span><span class="n">54 of 62</span><small>Residents whose latest episode ends in the target period, or is ongoing at its end, with 101 or more days in the facility.</small></li><li><b>Denominator</b><span class="bar"><i style="width:82.3%"></i></span><span class="n">51 of 62</span><small>Long-stay residents with a target assessment.</small></li><li><b>Denominator exclusion</b><span class="bar"><i style="width:21%"></i></span><span class="n">13 of 62</span><small>Residents whose target assessment is an OBRA admission or PPS 5-day assessment or is dated before October 1, 2023, and residents not in the numerator whose target assessment leaves one of the six counts unanswered.</small></li><li><b>Numerator</b><span class="bar"><i style="width:43.5%"></i></span><span class="n">27 of 62</span><small>Residents whose target assessment counts at least one pressure ulcer of stage 2, 3 or 4, or one that cannot be staged.</small></li></ul></section>
+  <section class="part" id="logic"><h2>How the logic fits together</h2>
+    <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d23" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d25" aria-pressed="false">Denominator exclusion</button><button class="pick" type="button" data-start="d33" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
+    <div class="map" id="map" hidden></div>
+    <h3>Definitions</h3>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/cql/NursingHomePressureUlcersLongStay.cql">cql/NursingHomePressureUlcersLongStay.cql</a>, without a CQL translator. The file is what runs.</p>
+    <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
+  &quot;Is Long Stay Resident&quot;</pre></details>
+<details class="def" id="d2" data-name="Is Long Stay Resident" data-to="d3 d21"><summary>Is Long Stay Resident</summary><pre>define &quot;Is Long Stay Resident&quot;:
+  Coalesce(&quot;Episode End Date&quot; on or after day of date from start of &quot;Measurement Period&quot;
+      and &quot;Cumulative Days In Facility&quot; &gt;= 101, false
+  )</pre></details>
+<details class="def" id="d3" data-name="Episode End Date" data-to="d4"><summary>Episode End Date</summary><pre>define &quot;Episode End Date&quot;:
+  Last(&quot;Stays&quot; Stay sort by position).endDate</pre></details>
+<details class="def" id="d4" data-name="Stays" data-to="d5"><summary>Stays</summary><pre>define &quot;Stays&quot;:
+  &quot;Stay Bounds&quot; Stay
+    return all Tuple {
+      position: Stay.position,
+      endDate: Stay.endDate,
+      isAdmission: case
+        when Stay.previous is null then true
+        when Stay.previous.kind = 'discharge' then not (
+          Stay.previous.isReturnAnticipated
+            and difference in days between Stay.previous.targetDate and Stay.startDate &lt;= 30
+        )
+        else not Stay.entryIsReentry
+      end,
+      daysInFacility: if Stay.isOngoing
+        then (difference in days between Stay.startDate and Stay.endDate) + 1
+        else Max({ 1, difference in days between Stay.startDate and Stay.endDate })
+    }</pre></details>
+<details class="def" id="d5" data-name="Stay Bounds" data-to="d6 d8 d19 d20 d17 n1"><summary>Stay Bounds</summary><pre>define &quot;Stay Bounds&quot;:
+  &quot;Stay Starts&quot; Position
+    let first: &quot;Data Stream&quot;[Position],
+      previous: if Position = 0 then null else &quot;Data Stream&quot;[Position - 1],
+      nextStart: Min(&quot;Stay Starts&quot; Later where Later &gt; Position),
+      last: &quot;Data Stream&quot;[Coalesce(nextStart, Count(&quot;Data Stream&quot;)) - 1]
+    return all Tuple {
+      position: Position,
+      previous: previous,
+      entryIsReentry: first.isReentry,
+      startDate: case
+        when first.kind = 'entry' then first.entryDate
+        when previous is null then &quot;Tentative Entry Date&quot;(first.targetDate, first.entryDate, &quot;Longest Days Since Entry&quot;(first.isFiveDay, first.isOBRAAdmission, first.isOBRA))
+        else Max({
+          previous.targetDate + 1 day,
+          &quot;Tentative Entry Date&quot;(first.targetDate, first.entryDate, &quot;Longest Days Since Entry&quot;(first.isFiveDay, first.isOBRAAdmission, first.isOBRA))
+        })
+      end,
+      isOngoing: nextStart is null and last.kind != 'discharge',
+      endDate: if nextStart is null and last.kind != 'discharge' then &quot;Target Period End&quot; else last.targetDate
+    }</pre></details>
+<details class="def" id="d6" data-name="Stay Starts" data-to="d7 d8 n1"><summary>Stay Starts</summary><pre>define &quot;Stay Starts&quot;:
+  ( &quot;Positions&quot;(Count(&quot;Data Stream&quot;)) ) Position
+    where Position = 0
+      or &quot;Data Stream&quot;[Position].kind = 'entry'
+      or &quot;Data Stream&quot;[Position - 1].kind = 'discharge'</pre></details>
+<details class="def" id="d7" data-name="Positions" data-to=""><summary>Positions</summary><pre>define function &quot;Positions&quot;(size Integer):
+  if size &lt; 1 then List&lt;Integer&gt;{ }
+    else ( expand { Interval[0, size - 1] } ) Unit
+      return all start of Unit</pre></details>
+<details class="def" id="d8" data-name="Data Stream" data-to="d7 d9 n1"><summary>Data Stream</summary><pre>define &quot;Data Stream&quot;:
+  ( &quot;Positions&quot;(Count(&quot;Facility Records&quot;)) ) Position
+    let record: &quot;Facility Records&quot;[Position],
+      next: &quot;Facility Records&quot;[Position + 1]
+    where record.kind = 'assessment'
+      or next is null
+      or next.kind != record.kind
+    return all record</pre></details>
+<details class="def" id="d9" data-name="Facility Records" data-to="d10 d18"><summary>Facility Records</summary><pre>define &quot;Facility Records&quot;:
+  &quot;Dated Records&quot; Record
+    where Record.facility = &quot;Reporting Facility&quot;</pre></details>
+<details class="def" id="d10" data-name="Dated Records" data-to="d11 d17"><summary>Dated Records</summary><pre>define &quot;Dated Records&quot;:
+  &quot;MDS Records&quot; Record
+    where Record.targetDate on or before &quot;Target Period End&quot;
+    sort by (difference in days between @2000-01-01 and targetDate), rank, issuedSecond, recordId</pre></details>
+<details class="def" id="d11" data-name="MDS Records" data-to="d12 d14 d15 d16"><summary>MDS Records</summary><pre>define &quot;MDS Records&quot;:
+  &quot;MDS Observations&quot; Observation
+    let tracking: &quot;Coded Answer&quot;(Observation, &quot;A0310F Entry/discharge reporting&quot;),
+      obra: &quot;Coded Answer&quot;(Observation, &quot;A0310A OBRA reason for assessment&quot;),
+      isFiveDay: Coalesce(&quot;Coded Answer&quot;(Observation, &quot;A0310B PPS assessment&quot;) ~ &quot;PPS 5-day&quot;, false),
+      isOBRA: &quot;Is Any Of&quot;(obra, { &quot;OBRA admission&quot;, &quot;OBRA quarterly&quot;, &quot;OBRA annual&quot;, &quot;OBRA significant change&quot;, &quot;OBRA correction to comprehensive&quot;, &quot;OBRA correction to quarterly&quot; }),
+      kind: case
+        when tracking ~ &quot;Entry tracking record&quot; then 'entry'
+        when &quot;Is Any Of&quot;(tracking, { &quot;Discharge, return not anticipated&quot;, &quot;Discharge, return anticipated&quot;, &quot;Death in facility&quot; }) then 'discharge'
+        when tracking ~ &quot;Not an entry or discharge record&quot; then 'assessment'
+        else null
+      end,
+      entryDate: &quot;Date Answer&quot;(Observation, &quot;A1600 Entry date&quot;)
+    return all Tuple {
+      observation: Observation,
+      facility: Coalesce(First(Observation.performer.reference), ''),
+      kind: kind,
+      targetDate: case kind
+        when 'entry' then entryDate
+        when 'discharge' then &quot;Date Answer&quot;(Observation, &quot;A2000 Discharge date&quot;)
+        when 'assessment' then &quot;Date Answer&quot;(Observation, &quot;A2300 Assessment reference date&quot;)
+        else null
+      end,
+      entryDate: entryDate,
+      isReentry: Coalesce(&quot;Coded Answer&quot;(Observation, &quot;A1700 Type of entry&quot;) ~ &quot;Reentry&quot;, false),
+      isReturnAnticipated: Coalesce(tracking ~ &quot;Discharge, return anticipated&quot;, false),
+      isFiveDay: isFiveDay,
+      isOBRAAdmission: Coalesce(obra ~ &quot;OBRA admission&quot;, false),
+      isOBRA: isOBRA,
+      hasQualifyingReason: isOBRA
+        or isFiveDay
+        or &quot;Is Any Of&quot;(tracking, { &quot;Discharge, return not anticipated&quot;, &quot;Discharge, return anticipated&quot; }),
+      rank: case
+        when kind = 'entry' then 1
+        when tracking ~ &quot;Death in facility&quot; then 10
+        when tracking ~ &quot;Discharge, return anticipated&quot; then 9
+        when tracking ~ &quot;Discharge, return not anticipated&quot; then 8
+        when &quot;Is Any Of&quot;(obra, { &quot;OBRA admission&quot;, &quot;OBRA annual&quot;, &quot;OBRA significant change&quot;, &quot;OBRA correction to comprehensive&quot; }) then 7
+        when isOBRA then 6
+        when isFiveDay then 5
+        else 2
+      end,
+      issuedSecond: Coalesce(difference in seconds between @2000-01-01T00:00:00.0Z and Observation.issued, minimum Integer),
+      recordId: Observation.id
+    }</pre></details>
+<details class="def" id="d12" data-name="MDS Observations" data-to="d13 n2"><summary>MDS Observations</summary><pre>define &quot;MDS Observations&quot;:
+  [ObservationScreeningAssessment: &quot;MDS Record Codes&quot;] Record
+    where Record.status in { 'final', 'amended', 'corrected' }</pre></details>
+<details class="def" id="d13" data-name="MDS Record Codes" data-to=""><summary>MDS Record Codes</summary><pre>define &quot;MDS Record Codes&quot;:
+  { &quot;MDS 3.0 RAI v1.20.1&quot;,
+    &quot;MDS 3.0 RAI v1.19.1&quot;,
+    &quot;MDS 3.0 RAI v1.18.11&quot;,
+    &quot;MDS 3.0 RAI v1.17&quot;,
+    &quot;MDS 3.0 RAI v1.16.1&quot;,
+    &quot;MDS 3.0 RAI v1.15.1&quot;,
+    &quot;MDS 3.0 RAI v1.14.1&quot;,
+    &quot;MDS 3.0 earlier versions&quot;,
+    &quot;MDS 3.0 v1.20.1 NC&quot;,
+    &quot;MDS 3.0 v1.20.1 NQ&quot;,
+    &quot;MDS 3.0 v1.20.1 NP&quot;,
+    &quot;MDS 3.0 v1.20.1 ND&quot;,
+    &quot;MDS 3.0 v1.20.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.20.1 NPE&quot;,
+    &quot;MDS 3.0 v1.20.1 IPA&quot;,
+    &quot;MDS 3.0 v1.19.1 NC&quot;,
+    &quot;MDS 3.0 v1.19.1 NQ&quot;,
+    &quot;MDS 3.0 v1.19.1 NP&quot;,
+    &quot;MDS 3.0 v1.19.1 ND&quot;,
+    &quot;MDS 3.0 v1.19.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.19.1 NPE&quot;,
+    &quot;MDS 3.0 v1.19.1 IPA&quot;,
+    &quot;MDS 3.0 v1.18.11 NC&quot;,
+    &quot;MDS 3.0 v1.18.11 NQ&quot;,
+    &quot;MDS 3.0 v1.18.11 NP&quot;,
+    &quot;MDS 3.0 v1.18.11 ND&quot;,
+    &quot;MDS 3.0 v1.18.11 NT/ST&quot;,
+    &quot;MDS 3.0 v1.18.11 NPE&quot;,
+    &quot;MDS 3.0 v1.18.11 IPA&quot;,
+    &quot;MDS 3.0 v1.17 NC&quot;,
+    &quot;MDS 3.0 v1.17 NQ&quot;,
+    &quot;MDS 3.0 v1.17 NP&quot;,
+    &quot;MDS 3.0 v1.17 ND&quot;,
+    &quot;MDS 3.0 v1.17 NT/ST&quot;,
+    &quot;MDS 3.0 v1.17 NPE&quot;,
+    &quot;MDS 3.0 v1.17 IPA&quot;,
+    &quot;MDS 3.0 v1.17 OSA&quot;,
+    &quot;MDS 3.0 v1.16.1 NC&quot;,
+    &quot;MDS 3.0 v1.16.1 NQ&quot;,
+    &quot;MDS 3.0 v1.16.1 NP&quot;,
+    &quot;MDS 3.0 v1.16.1 ND/SD&quot;,
+    &quot;MDS 3.0 v1.16.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.16.1 NPE&quot;,
+    &quot;MDS 3.0 v1.16.1 NO/SO&quot;,
+    &quot;MDS 3.0 v1.16.1 NOD/SOD&quot;,
+    &quot;MDS 3.0 v1.16.1 NS/SS&quot;,
+    &quot;MDS 3.0 v1.16.1 NSD/SSD&quot;,
+    &quot;MDS 3.0 v1.15.1 NC&quot;,
+    &quot;MDS 3.0 v1.15.1 NQ&quot;,
+    &quot;MDS 3.0 v1.15.1 NP&quot;,
+    &quot;MDS 3.0 v1.15.1 ND/SD&quot;,
+    &quot;MDS 3.0 v1.15.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.15.1 NPE&quot;,
+    &quot;MDS 3.0 v1.15.1 NO/SO&quot;,
+    &quot;MDS 3.0 v1.15.1 NOD/SOD&quot;,
+    &quot;MDS 3.0 v1.15.1 NS/SS&quot;,
+    &quot;MDS 3.0 v1.15.1 NSD/SSD&quot;,
+    &quot;MDS 3.0 v1.14.1 NC&quot;,
+    &quot;MDS 3.0 v1.14.1 NP/NQ&quot;,
+    &quot;MDS 3.0 v1.14.1 ND/SD&quot;,
+    &quot;MDS 3.0 v1.14.1 NT/ST&quot;,
+    &quot;MDS 3.0 v1.14.1 NPE&quot;,
+    &quot;MDS 3.0 v1.14.1 NO/SO&quot;,
+    &quot;MDS 3.0 v1.14.1 NOD/SOD&quot;,
+    &quot;MDS 3.0 v1.14.1 NS/SS&quot;,
+    &quot;MDS 3.0 v1.14.1 NSD/SSD&quot; }</pre></details>
+<details class="def" id="d14" data-name="Coded Answer" data-to=""><summary>Coded Answer</summary><pre>define function &quot;Coded Answer&quot;(record ObservationScreeningAssessment, item Code):
+  First(record.component Component
+      where Component.code ~ item
+      return all Component.value as Concept
+  )</pre></details>
+<details class="def" id="d15" data-name="Is Any Of" data-to=""><summary>Is Any Of</summary><pre>define function &quot;Is Any Of&quot;(answer Concept, choices List&lt;Code&gt;):
+  answer is not null
+    and exists ( (choices) Allowed where answer ~ Allowed )</pre></details>
+<details class="def" id="d16" data-name="Date Answer" data-to=""><summary>Date Answer</summary><pre>define function &quot;Date Answer&quot;(record ObservationScreeningAssessment, item Code):
+  date from First(record.component Component
+      where Component.code ~ item
+      return all Component.value as DateTime
+  )</pre></details>
+<details class="def" id="d17" data-name="Target Period End" data-to=""><summary>Target Period End</summary><pre>define &quot;Target Period End&quot;:
+  date from end of &quot;Measurement Period&quot;</pre></details>
+<details class="def" id="d18" data-name="Reporting Facility" data-to="d10"><summary>Reporting Facility</summary><pre>define &quot;Reporting Facility&quot;:
+  Last(&quot;Dated Records&quot;).facility</pre></details>
+<details class="def" id="d19" data-name="Tentative Entry Date" data-to=""><summary>Tentative Entry Date</summary><pre>define function &quot;Tentative Entry Date&quot;(targetDate Date, entryDate Date, longest Integer):
+  case
+    when longest is null then Coalesce(entryDate, targetDate)
+    when entryDate between targetDate - System.Quantity { value: longest, unit: 'days' } and targetDate then entryDate
+    else targetDate - System.Quantity { value: longest, unit: 'days' }
+  end</pre></details>
+<details class="def" id="d20" data-name="Longest Days Since Entry" data-to=""><summary>Longest Days Since Entry</summary><pre>define function &quot;Longest Days Since Entry&quot;(isFiveDay Boolean, isOBRAAdmission Boolean, isOBRA Boolean):
+  case
+    when isFiveDay then 7
+    when isOBRAAdmission then 13
+    when isOBRA then 106
+    else null
+  end</pre></details>
+<details class="def" id="d21" data-name="Cumulative Days In Facility" data-to="d4 d22"><summary>Cumulative Days In Facility</summary><pre>define &quot;Cumulative Days In Facility&quot;:
+  Sum(&quot;Stays&quot; Stay
+      where Stay.position &gt;= &quot;Episode Start Position&quot;
+      return all Stay.daysInFacility
+  )</pre></details>
+<details class="def" id="d22" data-name="Episode Start Position" data-to="d4"><summary>Episode Start Position</summary><pre>define &quot;Episode Start Position&quot;:
+  Max(&quot;Stays&quot; Stay where Stay.isAdmission return all Stay.position)</pre></details>
+<details class="def" id="d23" data-name="Denominator" data-to="d1 d24"><summary>Denominator</summary><pre>define &quot;Denominator&quot;:
+  &quot;Initial Population&quot;
+    and &quot;Target Assessment&quot; is not null</pre></details>
+<details class="def" id="d24" data-name="Target Assessment" data-to="d7 d8 d22 d3 n1"><summary>Target Assessment</summary><pre>define &quot;Target Assessment&quot;:
+  Last(( &quot;Positions&quot;(Count(&quot;Data Stream&quot;)) ) Position
+      let record: &quot;Data Stream&quot;[Position]
+      where Position &gt;= &quot;Episode Start Position&quot;
+        and record.hasQualifyingReason
+        and difference in days between record.targetDate and &quot;Episode End Date&quot; &lt;= 120
+      return all record
+  ).observation</pre></details>
+<details class="def" id="d25" data-name="Denominator Exclusions" data-to="d23 d26 d27 d29 d32"><summary>Denominator Exclusions</summary><pre>define &quot;Denominator Exclusions&quot;:
+  &quot;Denominator&quot;
+    and ( &quot;Target Is Admission Or 5-Day Assessment&quot;
+        or &quot;Target Date&quot; before day of @2023-10-01
+        or ( not &quot;Has Pressure Ulcer&quot;
+            and &quot;Has Ulcer Item Without Answer&quot;
+        )
+    )</pre></details>
+<details class="def" id="d26" data-name="Target Is Admission Or 5-Day Assessment" data-to="d14 d24"><summary>Target Is Admission Or 5-Day Assessment</summary><pre>define &quot;Target Is Admission Or 5-Day Assessment&quot;:
+  &quot;Coded Answer&quot;(&quot;Target Assessment&quot;, &quot;A0310A OBRA reason for assessment&quot;) ~ &quot;OBRA admission&quot;
+    or &quot;Coded Answer&quot;(&quot;Target Assessment&quot;, &quot;A0310B PPS assessment&quot;) ~ &quot;PPS 5-day&quot;</pre></details>
+<details class="def" id="d27" data-name="Target Date" data-to="d8 d28 n3"><summary>Target Date</summary><pre>define &quot;Target Date&quot;:
+  &quot;Data Stream&quot;[&quot;Target Position&quot;].targetDate</pre></details>
+<details class="def" id="d28" data-name="Target Position" data-to="d7 d8 d22 d3 n1"><summary>Target Position</summary><pre>define &quot;Target Position&quot;:
+  Max(( &quot;Positions&quot;(Count(&quot;Data Stream&quot;)) ) Position
+      let record: &quot;Data Stream&quot;[Position]
+      where Position &gt;= &quot;Episode Start Position&quot;
+        and record.hasQualifyingReason
+        and difference in days between record.targetDate and &quot;Episode End Date&quot; &lt;= 120
+      return all Position
+  )</pre></details>
+<details class="def" id="d29" data-name="Has Pressure Ulcer" data-to="d30"><summary>Has Pressure Ulcer</summary><pre>define &quot;Has Pressure Ulcer&quot;:
+  exists ( &quot;Ulcer Counts&quot; Ulcer
+      where Ulcer.count &gt;= 1
+  )</pre></details>
+<details class="def" id="d30" data-name="Ulcer Counts" data-to="d31 d24"><summary>Ulcer Counts</summary><pre>define &quot;Ulcer Counts&quot;:
+  ( { &quot;M0300B1 Stage 2&quot;,
+    &quot;M0300C1 Stage 3&quot;,
+    &quot;M0300D1 Stage 4&quot;,
+    &quot;M0300E1 Unstageable, dressing or device&quot;,
+    &quot;M0300F1 Unstageable, slough or eschar&quot;,
+    &quot;M0300G1 Unstageable, deep tissue injury&quot; } ) Item
+    return all Tuple { count: &quot;Count Answer&quot;(&quot;Target Assessment&quot;, Item) }</pre></details>
+<details class="def" id="d31" data-name="Count Answer" data-to=""><summary>Count Answer</summary><pre>define function &quot;Count Answer&quot;(record ObservationScreeningAssessment, item Code):
+  First(record.component Component
+      where Component.code ~ item
+      return all Coalesce(Component.value as Integer, Truncate((Component.value as Quantity).value))
+  )</pre></details>
+<details class="def" id="d32" data-name="Has Ulcer Item Without Answer" data-to="d14 d24 d30"><summary>Has Ulcer Item Without Answer</summary><pre>define &quot;Has Ulcer Item Without Answer&quot;:
+  not ( &quot;Coded Answer&quot;(&quot;Target Assessment&quot;, &quot;M0210 Any unhealed pressure ulcer&quot;) ~ &quot;No&quot; )
+    and exists ( &quot;Ulcer Counts&quot; Ulcer
+        where Ulcer.count is null
+    )</pre></details>
+<details class="def" id="d33" data-name="Numerator" data-to="d23 d29"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
+  &quot;Denominator&quot;
+    and &quot;Has Pressure Ulcer&quot;</pre></details>
+    
+    <ul hidden><li id="n1" data-name="Any code" data-sub="Position"></li><li id="n2" data-name="MDS Record Codes" data-sub="ObservationScreeningAssessment"></li><li id="n3" data-name="Any code" data-sub="Target Position"></li></ul></section>
+  <section class="part" id="data"><h2>Data it needs</h2>
+    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>ObservationScreeningAssessment</td><td>MDS Record Codes</td><td class="mono"></td></tr><tr><td>Position</td><td>No code filter</td><td class="mono"></td></tr><tr><td>Target Position</td><td>No code filter</td><td class="mono"></td></tr></tbody></table></div></section>
+  <section class="part" id="known"><h2>What implementers found</h2>
+    <p class="note">Nothing recorded yet.</p>
+    <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=community%2Fnursing-home-pressure-ulcers-long-stay&amp;version=0.1.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=community%2Fnursing-home-pressure-ulcers-long-stay">Report a defect</a></div></section>
+  <section class="part" id="run"><h2>Run it</h2>
+    <p class="note">From a clone of the repository, on the test cases it carries. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">Running measures</a> covers your own patients and other engines.</p>
+    <pre class="cmd">pnpm oq test measures/community/nursing-home-pressure-ulcers-long-stay
+pnpm oq test-sql measures/community/nursing-home-pressure-ulcers-long-stay
+pnpm oq fhir-bundle measures/community/nursing-home-pressure-ulcers-long-stay</pre>
+    <details class="more"><summary>62 test cases</summary><div class="scroll"><table class="data"><thead><tr><th>Case</th><th>Initial population</th><th>Denominator</th><th>Denominator exclusion</th><th>Numerator</th></tr></thead><tbody><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/all-items-missing.json">all-items-missing</a><br>The target assessment has neither M0210 nor any count. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/amended-record-used.json">amended-record-used</a><br>The target assessment has status amended. It is still a valid record and meets the numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/corrected-record-used.json">corrected-record-used</a><br>The target assessment is a corrected record that shows a stage 2 pressure ulcer.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/count-as-quantity-zero.json">count-as-quantity-zero</a><br>The counts are sent as quantities and all are 0. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/count-as-quantity.json">count-as-quantity</a><br>The counts are sent as quantities instead of integers. One stage 4 ulcer. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/count-missing.json">count-missing</a><br>M0210 says that there is an ulcer and M0300G1 is absent. This package treats an absent count like a dash. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/dash-and-ulcer.json">dash-and-ulcer</a><br>M0300B1 has a dash and M0300C1 counts one stage 3 ulcer. The exclusion for a dash applies only to residents outside the numerator. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/dash-m0300b1.json">dash-m0300b1</a><br>M0300B1 (stage 2) has a dash and the other counts are 0. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/dash-m0300c1.json">dash-m0300c1</a><br>M0300C1 (stage 3) has a dash and the other counts are 0. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/dash-m0300d1.json">dash-m0300d1</a><br>M0300D1 (stage 4) has a dash and the other counts are 0. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/dash-m0300e1.json">dash-m0300e1</a><br>M0300E1 (unstageable because of a dressing or device) has a dash and the other counts are 0. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/dash-m0300f1.json">dash-m0300f1</a><br>M0300F1 (unstageable because of slough or eschar) has a dash and the other counts are 0. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/dash-m0300g1.json">dash-m0300g1</a><br>M0300G1 (deep tissue injury) has a dash and the other counts are 0. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/days-away-not-counted-100.json">days-away-not-counted-100</a><br>Two stays in one episode: December 1 to January 10 (40 days) and January 31 to March 31 (60 days). 100 days in the facility. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/days-away-not-counted-101.json">days-away-not-counted-101</a><br>Two stays in one episode: December 1 to January 10 (40 days) and January 30 to March 31 (61 days). 101 days in the facility. Long stay.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/death-in-facility.json">death-in-facility</a><br>Died February 20, 2026. The death record ends the episode but holds no clinical items, so the February 10 assessment, which shows a stage 2 pressure ulcer, is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/discharged-100-days.json">discharged-100-days</a><br>Entered November 1, 2025 and discharged February 9, 2026: 100 days. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/discharged-101-days.json">discharged-101-days</a><br>Entered November 1, 2025 and discharged February 10, 2026. The day of discharge is not counted, which leaves 101 days. The discharge assessment is the target and shows a stage 2 pressure ulcer.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/discharged-after-period.json">discharged-after-period</a><br>The discharge assessment of April 1, 2026 falls after the target period. The resident counts as still there and the February assessment is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/discharged-before-period.json">discharged-before-period</a><br>Long stay that ended on December 31, 2025, the day before the target period. Outside the initial population.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/discharged-first-day.json">discharged-first-day</a><br>Long stay that ended on January 1, 2026, the first day of the target period. The discharge assessment shows a stage 2 pressure ulcer.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/discharged-last-day.json">discharged-last-day</a><br>Long stay that ended on March 31, 2026, the last day of the target period. The discharge assessment, which shows a stage 2 pressure ulcer, is the target instead of the February assessment.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/earlier-5-day-not-target.json">earlier-5-day-not-target</a><br>A PPS 5-day assessment in January is followed by a quarterly assessment in March. Only the reason of the target assessment counts, so the resident is not excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/inactivated-record-ignored.json">inactivated-record-ignored</a><br>A later assessment was entered in error (an inactivated MDS record). The February assessment is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/item-set-panel-target.json">item-set-panel-target</a><br>The entry record has the whole-instrument panel code; the February assessment has the panel code of the quarterly item set (NQ). Both are read.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/latest-assessment-wins.json">latest-assessment-wins</a><br>The December 2025 assessment shows a stage 2 pressure ulcer and the March 2026 one does not. The March assessment is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/m0210-dash-with-ulcer.json">m0210-dash-with-ulcer</a><br>M0210 has a dash and M0300B1 counts one stage 2 ulcer. The numerator reads the counts only. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/m0210-dash.json">m0210-dash</a><br>M0210 has a dash and there are no counts. Nothing says that the counts were skipped for want of an ulcer. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/m0210-missing-counts-zero.json">m0210-missing-counts-zero</a><br>The record has no M0210 and all six counts are 0. No count has a dash. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/missing-discharge-reentry.json">missing-discharge-reentry</a><br>A reentry on February 20 follows an assessment of December 10 without a discharge between them. The earlier stay ends December 10 and the entry record says reentry, so the episode continues. The December assessment is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/missing-entry-quarterly.json">missing-entry-quarterly</a><br>The first record is a quarterly assessment of January 20 whose entry date (June 1) is more than 106 days earlier. The entry is set to 106 days before the assessment, October 6, which still gives a long stay.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/nine-ulcers.json">nine-ulcers</a><br>Nine stage 2 ulcers, the largest number that the form allows. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/no-records.json">no-records</a><br>A patient with no MDS record is not a resident of the facility.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/no-ulcer.json">no-ulcer</a><br>Resident since June 2025, still in the facility on March 31. The February quarterly assessment says that there is no unhealed pressure ulcer, so the form skips the counts. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/non-qualifying-record-skipped.json">non-qualifying-record-skipped</a><br>The latest record is an interim payment assessment (A0310B = 08), which is not a qualifying reason. The earlier quarterly assessment, which shows a stage 2 pressure ulcer, is the target.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/older-mds-version.json">older-mds-version</a><br>Admitted in 2024 under MDS version 1.18.11 and still there. The entry record of the older version starts the episode.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/ongoing-100-days.json">ongoing-100-days</a><br>Entered December 22, 2025 and still there on March 31, 2026: 100 days. Short stay, outside the initial population, although the March assessment shows a stage 2 pressure ulcer.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/ongoing-101-days.json">ongoing-101-days</a><br>Entered December 21, 2025 and still there on March 31, 2026: 101 days counting both days. Long stay. The March assessment shows no pressure ulcer.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/other-facility-days-not-counted.json">other-facility-days-not-counted</a><br>Six months in one facility, then admission to another on January 10. Episodes stay within one facility; the resident is short stay in the facility that holds the latest record.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/preliminary-record-ignored.json">preliminary-record-ignored</a><br>The only assessment within 120 days is preliminary, that is, not yet accepted. No target assessment.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/return-after-30-days.json">return-after-30-days</a><br>Discharged return anticipated January 5 and back on February 4, 30 days later. The episode continues, so the resident is long stay.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/return-after-31-days.json">return-after-31-days</a><br>Discharged return anticipated January 5 and back on February 5, 31 days later. A new episode starts, with 55 days in the facility. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/return-not-anticipated.json">return-not-anticipated</a><br>Discharged return not anticipated January 5 and admitted again January 10. A new episode starts, so only the days since January 10 count. Short stay.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/same-day-comprehensive-last.json">same-day-comprehensive-last</a><br>A quarterly and an annual assessment have the same reference date. The comprehensive one, which shows a stage 2 pressure ulcer, sorts last and is the target, although the quarterly one was issued later.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/same-day-later-submission-last.json">same-day-later-submission-last</a><br>Two quarterly assessments have the same reference date. The one submitted later sorts last and is the target. It does not meet the numerator; the earlier one would. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/skipped-counts-sent.json">skipped-counts-sent</a><br>M0210 is 0 and the skipped counts are sent as &quot;not applicable&quot; (the MDS caret). A skipped item is not a dash. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/stage-1-only.json">stage-1-only</a><br>One stage 1 injury (M0300A = 1) and none of a higher stage. Stage 1 does not count. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/swing-bed-record-ignored.json">swing-bed-record-ignored</a><br>The latest record, which would meet the numerator, has the panel code of the swing bed PPS item set (SP). That item set is not used by nursing homes, so the February assessment is the target. Denominator only.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/target-120-days.json">target-120-days</a><br>The latest assessment is dated December 1, 2025, 120 days before the end of the target period. It is the target and shows a stage 2 pressure ulcer.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/target-121-days.json">target-121-days</a><br>The latest assessment is dated November 30, 2025, 121 days before the end of the target period. Long-stay resident without a target assessment: outside the denominator.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/target-5-day-and-discharge.json">target-5-day-and-discharge</a><br>The target is a discharge assessment that is also a PPS 5-day assessment (A0310B = 01). Excluded, although it meets the numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/target-5-day-and-quarterly.json">target-5-day-and-quarterly</a><br>The target is both a quarterly and a PPS 5-day assessment. Either reason to exclude is enough. Excluded.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/target-5-day.json">target-5-day</a><br>The target is a PPS 5-day assessment (A0310B = 01) after a return from hospital. Excluded, although it shows a stage 2 pressure ulcer.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/target-admission.json">target-admission</a><br>Entered November 25, 2025. The admission assessment of December 8 is the latest one, 113 days before the end of the target period, so it is the target. Excluded, although it shows a stage 2 pressure ulcer.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/target-in-latest-episode-only.json">target-in-latest-episode-only</a><br>A long episode ends December 1 with return not anticipated; the next starts December 10 and has only an interim payment assessment. The December 1 assessment belongs to the earlier episode, so there is no target assessment.</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/ulcer-in-two-counts.json">ulcer-in-two-counts</a><br>One stage 3 ulcer and two deep tissue injuries. The measure counts the resident once. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/ulcer-m0300b1.json">ulcer-m0300b1</a><br>Long-stay resident. The target assessment counts one ulcer of the kind &quot;stage 2&quot; (M0300B1 = 1) and none of the others. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/ulcer-m0300c1.json">ulcer-m0300c1</a><br>Long-stay resident. The target assessment counts one ulcer of the kind &quot;stage 3&quot; (M0300C1 = 1) and none of the others. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/ulcer-m0300d1.json">ulcer-m0300d1</a><br>Long-stay resident. The target assessment counts one ulcer of the kind &quot;stage 4&quot; (M0300D1 = 1) and none of the others. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/ulcer-m0300e1.json">ulcer-m0300e1</a><br>Long-stay resident. The target assessment counts one ulcer of the kind &quot;unstageable because of a dressing or device&quot; (M0300E1 = 1) and none of the others. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/ulcer-m0300f1.json">ulcer-m0300f1</a><br>Long-stay resident. The target assessment counts one ulcer of the kind &quot;unstageable because of slough or eschar&quot; (M0300F1 = 1) and none of the others. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/tests/ulcer-m0300g1.json">ulcer-m0300g1</a><br>Long-stay resident. The target assessment counts one ulcer of the kind &quot;deep tissue injury&quot; (M0300G1 = 1) and none of the others. Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr></tbody></table></div></details></section>
+  <section class="part" id="files"><h2>Files and terms</h2>
+    <ul><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/README.md">README.md</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/openquality.yaml">openquality.yaml</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/fhir/Measure-NursingHomePressureUlcersLongStay.json">fhir/Measure-NursingHomePressureUlcersLongStay.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/cql/NursingHomePressureUlcersLongStay.cql">cql/NursingHomePressureUlcersLongStay.cql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/sql/nursing-home-pressure-ulcers-long-stay.sql">sql/nursing-home-pressure-ulcers-long-stay.sql</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/views/mds_item.json">views/mds_item.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/nursing-home-pressure-ulcers-long-stay/views/mds_record_coding.json">views/mds_record_coding.json</a></li></ul>
+    <p class="note">Licence of this package: CC0-1.0.</p>
+    </section>
+  <footer>Generated from the repository by <code>pnpm build-library</code>. How measures are sorted: <a href="/learn/measure-categories">Measure categories</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.</footer>
+</div>
+<script src="/measure.js" defer></script>
+</body>
+</html>

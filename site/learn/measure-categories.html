@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Measure categories — Open Quality</title>
+<meta name="description" content="How the website sorts measures by program, payment, timing, scoring and enrollment, with a real example of each and how to spot it in the files.">
+<link rel="canonical" href="https://openquality.us/learn/measure-categories">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/learn/measure-categories">
+<meta property="og:title" content="Measure categories — Open Quality">
+<meta property="og:description" content="How the website sorts measures by program, payment, timing, scoring and enrollment, with a real example of each and how to spot it in the files.">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<style>
+  .crumbs{font-size:13px; color:var(--muted); padding-top:34px}
+  .crumbs a{color:var(--muted); text-decoration:none}
+  .crumbs a:hover{color:var(--accent)}
+  .entry-head{padding:10px 0 22px; border-bottom:1px solid var(--hairline)}
+  .entry-head h1{font-size:34px; margin:0 0 14px; max-width:760px}
+  .facts{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .fact{font-size:12px; font-weight:500; padding:3px 9px; border-radius:999px;
+    border:1px solid var(--hairline); color:var(--muted); white-space:nowrap}
+  .fact.on{border-color:var(--accent); color:var(--accent)}
+  .prose{max-width:760px; padding:30px 0 10px; font-size:16px}
+  .prose h2{font-size:21px; font-weight:600; letter-spacing:-.02em; margin:34px 0 10px}
+  .prose h3{font-size:16px; font-weight:600; margin:26px 0 8px}
+  .prose p{margin:0 0 16px}
+  .prose ul,.prose ol{margin:0 0 16px; padding-left:22px}
+  .prose li{margin:0 0 6px}
+  .prose a{color:var(--accent); text-decoration:none; border-bottom:1px solid var(--hairline)}
+  .prose a:hover{border-bottom-color:var(--accent)}
+  .prose code{background:var(--surface); border:1px solid var(--hairline);
+    border-radius:4px; padding:1px 5px}
+  .prose pre{background:var(--surface); border:1px solid var(--hairline);
+    border-radius:var(--radius); padding:14px 16px; overflow-x:auto; margin:0 0 18px}
+  .prose pre code{background:none; border:0; padding:0; font-size:12.5px; line-height:1.7}
+  .prose blockquote{margin:0 0 18px; padding:2px 0 2px 18px; border-left:2px solid var(--accent);
+    color:var(--ink)}
+  .prose table{border-collapse:collapse; width:100%; margin:0 0 18px; font-size:14px; display:block;
+    overflow-x:auto}
+  .prose th,.prose td{border:1px solid var(--hairline); padding:7px 10px; text-align:left}
+  .prose th{font-weight:600}
+  .prose hr{border:0; border-top:1px solid var(--hairline); margin:26px 0}
+  .prose strong{font-weight:600}
+  .after{border-top:1px solid var(--hairline); margin-top:30px; padding-top:24px; max-width:760px}
+  .after h2{font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--muted); margin:0 0 12px}
+  .after p{font-size:14px; color:var(--muted); margin:0 0 16px}
+
+  .toc{font-size:14px; max-width:760px; margin:24px 0 0; padding:0 0 0 18px; color:var(--muted)}
+  .toc a{color:var(--muted); text-decoration:none} .toc a:hover{color:var(--accent)}
+  .shelf{padding:26px 0; border-top:1px solid var(--hairline)}
+  .shelf h2{font-size:22px; font-weight:600; letter-spacing:-.02em; margin:0 0 16px}
+  .cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px}
+  .card{display:block; background:var(--surface); border:1px solid var(--hairline); border-radius:var(--radius); padding:16px 18px; text-decoration:none}
+  .card:hover{border-color:var(--accent)}
+  .card b{font-weight:600; font-size:16px} .card p{margin:6px 0 0; font-size:14px; line-height:1.55; color:var(--muted)}
+</style>
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/learn">Learn</a> &nbsp;/&nbsp; Measures</div>
+  <div class="entry-head">
+    <h1>Measure categories</h1>
+    <div class="facts"><span class="fact">Facts checked 2026-12-31</span>
+      <a class="fact" href="https://github.com/FHIR-IQ/openquality/blob/main/docs/guides/measure-categories.md">Source</a></div>
+    <ul class="toc"><li><a href="#by-program-family">By program family</a></li><li><a href="#by-payment">By payment</a></li><li><a href="#by-timing">By timing</a></li><li><a href="#by-scoring">By scoring</a></li><li><a href="#by-enrollment">By enrollment</a></li><li><a href="#continuous-has-two-meanings">&quot;Continuous&quot; has two meanings</a></li><li><a href="#put-it-together">Put it together</a></li><li><a href="#sources">Sources</a></li></ul>
+  </div>
+  <article class="prose">
+<p>This page sorts measures in five ways. Each one answers a different question:</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Category</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Who asks for it?</td>
+<td>Program family</td>
+</tr>
+<tr>
+<td>What does it do to payment?</td>
+<td>Value-based care or pay-for-reporting</td>
+</tr>
+<tr>
+<td>Can I still change the answer?</td>
+<td>Retrospective or prospective use</td>
+</tr>
+<tr>
+<td>What kind of number is it?</td>
+<td>Proportion, ratio, continuous variable or cohort</td>
+</tr>
+<tr>
+<td>Who has to be enrolled, and for how long?</td>
+<td>Continuous enrollment, episode-based, or none</td>
+</tr>
+</tbody></table>
+<p>The filters on the website follow these ideas, with two differences. The payment tags sit in the Program filter. The Enrollment filter says only whether continuous enrollment is required, and a separate Counts filter tells patients from stays, visits or records.</p>
+<p>A measure can sit in several families. Breast cancer screening is used for clinicians, ACOs and health plans, under different specifications. The grouping is this project&#39;s own, not a CMS list. The program data is in <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/guides/data/program-families.yaml">program-families.yaml</a>, and it uses the program codes of the CMS Measures Inventory Tool (CMIT).</p>
+<p><strong>Versions matter.</strong> CMS programs can use the same measure under different specifications. A package follows one of them. Its tags are the programs that use that version, and its page lists the programs that use other versions separately.</p>
+<p><strong>A category describes the measure, not the package.</strong> A tag such as &quot;Medicare&quot; means a CMS program lists the measure. It does not mean the package here is approved for reporting to that program.</p>
+<h2 id="by-program-family">By program family</h2>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>What it covers</th>
+<th>Example here</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Medicare</td>
+<td>Any program for Original Medicare, Medicare Advantage or Part D</td>
+<td><a href="/measures/hospice-visits-last-days-of-life">hospice-visits-last-days-of-life</a></td>
+</tr>
+<tr>
+<td>Health plans</td>
+<td>Part C and D Star Ratings; the Marketplace Quality Rating System</td>
+<td><a href="/measures/snp-care-management">snp-care-management</a></td>
+</tr>
+<tr>
+<td>Medicaid</td>
+<td>Child and Adult Core Sets, health homes, long-term services and supports</td>
+<td><a href="/measures/contraceptive-care-all-women">contraceptive-care-all-women</a></td>
+</tr>
+<tr>
+<td>ACO</td>
+<td>Medicare Shared Savings Program with its APP Plus measure set, and ACO models</td>
+<td><a href="/measures/controlling-high-blood-pressure">controlling-high-blood-pressure</a></td>
+</tr>
+</tbody></table>
+<p><strong>How to tell.</strong> Look up the measure&#39;s CMIT number, or its title, in the <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/cms-measure-inventory.md">CMS measure inventory</a>. The READMEs of the AI-written drafts also have a line that starts &quot;CMS programs that list this measure&quot;.</p>
+<p><strong>How it changes the work.</strong> The program decides who is counted. A clinician program counts patients with a visit. A health plan counts members, seen or not. A state counts beneficiaries. The same clinical topic gives three different rates, and none of them is wrong.</p>
+<h3 id="medicaid">Medicaid</h3>
+<p>States report the Core Sets. They must report the whole Child Core Set and the behavioral health measures in the Adult Core Set. States with a health home program must report the Health Home Core Set (<a href="https://www.ecfr.gov/current/title-42/section-437.15">42 CFR 437.15</a>). For federal fiscal year 2026 that means 25 child measures and 10 adult behavioral health measures (<a href="https://www.federalregister.gov/documents/2026/07/16/2026-14359/medicaid-and-childrens-health-insurance-program-chip-generic-information-collection-activities">91 FR 43643</a>).</p>
+<h3 id="acos-and-app-plus">ACOs and APP Plus</h3>
+<p>ACOs in the Shared Savings Program must report the APP Plus measure set (<a href="https://www.ecfr.gov/current/title-42/section-425.510">42 CFR 425.510</a>). For 2026 it has eight measures (<a href="https://www.cms.gov/sites/default/files/2025-12/py2026_performance_score_40th_percentile.pdf">CMS, December 2025</a>). The ACO reports five of them:</p>
+<table>
+<thead>
+<tr>
+<th>Quality ID</th>
+<th>2026 eCQM</th>
+<th>Package on the topic</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>001</td>
+<td>CMS122v14</td>
+<td><a href="/measures/diabetes-glycemic-status-assessment-greater-than-9">diabetes-glycemic-status-assessment-greater-than-9</a></td>
+</tr>
+<tr>
+<td>112</td>
+<td>CMS125v14</td>
+<td><a href="/measures/breast-cancer-screening">breast-cancer-screening</a></td>
+</tr>
+<tr>
+<td>113</td>
+<td>CMS130v14</td>
+<td><a href="/measures/colorectal-cancer-screening">colorectal-cancer-screening</a></td>
+</tr>
+<tr>
+<td>134</td>
+<td>CMS2v15</td>
+<td><a href="/measures/preventive-care-and-screening-screening-for-depression-and-follow-up-plan">preventive-care-and-screening-screening-for-depression-and-follow-up-plan</a></td>
+</tr>
+<tr>
+<td>236</td>
+<td>CMS165v14</td>
+<td><a href="/measures/controlling-high-blood-pressure">controlling-high-blood-pressure</a></td>
+</tr>
+</tbody></table>
+<p>The eCQM versions are on the <a href="https://ecqi.healthit.gov/reporting-option/app-plus">eCQI Resource Center</a>. The packages are draft FHIR translations, not those published versions. The other three measures are the CAHPS for MIPS survey (321) and two that CMS works out from claims: readmissions (479) and admissions for patients with multiple chronic conditions (484).</p>
+<p><strong>For 2027 the set stays at the same eight.</strong> The <a href="https://www.cms.gov/newsroom/fact-sheets/calendar-year-cy-2027-medicare-physician-fee-schedule-final-rule-cms-1848-f-medicare-shared-savings">2027 final rule</a> (November 2026) removed two measures that had been planned for later years: substance use disorder treatment (305) and adult immunization (493). It also:</p>
+<ul>
+<li>keeps MIPS CQMs as a way to report. CMS&#39;s December 2025 document said 2026 would be the last year, so older slides are out of date;</li>
+<li>adds a new way to report, called Medicare eCQMs.</li>
+</ul>
+<p>Among ACO models, <a href="https://www.cms.gov/priorities/innovation/innovation-models/aco-reach">ACO REACH</a> ends its last performance year on December 31, 2026. <a href="https://www.cms.gov/priorities/innovation/innovation-models/lead">LEAD</a> follows on January 1, 2027.</p>
+<h2 id="by-payment">By payment</h2>
+<p><strong>Value-based care</strong> here means results on measures change what an organization is paid or keeps. <strong>Pay-for-reporting</strong> means payment depends on sending the data. A poor score costs nothing directly.</p>
+<table>
+<thead>
+<tr>
+<th>Program</th>
+<th>What is at stake</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Value-based care</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>MIPS</td>
+<td>Payment moves up or down with the final score (<a href="https://www.ecfr.gov/current/title-42/section-414.1405">42 CFR 414.1405</a>)</td>
+</tr>
+<tr>
+<td>Hospital Value-Based Purchasing</td>
+<td>Hospital payments adjusted for quality of care (<a href="https://www.cms.gov/medicare/quality/value-based-programs/hospital-purchasing">CMS</a>)</td>
+</tr>
+<tr>
+<td>Hospital Readmissions Reduction</td>
+<td>Cut of up to 3% (<a href="https://www.ecfr.gov/current/title-42/section-412.152">42 CFR 412.152</a>)</td>
+</tr>
+<tr>
+<td>Hospital-Acquired Condition Reduction</td>
+<td>1% cut for the worst quarter of hospitals (<a href="https://www.cms.gov/medicare/quality/value-based-programs/hospital-acquired-conditions">CMS</a>)</td>
+</tr>
+<tr>
+<td>Skilled Nursing Facility VBP</td>
+<td>2% withheld, part of it paid back by score (<a href="https://www.cms.gov/medicare/quality/nursing-home-improvement/value-based-purchasing">CMS</a>)</td>
+</tr>
+<tr>
+<td>Home Health VBP</td>
+<td>Up to 5% either way (<a href="https://www.ecfr.gov/current/title-42/section-484.345">42 CFR 484.345</a>)</td>
+</tr>
+<tr>
+<td>ESRD Quality Incentive Program</td>
+<td>Cut of up to 2% (<a href="https://mmshub.cms.gov/sites/default/files/2026-CMS-Needs-and-Priorities-Report-508.pdf">CMS 2026 report</a>)</td>
+</tr>
+<tr>
+<td>Shared Savings Program</td>
+<td>Quality decides the share of savings an ACO keeps (<a href="https://www.ecfr.gov/current/title-42/section-425.512">42 CFR 425.512</a>)</td>
+</tr>
+<tr>
+<td>Medicare Advantage stars</td>
+<td>Higher payment benchmark at 4 stars or more (<a href="https://www.ecfr.gov/current/title-42/section-422.258">42 CFR 422.258</a>)</td>
+</tr>
+<tr>
+<td><strong>Pay-for-reporting</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>Hospital Inpatient Quality Reporting</td>
+<td>A quarter of the annual payment update</td>
+</tr>
+<tr>
+<td>Hospital Outpatient Quality Reporting</td>
+<td>2 percentage points (<a href="https://www.ecfr.gov/current/title-42/section-419.46">42 CFR 419.46</a>)</td>
+</tr>
+<tr>
+<td>Ambulatory surgery, inpatient psychiatry, rehabilitation, long-term care hospital, skilled nursing</td>
+<td>2 percentage points</td>
+</tr>
+<tr>
+<td>Home health</td>
+<td>2%</td>
+</tr>
+<tr>
+<td>Hospice</td>
+<td>4% since fiscal year 2024</td>
+</tr>
+<tr>
+<td>Cancer hospitals and rural emergency hospitals</td>
+<td>No payment effect; results are published</td>
+</tr>
+</tbody></table>
+<p>Rows without a link come from the <a href="https://mmshub.cms.gov/sites/default/files/2026-CMS-Needs-and-Priorities-Report-508.pdf">CMS 2026 report</a> (March 2026). The Marketplace ratings and the Medicaid Core Sets carry neither tag. A state may still tie its own payments to them.</p>
+<p><strong>Examples.</strong> <a href="/measures/dialysis-adequacy-adult-hemodialysis">dialysis-adequacy-adult-hemodialysis</a> is on the ESRD Quality Incentive Program list, so it is value-based. <a href="/measures/abdomen-ct-contrast">abdomen-ct-contrast</a> is in Hospital Outpatient Quality Reporting, so it is pay-for-reporting.</p>
+<p><strong>How it changes the work.</strong> For pay-for-reporting, the first risk is a missed deadline or an incomplete file. For value-based care, it is the score itself. A measure can be both: home health agencies send data once, and it feeds the reporting program and the purchasing model.</p>
+<h2 id="by-timing">By timing</h2>
+<p>This tag is about how you can use the result, not about the formula.</p>
+<p><strong>Retrospective:</strong> the answer is settled when the event is over. <a href="/measures/hospital-harm-pressure-injury">hospital-harm-pressure-injury</a> looks at a finished hospital stay. You can learn from the case, but you cannot close it. The work is prevention and review.</p>
+<p><strong>Prospective use:</strong> an open gap can still be closed before the period ends. In <a href="/measures/colorectal-cancer-screening">colorectal-cancer-screening</a>, a patient without a test in March can have one in October. The work is a list of names, updated often.</p>
+<p>Some measures can also go backwards. <a href="/measures/controlling-high-blood-pressure">controlling-high-blood-pressure</a> uses the most recent day with a reading. A patient who counts as controlled in June can fall out in November.</p>
+<p><strong>How to tell.</strong> Read the numerator in <code>cql/</code>:</p>
+<ul>
+<li>It looks inside a stay, or ends at discharge: retrospective.</li>
+<li>It accepts an event on any day of the measurement period, or in a look-back that runs to the end of the period: prospective.</li>
+<li>It takes the <code>Last(...)</code> event: prospective, and it can reverse.</li>
+</ul>
+<h2 id="by-scoring">By scoring</h2>
+<table>
+<thead>
+<tr>
+<th>Scoring</th>
+<th>What it gives</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Proportion</td>
+<td>A share: numerator over denominator, 0 to 100%</td>
+<td><a href="/measures/breast-cancer-screening">breast-cancer-screening</a></td>
+</tr>
+<tr>
+<td>Ratio</td>
+<td>One count over a different count</td>
+<td><a href="/measures/hospital-harm-falls-with-injury">hospital-harm-falls-with-injury</a>: stays with an injury from a fall, over days in hospital</td>
+</tr>
+<tr>
+<td>Continuous variable</td>
+<td>A value for each case, then a median or average</td>
+<td><a href="/measures/median-time-ed-arrival-to-departure">median-time-ed-arrival-to-departure</a>: minutes in the emergency department</td>
+</tr>
+<tr>
+<td>Cohort</td>
+<td>Only who or what is in the group; no rate</td>
+<td><a href="/measures/core-clinical-data-elements-hw-mortality">core-clinical-data-elements-hw-mortality</a>: stays whose data feeds a model run elsewhere</td>
+</tr>
+</tbody></table>
+<p>The <a href="/explore">explorer</a> shows how many packages have each. A package with no FHIR Measure file has no scoring there.</p>
+<p><strong>How to tell.</strong> Look for the code in <code>fhir/Measure-*.json</code>. It is in <code>scoring</code>, or in the <code>cqfm-scoring</code> extension on a group:</p>
+<pre><code class="language-bash">grep -o &#39;&quot;code&quot;: *&quot;\(proportion\|ratio\|continuous-variable\|cohort\)&quot;&#39; \
+  measures/community/median-time-ed-arrival-to-departure/fhir/Measure-*.json | sort -u
+</code></pre>
+<p><strong>How it changes the work.</strong> Only a proportion gives you a clean list of gaps. A ratio needs its second count, such as patient days, from complete data. A median hides the long waits, so read the spread too. A cohort has no good or bad result: check that it is complete. Exceptions exist only in proportion measures (<a href="https://ecqi.healthit.gov/glossary/denominator-exception">eCQI</a>).</p>
+<h2 id="by-enrollment">By enrollment</h2>
+<p><strong>Continuous enrollment required.</strong> The person must have been covered for a set time, with only a small gap allowed. Without that rule, a plan or state would be scored on care it could not see. In <a href="/measures/contraceptive-care-all-women">contraceptive-care-all-women</a> the define reads:</p>
+<pre><code class="language-text">define &quot;Continuously Enrolled&quot;:
+  exists (&quot;Enrolled Spans In The Year&quot; Span where end of Span same day as end of &quot;Measurement Period Dates&quot;)
+    and &quot;Number Of Gaps&quot; &lt;= 1
+    and &quot;Days Not Enrolled&quot; &lt;= 45
+</code></pre>
+<p>The rule differs from measure to measure. <a href="/measures/pharmacotherapy-for-opioid-use-disorder">pharmacotherapy-for-opioid-use-disorder</a> allows no gap at all.</p>
+<p><strong>Episode-based.</strong> The unit is a stay, a visit or a course of treatment, not a year of coverage. A person can count more than once. <a href="/measures/hospital-harm-pressure-injury">hospital-harm-pressure-injury</a> counts inpatient stays.</p>
+<p><strong>Not required.</strong> Most clinician eCQMs ask only for an age, a diagnosis or a visit. <a href="/measures/breast-cancer-screening">breast-cancer-screening</a> needs a qualifying visit and never checks coverage.</p>
+<p><strong>How to tell.</strong> Search the CQL for <code>[Coverage</code>. If the logic compares its period with the year, enrollment matters. If it only checks who the payer is, or fills &quot;SDE Payer&quot;, it is not an enrollment rule. For episodes, look at the <code>cqfm-populationBasis</code> extension: <code>boolean</code> means one answer per person. A resource type means one answer per record: <code>Encounter</code> for a stay or visit, <code>ExplanationOfBenefit</code> for a claim.</p>
+<p><strong>How it changes the work.</strong> Continuous enrollment needs enrollment files, not only claims. It also shrinks the denominator, so a member who joined in March may matter to patients but not to the rate. Episode measures need clean admission and discharge times.</p>
+<h2 id="continuous-has-two-meanings">&quot;Continuous&quot; has two meanings</h2>
+<ul>
+<li><strong>Continuous enrollment</strong> is about people: no long break in coverage.</li>
+<li><strong>Continuous variable</strong> is about numbers: the result is a measured amount, such as minutes, instead of yes or no.</li>
+</ul>
+<p>The two are unrelated. The emergency department measure above is a continuous variable and asks for no enrollment.</p>
+<h2 id="put-it-together">Put it together</h2>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Family</th>
+<th>Payment</th>
+<th>Timing</th>
+<th>Scoring</th>
+<th>Enrollment</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="/measures/controlling-high-blood-pressure">controlling-high-blood-pressure</a></td>
+<td>Medicare, ACO</td>
+<td>Value-based</td>
+<td>Prospective, can reverse</td>
+<td>Proportion</td>
+<td>Not required</td>
+</tr>
+<tr>
+<td><a href="/measures/abdomen-ct-contrast">abdomen-ct-contrast</a></td>
+<td>Medicare</td>
+<td>Pay-for-reporting</td>
+<td>Retrospective</td>
+<td>Proportion</td>
+<td>Episode-based</td>
+</tr>
+<tr>
+<td><a href="/measures/contraceptive-care-all-women">contraceptive-care-all-women</a></td>
+<td>Medicaid</td>
+<td>Neither</td>
+<td>Prospective</td>
+<td>Proportion</td>
+<td>Continuous</td>
+</tr>
+</tbody></table>
+<p>The third row also shows the limit of a label. A high contraception rate is not a goal in itself, because the method is the patient&#39;s choice. Read the package README before you set a target.</p>
+<p>Next: <a href="/learn/exclusions">Exclusions</a>, <a href="/learn/star-ratings">Star ratings</a>, or <a href="/learn/anatomy-of-a-measure">Anatomy of a measure</a>.</p>
+<p>An AI agent wrote this page. No human expert has reviewed it yet.</p>
+<h2 id="sources">Sources</h2>
+<p>All read on 2026-12-31. eCFR text is as of 2026-12-28.</p>
+<ul>
+<li><a href="https://mmshub.cms.gov/sites/default/files/2026-CMS-Needs-and-Priorities-Report-508.pdf">CMS Program Measure Needs and Priorities</a>, CMS, March 2026</li>
+<li><a href="https://www.cms.gov/sites/default/files/2025-12/py2026_performance_score_40th_percentile.pdf">Performance Year 2026 quality performance standard</a>, CMS, December 2025</li>
+<li><a href="https://www.cms.gov/newsroom/fact-sheets/calendar-year-cy-2027-medicare-physician-fee-schedule-final-rule-cms-1848-f-medicare-shared-savings">2027 Physician Fee Schedule final rule: Shared Savings Program fact sheet</a>, CMS, 2026-11-04</li>
+<li><a href="https://ecqi.healthit.gov/reporting-option/app-plus">Reporting option: APP Plus</a> and <a href="https://ecqi.healthit.gov/glossary/denominator-exception">Denominator exception</a>, eCQI Resource Center</li>
+<li><a href="https://www.ecfr.gov/current/title-42/section-412.152">42 CFR 412.152</a>, <a href="https://www.ecfr.gov/current/title-42/section-414.1405">414.1405</a>, <a href="https://www.ecfr.gov/current/title-42/section-419.46">419.46</a>, <a href="https://www.ecfr.gov/current/title-42/section-422.258">422.258</a>, <a href="https://www.ecfr.gov/current/title-42/section-425.510">425.510</a>, <a href="https://www.ecfr.gov/current/title-42/section-425.512">425.512</a>, <a href="https://www.ecfr.gov/current/title-42/section-437.15">437.15</a> and <a href="https://www.ecfr.gov/current/title-42/section-484.345">484.345</a>, eCFR</li>
+<li><a href="https://www.federalregister.gov/documents/2026/07/16/2026-14359/medicaid-and-childrens-health-insurance-program-chip-generic-information-collection-activities">Child and Adult Core Set information collection notice</a>, CMS, 2026-07-16</li>
+<li>CMS program pages: <a href="https://www.cms.gov/medicare/quality/value-based-programs/hospital-purchasing">Hospital VBP</a>, <a href="https://www.cms.gov/medicare/quality/value-based-programs/hospital-acquired-conditions">HAC Reduction</a>, <a href="https://www.cms.gov/medicare/quality/nursing-home-improvement/value-based-purchasing">SNF VBP</a>, <a href="https://www.cms.gov/priorities/innovation/innovation-models/aco-reach">ACO REACH</a>, <a href="https://www.cms.gov/priorities/innovation/innovation-models/lead">LEAD</a></li>
+<li><a href="https://hl7.org/fhir/us/cqfmeasures/measure-conformance.html">Quality Measure Implementation Guide, measure conformance</a>, HL7</li>
+<li>Medicaid.gov refused automated reading, so Medicaid facts come from the regulation and the Federal Register.</li>
+</ul>
+
+  </article>
+  <footer>
+    Generated from <code>docs/guides</code> by <code>pnpm build-library</code>. Found a mistake? <a href="https://github.com/FHIR-IQ/openquality/issues/new">Tell us</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hospital Harm - Severe Hypoglycemia — Open Quality</title>
+<meta name="description" content="The measure assesses the number of inpatient hospitalizations for patients age 18 and older who were administered at least one hypoglycemic medication during the encounter, who suffer the harm of a severe hypoglycemic event during the encounter">
+<link rel="canonical" href="https://openquality.us/measures/hospital-harm-severe-hypoglycemia">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Quality">
+<meta property="og:url" content="https://openquality.us/measures/hospital-harm-severe-hypoglycemia">
+<meta property="og:title" content="Hospital Harm - Severe Hypoglycemia — Open Quality">
+<meta property="og:description" content="The measure assesses the number of inpatient hospitalizations for patients age 18 and older who were administered at least one hypoglycemic medication during the encounter, who suffer the harm of a severe hypoglycemic event during the encounter">
+<meta property="og:image" content="https://openquality.us/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/measure.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="mark" href="/">oq<span>.</span></a>
+    <div class="nav-links">
+      <a href="/explore">Explore</a>
+      <a href="/library">Library</a>
+      <a href="/learn">Learn</a>
+      <a href="https://github.com/FHIR-IQ/openquality">GitHub</a>
+    </div>
+    <a class="btn btn-ghost" id="account" href="/api/auth/login">Sign in</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs"><a href="/explore">Explore</a></div>
+  <div class="entry-head">
+    <h1>Hospital Harm - Severe Hypoglycemia</h1>
+    <p>The measure assesses the number of inpatient hospitalizations for patients age 18 and older who were administered at least one hypoglycemic medication during the encounter, who suffer the harm of a severe hypoglycemic event during the encounter</p>
+    <div class="facts"><span class="fact mono">CMS816FHIR</span><span class="fact">Centers for Medicare &amp; Medicaid Services (CMS)</span><span class="fact">Hospital Inpatient Quality Reporting Program</span><span class="fact">Medicare Promoting Interoperability Program</span></div>
+    <div class="facts" style="margin-top:8px"><a class="fact" href="/explore?program=medicare">Medicare</a><a class="fact" href="/explore?program=pay-for-reporting">Pay for reporting</a><a class="fact" href="/explore?timing=retrospective">Retrospective</a><a class="fact" href="/explore?enrollment=not-continuous">No continuous enrollment</a><a class="fact" href="/explore?scoring=proportion">Proportion</a><a class="fact" href="/explore?counts=events">Stays, visits or records</a><a class="fact" href="/explore?runs=cql">CQL</a></div>
+    
+    
+    
+  </div>
+  <section class="part" id="flow"><h2>Who lands where</h2>
+    <p class="note">Each bar is the share of this package's 27 synthetic test cases that the expected results put in that population. It shows what the tests cover. It is not a performance rate.</p>
+    <ul class="flow"><li><b>Initial population</b><span class="bar"><i style="width:77.8%"></i></span><span class="n">21 of 27</span><small>Inpatient hospitalizations that end during the measurement period for patients age 18 and older and at least one hypoglycemic medication administration starts during the encounter</small></li><li><b>Denominator</b><span class="bar"><i style="width:77.8%"></i></span><span class="n">21 of 27</span><small>Equals Initial Population</small></li><li><b>Numerator</b><span class="bar"><i style="width:29.6%"></i></span><span class="n">8 of 27</span><small>Inpatient hospitalizations where a severe hypoglycemic event occurred during the encounter. A severe hypoglycemic event is:
+
+
+- A glucose result less than 40 mg/dL
+AND
+
+- A hypoglycemic medication was administered within 24 hours before the start of the severe hypoglycemic event (i.e., the glucose test with a result less than 40 mg/dL)
+AND
+ -There was no subsequent repeat test for glucose with a result greater than 80 mg/dL within five minutes or less from the start of the initial glucose test with a result less than 40mg/dL
+
+Only one qualifying severe hypoglycemic event is counted in the numerator, and only one severe hypoglycemic event is counted per encounter.
+
+The 24-hour and 5-minute timeframes are based on the time the glucose was drawn, as this reflects the time the patient was experiencing that specific glucose level.</small></li></ul></section>
+  <section class="part" id="logic"><h2>How the logic fits together</h2>
+    <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
+    <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population</button><button class="pick" type="button" data-start="d5" aria-pressed="false">Denominator</button><button class="pick" type="button" data-start="d6" aria-pressed="false">Numerator</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
+    <div class="map" id="map" hidden></div>
+    <h3>Definitions</h3>
+    <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/cql/CMS816FHIRHHHypo.cql">cql/CMS816FHIRHHHypo.cql</a>, without a CQL translator. The file is what runs.</p>
+    <details class="def" id="d1" data-name="Initial Population" data-to="d2"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
+  &quot;Encounter With Hypoglycemic Medication Administration&quot;</pre></details>
+<details class="def" id="d2" data-name="Encounter With Hypoglycemic Medication Administration" data-to="d3 d4"><summary>Encounter With Hypoglycemic Medication Administration</summary><pre>define &quot;Encounter With Hypoglycemic Medication Administration&quot;:
+  &quot;Qualifying Encounter&quot; InpatientHospitalization
+    with &quot;Hypoglycemic Medication Administration&quot; HypoglycemicMedication
+      such that HypoglycemicMedication.effective.toInterval ( ) starts during InpatientHospitalization.hospitalizationWithObservation ( )</pre></details>
+<details class="def" id="d3" data-name="Qualifying Encounter" data-to="n1"><summary>Qualifying Encounter</summary><pre>define &quot;Qualifying Encounter&quot;:
+  [&quot;Encounter&quot;: &quot;Encounter Inpatient&quot;] InpatientEncounter
+    where AgeInYearsAt(date from start of InpatientEncounter.period) &gt;= 18
+      and InpatientEncounter.period ends during day of &quot;Measurement Period&quot;
+      and InpatientEncounter.status = 'finished'</pre></details>
+<details class="def" id="d4" data-name="Hypoglycemic Medication Administration" data-to="n2"><summary>Hypoglycemic Medication Administration</summary><pre>define &quot;Hypoglycemic Medication Administration&quot;:
+  [&quot;MedicationAdministration&quot;: &quot;Hypoglycemics Severe Hypoglycemia&quot;] HypoMedication
+    where HypoMedication.status = 'completed'</pre></details>
+<details class="def" id="d5" data-name="Denominator" data-to="d1"><summary>Denominator</summary><pre>define &quot;Denominator&quot;:
+  &quot;Initial Population&quot;</pre></details>
+<details class="def" id="d6" data-name="Numerator" data-to="d7"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
+  &quot;Encounter With Severe Hypoglycemic Harm Event&quot;</pre></details>
+<details class="def" id="d7" data-name="Encounter With Severe Hypoglycemic Harm Event" data-to="d5 d8"><summary>Encounter With Severe Hypoglycemic Harm Event</summary><pre>define &quot;Encounter With Severe Hypoglycemic Harm Event&quot;:
+  from
+    &quot;Denominator&quot; InpatientHospitalization,
+    &quot;Severe Hypoglycemic Harm Event&quot; HypoglycemicEvent
+    let GlucoseTestTime: HypoglycemicEvent.effective.earliest ( ),
+    HospitalizationInterval: InpatientHospitalization.hospitalizationWithObservation ( )
+    where GlucoseTestTime during HospitalizationInterval
+    return InpatientHospitalization</pre></details>
+<details class="def" id="d8" data-name="Severe Hypoglycemic Harm Event" data-to="d9 d10"><summary>Severe Hypoglycemic Harm Event</summary><pre>define &quot;Severe Hypoglycemic Harm Event&quot;:
+  &quot;Glucose Test With Result Less Than 40&quot; LowGlucoseTest
+    where not ( LowGlucoseTest.id in &quot;Low Glucose Test Followed By Glucose Test Result Greater Than 80&quot;.id )</pre></details>
+<details class="def" id="d9" data-name="Glucose Test With Result Less Than 40" data-to="d5 d4 n3"><summary>Glucose Test With Result Less Than 40</summary><pre>define &quot;Glucose Test With Result Less Than 40&quot;:
+  from
+    &quot;Denominator&quot; InpatientHospitalization,
+    &quot;Hypoglycemic Medication Administration&quot; HypoglycemicMedication,
+    [&quot;LaboratoryResultObservation&quot;: &quot;Glucose Lab Test Mass Per Volume&quot;] GlucoseTest
+    let HospitalizationInterval: InpatientHospitalization.hospitalizationWithObservation ( ),
+    HypoglycemicMedicationStart: HypoglycemicMedication.effective.toInterval ( ),
+    GlucoseTestTime: GlucoseTest.effective.earliest ( )
+    where GlucoseTestTime during HospitalizationInterval
+      and GlucoseTest.status in { 'final', 'amended', 'corrected' }
+      and GlucoseTest.value &lt; 40 'mg/dL'
+      and HypoglycemicMedicationStart starts 24 hours or less before or on GlucoseTestTime
+    return GlucoseTest</pre></details>
+<details class="def" id="d10" data-name="Low Glucose Test Followed By Glucose Test Result Greater Than 80" data-to="d5 d9 n3"><summary>Low Glucose Test Followed By Glucose Test Result Greater Than 80</summary><pre>define &quot;Low Glucose Test Followed By Glucose Test Result Greater Than 80&quot;:
+  from
+    &quot;Denominator&quot; InpatientHospitalization,
+    &quot;Glucose Test With Result Less Than 40&quot; LowGlucoseTest,
+    [&quot;LaboratoryResultObservation&quot;: &quot;Glucose Lab Test Mass Per Volume&quot;] FollowupGlucoseTest
+    let GlucoseTestTime: LowGlucoseTest.effective.earliest ( ),
+    FollowupGlucoseTestTime: FollowupGlucoseTest.effective.earliest ( )
+    where FollowupGlucoseTestTime 5 minutes or less after GlucoseTestTime
+      and GlucoseTestTime during InpatientHospitalization.hospitalizationWithObservation ( )
+      and FollowupGlucoseTestTime during InpatientHospitalization.hospitalizationWithObservation ( )
+      and FollowupGlucoseTest.id !~ LowGlucoseTest.id
+      and FollowupGlucoseTest.status in { 'final', 'amended', 'corrected' }
+      and FollowupGlucoseTest.value &gt; 80 'mg/dL'
+    return LowGlucoseTest</pre></details>
+    
+    <ul hidden><li id="n1" data-name="Encounter Inpatient" data-sub="Encounter"></li><li id="n2" data-name="Hypoglycemics Severe Hypoglycemia" data-sub="MedicationAdministration"></li><li id="n3" data-name="Glucose Lab Test Mass Per Volume" data-sub="LaboratoryResultObservation"></li></ul></section>
+  <section class="part" id="data"><h2>Data it needs</h2>
+    <p class="note">Every kind of record the populations read, through shared libraries too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
+    <div class="scroll"><table class="data"><thead><tr><th>Record</th><th>Limited to</th><th>Value set</th></tr></thead><tbody><tr><td>Encounter</td><td>Encounter Inpatient</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113883.3.666.5.307/expansion" rel="noopener">2.16.840.1.113883.3.666.5.307</a></td></tr><tr><td>LaboratoryResultObservation</td><td>Glucose Lab Test Mass Per Volume</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1248.34/expansion" rel="noopener">2.16.840.1.113762.1.4.1248.34</a></td></tr><tr><td>MedicationAdministration</td><td>Hypoglycemics Severe Hypoglycemia</td><td class="mono"><a href="https://vsac.nlm.nih.gov/valueset/2.16.840.1.113762.1.4.1196.393/expansion" rel="noopener">2.16.840.1.113762.1.4.1196.393</a></td></tr></tbody></table></div></section>
+  <section class="part" id="known"><h2>What implementers found</h2>
+    <p class="note">Nothing recorded yet.</p>
+    <div class="acts"><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=question.yml&amp;scope=One+specific+measure&amp;measure=cms%2Fhospital-harm-severe-hypoglycemia&amp;version=0.3.0">Ask a question</a><a href="https://github.com/FHIR-IQ/openquality/issues/new?template=defect.yml&amp;measure=cms%2Fhospital-harm-severe-hypoglycemia">Report a defect</a></div></section>
+  <section class="part" id="run"><h2>Run it</h2>
+    <p class="note">From a clone of the repository, on the test cases it carries. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">Running measures</a> covers your own patients and other engines.</p>
+    <pre class="cmd">pnpm oq test measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia
+pnpm oq fhir-bundle measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia</pre>
+    <details class="more"><summary>27 test cases</summary><div class="scroll"><table class="data"><thead><tr><th>Case</th><th>Initial population</th><th>Denominator</th><th>Numerator</th></tr></thead><tbody><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/DENOMPass-Age17inEDAge18StartOfIPEncounter.json">DENOMPass-Age17inEDAge18StartOfIPEncounter</a><br>Inpatient encounter where patient started in ER prior to admission. Age 17 in ER, turned 18 at exact date as start of IP encounter, meds administered, no lab tests. Edge case. Denominator pass.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/DENOMPass-Age18EDEnc.json">DENOMPass-Age18EDEnc</a><br>Pt turned 18 at exact date/time at start of ED encounter, meds administered, no lab tests. Denom pass.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/DENOMPass-HypoMedRelativeDateTimeDuringER.json">DENOMPass-HypoMedRelativeDateTimeDuringER</a><br>Encounter started in ER before IP. Hypo med relevant date/time during ER. Meets denominator.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/DENOMPass-MedPeriodEndsAfterEnc.json">DENOMPass-MedPeriodEndsAfterEnc</a><br>Right age with encounter, meds administered, no lab tests. Med relevant period starts during encounter, ends after encounter. Denom pass - meets rule that med must 'start' during encounter. No rule that it must end during encounter.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/DENOMPass-MedRelPeriodStartsNoEnd.json">DENOMPass-MedRelPeriodStartsNoEnd</a><br>Right age with encounter, meds administered, no lab tests. Med relevant period starts during encounter, no relevant end period. Meets denominator as med relevant period must start during encounter but no end required.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/DENOMPass-MedsEndOfEncounterEdgeCase.json">DENOMPass-MedsEndOfEncounterEdgeCase</a><br>Encounter, med relevant period start date/time is same date/time as end of encounter date/time. No lab tests. Meets denom rule - med must start during encounter.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/DENOMPass-TwoEncountersOneWithMed.json">DENOMPass-TwoEncountersOneWithMed</a><br>Two encounters, one with meds administered, one without meds, no lab tests. Denom = 1 for first encounter. Doesn't meet denom in second encounter due to no meds during 2nd encounter.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/IPPFail-MedGivenInObservTransferToIPMoreThan1Hour.json">IPPFail-MedGivenInObservTransferToIPMoreThan1Hour</a><br>Pt started in Observation, hypoglycemic administered during Observ stay. Pt transferred to inpatient but transfer occurred 1 hour + 1 minute after end of observation stay. Transfer must be within hour or less to meet IPP. </td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/IPPFail-MedGivenIsNotHypoglycemic.json">IPPFail-MedGivenIsNotHypoglycemic</a><br>Patient inpatient, but the medication administered was not hypoglycemic med. Hypo med must be administered during encounter to meet IPP. </td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/IPPFail-MedIsNotHypoMedGlucoseLT40.json">IPPFail-MedIsNotHypoMedGlucoseLT40</a><br>Patient inpatient, but the med administered was not hypoglycemic med. Hypo med must be administered during encounter to meet IPP.  Patient had glucose &lt;40 during encounter, but there was no hypo med administered on or prior to test no Numerator.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/IPPFail-MedsinEDNotPartofEncounter.json">IPPFail-MedsinEDNotPartofEncounter</a><br>IP enc where pt given hypo med in ED, but ED not part of inpatient encounter, because  Observation start date/time was &gt; 1 hour from ED end date/time. Observation to IP stay occurred but hypo meds given in ED don't count. Does not meet IPP criteria. </td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/IPPFail-NoHypoglycemicGiven.json">IPPFail-NoHypoglycemicGiven</a><br>Inpatient encounter with no hypoglycemic medication administered. Med is required to meet IPP.</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/IPPFail-OutpatientEncounter.json">IPPFail-OutpatientEncounter</a><br>Patient had hypoglycemic medication administered, but was during a non-qualifying encounter (outpatient visit code). No inpatient encounter so does not meet IPP/Denom. </td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/NUMERFail-GlucoseLT40BeforeHypoMed.json">NUMERFail-GlucoseLT40BeforeHypoMed</a><br>Encounter where Pt had glucose &lt;40 but it was 1 minute before hypo medication administered. Must be &lt;40 within 24 hour AFTER hypo medication to meet numerator. Numerator fails. </td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/NUMERFail-GlucoseLabResultGT80within5minutes.json">NUMERFail-GlucoseLabResultGT80within5minutes</a><br>IP Encounter with hypoglycemic med given. Lab LT 40 mg/dL, followed by lab GT 80 mg/dL within 5 minutes. Does not meet Numerator. </td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/NUMERFail-LabBeforeMed.json">NUMERFail-LabBeforeMed</a><br>IP Encounter with meds administered, but glucose lab &lt;40 was before med. Must be &lt;40 within 24 hours after med to meet numerator. Numerator fails.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/NUMERFail-LabTest2Equals81Exactly5MinBasedOnRelDateTime.json">NUMERFail-LabTest2Equals81Exactly5MinBasedOnRelDateTime</a><br>Encounter, meds administered, lab test 1 = 35, lab 2  exactly 5 minutes after with result = 81 so does not meet Numerator. Timing is based on rel datetime of first test to second test.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/NUMERFail-LabTest2GT80.json">NUMERFail-LabTest2GT80</a><br>Encounter, meds administered, lab test 2 result GT 80 within 5 min of lab test 1 that has result of 35 mg/dL.</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/NUMERFail-TwoLabTestsNoGlucoseResults.json">NUMERFail-TwoLabTestsNoGlucoseResults</a><br>Encounter, meds administered, two glucose lab tests but no results. Must have results and must be LT 40 to meet numerator. </td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/NUMERPass-1Enc2ResultsLT40UsedRelevantPeriod.json">NUMERPass-1Enc2ResultsLT40UsedRelevantPeriod</a><br>Encounter with meds and 3 glucose labs. Two are &lt;40, one is &gt;80 but is not within 5 minutes of other labs. Meets num. = 1 harm. Used start of relevant period for lab test timings</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/NUMERPass-1Encounter3GlucoseResultsLT40.json">NUMERPass-1Encounter3GlucoseResultsLT40</a><br>Encounter with meds and 3 glucose labs. All results are less than 40, and all within 24 hours of hypo med. Meets num = 1 harm per encounter.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/NUMERPass-2EncOneNumerator.json">NUMERPass-2EncOneNumerator</a><br>1st IP Encounter with med. Lab LT 40, followed by lab LT 80 within 5 minutes. Meets Numerator. 2nd enc starts in ED. Has lab LT 40 followed by lab GT 80 within 5 minutes. Does not meet numerator. IPP/Denom = 2, Num = 1</td><td class="num">2</td><td class="num">2</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/NUMERPass-3Encounters3Harms.json">NUMERPass-3Encounters3Harms</a><br>3 different encounters, all have harm (meets numerator). IPP/Denom = 3, Numerator should = 3. </td><td class="num">3</td><td class="num">3</td><td class="num">3</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/NUMERPass-GlucoseLabTestLT40.json">NUMERPass-GlucoseLabTestLT40</a><br>IP encounter, hypoglycemic administered, 1 glucose lab test with result LT 40. Meets Numerator.</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/NUMERPass-Lab2is81AfterEncounterEnd.json">NUMERPass-Lab2is81AfterEncounterEnd</a><br>Encounter ends 7/16 at 9pm. Hypo med given. Lab test 1 with result done 7/16 at 8:58pm within 24 hours of med = 35. Lab test 2 with result done 3 minutes later at 9:01pm (1 minute after discharge ) = 81. Numerator pass since high result is after enc</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/NUMERPass-LabLT80within5minutes.json">NUMERPass-LabLT80within5minutes</a><br>IP Encounter with med. Lab LT 40, followed by lab LT 80 within 5 minutes. Meets Numerator. </td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td><a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/tests/NUMERPass-LabTest2Equals80.json">NUMERPass-LabTest2Equals80</a><br>Encounter, meds administered, lab test 1 = 35, lab 2 result = exactly 80 within 5 minutes of first lab. </td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr></tbody></table></div></details></section>
+  <section class="part" id="files"><h2>Files and terms</h2>
+    <ul><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/README.md">README.md</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/openquality.yaml">openquality.yaml</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/fhir/Measure-CMS816FHIRHHHypo.json">fhir/Measure-CMS816FHIRHHHypo.json</a></li><li><a class="mono" href="https://github.com/FHIR-IQ/openquality/blob/main/measures/cms-fhir-2026/hospital-harm-severe-hypoglycemia/cql/CMS816FHIRHHHypo.cql">cql/CMS816FHIRHHHypo.cql</a></li></ul>
+    <p class="note">The upstream repository is offered under CC0-1.0. The Measure resource in this package carries its own copyright and disclaimer text, reproduced verbatim with this statement. Which of these governs the measure content is unresolved, and Open Quality takes no position on it. Read the notice before you reuse this package.</p>
+    <details class="more"><summary>copyright in fhir/Measure-CMS816FHIRHHHypo.json</summary><p class="legal">Limited proprietary coding is contained in the Measure specifications for user convenience. Users of proprietary code sets should obtain all necessary licenses from the owners of the code sets. Mathematica disclaims all liability for use or accuracy of any third-party codes contained in the specifications. 
+
+LOINC(R) copyright 2004-2024 Regenstrief Institute, Inc. This material contains SNOMED Clinical Terms(R) (SNOMED CT[R]) copyright 2004-2024 International Health Terminology Standards Development Organisation. ICD-10 copyright 2024 World Health Organization. All Rights Reserved.</p></details><details class="more"><summary>disclaimer in fhir/Measure-CMS816FHIRHHHypo.json</summary><p class="legal">This performance measure is not a clinical guideline and does not establish a standard of medical care, and has not been tested for all potential applications.
+
+THE MEASURES AND SPECIFICATIONS ARE PROVIDED “AS IS” WITHOUT WARRANTY OF ANY KIND.
+
+Due to technical limitations, registered trademarks are indicated by (R) or [R] and unregistered trademarks are indicated by (TM) or [TM].</p></details></section>
+  <footer>Generated from the repository by <code>pnpm build-library</code>. How measures are sorted: <a href="/learn/measure-categories">Measure categories</a>.
+    Open Quality is not a measure steward and is not affiliated with or endorsed by CMS, NCQA, or HL7.</footer>
+</div>
+<script src="/measure.js" defer></script>
+</body>
+</html>
