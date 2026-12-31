@@ -92,37 +92,35 @@ function* loadStatements({ name, columns, rows }: Table): Generator<string> {
   }
 }
 
-/**
- * Parameters are written into the text as typed literals, because engines
- * disagree on placeholders. The SQLQuery profile does not allow that
- * (sqlquery-16) in a system that takes values from outside. Here the only two
- * are the period of a test case, and anything but a date or time is refused.
- */
-function bind({ text, parameters }: SqlQuery, values: Record<string, string>): string {
-  return parameters.reduce((sql, { name, type }) => {
+/** Gives each named parameter a numbered placeholder, cast to its type, and the values in that order. */
+function bind({ text, parameters }: SqlQuery, values: Record<string, string>): { sql: string; values: string[] } {
+  const used: string[] = []
+  const sql = parameters.reduce((sql, { name, type }) => {
     const value = values[name]
     if (value === undefined) throw new Error(`the query asks for a parameter this runner does not supply: ${name}`)
-    if (!/^[\d:T.-]+$/.test(value)) throw new Error(`${name} is not a date: ${value}`)
-    const literal = type === 'date' ? `DATE '${value.slice(0, 10)}'` : `TIMESTAMP '${value.replace('T', ' ')}'`
-    return sql.replace(new RegExp(`(?<![:\\w]):${name}\\b`, 'g'), literal)
+    const named = new RegExp(`(?<![:\\w]):${name}\\b`, 'g')
+    if (sql.search(named) < 0) return sql
+    used.push(type === 'date' ? value.slice(0, 10) : value.replace('T', ' '))
+    return sql.replace(named, `CAST($$${used.length} AS ${type === 'date' ? 'DATE' : 'TIMESTAMP'})`)
   }, text)
+  return { sql, values: used }
 }
 
 export interface SqlEngine {
   name: string
   /** Loads the statements into a new empty database in UTC, then returns the rows of the query. */
-  run(statements: string[], query: string): Promise<Row[]>
+  run(statements: string[], query: string, values?: string[]): Promise<Row[]>
 }
 
 export const duckdb: SqlEngine = {
   name: 'DuckDB',
-  async run(statements, query) {
+  async run(statements, query, values = []) {
     const instance = await DuckDBInstance.create(':memory:')
     const connection = await instance.connect()
     try {
       await connection.run("SET TimeZone = 'UTC'")
       for (const statement of statements) await connection.run(statement)
-      return (await connection.runAndReadAll(query)).getRowObjects() as Row[]
+      return (await connection.runAndReadAll(query, values)).getRowObjects() as Row[]
     } finally {
       connection.closeSync()
       instance.closeSync()
@@ -132,12 +130,12 @@ export const duckdb: SqlEngine = {
 
 export const postgres: SqlEngine = {
   name: 'PostgreSQL',
-  async run(statements, query) {
+  async run(statements, query, values = []) {
     const database = new PGlite()
     try {
       await database.exec("SET TIME ZONE 'UTC'")
       for (const statement of statements) await database.exec(statement)
-      return (await database.query(query)).rows as Row[]
+      return (await database.query(query, values)).rows as Row[]
     } finally {
       await database.close()
     }
@@ -206,8 +204,8 @@ async function runDeck(engine: SqlEngine, query: SqlQuery, views: Map<string, Vi
       if (view) tables.push(viewTable(view, label, resources))
     }
     const [start, end] = batch[0].period
-    const sql = bind(query, { measurement_period_start: `${start}T00:00:00`, measurement_period_end: `${end}T23:59:59.999` })
-    const rows = await engine.run(tables.flatMap((t) => [...loadStatements(t)]), sql)
+    const { sql, values } = bind(query, { measurement_period_start: `${start}T00:00:00`, measurement_period_end: `${end}T23:59:59.999` })
+    const rows = await engine.run(tables.flatMap((t) => [...loadStatements(t)]), sql, values)
     const byPatient = new Map<string, Row[]>()
     for (const row of rows) byPatient.set(String(row.patient_id), [...(byPatient.get(String(row.patient_id)) ?? []), row])
     batch.forEach((testCase, i) => found.push({ name: testCase.name, differences: compare(testCase, byPatient.get(`c${i}-${testCase.patient}`) ?? []) }))
@@ -215,11 +213,10 @@ async function runDeck(engine: SqlEngine, query: SqlQuery, views: Map<string, Vi
   return found
 }
 
-/** Runs a package's SQL over the test cases in `testsFrom`, once per engine. */
+/** Runs a package's SQL over its test cases, once per engine. */
 export async function testSqlPackage(
   dir: string,
   valueSetDirs: string[],
-  testsFrom: string = dir,
 ): Promise<SqlDeckResult[]> {
   const parsed = parseManifest(await readFile(join(dir, 'openquality.yaml'), 'utf8'))
   if (!parsed.ok) throw new Error('openquality.yaml does not parse')
@@ -238,14 +235,14 @@ export async function testSqlPackage(
   if (unknown.length > 0) throw new Error(`the package has no ViewDefinition for ${unknown.join(', ')}`)
   const { store, fallback } = await resolveValueSets(urls, valueSetDirs)
 
-  const files = (await readdir(join(testsFrom, TESTS_DIR)).catch(() => [] as string[])).filter((f) => f.endsWith('.json')).sort()
+  const files = (await readdir(join(dir, TESTS_DIR)).catch(() => [] as string[])).filter((f) => f.endsWith('.json')).sort()
   const cases: TestCase[] = []
   const base: PackageResult = {
     ...emptyDeck(), dir, id: manifest.id, cases: files.length,
     missingValueSets: urls.filter((url) => !store.has(url)), fallbackValueSets: fallback,
   }
   for (const file of files) {
-    const read = readCase(file.replace(/\.json$/, ''), JSON.parse(await readFile(join(testsFrom, TESTS_DIR, file), 'utf8')))
+    const read = readCase(file.replace(/\.json$/, ''), JSON.parse(await readFile(join(dir, TESTS_DIR, file), 'utf8')))
     if ('reason' in read) base.unscored.push(read)
     else cases.push(read)
   }

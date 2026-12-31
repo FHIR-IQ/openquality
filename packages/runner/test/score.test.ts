@@ -155,6 +155,20 @@ describe('value sets that hold one page of a longer list', () => {
     expect(store.get(url('group'))?.expansion?.contains).toEqual(codes('1', '2', '3'))
   })
 
+  it('count as missing when a code system is named beside a member set', async () => {
+    const dir = await write({ group: { compose: { include: [{ system: 't', valueSet: [url('m')] }] } }, m: { expansion: { contains: codes('1') } } })
+    expect((await resolveValueSets([url('group')], [dir])).store.size).toBe(0)
+  })
+
+  it('take the codes under a heading in a member set, and not an abstract heading', async () => {
+    const dir = await write({
+      group: { compose: { include: [{ valueSet: [url('member')] }] } },
+      member: { expansion: { contains: [{ system: 's', code: 'P', abstract: true, contains: codes('C') }] } },
+    })
+    const { store } = await resolveValueSets([url('group')], [dir])
+    expect(store.get(url('group'))?.expansion?.contains).toEqual(codes('C'))
+  })
+
   it('count as missing when they cannot be made whole, and a later directory may supply them', async () => {
     const short = await write({ a: { ...page, compose: { include: [{ system: 's', concept: [{ code: '1' }] }] } } })
     // Two value sets in one include mean the codes in both, not in either.
@@ -215,10 +229,19 @@ describe('fetchExpansions', () => {
     expect((await fetchAll()).codes).toEqual(all)
   })
 
+  it('refuses a first page sent again and again, when the total says there is more', async () => {
+    serve(() => ({ total: 4, contains: all.slice(0, 2) }))
+    expect((await fetchAll()).failed).toEqual([{ url: 'http://example.org/a', reason: 'only 2 of 4 codes were returned' }])
+  })
+
   it('reports a set that ends short of its total, and does not write it', async () => {
     serve((offset) => ({ total: 4, contains: all.slice(offset, 3) }))
     expect(await fetchAll()).toEqual({ fetched: [], failed: [{ url: 'http://example.org/a', reason: 'only 3 of 4 codes were returned' }], codes: undefined })
   })
+})
+
+it('does not turn a single value into a list of one, which other engines may refuse', () => {
+  expect(compile('A', new Map([['A', "library A version '1.0.0'\ndefine B: Count(1)"]]), MODELS).errors).not.toEqual([])
 })
 
 describe('library versions', () => {
@@ -237,8 +260,7 @@ describe('library versions', () => {
     expect(sources.get('Root')).toContain(`include Shared version '1.0.0'`)
   })
 
-  it('does not translate a mismatched include unless told to rebind', () => {
-    expect(compile('Root', sources, MODELS, { rebind: false }).errors.length).toBeGreaterThan(0)
+  it('translates a library whose include it rebound', () => {
     expect(compile('Root', sources, MODELS).errors).toEqual([])
   })
 })

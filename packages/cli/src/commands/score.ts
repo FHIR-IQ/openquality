@@ -39,6 +39,8 @@ export function describeScore(score: PopulationScore, write: Writer): void {
   describePreparation(score, write)
 }
 
+export const allScored = (scores: PopulationScore[]): boolean => scores.every((s) => !s.blocked && s.patients > 0 && s.failed.length === 0)
+
 /** Exit code 0 only when every measure ran and every patient was evaluated in it. */
 export async function runScore(
   dirs: string[],
@@ -62,5 +64,5 @@ export async function runScore(
   const skipped = new Set(scores.flatMap((s) => s.skipped))
   if (skipped.size > 0) write(`Files without exactly one patient, not read: ${[...skipped].sort().join(', ')}`)
   if (options.json) await writeFile(options.json, `${JSON.stringify(scores, null, 1)}\n`)
-  return scores.every((s) => !s.blocked && s.patients > 0 && s.failed.length === 0) ? 0 : 1
+  return allScored(scores) ? 0 : 1
 }

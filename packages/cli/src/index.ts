@@ -94,9 +94,8 @@ program
   .command('test-sql')
   .description("Run a package's SQL on FHIR query over test cases in DuckDB and in PostgreSQL, and compare every population count")
   .argument('[dir]', 'package directory', '.')
-  .option('--tests <dir>', 'package whose test cases to use (default: the same package)')
   .option('--valuesets <dirs...>', 'directories of expanded ValueSet resources, first match wins (default: .cache/valuesets)')
-  .action(async (dir: string, opts: { tests?: string; valuesets?: string[] }) => {
+  .action(async (dir: string, opts: { valuesets?: string[] }) => {
     process.exitCode = await runTestSql(dir, opts, write)
   })
 
@@ -122,7 +121,7 @@ program
   .option('--upstream <dir>', 'an extracted upstream checkout to read expansions from')
   .option('--server <url>', 'FHIR terminology server to ask instead of VSAC, for example https://tx.fhir.org/r4')
   .option('--out <dir>', 'where to keep them (default: .cache/valuesets)')
-  .action(async (roots: string[], opts: { upstream?: string; out?: string }) => {
+  .action(async (roots: string[], opts: { upstream?: string; server?: string; out?: string }) => {
     process.exitCode = await runValueSets(roots, opts, write)
   })
 

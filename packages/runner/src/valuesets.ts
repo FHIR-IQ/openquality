@@ -72,6 +72,8 @@ export async function readValueSetDir(dir: string): Promise<ValueSetStore> {
   return store
 }
 
+interface Contained { system?: string; code?: string; abstract?: boolean; contains?: Contained[] }
+
 /**
  * The codes a definition lists, following the value sets it groups. Undefined
  * when the list cannot be known to be whole: a member is absent, is itself one
@@ -80,7 +82,14 @@ export async function readValueSetDir(dir: string): Promise<ValueSetStore> {
 async function listedCodes(valueSet: ExpandedValueSet, read: (url: string) => Promise<ExpandedValueSet | undefined>, seen: string[] = []): Promise<Map<string, unknown> | undefined> {
   const codes = new Map<string, unknown>()
   if (valueSet.expansion?.contains?.length && !isPartial(valueSet)) {
-    for (const c of valueSet.expansion.contains as { system?: string; code?: string }[]) codes.set(`${c.system}|${c.code}`, { system: c.system, code: c.code })
+    // Codes can sit under a heading, and an abstract heading is not itself a member.
+    const visit = (entries: Contained[]) => {
+      for (const { system, code, abstract, contains } of entries) {
+        if (code && !abstract) codes.set(`${system}|${code}`, { system, code })
+        if (contains) visit(contains)
+      }
+    }
+    visit(valueSet.expansion.contains as Contained[])
     return codes
   }
   const include = valueSet.compose?.include ?? []
@@ -184,9 +193,9 @@ export async function fetchExpansions(
         if (!response.ok) throw new Error(`HTTP ${response.status}`)
         const page = (await response.json()) as ExpandedValueSet
         const codes = page.expansion?.contains ?? []
-        // Without a total, only an empty page says the list has ended. A server
-        // that ignores the offset sends the first page again instead.
-        if (first && total === undefined && JSON.stringify(codes) === JSON.stringify(first.expansion?.contains)) break
+        // A server that ignores the offset sends the first page again. Without a
+        // total that page is the whole list; with one, the check below refuses it.
+        if (first && JSON.stringify(codes) === JSON.stringify(first.expansion?.contains)) break
         first ??= page
         contains.push(...codes)
         total = page.expansion?.total
