@@ -8,6 +8,7 @@ import {
   buildPackageJson,
   fhirPackageName,
   fhirVersionFor,
+  packagedMeasure,
   packagedResource,
   type CqlFile,
 } from '../src/fhir.js'
@@ -215,6 +216,54 @@ describe('packaging resources the package already holds', () => {
     const index = JSON.parse(files.find((f) => f.path.endsWith('.index.json'))!.content)
     expect(index.files[0].kind).toBeUndefined()
     expect(index.files[0].resourceType).toBe('ViewDefinition')
+  })
+})
+
+describe('packagedMeasure', () => {
+  const STEWARD = 'https://madie.cms.gov'
+  const LIBRARIES = [buildLibrary(MAIN, MANIFEST)]
+  const OURS = `${CANONICAL_BASE}/Library/CMS122FHIRDiabetesAssess`
+  const MEASURE = {
+    resourceType: 'Measure',
+    id: 'CMS122',
+    url: `${STEWARD}/Measure/CMS122`,
+    version: '0.5.000',
+    relatedArtifact: [{ type: 'citation', citation: 'A reference' }],
+    library: [`${STEWARD}/Library/CMS122FHIRDiabetesAssess`],
+  }
+
+  it('points the measure at the Library in the package', () => {
+    expect(packagedMeasure(MEASURE, LIBRARIES).library).toEqual([OURS])
+  })
+
+  it('gives the copy its own canonical and records the original as derived-from', () => {
+    const copy = packagedMeasure(MEASURE, LIBRARIES)
+    expect(copy.url).toBe(`${CANONICAL_BASE}/Measure/CMS122`)
+    const related = copy.relatedArtifact as Record<string, unknown>[]
+    expect(related).toHaveLength(2)
+    expect(related[0]).toEqual(MEASURE.relatedArtifact[0])
+    expect(related[1]).toMatchObject({ type: 'derived-from', resource: `${STEWARD}/Measure/CMS122|0.5.000` })
+  })
+
+  it('changes nothing else, and leaves its input alone', () => {
+    const before = structuredClone(MEASURE)
+    const { url, library, relatedArtifact, ...rest } = packagedMeasure(MEASURE, LIBRARIES)
+    expect(rest).toEqual({ resourceType: 'Measure', id: 'CMS122', version: '0.5.000' })
+    expect(MEASURE).toEqual(before)
+  })
+
+  it('keeps a pinned version, and does not move a reference to a different one', () => {
+    const pinned = (v: string) => ({ ...MEASURE, library: [`${MEASURE.library[0]}|${v}`] })
+    expect(packagedMeasure(pinned('0.5.000'), LIBRARIES).library).toEqual([`${OURS}|0.5.000`])
+    const other = pinned('0.4.000')
+    expect(packagedMeasure(other, LIBRARIES)).toBe(other)
+  })
+
+  it('returns a measure as it is when there is nothing to move', () => {
+    const missing = { ...MEASURE, library: [`${STEWARD}/Library/SomethingElse`] }
+    const resolved = { ...MEASURE, library: [OURS] }
+    const { library, ...without } = MEASURE
+    for (const m of [missing, resolved, without]) expect(packagedMeasure(m, LIBRARIES)).toBe(m)
   })
 })
 
