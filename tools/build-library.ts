@@ -751,6 +751,7 @@ function renderScript(packages: Pkg[], entries: Entry[]): string {
       status: e.status,
       reporter: e.reporter,
       summary: e.summary,
+      categories: e.categories,
     })),
   })
 
