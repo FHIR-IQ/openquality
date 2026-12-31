@@ -4,6 +4,15 @@
 
 The measure assesses the number of inpatient hospitalizations for patients aged 18 and older who suffer the harm of developing a new stage 2, stage 3. stage 4. deep tissue, or unstageable pressure injury
 
+## Test Cases
+
+`tests/` holds the 9 synthetic test cases upstream publishes for this measure. Each file
+is a FHIR Bundle with one patient and the MeasureReport upstream expects for it.
+Upstream content, re-serialized onto one line per file.
+
+Run them with `pnpm oq test <this directory>`. Value set expansions are not in this
+repository; [`docs/running-measures.md`](../../../docs/running-measures.md) says how to get them.
+
 ## Known Limitations
 
 None recorded yet. This section is deliberately empty rather than filled in

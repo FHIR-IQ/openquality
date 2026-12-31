@@ -4,6 +4,15 @@
 
 This measure assesses the number of patients who received Venous Thromboembolism (VTE) prophylaxis on the day of or the day after the initial admission (or transfer) to the Intensive Care Unit (ICU) or on the day of or the day after surgery end date for surgeries that end the day after ICU admission (or transfer) or have documentation why no VTE prophylaxis was given between the day of arrival and the day after ICU admission (for patients directly admitted as inpatients to the ICU) or on the day of or the day after surgery end date for surgeries that end the day after ICU admission (or transfer)
 
+## Test Cases
+
+`tests/` holds the 125 synthetic test cases upstream publishes for this measure. Each file
+is a FHIR Bundle with one patient and the MeasureReport upstream expects for it.
+Upstream content, re-serialized onto one line per file.
+
+Run them with `pnpm oq test <this directory>`. Value set expansions are not in this
+repository; [`docs/running-measures.md`](../../../docs/running-measures.md) says how to get them.
+
 ## Known Limitations
 
 None recorded yet. This section is deliberately empty rather than filled in

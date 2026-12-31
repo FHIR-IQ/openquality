@@ -4,6 +4,15 @@
 
 This measure is an episode of care measure that provides a standardized method for monitoring the performance of diagnostic CT to discourage unnecessarily high radiation doses, a risk factor for cancer, while preserving image quality. This measure is expressed as a percentage of CT exams that are out-of-range based on having either excessive radiation dose or inadequate image quality relative to evidence-based thresholds based on the clinical indication for the exam. All diagnostic CT exams of specified anatomic sites performed in hospital non-inpatient care settings (including emergency settings) are eligible. This eCQM requires the use of additional software to access primary data elements stored within radiology electronic health records and translate them into data elements that can be ingested by this eCQM. Additional details are included in the Guidance field.
 
+## Test Cases
+
+`tests/` holds the 10 synthetic test cases upstream publishes for this measure. Each file
+is a FHIR Bundle with one patient and the MeasureReport upstream expects for it.
+Upstream content, re-serialized onto one line per file.
+
+Run them with `pnpm oq test <this directory>`. Value set expansions are not in this
+repository; [`docs/running-measures.md`](../../../docs/running-measures.md) says how to get them.
+
 ## Known Limitations
 
 None recorded yet. This section is deliberately empty rather than filled in

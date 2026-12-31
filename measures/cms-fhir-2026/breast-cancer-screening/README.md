@@ -4,6 +4,16 @@
 
 Percentage of women 40-74 years of age who had a mammogram to screen for breast cancer in the 27 months prior to the end of the Measurement Period
 
+## Test Cases
+
+`tests/` holds the 66 synthetic test cases upstream publishes for this measure. Each file
+is a FHIR Bundle with one patient and the MeasureReport upstream expects for it.
+Upstream content, re-serialized onto one line per file.
+Licensed display text was removed from: CPT 99386, CPT 99395, CPT 99457, CPT 99509.
+
+Run them with `pnpm oq test <this directory>`. Value set expansions are not in this
+repository; [`docs/running-measures.md`](../../../docs/running-measures.md) says how to get them.
+
 ## Known Limitations
 
 None recorded yet. This section is deliberately empty rather than filled in
@@ -19,7 +29,9 @@ in [`knowledge/`](../../../knowledge/). It needs a GitHub account and nothing el
 Redistributed from [https://github.com/cqframework/ecqm-content-qicore-2025](https://github.com/cqframework/ecqm-content-qicore-2025) at commit
 `d4e0edd01b7da2a3b43d5360156b43761438190a`, retrieved 2026-08-01.
 
-Redistributed unmodified.
+Modified from the upstream content:
+
+- removed licensed display text from the test cases: CPT 99386, CPT 99395, CPT 99457, CPT 99509
 
 Measure steward: National Committee for Quality Assurance. The steward is not the publisher of this
 package, and Open Quality is not a measure steward. See

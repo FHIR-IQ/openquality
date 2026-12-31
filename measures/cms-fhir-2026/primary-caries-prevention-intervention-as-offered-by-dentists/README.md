@@ -4,6 +4,15 @@
 
 Percentage of children, 1-20 years of age, who received two fluoride varnish applications during the measurement period as determined by a dentist
 
+## Test Cases
+
+`tests/` holds the 20 synthetic test cases upstream publishes for this measure. Each file
+is a FHIR Bundle with one patient and the MeasureReport upstream expects for it.
+Upstream content, re-serialized onto one line per file.
+
+Run them with `pnpm oq test <this directory>`. Value set expansions are not in this
+repository; [`docs/running-measures.md`](../../../docs/running-measures.md) says how to get them.
+
 ## Known Limitations
 
 None recorded yet. This section is deliberately empty rather than filled in

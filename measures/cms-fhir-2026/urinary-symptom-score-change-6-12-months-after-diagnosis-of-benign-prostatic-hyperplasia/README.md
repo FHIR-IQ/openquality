@@ -4,6 +4,16 @@
 
 Percentage of patients with an office visit within the measurement period and with a new diagnosis of clinically significant Benign Prostatic Hyperplasia who have International Prostate Symptoms Score (IPSS) or American Urological Association (AUA) Symptom Index (SI) documented at time of diagnosis and again 6-12 months later with an improvement of 3 points
 
+## Test Cases
+
+`tests/` holds the 31 synthetic test cases upstream publishes for this measure. Each file
+is a FHIR Bundle with one patient and the MeasureReport upstream expects for it.
+Upstream content, re-serialized onto one line per file.
+Licensed display text was removed from: CPT 99223.
+
+Run them with `pnpm oq test <this directory>`. Value set expansions are not in this
+repository; [`docs/running-measures.md`](../../../docs/running-measures.md) says how to get them.
+
 ## Known Limitations
 
 None recorded yet. This section is deliberately empty rather than filled in
@@ -19,7 +29,9 @@ in [`knowledge/`](../../../knowledge/). It needs a GitHub account and nothing el
 Redistributed from [https://github.com/cqframework/ecqm-content-qicore-2025](https://github.com/cqframework/ecqm-content-qicore-2025) at commit
 `d4e0edd01b7da2a3b43d5360156b43761438190a`, retrieved 2026-08-01.
 
-Redistributed unmodified.
+Modified from the upstream content:
+
+- removed licensed display text from the test cases: CPT 99223
 
 Measure steward: Large Urology Group Practice Association (LUGPA). The steward is not the publisher of this
 package, and Open Quality is not a measure steward. See
