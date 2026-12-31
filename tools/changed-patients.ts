@@ -83,6 +83,8 @@ export async function changedPatients(dir: string, count: number, seed: number):
       const copy = structuredClone(target)
       // Sorts before or after the original, so that a tie broken by id shows up either way.
       copy.id = random() < 0.5 ? `${target.id}-again` : `again-${target.id}`
+      // One resource can be repeated twice, and an engine drops a patient with two resources under one id.
+      while (bundle.entry.some((e) => e.resource.id === copy.id)) copy.id = copy.id!.startsWith('again-') ? `again-${copy.id}` : `${copy.id}-again`
       const dates = places(copy, (_, v) => typeof v === 'string' && DATE.test(v))
       if (dates.length > 0) {
         const [holder, key] = pick(dates)
