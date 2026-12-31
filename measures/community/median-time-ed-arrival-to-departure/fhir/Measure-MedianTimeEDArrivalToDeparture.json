@@ -1,0 +1,548 @@
+{
+  "resourceType": "Measure",
+  "id": "MedianTimeEDArrivalToDeparture",
+  "url": "http://openquality.us/Measure/MedianTimeEDArrivalToDeparture",
+  "version": "0.1.0",
+  "name": "MedianTimeEDArrivalToDeparture",
+  "title": "Median Time from ED Arrival to ED Departure for Discharged ED Patients",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The median number of minutes patients spend in the emergency department, from arrival until they leave, for visits that end in discharge or transfer. A shorter time is better. This package has the four rates of the specification: all such visits (OP-18a), the reporting measure (OP-18b), patients with a mental disorder (OP-18c), and transfers to a general acute or federal hospital (OP-18d).",
+  "effectivePeriod": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "library": [
+    "http://openquality.us/Library/MedianTimeEDArrivalToDeparture"
+  ],
+  "rationale": "Long stays go with crowded emergency departments, longer waits and worse outcomes for patients. Studies the specification cites link work on crowding with shorter stays and fewer patients who leave before they are seen.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "Rural Emergency Hospital Quality Reporting Specifications Manual, Measure Information Form OP-18 and its data elements, v3.0a, encounters 2026-01-01 through 2026-12-31",
+      "url": "https://edge.sitecorecloud.io/michigansta4a14-msu70a4-prod718c-8cd0/media/project/msu/mcrh/docs/programs/hospital/reh_v30a_fullmanual.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "Rural Emergency Hospital Quality Reporting Specifications Manual, Appendix A, OP Tables 1.0 and 7.01, v2.0a, code tables for encounters 2024-10-01 through 2025-09-30",
+      "url": "https://edge.sitecorecloud.io/michigansta4a14-msu70a4-prod718c-8cd0/media/Project/MSU/MCRH/Docs/programs/hospital/REHSpecsManualv20a-1.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "Medicare Claims Processing Manual transmittal 1718, patient discharge status codes, Transmittal 1718, April 24, 2009",
+      "url": "https://www.cms.gov/Regulations-and-Guidance/Guidance/Transmittals/Downloads/R1718CP.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "CMS Blue Button data dictionary, patient discharge status code, as published on the retrieval date",
+      "url": "https://bluebutton.cms.gov/resources/variables/ptnt_dschrg_stus_cd"
+    },
+    {
+      "type": "citation",
+      "citation": "Gardner RM, Friedman NA, Carlson M, Bradham TS, Barrett TW. Impact of revised triage to improve throughput in an ED with limited traditional fast track population. American Journal of Emergency Medicine. 2017;36(1):124-127."
+    },
+    {
+      "type": "citation",
+      "citation": "Chang AM, Lin A, Fu R, McConnell KJ, Sun B. Associations of Emergency Department Length of Stay With Publicly Reported Quality-of-care Measures. Academic Emergency Medicine. 2017;24(2):246-250."
+    },
+    {
+      "type": "citation",
+      "citation": "Zocchi MS, McClelland MS, Pines JM. Increasing Throughput: Results From A 42-Hospital Collaborative To Improve Emergency Department Flow. The Joint Commission Journal on Quality and Patient Safety. 2015;41(12):532-542."
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "continuous-variable"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "Encounter"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "OP-18a, all patients discharged from the emergency department.",
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Finished outpatient encounters with an emergency department visit code and an arrival date in the period.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "MeasurePopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-population",
+                "display": "Measure Population"
+              }
+            ]
+          },
+          "description": "The initial population.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Measure Population"
+          }
+        },
+        {
+          "id": "MeasurePopulationExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-population-exclusion",
+                "display": "Measure Population Exclusion"
+              }
+            ]
+          },
+          "description": "Visits where the patient died, left against medical advice, or has no determinable discharge setting, and visits with a missing or negative time.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Measure Population Exclusions"
+          }
+        },
+        {
+          "id": "MeasureObservation_1",
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-aggregateMethod",
+              "valueString": "Median"
+            },
+            {
+              "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-criteriaReference",
+              "valueString": "MeasurePopulation_1"
+            }
+          ],
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-observation",
+                "display": "Measure Observation"
+              }
+            ]
+          },
+          "description": "Minutes from arrival at the emergency department until the patient left it.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Minutes From Arrival To Departure"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_2",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "continuous-variable"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "Encounter"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "OP-18b, the reporting measure.",
+      "population": [
+        {
+          "id": "InitialPopulation_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Finished outpatient encounters with an emergency department visit code and an arrival date in the period.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "MeasurePopulation_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-population",
+                "display": "Measure Population"
+              }
+            ]
+          },
+          "description": "Visits in the initial population without a principal diagnosis of a mental disorder and without a transfer to a general acute care hospital or a federal health care facility.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Reporting Measure Population"
+          }
+        },
+        {
+          "id": "MeasurePopulationExclusion_2",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-population-exclusion",
+                "display": "Measure Population Exclusion"
+              }
+            ]
+          },
+          "description": "Visits where the patient died, left against medical advice, or has no determinable discharge setting, and visits with a missing or negative time.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Reporting Measure Population Exclusions"
+          }
+        },
+        {
+          "id": "MeasureObservation_2",
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-aggregateMethod",
+              "valueString": "Median"
+            },
+            {
+              "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-criteriaReference",
+              "valueString": "MeasurePopulation_2"
+            }
+          ],
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-observation",
+                "display": "Measure Observation"
+              }
+            ]
+          },
+          "description": "Minutes from arrival at the emergency department until the patient left it.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Minutes From Arrival To Departure"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_3",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "continuous-variable"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "Encounter"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "OP-18c, patients with a mental disorder.",
+      "population": [
+        {
+          "id": "InitialPopulation_3",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Finished outpatient encounters with an emergency department visit code and an arrival date in the period.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "MeasurePopulation_3",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-population",
+                "display": "Measure Population"
+              }
+            ]
+          },
+          "description": "Visits in the initial population whose principal diagnosis is in OP Table 7.01, mental disorders.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Mental Health Measure Population"
+          }
+        },
+        {
+          "id": "MeasurePopulationExclusion_3",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-population-exclusion",
+                "display": "Measure Population Exclusion"
+              }
+            ]
+          },
+          "description": "Visits where the patient died, left against medical advice, or has no determinable discharge setting, and visits with a missing or negative time.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Mental Health Measure Population Exclusions"
+          }
+        },
+        {
+          "id": "MeasureObservation_3",
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-aggregateMethod",
+              "valueString": "Median"
+            },
+            {
+              "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-criteriaReference",
+              "valueString": "MeasurePopulation_3"
+            }
+          ],
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-observation",
+                "display": "Measure Observation"
+              }
+            ]
+          },
+          "description": "Minutes from arrival at the emergency department until the patient left it.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Minutes From Arrival To Departure"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_4",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "continuous-variable"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "Encounter"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "OP-18d, patients transferred to a general acute care or federal hospital.",
+      "population": [
+        {
+          "id": "InitialPopulation_4",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Finished outpatient encounters with an emergency department visit code and an arrival date in the period.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "MeasurePopulation_4",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-population",
+                "display": "Measure Population"
+              }
+            ]
+          },
+          "description": "Visits in the initial population that ended in transfer to a general acute care hospital or a federal health care facility.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Transfer Measure Population"
+          }
+        },
+        {
+          "id": "MeasurePopulationExclusion_4",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-population-exclusion",
+                "display": "Measure Population Exclusion"
+              }
+            ]
+          },
+          "description": "Transfers with a missing or negative time.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Transfer Measure Population Exclusions"
+          }
+        },
+        {
+          "id": "MeasureObservation_4",
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-aggregateMethod",
+              "valueString": "Median"
+            },
+            {
+              "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-criteriaReference",
+              "valueString": "MeasurePopulation_4"
+            }
+          ],
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "measure-observation",
+                "display": "Measure Observation"
+              }
+            ]
+          },
+          "description": "Minutes from arrival at the emergency department until the patient left it.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Minutes From Arrival To Departure"
+          }
+        }
+      ]
+    }
+  ]
+}
