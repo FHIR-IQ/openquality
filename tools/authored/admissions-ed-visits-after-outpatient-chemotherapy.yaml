@@ -1,0 +1,1007 @@
+title: Hospital Admissions and Emergency Visits After Outpatient Chemotherapy
+cmitId: "00021"
+identifiers: [PCH-30, PCH-31, OP-35]
+programs: [PPS-Exempt Cancer Hospital Quality Reporting, Hospital Outpatient Quality Reporting]
+steward: Centers for Medicare & Medicaid Services
+type: outcome
+improvementNotation: decrease
+domain: [cancer, avoidable-hospital-use]
+setting: [outpatient, inpatient, emergency]
+scoring: proportion
+basis: boolean
+period: { start: "2024-07-01", end: "2025-06-30" }
+description: >-
+  The share of adults with cancer and Medicare who had chemotherapy in a hospital outpatient department and, within 30
+  days of a treatment, were admitted to a hospital for one of ten conditions such as pain, fever or dehydration. A
+  second rate counts those who were not admitted but had an emergency visit or observation stay for one of them.
+rationale: >-
+  Side effects of chemotherapy are common and expected. Many can be prevented or treated in the clinic, so a hospital
+  visit for one of them can show a gap in outpatient care. CMS keeps the two rates apart because an admission is more
+  serious and costs more than an emergency visit.
+specification:
+  - title: "2023 Measure Updates and Specifications Report: Admissions and Emergency Department Visits for Patients Receiving Outpatient Chemotherapy, Version 7.0 (in the FY 2025 program year archive)"
+    url: https://qualitynet.cms.gov/files/687a954583f2a2e0af20db7f?filename=FY25-Materials-PCH-30-31.zip
+    version: "Version 7.0, October 2023"
+    retrieved: "2026-12-31"
+  - title: "Chemotherapy Measure Data Dictionary, PCH-30 and PCH-31, fiscal year 2027 program year"
+    url: https://qualitynet.cms.gov/files/6a7e243510de309ba0ba69b2?filename=FY27_PCH_30_31_Chemotherapy_DD.xlsx
+    version: "August 14, 2026, for treatments from July 2024 to June 2025"
+    retrieved: "2026-12-31"
+  - title: "Admissions (PCH-30) and Emergency Department Visits (PCH-31) for Patients Receiving Outpatient Chemotherapy, release notes for program year 2026"
+    url: https://qualitynet.cms.gov/files/6a7e276610de309ba0ba6c89?filename=FY26-Materials-PCH-30-31.zip
+    version: "September 2025"
+    retrieved: "2026-12-31"
+  - title: "Frequently Asked Questions, PCH-30, PCH-31 and PCH-37, fiscal year 2025"
+    url: https://qualitynet.cms.gov/files/662a50c333598ce52ca73f68?filename=FY25_PCH_30-31-37_FAQs.pdf
+    version: "Spring 2024"
+    retrieved: "2026-12-31"
+references:
+  - citation: "Admissions and Emergency Department Visits for Patients Receiving Outpatient Chemotherapy, Measure Technical Report. March 2016. The first specification."
+    url: https://qualitynet.cms.gov/files/5ec6dd586c4799002344a0b1?filename=Chemo_Measure_Tech_Report%202016.pdf
+  - citation: "2018 Measure Updates report for the chemotherapy measure (in the FY 2020 program year archive). It introduced the exclusion for autoimmune conditions and says how it works."
+    url: https://qualitynet.cms.gov/files/5eb499418c08a600235b3f97?filename=FY_2020_Materials_PCH_30_31.zip
+  - citation: "Frequently Asked Questions on OP-32, OP-35 and OP-36, calendar year 2025 payment determination. Question 18 is about same-day visits."
+    url: https://qualitynet.cms.gov/files/651705b070a30f001c387f69?filename=CY23_OP_32_35_36_FAQ.pdf
+  - citation: "CMS State Operations Manual, chapter 2, section 2779. The certification number ranges and unit letters for each kind of hospital."
+    url: https://www.cms.gov/regulations-and-guidance/guidance/manuals/downloads/som107c02.pdf
+coverage: >-
+  The unadjusted patient-level part of the measure: which patients are in the cohort, which are excluded, and which had
+  a qualifying admission or emergency visit after chemotherapy at any hospital. The two rates it gives are observed,
+  unadjusted rates. CMS publishes risk-standardized rates for each hospital, which come from two statistical models
+  fitted to all hospitals in a program, and this package does not compute them or assign patients to hospitals. Never
+  present the result as the CMS measure rate.
+decisions:
+  - "The unit counted is the patient. The first group is the admission rate and the second is the emergency visit rate, over the same patients. A patient with a qualifying admission after any treatment is never counted in the second."
+  - "The codes and dates are those of the fiscal year 2027 data dictionary for the cancer hospital program. Its cohort, exclusion and outcome lists hold every code in the September 2025 dictionary for the hospital outpatient program (OP-35) and 93 more. The rules of the two programs are the same."
+  - "No current report was available for fiscal year 2027. The rules come from the October 2023 report, and the September 2025 release notes show the same cohort and exclusions, with changes to code lists only."
+  - "A visit on the day of treatment does not count for that treatment. The CMS documents do not agree on this. The 2016 and 2023 reports say that the 30 days include the day of treatment, and so does question 21 of the Spring 2024 FAQ, which explains the length of the period. Question 18 of the same FAQ is about same-day visits and says that they are not counted, and the FAQ for OP-35 says the same. This package follows question 18, the specific answer, so days 1 to 30 count. If CMS does count the day of treatment, this package misses those visits."
+  - "A visit on the day of one treatment still counts when it falls 1 to 30 days after an earlier one, because the measure looks at the 30 days after any treatment. The FAQ does not discuss this case."
+  - "A treatment on the day the patient was admitted to a hospital, or during the stay, is not an outpatient treatment and is left out. The 2023 report lists this change under 2020. The CMS documents do not agree here either: question 11 of the Spring 2024 FAQ still takes a treatment on an inpatient claim that is dated on the day of admission, as the 2016 report did. This package follows the 2020 change, so a patient whose only treatment was on the day of admission is not in the cohort. A treatment on the day of discharge is kept, because the patient can have had it after leaving."
+  - "The 2020 change does not name a kind of hospital. A stay in a short-term, critical access, long-term care, rehabilitation, psychiatric or children's hospital, or in a psychiatric or rehabilitation unit, therefore removes a treatment. The CMS certification number tells them apart, with the ranges and unit letters of the State Operations Manual. A stay in a skilled nursing facility or a swing bed does not, although it is also billed as inpatient, because it is not a hospital admission."
+  - "Treatments are found on claims from acute care hospitals, recognized by the CMS certification number: short-term hospitals (last four digits 0001 to 0879), which include the cancer hospitals, and critical access hospitals (1300 to 1399). Physician claims do not show a treatment, because the specification uses only hospital claims for this."
+  - "On an outpatient claim a treatment has the date of its line or procedure. One claim can bill a month of treatments, and each date is one treatment. When the claim has the diagnosis code Z51.11 and no other chemotherapy code, the first day of the claim is the treatment date, because a diagnosis has no date. The same day is used for a line or procedure that has no date."
+  - "On an inpatient claim only listed ICD-10-PCS procedures dated before the admission are outpatient treatments. This finds the care that Medicare pays for as part of the stay. A procedure without a date is not used, because nothing shows that it came before the admission. The number of days before the admission is not checked."
+  - "A cancer or leukemia diagnosis counts in any position on an inpatient, outpatient or physician claim with any day in the performance period. The admitting diagnosis and the patient's reason for the visit do not count. The report does not say how a claim that crosses the edge of the period is handled."
+  - "A treatment is for an autoimmune condition when its claim has a listed autoimmune diagnosis and no listed cancer diagnosis, and the treatment date has one of the 18 listed CPT codes or the claim has Z51.11. The 2018 report gives this rule. The patient is excluded only when every treatment is of this kind."
+  - "The list of codes for that exclusion does not have CPT 96409, 61517, 96542, 96547 or 96548, the drug codes or the revenue codes. A treatment that has only those is kept, as the dictionary is written."
+  - "The release notes for 2026 describe the same exclusion as chemotherapy for conditions other than cancer, such as autoimmune diseases. The dictionary lists only autoimmune diagnoses, so only those exclude a treatment."
+  - "The 12 months of enrollment end the day before the first treatment in the period that was not for an autoimmune condition. The 2023 report says before any treatment in one sentence and before the first in another. Its cohort figure and the 2026 figure say the first."
+  - "Fee-for-service means Part A and Part B and no Medicare Advantage plan (Part C). Enrollment is read to the day."
+  - "Only treatments followed by 30 days of fee-for-service enrollment count for the outcomes, as the CMS guide to the hospital reports says (in the 2026 archive). A patient who died within 30 days is kept when enrolled until death, which has been the rule since 2017. A patient with no such treatment is excluded."
+  - "The admission date places an admission in the 30 days. For a claim that also holds the treatment, the same guide shows hospitals the first day of the claim instead. Used as the date of the outcome, that day would turn most of those admissions into same-day visits."
+  - "When a hospital bills one stay in parts, the claims share an admission date, and the diagnoses come from the claim that ends the stay. Procedures that make a stay planned come from all its claims."
+  - "An admission is planned when it has a procedure in AHRQ category 64, 105 or 176 or a principal diagnosis in category 45 or 254. The lists are those of the shared PlannedReadmission library. They were compared with the CMS category map of 2025 and select the same codes, except for 34 procedure codes that were retired in fiscal year 2022."
+  - "An emergency visit or observation stay is a line with a listed code on an outpatient claim from any institution. Days that follow each other on one claim are one visit, dated by its first day. An observation stay that began on the day of treatment is therefore a same-day visit."
+  - "Emergency care that led to admission in the same hospital is on the inpatient claim, so it is not a visit of its own. Emergency care at one hospital before an admission at another counts when the admission does not qualify."
+limitations:
+  - "The result is unadjusted. It must not be used to compare hospitals, because patients differ between them."
+  - "CMS counts a patient once for each hospital that gave chemotherapy, and assigns a visit to every hospital that treated the patient in the 30 days before it. This package counts each patient once over all hospitals. To describe one hospital, only its own treatments would have to be used, together with the visits at every hospital."
+  - "The programs report separately, one for the 11 cancer hospitals and one for other hospitals. This package does not separate them. The period of the hospital outpatient program is the calendar year."
+  - "The number of treatments and the other risk factors in the CMS models are not computed."
+  - "Chemotherapy taken by mouth is not found unless a hospital claim has a listed code, as in the CMS measure."
+  - "A claim's status and use are checked, but not whether Medicare denied single lines on it."
+  - "The code lists are for July 2024 to June 2025. Other years need the lists of those years."
+  - "The terminology server does not hold the revenue, bill type, discharge status or CARIN Blue Button codes, so check-codes could not look them up. The revenue codes were compared with the CMS data dictionary. The other values come from the shared library and the claim layout."
+  - "Four ICD-10-PCS codes come back as unknown, because the terminology server holds an older edition: XW0333A, XW0335A, XW043CA and XW043NA. The first three are in the CMS code file for fiscal year 2025 and all four are in the file for 2026. XW043NA is therefore too new for the period, and is kept because the CMS data dictionary lists it."
+  - "check-codes does not read the two lists of CPT and HCPCS codes. They were looked up on the same server by a separate script, which found all but 12. Those 12 are newer than its January 2025 edition and are in the CMS HCPCS file of October 2025."
+  - "All code lists, the CPT and HCPCS lists included, were copied by a script from the CMS data dictionary and then compared with it, and they are the same."
+dataNeeded:
+  - "ExplanationOfBenefit for inpatient and outpatient hospital claims and physician claims, in the CARIN Blue Button shape: type, subType, billablePeriod, diagnosis with principal type, procedure with date, item with revenue, productOrService, servicedDate and quantity, and supportingInfo for the admission period and discharge status"
+  - "The CMS certification number of the hospital, on ExplanationOfBenefit.provider.identifier or on the Organization it points to, with system http://terminology.hl7.org/NamingSystem/CCN"
+  - "Coverage for each part of Medicare, with the part (Part A, Part B or Part C) in class.value and the dates in period"
+  - "Patient.birthDate and Patient.deceasedDateTime"
+groups:
+  - description: Admission within 30 days of outpatient chemotherapy
+    populations:
+      initial-population: { expression: Initial Population, description: "Patients aged 18 or over at the start of the period with a cancer diagnosis and at least one chemotherapy treatment in a hospital outpatient department in the period." }
+      denominator: { expression: Denominator, description: "The same patients." }
+      denominator-exclusion: { expression: Denominator Exclusions, description: "Leukemia in the period, chemotherapy only for an autoimmune condition, no 12 months of fee-for-service Medicare before the first treatment, or no treatment followed by 30 days of it." }
+      numerator: { expression: Numerator Inpatient Admission, description: "An unplanned admission 1 to 30 days after a treatment, for one of the ten conditions, or for cancer with one of them as a secondary diagnosis." }
+  - description: Emergency visit without a qualifying admission within 30 days of outpatient chemotherapy
+    populations:
+      initial-population: { expression: Initial Population, description: "Same as for the admission rate." }
+      denominator: { expression: Denominator, description: "The same patients." }
+      denominator-exclusion: { expression: Denominator Exclusions, description: "Same as for the admission rate." }
+      numerator: { expression: Numerator Emergency Visit, description: "No qualifying admission, and an emergency visit or observation stay 1 to 30 days after a treatment with the same diagnoses." }
+cases:
+  - name: no-hospital-visit
+    description: "One treatment and no visit after it."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: admitted-for-neutropenia
+    description: "Admitted 9 days after treatment with neutropenia as the principal diagnosis."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2024-10-10", discharge: "2024-10-13", principal: "D70.1" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: admitted-for-cancer-with-dehydration
+    description: "The principal diagnosis is cancer and dehydration is secondary, which qualifies."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2024-10-10", discharge: "2024-10-13", principal: "C50.911", secondary: ["E86.0"] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: admitted-for-cancer-alone
+    description: "The principal diagnosis is cancer and none of the ten conditions is on the claim."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2024-10-10", discharge: "2024-10-13", principal: "C50.911", secondary: ["I10"] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: admitted-for-other-reason
+    description: "The principal diagnosis is heart failure. A secondary condition counts only beside a principal diagnosis of cancer."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2024-10-10", discharge: "2024-10-13", principal: "I50.9", secondary: ["D70.1"] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: emergency-visit
+    description: "An emergency visit for vomiting 9 days after treatment, sent home."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-10", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: emergency-visit-cancer-with-fever
+    description: "The principal diagnosis is cancer and fever is secondary."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-10", principal: "C50.911", secondary: ["R50.9"], lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: emergency-visit-other-reason
+    description: "The principal diagnosis is high blood pressure, so the secondary vomiting does not count."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-10", principal: "I10", secondary: ["R11.2"], lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: emergency-visit-other-hospital
+    description: "A visit at any hospital counts."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "020002", date: "2024-10-10", principal: "R11.2", lines: [{ revenue: "0981" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: observation-stay
+    description: "An observation stay without an emergency visit is counted in the emergency visit rate."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-10", principal: "E86.0", lines: [{ hcpcs: "G0378", revenue: "0762", quantity: 20 }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: observation-by-direct-referral
+    description: "The only code for observation on the claim is HCPCS G0379."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-10", principal: "E86.0", lines: [{ hcpcs: "G0379" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: clinic-visit
+    description: "A hospital clinic visit for vomiting is neither an emergency visit nor observation."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-10", principal: "R11.2", lines: [{ cpt: "99213", revenue: "0510" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: admission-and-emergency-visit
+    description: "Both kinds of visit after different treatments. Only the admission counts."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2025-01-08", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-05", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-01-20", discharge: "2025-01-22", principal: "G89.3" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: emergency-visit-and-other-admission
+    description: "The admission is for a hip fracture, so it does not qualify and the emergency visit counts."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-05", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2024-10-20", discharge: "2024-10-22", principal: "S72.001A" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: admission-day-30
+    description: "Admitted on October 31, 30 days after treatment, the last day that counts."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2024-10-31", discharge: "2024-11-02", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: admission-day-31
+    description: "Admitted on November 1, 31 days after treatment."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2024-11-01", discharge: "2024-11-03", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: emergency-visit-day-30
+    description: "An emergency visit 30 days after treatment."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-31", principal: "R52", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: emergency-visit-day-31
+    description: "An emergency visit 31 days after treatment."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-11-01", principal: "R52", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: emergency-visit-day-1
+    description: "An emergency visit the day after treatment, the first day that counts."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-02", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: emergency-visit-same-day
+    description: "An emergency visit on the day of treatment does not count."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: observation-from-same-day
+    description: "Emergency care on the day of treatment goes on as observation the next day. It is one visit, and it began on the day of treatment."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", through: "2024-10-02", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450", date: "2024-10-01" }, { hcpcs: "G0378", revenue: "0762", date: "2024-10-02", quantity: 10 }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: same-day-visit-after-earlier-treatment
+    description: "The visit is on the day of the second treatment and 14 days after the first, so the first treatment has an outcome."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-15", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-15", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: treatment-on-admission-day
+    description: "The only treatment is on the day of admission, so it is not an outpatient treatment."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2024-10-01", discharge: "2024-10-04", principal: "D70.1" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: admission-on-second-treatment-day
+    description: "The second treatment is on the day of admission and is dropped. The first was 14 days earlier."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-15", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2024-10-15", discharge: "2024-10-18", principal: "D70.1" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: treatment-during-stay
+    description: "The only treatment is billed on a day in the middle of a stay."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2024-09-28", discharge: "2024-10-05", principal: "I50.9" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: treatment-on-discharge-day
+    description: "The patient left the hospital on the day of treatment. The treatment counts, and the stay began before it."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2024-09-28", discharge: "2024-10-01", principal: "D70.1" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: treatment-on-inpatient-claim
+    description: "Treated on October 8 and admitted on October 10 at the same hospital, which billed both on the inpatient claim."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-10-10", discharge: "2024-10-13", principal: "C50.911", secondary: ["D70.1"], from: "2024-10-08", procedures: [{ code: "3E03305", date: "2024-10-08" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: inpatient-chemotherapy
+    description: "The procedure on the inpatient claim is dated on the day of admission, so there is no outpatient treatment."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-10-10", discharge: "2024-10-13", principal: "C50.911", secondary: ["D70.1"], procedures: [{ code: "3E03305", date: "2024-10-10" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: planned-transplant
+    description: "Admitted with neutropenia for a stem cell transplant, which is always planned."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2024-10-10", discharge: "2024-10-30", principal: "D70.1", procedures: ["30243Y0"] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: planned-chemotherapy
+    description: "Admitted for chemotherapy, which is always planned."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2024-10-10", discharge: "2024-10-13", principal: "Z51.11", secondary: ["C50.911", "D70.1"] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: planned-admission-and-emergency-visit
+    description: "The planned admission does not qualify, so the emergency visit counts."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-05", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2024-10-10", discharge: "2024-10-30", principal: "D70.1", procedures: ["30243Y0"] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: leukemia
+    description: "A physician claim in the period has leukemia in remission. The later admission does not count."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { professionalClaim: { date: "2025-05-05", principal: "C91.11", lines: [{ cpt: "99213", place: "11" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2024-10-10", discharge: "2024-10-13", principal: "D70.1" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: leukemia-not-in-cancer-list
+    description: "The code C94.40 is in the list for the exclusion but not in the list of cancers."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { professionalClaim: { date: "2025-05-05", principal: "C94.40", lines: [{ cpt: "99213", place: "11" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: leukemia-before-period
+    description: "The last claim with leukemia was on June 30, the day before the period."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { professionalClaim: { date: "2024-06-30", principal: "C91.11", lines: [{ cpt: "99213", place: "11" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: enrolled-12-months-before
+    description: "Enrollment began on October 1, 2023, exactly 12 months before the first treatment."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2023-10-01", B: "2023-10-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-10", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: enrolled-less-than-12-months
+    description: "Enrollment began one day later."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2023-10-02", B: "2023-10-02" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-10", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: no-part-b
+    description: "The patient has Part A only."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: medicare-advantage-before
+    description: "The patient was in a Medicare Advantage plan for part of the year before treatment."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01", C: ["2024-01-01", "2024-03-31"] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: only-second-treatment-has-12-months
+    description: "The 12 months are counted to the first treatment in the period, so the second does not help."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2024-01-01", B: "2024-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2025-02-03", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: enrolled-through-day-30
+    description: "Enrollment ended on October 31, 30 days after treatment."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: ["2015-01-01", "2024-10-31"], B: ["2015-01-01", "2024-10-31"] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-10", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: enrolled-through-day-29
+    description: "Enrollment ended on October 30."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: ["2015-01-01", "2024-10-30"], B: ["2015-01-01", "2024-10-30"] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-10", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: medicare-advantage-after
+    description: "The patient joined a Medicare Advantage plan 14 days after treatment."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01", C: "2024-10-15" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-10", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: died-within-30-days
+    description: "Enrollment ended with death 14 days after treatment. The patient is kept, and the admission counts."
+    patient: { gender: "female", birthDate: "1950-06-15", deceasedDateTime: "2024-10-15" }
+    resources:
+      - { medicare: { A: ["2015-01-01", "2024-10-15"], B: ["2015-01-01", "2024-10-15"] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2024-10-10", discharge: "2024-10-15", principal: "A41.9", status: "20" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: died-after-leaving-medicare
+    description: "Enrollment ended on October 10 and the patient died on October 15, so the days between are not known."
+    patient: { gender: "female", birthDate: "1950-06-15", deceasedDateTime: "2024-10-15" }
+    resources:
+      - { medicare: { A: ["2015-01-01", "2024-10-10"], B: ["2015-01-01", "2024-10-10"] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: visit-after-treatment-without-follow-up
+    description: "Enrollment ended nine days after the second treatment, so that treatment and the visit after it do not count. The first keeps the patient in."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: ["2015-01-01", "2024-12-10"], B: ["2015-01-01", "2024-12-10"] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-12-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-12-05", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: age-18-at-start
+    description: "The 18th birthday is July 1, 2024, the first day of the period."
+    patient: { gender: "female", birthDate: "2006-07-01" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: age-17-at-start
+    description: "The 18th birthday is one day later."
+    patient: { gender: "female", birthDate: "2006-07-02" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: no-cancer-diagnosis
+    description: "Treated for rheumatoid arthritis, with no cancer diagnosis on any claim."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "M06.9", lines: [{ cpt: "96413", revenue: "0335" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: cancer-diagnosis-before-period
+    description: "Cancer was last recorded on June 30, the day before the period."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "Z51.11", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { professionalClaim: { date: "2024-06-30", principal: "C50.911", lines: [{ cpt: "99213", place: "11" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: cancer-diagnosis-on-physician-claim
+    description: "The hospital claim has only the code for the chemotherapy encounter. A physician claim on the last day of the period has the cancer."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "Z51.11", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { professionalClaim: { date: "2025-06-30", principal: "C50.911", lines: [{ cpt: "99213", place: "11" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: autoimmune-treatment-only
+    description: "The only treatment is billed with rheumatoid arthritis and no cancer. The cancer is on another claim."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "M06.9", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { professionalClaim: { date: "2024-11-04", principal: "C50.911", lines: [{ cpt: "99213", place: "11" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-10", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: autoimmune-with-encounter-code
+    description: "The same, with the code for a chemotherapy encounter and a treatment code that is not in the list."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "Z51.11", secondary: ["M06.9"], lines: [{ cpt: "96409", revenue: "0335" }] } }
+      - { professionalClaim: { date: "2024-11-04", principal: "C50.911", lines: [{ cpt: "99213", place: "11" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: autoimmune-with-code-not-listed
+    description: "CPT 96409 is not in the list for this exclusion, so the treatment is kept."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "M06.9", lines: [{ cpt: "96409", revenue: "0335" }] } }
+      - { professionalClaim: { date: "2024-11-04", principal: "C50.911", lines: [{ cpt: "99213", place: "11" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: autoimmune-and-cancer-on-claim
+    description: "The claim has both diagnoses, so the treatment counts as cancer care."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", secondary: ["M06.9"], lines: [{ cpt: "96413", revenue: "0335" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: visit-after-autoimmune-treatment
+    description: "One treatment for cancer and a later one for arthritis. The visit follows only the second, which does not count."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2025-02-03", principal: "M06.9", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2025-02-10", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: encounter-code-only
+    description: "The only sign of chemotherapy is the diagnosis code for the encounter, and the claim date is the treatment date."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "Z51.11", secondary: ["C50.911"], lines: [{ revenue: "0500" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-31", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: drug-code-only
+    description: "The claim has a chemotherapy drug (HCPCS J9271) and no code for giving it."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ hcpcs: "J9271", revenue: "0636" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: revenue-code-only
+    description: "The claim has only revenue code 0331."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ revenue: "0331" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: other-infusion
+    description: "CPT 96365 is not chemotherapy."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96365", revenue: "0260" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: treatment-in-physician-office
+    description: "A physician billed the treatment in the office, and no hospital did."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { professionalClaim: { date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", place: "11" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: treatment-outside-hospital
+    description: "The certification number is that of a dialysis facility, not an acute care hospital."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "012500", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: treatment-in-cancer-hospital
+    description: "The certification number is in the range of short-term hospitals, as for the cancer hospitals."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "050146", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-10", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: treatment-in-critical-access-hospital
+    description: "A critical access hospital is an acute care hospital too."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "011300", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: treatment-first-day-of-period
+    description: "Treated on July 1, 2024."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-07-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: treatment-day-before-period
+    description: "Treated on June 30, 2024. The cancer diagnosis in the period is on a physician claim."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-06-30", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { professionalClaim: { date: "2024-08-05", principal: "C50.911", lines: [{ cpt: "99213", place: "11" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-07-10", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: treatment-last-day-of-period
+    description: "Treated on June 30, 2025. A visit after the end of the period counts."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2025-06-30", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2025-07-10", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: treatment-day-after-period
+    description: "Treated on July 1, 2025."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2025-07-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { professionalClaim: { date: "2024-08-05", principal: "C50.911", lines: [{ cpt: "99213", place: "11" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: monthly-claim
+    description: "One claim bills three treatments in October. The visit is 40 days after the first and 26 after the last."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", through: "2024-10-31", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335", date: "2024-10-01" }, { cpt: "96413", revenue: "0335", date: "2024-10-08" }, { cpt: "96413", revenue: "0335", date: "2024-10-15" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-11-10", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: cancelled-claim
+    description: "The claim for the emergency visit was cancelled."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-10", principal: "R11.2", claimStatus: "cancelled", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: psychiatric-hospital
+    description: "The admission is to a psychiatric hospital, which is not acute care."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { hospitalStay: { facility: "014001", admit: "2024-10-10", discharge: "2024-10-13", principal: "G89.3" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: stay-billed-in-parts-qualifies
+    description: "Two claims bill one stay. The one that ends it has neutropenia as the principal diagnosis."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2024-10-10", discharge: "2024-10-20", principal: "I50.9", status: "30" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-10-10", discharge: "2024-10-25", principal: "D70.1" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: stay-billed-in-parts-does-not-qualify
+    description: "Neutropenia is the principal diagnosis on the first part only."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2024-10-10", discharge: "2024-10-20", principal: "D70.1", status: "30" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-10-10", discharge: "2024-10-25", principal: "I50.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: undated-procedure-on-inpatient-claim
+    description: "The claim starts the day before the admission and has a chemotherapy procedure without a date. Nothing shows that it was given before the admission."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}, "use": "claim", "billablePeriod": {"start": "2024-10-09", "end": "2024-10-13"}, "created": "2024-10-13", "insurer": {"display": "Medicare"}, "provider": {"identifier": {"system": "http://terminology.hl7.org/NamingSystem/CCN", "value": "010001"}}, "outcome": "complete", "supportingInfo": [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2024-10-10", "end": "2024-10-13"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "01"}]}}, {"sequence": 3, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0111"}]}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "C50.911"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}, {"sequence": 2, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "D70.1"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}], "procedure": [{"sequence": 1, "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "3E03305"}]}}], "insurance": [{"focal": true, "coverage": {"display": "Medicare"}}], "item": [{"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0120"}]}, "productOrService": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/data-absent-reason", "code": "not-applicable"}]}, "servicedDate": "2024-10-10"}]}
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: undated-procedure-on-outpatient-claim
+    description: "The only sign of chemotherapy is an ICD-10-PCS procedure without a date, so the claim date is the treatment date."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "billablePeriod": {"start": "2024-10-01", "end": "2024-10-01"}, "created": "2024-10-01", "insurer": {"display": "Medicare"}, "provider": {"identifier": {"system": "http://terminology.hl7.org/NamingSystem/CCN", "value": "010001"}}, "outcome": "complete", "supportingInfo": [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "typeofbill"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/TypeOfBill", "code": "0131"}]}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "C50.911"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "procedure": [{"sequence": 1, "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "3E03305"}]}}], "insurance": [{"focal": true, "coverage": {"display": "Medicare"}}], "item": [{"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0500"}]}, "productOrService": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/data-absent-reason", "code": "not-applicable"}]}, "servicedDate": "2024-10-01"}]}
+      - { outpatientClaim: { facility: "010001", date: "2024-10-10", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: treatment-during-rehabilitation-stay
+    description: "The treatment is billed on a day in the middle of a stay in a rehabilitation hospital, so it is not outpatient care."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { hospitalStay: { facility: "013025", admit: "2024-09-28", discharge: "2024-10-05", principal: "I50.9" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-10", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: treatment-during-long-term-care-hospital-stay
+    description: "The same in a long-term care hospital."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { hospitalStay: { facility: "012000", admit: "2024-09-28", discharge: "2024-10-05", principal: "I50.9" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-10", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: treatment-during-psychiatric-stay
+    description: "The same in a psychiatric hospital."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { hospitalStay: { facility: "014000", admit: "2024-09-28", discharge: "2024-10-05", principal: "I50.9" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-10", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: treatment-during-rehabilitation-unit-stay
+    description: "The same in a rehabilitation unit, which has a letter in its certification number."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { hospitalStay: { facility: "01T001", admit: "2024-09-28", discharge: "2024-10-05", principal: "I50.9" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-10", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: treatment-during-skilled-nursing-stay
+    description: "A resident of a skilled nursing facility goes to the hospital outpatient department for treatment. A nursing facility is not a hospital, so the treatment counts."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { hospitalStay: { facility: "015001", admit: "2024-09-28", discharge: "2024-10-05", principal: "I50.9" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-10", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: treatment-during-swing-bed-stay
+    description: "The same from a swing bed, which gives skilled nursing care."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { hospitalStay: { facility: "01U001", admit: "2024-09-28", discharge: "2024-10-05", principal: "I50.9" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-10", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: treatment-during-childrens-hospital-stay
+    description: "The treatment is billed on a day in the middle of a stay in a children's hospital."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { hospitalStay: { facility: "013300", admit: "2024-09-28", discharge: "2024-10-05", principal: "I50.9" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: cancer-on-claim-across-start-of-period
+    description: "The only claim with cancer runs from June 25 to July 3, 2024, so it has days in the period."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "Z51.11", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-06-25", through: "2024-07-03", principal: "C50.911", lines: [{ cpt: "99213", revenue: "0510" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: cancer-on-claim-across-end-of-period
+    description: "The only claim with cancer runs from June 25 to July 3, 2025."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "Z51.11", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2025-06-25", through: "2025-07-03", principal: "C50.911", lines: [{ cpt: "99213", revenue: "0510" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: autoimmune-code-on-other-date-of-claim
+    description: "One claim for rheumatoid arthritis has CPT 96413 on October 1 and CPT 96409 on October 15. Only the first is in the list for this exclusion, so the second is kept, and the visit on November 5 follows it."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", through: "2024-10-15", principal: "M06.9", lines: [{ cpt: "96413", revenue: "0335", date: "2024-10-01" }, { cpt: "96409", revenue: "0335", date: "2024-10-15" }] } }
+      - { professionalClaim: { date: "2024-11-04", principal: "C50.911", lines: [{ cpt: "99213", place: "11" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-11-05", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: enrolled-12-months-before-first-cancer-treatment
+    description: "Enrollment began on December 1, 2023, less than 12 months before a treatment for arthritis and more than 12 months before the first treatment for cancer."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2023-12-01", B: "2023-12-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "M06.9", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2025-01-08", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: died-on-treatment-day
+    description: "The patient died on the day of treatment and was enrolled until then, so nothing is missing."
+    patient: { gender: "female", birthDate: "1950-06-15", deceasedDateTime: "2024-10-01" }
+    resources:
+      - { medicare: { A: ["2015-01-01", "2024-10-01"], B: ["2015-01-01", "2024-10-01"] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: revenue-code-0335-only
+    description: "The claim has only revenue code 0335."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ revenue: "0335" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: encounter-code-with-later-treatment-line
+    description: "The claim starts on October 1 and has the code for a chemotherapy encounter, and its line dates the treatment on October 20. The visit on October 10 came before it."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", through: "2024-10-31", principal: "Z51.11", secondary: ["C50.911"], lines: [{ cpt: "96413", revenue: "0335", date: "2024-10-20" }] } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-10", principal: "R11.2", lines: [{ cpt: "99284", revenue: "0450" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: transplant-on-first-part-of-stay
+    description: "Two claims bill one stay, and only the first has the stem cell transplant. The stay is planned."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2024-10-10", discharge: "2024-10-20", principal: "D70.1", status: "30", procedures: ["30243Y0"] } }
+      - { hospitalStay: { facility: "010001", admit: "2024-10-10", discharge: "2024-10-25", principal: "D70.1" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: request-not-a-claim
+    description: "The emergency visit is on a request for prior authorization, not a claim."
+    patient: { gender: "female", birthDate: "1950-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "010001", date: "2024-10-01", principal: "C50.911", lines: [{ cpt: "96413", revenue: "0335" }] } }
+      - {"resourceType":"ExplanationOfBenefit","status":"active","type":{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/claim-type","code":"institutional"}]},"subType":{"coding":[{"system":"http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType","code":"outpatient"}]},"use":"preauthorization","billablePeriod":{"start":"2024-10-10","end":"2024-10-10"},"created":"2024-10-10","insurer":{"display":"Medicare"},"provider":{"identifier":{"system":"http://terminology.hl7.org/NamingSystem/CCN","value":"010001"}},"outcome":"complete","supportingInfo":[{"sequence":1,"category":{"coding":[{"system":"http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType","code":"typeofbill"}]},"code":{"coding":[{"system":"https://www.nubc.org/CodeSystem/TypeOfBill","code":"0131"}]}}],"diagnosis":[{"sequence":1,"diagnosisCodeableConcept":{"coding":[{"system":"http://hl7.org/fhir/sid/icd-10-cm","code":"R11.2"}]},"type":[{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/ex-diagnosistype","code":"principal"}]}]}],"insurance":[{"focal":true,"coverage":{"display":"Medicare"}}],"item":[{"sequence":1,"revenue":{"coding":[{"system":"https://www.nubc.org/CodeSystem/RevenueCodes","code":"0450"}]},"productOrService":{"coding":[{"system":"http://www.ama-assn.org/go/cpt","code":"99284"}]},"servicedDate":"2024-10-10"}]}
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
