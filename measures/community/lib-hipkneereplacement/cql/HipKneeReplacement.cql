@@ -21,24 +21,8 @@ context Patient
 
 // ---- Stays in an acute care hospital ----
 
-// One claim for each stay. When a hospital bills one stay in parts, the claims share an admission date, and the one
-// with the latest discharge date stands for the stay. A claim that admits and discharges the patient on one day is a
-// stay of its own, so a longer claim from the same day is a new admission. Claims."Acute Care Stays" would join the two.
 define "Hospital Stays":
-  Claims."Acute Care Claims" Claim
-    where not exists (
-      Claims."Acute Care Claims" Other
-        where Other.id != Claim.id
-          and Claims."Same Facility"(Other, Claim)
-          and Claims."Admission Date"(Other) = Claims."Admission Date"(Claim)
-          and ( ( Claims."Discharge Date"(Other) > Claims."Discharge Date"(Claim)
-              and not "Is Complete One-Day Stay"(Claim) )
-            or ( Claims."Discharge Date"(Other) = Claims."Discharge Date"(Claim) and Other.id.value > Claim.id.value ) )
-    )
-
-define function "Is Complete One-Day Stay"(claim FHIR.ExplanationOfBenefit):
-  Claims."Admission Date"(claim) = Claims."Discharge Date"(claim)
-    and not "Is Still A Patient"(claim)
+  Claims."Acute Care Stays"
 
 // Discharge status 30: the claim is only the first part of a stay.
 define function "Is Still A Patient"(claim FHIR.ExplanationOfBenefit):

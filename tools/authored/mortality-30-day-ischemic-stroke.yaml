@@ -101,6 +101,15 @@ cases:
       - { hospitalStay: { facility: "010001", admit: "2024-03-01", discharge: "2024-03-05", principal: "I63.9" } }
     expect:
       - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: one-day-stay-the-same-day
+    description: "A finished one-day stay for chest pain, with emergency care from February 28, then a new admission to the same hospital that day. The death on March 30 is 29 days into the second stay."
+    patient: { gender: "female", birthDate: "1945-06-15", deceasedDateTime: "2024-03-30" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-03-01", discharge: "2024-03-01", principal: "R07.9", from: "2024-02-28" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-03-01", discharge: "2024-03-05", principal: "I63.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
   - name: died-day-30
     description: "Died 30 days after admission, the last day that counts."
     patient: { gender: "female", birthDate: "1945-06-15", deceasedDateTime: "2024-03-31" }

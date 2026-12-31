@@ -42,52 +42,20 @@ define "Performance Period":
 
 // ---- Stays in an acute care hospital ----
 
-// One claim for each stay. When a hospital bills one stay in parts, the claims share an admission
-// date, and the one with the latest discharge date stands for the stay. A claim that admits and
-// discharges the patient on one day is a stay of its own, so a longer claim from the same day is a
-// new admission. Claims."Acute Care Stays" would join the two.
-define "Hospital Stays":
-  Claims."Acute Care Claims" Claim
-    where not exists (
-      Claims."Acute Care Claims" Other
-        where Other.id != Claim.id
-          and Claims."Same Facility"(Other, Claim)
-          and Claims."Admission Date"(Other) = Claims."Admission Date"(Claim)
-          and ( ( Claims."Discharge Date"(Other) > Claims."Discharge Date"(Claim)
-              and not "Is Complete One-Day Stay"(Claim) )
-            or ( Claims."Discharge Date"(Other) = Claims."Discharge Date"(Claim) and Other.id.value > Claim.id.value ) )
-    )
-
-// Discharge status 30 is still a patient, so such a claim is only the first part of a stay.
-define function "Is Complete One-Day Stay"(claim FHIR.ExplanationOfBenefit):
-  Claims."Admission Date"(claim) = Claims."Discharge Date"(claim)
-    and not ('30' in Claims."Discharge Status Codes"(claim))
-
-// Every claim that bills part of the stay, `stay` included. A later claim need not repeat the codes of
-// an earlier one, and its first day is the start of that bill and not of the care.
-define function "Claims Of Stay"(stay FHIR.ExplanationOfBenefit):
-  Claims."Acute Care Claims" Claim
-    where Claim.id = stay.id
-      or ( Claims."Same Facility"(Claim, stay)
-        and Claims."Admission Date"(Claim) = Claims."Admission Date"(stay)
-        and ( Claims."Discharge Date"(Claim) = Claims."Discharge Date"(stay)
-          or ( Claims."Discharge Date"(Claim) < Claims."Discharge Date"(stay)
-            and not "Is Complete One-Day Stay"(Claim) ) ) )
-
 // What the claims of a stay say together, worked out once for each stay.
 // The first day of care can be up to three days before the admission, when the hospital put
 // emergency or observation care on the same claim.
 define "Whole Stays":
-  "Hospital Stays" Stay
+  Claims."Acute Care Stays" Stay
     return all Tuple {
       id: Stay.id.value,
       procedures: distinct flatten (
-        ("Claims Of Stay"(Stay)) Claim
+        (Claims."Claims Of Stay"(Stay)) Claim
           where exists Claims."Procedure Codes"(Claim)
           return Claims."Procedure Codes"(Claim)
       ),
       firstDay: Min(flatten (
-        ("Claims Of Stay"(Stay)) Claim
+        (Claims."Claims Of Stay"(Stay)) Claim
           return { Claims."Statement From Date"(Claim), Claims."Admission Date"(Claim) }
       ))
     }
@@ -110,21 +78,21 @@ define function "Stay Order"(stay FHIR.ExplanationOfBenefit):
   ToString(Claims."Admission Date"(stay)) + ' ' + ToString(Claims."Discharge Date"(stay)) + ' ' + stay.id.value
 
 define "Hospital Stays In Order":
-  ("Hospital Stays") Stay
+  (Claims."Acute Care Stays") Stay
     return all Tuple { stay: Stay, position: "Stay Order"(Stay) }
     sort by position
 
 // The patient left one acute care hospital and entered another on the same day or the next.
 define function "Is Transferred Out"(stay FHIR.ExplanationOfBenefit):
-  exists ("Hospital Stays" Next where Claims."Is Transfer Between"(stay, Next))
+  exists (Claims."Acute Care Stays" Next where Claims."Is Transfer Between"(stay, Next))
 
 define function "Is Transferred In"(stay FHIR.ExplanationOfBenefit):
-  exists ("Hospital Stays" Previous where Claims."Is Transfer Between"(Previous, stay))
+  exists (Claims."Acute Care Stays" Previous where Claims."Is Transfer Between"(Previous, stay))
 
 // ---- Elective primary total hip or knee replacement ----
 
 define "Hip Or Knee Replacement Stays":
-  "Hospital Stays" Stay
+  Claims."Acute Care Stays" Stay
     where "Had Hip Replacement"(Stay)
       or "Had Knee Replacement"(Stay)
 
@@ -146,7 +114,7 @@ define function "Is Elective And Primary"(stay FHIR.ExplanationOfBenefit):
 // other fractures count in any position.
 define function "Had Fracture"(stay FHIR.ExplanationOfBenefit):
   exists (
-    ("Claims Of Stay"(stay)) Claim
+    (Claims."Claims Of Stay"(stay)) Claim
       where exists (
         (Claims."Principal Diagnosis Codes"(Claim) union Claims."Secondary Diagnosis Codes"(Claim)) Entry
           where Readmission."Is Listed"(Entry, "Fractures")
@@ -163,7 +131,7 @@ define function "Replacement Count"(stay FHIR.ExplanationOfBenefit):
     ("Procedures Of Stay"(stay)) Replacement
       where Replacement in "Total Hip Replacements"
         or Replacement in "Total Knee Replacements"
-      return all Max(("Claims Of Stay"(stay)) Claim return all "Entries Of Procedure"(Claim, Replacement))
+      return all Max((Claims."Claims Of Stay"(stay)) Claim return all "Entries Of Procedure"(Claim, Replacement))
   )
 
 define function "Entries Of Procedure"(claim FHIR.ExplanationOfBenefit, procedureCode String):
@@ -190,7 +158,7 @@ define function "Continues"(next FHIR.ExplanationOfBenefit, stay FHIR.Explanatio
       or ("Had Knee Replacement"(stay) and "Had Knee Replacement"(next)) )
 
 define function "Is Continuation"(stay FHIR.ExplanationOfBenefit):
-  exists ("Hospital Stays" Previous where "Continues"(stay, Previous))
+  exists (Claims."Acute Care Stays" Previous where "Continues"(stay, Previous))
 
 define function "Last Claim Of Admission"(stay FHIR.ExplanationOfBenefit):
   "Hospital Stays In Order" Next
@@ -247,7 +215,7 @@ define function "Repeats The Operation"(next FHIR.ExplanationOfBenefit, stay FHI
 // The first procedure on each claim of the stay.
 define function "First Procedures Of Stay"(stay FHIR.ExplanationOfBenefit):
   distinct flatten (
-    ("Claims Of Stay"(stay)) Claim
+    (Claims."Claims Of Stay"(stay)) Claim
       where exists "First Procedure Codes"(Claim)
       return "First Procedure Codes"(Claim)
   )
@@ -274,7 +242,7 @@ define function "Admission Order"(stay FHIR.ExplanationOfBenefit, next FHIR.Expl
     + (difference in days between Claims."Discharge Date"(stay) and Claims."Discharge Date"(next))
 
 define function "Admissions Within 30 Days"(stay FHIR.ExplanationOfBenefit):
-  "Hospital Stays" Next
+  Claims."Acute Care Stays" Next
     where Next.id != stay.id
       and "Is Later Stay"(Next, stay)
       and "Days To Admission"(stay, Next) <= 30

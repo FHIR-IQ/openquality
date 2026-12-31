@@ -39,27 +39,6 @@ define "Performance Period":
 
 // ---- Stays in an acute care hospital ----
 
-// One claim for each stay. When a hospital bills one stay in parts, the claims share an admission
-// date, and the one with the latest discharge date stands for the stay. A claim that admits and
-// discharges the patient on one day is a stay of its own, so a longer claim from the same day is a
-// new admission. Claims."Acute Care Stays" would join the two.
-define "Hospital Stays":
-  Claims."Acute Care Claims" Claim
-    where not exists (
-      Claims."Acute Care Claims" Other
-        where Other.id != Claim.id
-          and Claims."Same Facility"(Other, Claim)
-          and Claims."Admission Date"(Other) = Claims."Admission Date"(Claim)
-          and ( ( Claims."Discharge Date"(Other) > Claims."Discharge Date"(Claim)
-              and not "Is Complete One-Day Stay"(Claim) )
-            or ( Claims."Discharge Date"(Other) = Claims."Discharge Date"(Claim) and Other.id.value > Claim.id.value ) )
-    )
-
-// Discharge status 30 is still a patient, so such a claim is only the first part of a stay.
-define function "Is Complete One-Day Stay"(claim FHIR.ExplanationOfBenefit):
-  Claims."Admission Date"(claim) = Claims."Discharge Date"(claim)
-    and not ('30' in Claims."Discharge Status Codes"(claim))
-
 // The next stay began on the day this one ended or later. After a stay of one day, both can have the
 // same admission date, and then the longer one came second.
 define function "Is Later Stay"(next FHIR.ExplanationOfBenefit, stay FHIR.ExplanationOfBenefit):
@@ -70,7 +49,7 @@ define function "Is Later Stay"(next FHIR.ExplanationOfBenefit, stay FHIR.Explan
 // ---- Stays for pneumonia ----
 
 define "Pneumonia Stays":
-  "Hospital Stays" Stay
+  Claims."Acute Care Stays" Stay
     where "Is Pneumonia Stay"(Stay)
 
 // Pneumonia is the principal diagnosis, or sepsis is and pneumonia was present on admission without
@@ -137,7 +116,7 @@ define function "Admission Order"(stay FHIR.ExplanationOfBenefit, next FHIR.Expl
     + (difference in days between Claims."Discharge Date"(stay) and Claims."Discharge Date"(next))
 
 define function "Admissions Within 30 Days"(stay FHIR.ExplanationOfBenefit):
-  "Hospital Stays" Next
+  Claims."Acute Care Stays" Next
     where Next.id != stay.id
       and "Is Later Stay"(Next, stay)
       and Readmission."Days To Admission"(stay, Next) <= 30

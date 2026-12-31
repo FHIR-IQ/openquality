@@ -72,7 +72,7 @@ define function "Died Within 30 Days Of Surgery"(stay FHIR.ExplanationOfBenefit)
 // The first day with a bypass procedure. The admission date stands for it when the claim gives no day.
 define function "Surgery Date"(stay FHIR.ExplanationOfBenefit):
   Coalesce(
-    Min(flatten (("Parts Of Stay"(stay)) Part where exists Part.procedure return "Bypass Surgery Dates"(Part))),
+    Min(flatten ((Claims."Claims Of Stay"(stay)) Part where exists Part.procedure return "Bypass Surgery Dates"(Part))),
     Claims."Admission Date"(stay)
   )
 
@@ -84,12 +84,6 @@ define function "Bypass Surgery Dates"(claim FHIR.ExplanationOfBenefit):
           and Claims."Without Point"(Coding.code.value) in "Coronary Artery Bypass Procedures"
     )
     return date from Performed.date.value
-
-// Every claim of the stay. There is more than one when the hospital bills it in parts.
-define function "Parts Of Stay"(stay FHIR.ExplanationOfBenefit):
-  Claims."Acute Care Claims" Part
-    where Claims."Same Facility"(Part, stay)
-      and Claims."Admission Date"(Part) = Claims."Admission Date"(stay)
 
 // ---- Inclusion ----
 
@@ -103,7 +97,7 @@ define function "Had Isolated Bypass Surgery"(stay FHIR.ExplanationOfBenefit):
 
 define function "Procedures Of Stay"(stay FHIR.ExplanationOfBenefit):
   distinct flatten (
-    ("Parts Of Stay"(stay)) Part
+    (Claims."Claims Of Stay"(stay)) Part
       where exists Part.procedure
       return Claims."Procedure Codes"(Part)
   )

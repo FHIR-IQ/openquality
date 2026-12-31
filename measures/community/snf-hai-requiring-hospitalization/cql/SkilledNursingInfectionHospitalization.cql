@@ -115,12 +115,15 @@ define function "Earlier Hospital Stays"(stay FHIR.ExplanationOfBenefit):
 
 // Every claim for one stay: the same facility and admission date, up to the claim that stands for the
 // stay. A later claim need not repeat what an earlier one said.
+// A finished stay of one day is a stay of its own, although a longer one may start the same day.
 define function "Claims Of Stay"(stay FHIR.ExplanationOfBenefit):
   Claims."Inpatient Claims" Claim
     where Claim.id = stay.id
       or ( Claims."Same Facility"(Claim, stay)
         and Claims."Admission Date"(Claim) = Claims."Admission Date"(stay)
-        and Claims."Discharge Date"(Claim) on or before Claims."Discharge Date"(stay) )
+        and ( Claims."Discharge Date"(Claim) = Claims."Discharge Date"(stay)
+          or ( Claims."Discharge Date"(Claim) < Claims."Discharge Date"(stay)
+            and not Claims."Is Complete One-Day Stay"(Claim) ) ) )
     return all Claim
 
 // The diagnosis given at admission and the reason for the visit are not among these.

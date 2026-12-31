@@ -54,7 +54,7 @@ cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 ## Known Limitations
 
 - The result is unadjusted. It must not be used to compare hospitals, because patients differ between them.
-- The first stay of a year is not a random one. The report says that the chance of death rises with each admission, so the rate here can be lower than one from a random draw.
+- Taking the first stay of each year, and not a random one, pushes the observed rate down. A patient who dies after a later stay of the same year, and more than 30 days after the first, always counts as a survivor here. A random draw would count that death some of the time. For one patient and year the first stay never counts a death that a random draw could not.
 - Without Patient.deceasedDateTime, a death outside an acute hospital or other inpatient stay is not seen, and the patient counts as alive. Claims alone are not enough for this measure.
 - Hospice enrollment without a hospice claim in the data is not seen.
 - The type of bill, discharge status and revenue codes belong to the National Uniform Billing Committee. The terminology server does not hold them, and they were not checked against its own list. The server does not hold the CARIN Blue Button codes either. Those were checked against the code systems that the implementation guide publishes.

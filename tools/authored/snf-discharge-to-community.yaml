@@ -735,6 +735,17 @@ cases:
       - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
     expect:
       - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: one-day-stay-the-same-day
+    description: "A finished one-day stay for a kidney transplant, which is planned, then a new admission to the same hospital that day for heart failure. The second stay is unplanned."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-05", principal: "I50.9" } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-05", discharge: "2025-03-28", status: "01", principal: "I50.9", billType: "0211" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-30", discharge: "2025-03-30", principal: "N18.6", procedures: ["0TY00Z0"] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-30", discharge: "2025-04-02", principal: "I50.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
   - name: billed-by-the-month
     description: "One stay in two claims with the same admission date. The last claim says home."
     patient: { gender: "female", birthDate: "1945-06-15" }

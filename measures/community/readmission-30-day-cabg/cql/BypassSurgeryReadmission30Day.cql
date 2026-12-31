@@ -40,52 +40,20 @@ define "Performance Period":
 
 // ---- Stays in an acute care hospital ----
 
-// One claim for each stay. When a hospital bills one stay in parts, the claims share an admission
-// date, and the one with the latest discharge date stands for the stay. A claim that admits and
-// discharges the patient on one day is a stay of its own, so a longer claim from the same day is a
-// new admission. Claims."Acute Care Stays" would join the two.
-define "Hospital Stays":
-  Claims."Acute Care Claims" Claim
-    where not exists (
-      Claims."Acute Care Claims" Other
-        where Other.id != Claim.id
-          and Claims."Same Facility"(Other, Claim)
-          and Claims."Admission Date"(Other) = Claims."Admission Date"(Claim)
-          and ( ( Claims."Discharge Date"(Other) > Claims."Discharge Date"(Claim)
-              and not "Is Complete One-Day Stay"(Claim) )
-            or ( Claims."Discharge Date"(Other) = Claims."Discharge Date"(Claim) and Other.id.value > Claim.id.value ) )
-    )
-
-// Discharge status 30 is still a patient, so such a claim is only the first part of a stay.
-define function "Is Complete One-Day Stay"(claim FHIR.ExplanationOfBenefit):
-  Claims."Admission Date"(claim) = Claims."Discharge Date"(claim)
-    and not ('30' in Claims."Discharge Status Codes"(claim))
-
-// Every claim that bills part of the stay, `stay` included. A later claim need not repeat the codes of
-// an earlier one, and its first day is the start of that bill and not of the care.
-define function "Claims Of Stay"(stay FHIR.ExplanationOfBenefit):
-  Claims."Acute Care Claims" Claim
-    where Claim.id = stay.id
-      or ( Claims."Same Facility"(Claim, stay)
-        and Claims."Admission Date"(Claim) = Claims."Admission Date"(stay)
-        and ( Claims."Discharge Date"(Claim) = Claims."Discharge Date"(stay)
-          or ( Claims."Discharge Date"(Claim) < Claims."Discharge Date"(stay)
-            and not "Is Complete One-Day Stay"(Claim) ) ) )
-
 // What the claims of a stay say together, worked out once for each stay.
 // The first day of care can be up to three days before the admission, when the hospital put
 // emergency or observation care on the same claim.
 define "Whole Stays":
-  "Hospital Stays" Stay
+  Claims."Acute Care Stays" Stay
     return all Tuple {
       id: Stay.id.value,
       procedures: distinct flatten (
-        ("Claims Of Stay"(Stay)) Claim
+        (Claims."Claims Of Stay"(Stay)) Claim
           where exists Claims."Procedure Codes"(Claim)
           return Claims."Procedure Codes"(Claim)
       ),
       firstDay: Min(flatten (
-        ("Claims Of Stay"(Stay)) Claim
+        (Claims."Claims Of Stay"(Stay)) Claim
           return { Claims."Statement From Date"(Claim), Claims."Admission Date"(Claim) }
       ))
     }
@@ -108,14 +76,14 @@ define function "Stay Order"(stay FHIR.ExplanationOfBenefit):
   ToString(Claims."Admission Date"(stay)) + ' ' + ToString(Claims."Discharge Date"(stay)) + ' ' + stay.id.value
 
 define "Hospital Stays In Order":
-  ("Hospital Stays") Stay
+  (Claims."Acute Care Stays") Stay
     return all Tuple { stay: Stay, position: "Stay Order"(Stay) }
     sort by position
 
 // ---- Isolated coronary artery bypass surgery ----
 
 define "Isolated Bypass Surgery Stays":
-  "Hospital Stays" Stay
+  Claims."Acute Care Stays" Stay
     where "Had Isolated Bypass Surgery"(Stay)
 
 // Bypass surgery without another major procedure on the heart, vessels or chest in the same stay.
@@ -193,7 +161,7 @@ define function "Admission Order"(stay FHIR.ExplanationOfBenefit, next FHIR.Expl
     + (difference in days between Claims."Discharge Date"(stay) and Claims."Discharge Date"(next))
 
 define function "Admissions Within 30 Days"(stay FHIR.ExplanationOfBenefit):
-  "Hospital Stays" Next
+  Claims."Acute Care Stays" Next
     where Next.id != stay.id
       and "Is Later Stay"(Next, stay)
       and "Days To Admission"(stay, Next) <= 30

@@ -61,7 +61,7 @@ decisions:
   - "The transplant and assist device rule reads every claim of the stay, so a stay billed in parts is excluded when any part has the code. It also reads all active claims that ended in the 12 months before admission, and claims that started before the day of admission and ended on it. A claim that started before the admission and ended after it is not read as earlier care. A code on the claim of a second hospital after a transfer does not exclude the first stay, because the workbook asks for the index claim and the R pack keeps only the first hospital's claim."
 limitations:
   - "The result is unadjusted. It must not be used to compare hospitals, because patients differ between them."
-  - "The first stay of a year is not a random one. The report says that the chance of death rises with each admission, so the rate here can be lower than one from a random draw."
+  - "Taking the first stay of each year, and not a random one, pushes the observed rate down. A patient who dies after a later stay of the same year, and more than 30 days after the first, always counts as a survivor here. A random draw would count that death some of the time. For one patient and year the first stay never counts a death that a random draw could not."
   - "Without Patient.deceasedDateTime, a death outside an acute hospital or other inpatient stay is not seen, and the patient counts as alive. Claims alone are not enough for this measure."
   - "Hospice enrollment without a hospice claim in the data is not seen."
   - "The type of bill, discharge status and revenue codes belong to the National Uniform Billing Committee. The terminology server does not hold them, and they were not checked against its own list. The server does not hold the CARIN Blue Button codes either. Those were checked against the code systems that the implementation guide publishes."
@@ -98,6 +98,15 @@ cases:
       - { hospitalStay: { facility: "010001", admit: "2024-03-01", discharge: "2024-03-05", principal: "I50.9" } }
     expect:
       - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: one-day-stay-the-same-day
+    description: "A finished one-day stay for chest pain, with emergency care from February 28, then a new admission to the same hospital that day. The death on March 30 is 29 days into the second stay."
+    patient: { gender: "female", birthDate: "1945-06-15", deceasedDateTime: "2024-03-30" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-03-01", discharge: "2024-03-01", principal: "R07.9", from: "2024-02-28" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-03-01", discharge: "2024-03-05", principal: "I50.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
   - name: died-day-30
     description: "Died 30 days after admission, the last day that counts."
     patient: { gender: "female", birthDate: "1945-06-15", deceasedDateTime: "2024-03-31" }

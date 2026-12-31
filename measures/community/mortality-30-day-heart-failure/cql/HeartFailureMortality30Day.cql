@@ -98,14 +98,8 @@ define function "Died Within 30 Days"(stay FHIR.ExplanationOfBenefit):
 define function "Start Of Stay"(stay FHIR.ExplanationOfBenefit):
   Min(
     { Claims."Admission Date"(stay) }
-      union (("Parts Of Stay"(stay)) Part return Claims."Statement From Date"(Part))
+      union ((Claims."Claims Of Stay"(stay)) Part return Claims."Statement From Date"(Part))
   )
-
-// Every claim of the stay. There is more than one when the hospital bills it in parts.
-define function "Parts Of Stay"(stay FHIR.ExplanationOfBenefit):
-  Claims."Acute Care Claims" Part
-    where Claims."Same Facility"(Part, stay)
-      and Claims."Admission Date"(Part) = Claims."Admission Date"(stay)
 
 // ---- Inclusion ----
 
@@ -191,7 +185,7 @@ define function "Was Discharged Alive Within One Day"(stay FHIR.ExplanationOfBen
 
 // On the index stay, a transplant complication counts only as a secondary diagnosis.
 define function "Had Heart Transplant Or Assist Device"(stay FHIR.ExplanationOfBenefit):
-  exists (("Parts Of Stay"(stay)) Part where "Has Transplant Or Device Code"(Part))
+  exists ((Claims."Claims Of Stay"(stay)) Part where "Has Transplant Or Device Code"(Part))
     or exists (
       Claims."Active Claims" Earlier
         where "Ended In The Year Before"(Earlier, Claims."Admission Date"(stay))

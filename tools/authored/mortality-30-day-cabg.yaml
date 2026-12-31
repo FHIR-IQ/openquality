@@ -196,6 +196,15 @@ cases:
       - { hospitalStay: { facility: "010001", admit: "2024-03-01", discharge: "2024-04-02", principal: "I25.10", billType: "0114", from: "2024-03-21" } }
     expect:
       - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: one-day-stay-the-same-day
+    description: "A finished one-day stay with a valve operation, then a new admission to the same hospital that day for bypass surgery. The operations belong to separate stays, so the bypass surgery is isolated."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { hospitalStay: { facility: "010001", admit: "2024-03-01", discharge: "2024-03-01", principal: "I35.0", procedures: [{ code: "02RF0JZ", date: "2024-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2024-03-01", discharge: "2024-03-08", principal: "I25.10", procedures: [{ code: "021009W", date: "2024-03-02" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
   - name: valve-surgery-on-second-claim
     description: "One stay billed in two parts, with valve surgery on the second claim. The bypass surgery is not isolated."
     patient: { gender: "female", birthDate: "1945-06-15", deceasedDateTime: "2024-04-03" }
