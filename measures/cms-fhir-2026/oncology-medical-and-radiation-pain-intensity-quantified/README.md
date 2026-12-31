@@ -4,6 +4,16 @@
 
 Percentage of patient visits, regardless of patient age, with a diagnosis of cancer currently receiving chemotherapy or radiation therapy in which pain intensity is quantified
 
+## Test Cases
+
+`tests/` holds the 10 synthetic test cases upstream publishes for this measure. Each file
+is a FHIR Bundle with one patient and the MeasureReport upstream expects for it.
+Upstream content, re-serialized onto one line per file.
+Licensed display text was removed from: CPT 77427.
+
+Run them with `pnpm oq test <this directory>`. Value set expansions are not in this
+repository; [`docs/running-measures.md`](../../../docs/running-measures.md) says how to get them.
+
 ## Known Limitations
 
 None recorded yet. This section is deliberately empty rather than filled in
@@ -23,6 +33,7 @@ Modified from the upstream content:
 
 - removed licensed display text from 1 code declaration in the CQL: CPT 77427
 - removed licensed display text from 1 coding in the Measure resource: CPT 77427
+- removed licensed display text from the test cases: CPT 77427
 
 Measure steward: American Society of Clinical Oncology. The steward is not the publisher of this
 package, and Open Quality is not a measure steward. See

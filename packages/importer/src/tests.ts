@@ -51,7 +51,10 @@ function bundleOf(resources: Resource[]): unknown {
  * here. Sorted by name so the output is deterministic.
  */
 export async function readTestDeck(root: string, measureName: string): Promise<TestDeck> {
-  const dir = join(root, 'input', 'tests', 'measure', measureName)
+  const decks = join(root, 'input', 'tests', 'measure')
+  // One upstream folder puts the CMS number before the measure's name.
+  const numbered = (await readdir(decks).catch(() => [] as string[])).filter((d) => d.replace(/^CMS\d+/, '') === measureName).sort()
+  const dir = join(decks, numbered.includes(measureName) ? measureName : (numbered[0] ?? measureName))
   const entries = await readdir(dir, { withFileTypes: true }).catch(() => [])
   const names = await madieNames(dir)
   const cases: TestCase[] = []

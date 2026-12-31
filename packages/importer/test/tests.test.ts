@@ -52,6 +52,11 @@ describe('readTestDeck', () => {
     await expect(readTestDeck(root, 'M')).rejects.toThrow('two test cases are both named')
   })
 
+  it('finds a deck whose folder starts with the CMS number', async () => {
+    const root = await deck({ '../CMS157N/p/CMS157-v0.1.000-IPPass-One.json': { resourceType: 'Bundle', entry: [{ resource: patient('p') }] } })
+    expect((await readTestDeck(root, 'N')).cases.map((c) => c.name)).toEqual(['IPPass-One'])
+  })
+
   it('returns no cases for a measure without a deck', async () => {
     expect(await readTestDeck(await deck({}), 'M')).toEqual({ cases: [], removed: [] })
   })
