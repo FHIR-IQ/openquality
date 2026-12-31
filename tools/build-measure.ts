@@ -244,9 +244,12 @@ ${source.references?.length ? `\nEvidence cited by the specification:\n\n${sourc
 /** The version of every library package in the corpus, by CQL library name. */
 async function libraryPackages(): Promise<Map<string, { id: string; version: string }>> {
   const found = new Map<string, { id: string; version: string }>()
-  for (const dir of await findPackages('measures/cms-fhir-2026')) {
-    const parsed = parseManifest(await readFile(join(dir, 'openquality.yaml'), 'utf8'))
-    if (parsed.ok && parsed.manifest.library?.name) found.set(parsed.manifest.library.name, { id: parsed.manifest.id, version: parsed.manifest.version })
+  // A library written here wins over an imported one of the same name.
+  for (const root of ['measures/cms-fhir-2026', OUT]) {
+    for (const dir of await findPackages(root)) {
+      const parsed = parseManifest(await readFile(join(dir, 'openquality.yaml'), 'utf8'))
+      if (parsed.ok && parsed.manifest.library?.name) found.set(parsed.manifest.library.name, { id: parsed.manifest.id, version: parsed.manifest.version })
+    }
   }
   return found
 }
