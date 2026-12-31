@@ -137,11 +137,15 @@ define function "Coded Answers"(record ObservationScreeningAssessment, item Code
 define function "Coded Answer"(record ObservationScreeningAssessment, item Code):
   First("Coded Answers"(record, item))
 
+// A date without a day, such as 2026-11, cannot place a record in time, so it counts as no date.
 define function "Date Answer"(record ObservationScreeningAssessment, item Code):
-  date from First(record.component Component
+  "Date With Day"(date from First(record.component Component
       where Component.code ~ item
       return all Component.value as DateTime
-  )
+  ))
+
+define function "Date With Day"(value Date):
+  if day from value is null then null else value
 
 // 0, 1, ... size - 1
 define function "Positions"(size Integer):

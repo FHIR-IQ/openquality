@@ -21,7 +21,7 @@ The whole measure for one patient: selection of stays, denominator and numerator
 ## How the specification was read
 
 - IRF-PAI record. One Observation (QI-Core Screening Assessment) holds one IRF-PAI record, which covers a whole stay with admission and discharge data. Its code is the LOINC panel code for the IRF-PAI version, and each item is a component with the item's LOINC code. This is the shape used for MDS records by the nursing-home-physical-restraints-long-stay package. A QuestionnaireResponse was not used because its items carry no code in FHIR R4.
-- IRF-PAI answers. A coded answer is the LOINC answer code, not the IRF-PAI digit. An item that allows several answers, such as A1400, is one component per answer. A dash is a component with dataAbsentReason and no value. A date item is a valueDateTime with a date only.
+- IRF-PAI answers. A coded answer is the LOINC answer code, not the IRF-PAI digit. An item that allows several answers, such as A1400, is one component per answer. A dash is a component with dataAbsentReason and no value. A date item is a valueDateTime with a date only. A date without a day, such as 2026-04, counts as no date. A record whose admission or discharge date has no day cannot be placed in time and is not used.
 - Versions. A discharge in 2026 is recorded on IRF-PAI version 4.2 before October 1 and on version 4.4 from that date. Only the codes for the whole instrument are accepted, because one record holds both the admission and the discharge items.
 - Unit counted. The measure counts stays, and one patient can have several in a year. Each stay is counted by its IRF-PAI record.
 - Initial population. The specification names none. Here it is the same as the denominator.
@@ -46,7 +46,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/IRFDrugRegimenReview.cql` and runs the 38 synthetic
+`pnpm oq test` on this directory translates `cql/IRFDrugRegimenReview.cql` and runs the 41 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 The same logic is written a second time as SQL on FHIR: views in `views/` turn FHIR resources into

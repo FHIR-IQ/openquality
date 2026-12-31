@@ -22,7 +22,7 @@ The whole measure for each stay of one patient: which stays count, both exclusio
 
 - Unit counted. The measure counts stays and a patient can have several. Each stay is represented by its discharge record, so the populations are lists of Observations.
 - HOPE record. One Observation (QI-Core Screening Assessment) holds one HOPE record. Its code is the LOINC panel for the HOPE admission or discharge record, and each HOPE item is a component with the item's LOINC code. This is the shape the nursing home restraint package in this repository uses for MDS records.
-- HOPE answers. A coded answer is the LOINC answer code, not the HOPE number (F2000A = 1 is LA34599-3). A dash is a component with dataAbsentReason and no value. J0910C, where several boxes can be checked, is one component for each checked box.
+- HOPE answers. A coded answer is the LOINC answer code, not the HOPE number (F2000A = 1 is LA34599-3). A dash is a component with dataAbsentReason and no value. J0910C, where several boxes can be checked, is one component for each checked box. A date without a day, such as 2026-03, counts as no date. That holds for the admission and discharge dates and for the dates of care.
 - Kind of record. The panel code tells an admission record from a discharge record, so item A0250 is not read. A record coded only with the panel for the whole HOPE instrument is ignored.
 - Type 1, 2 and 3 stays. The manual samples stays that have a discharge record in the period, then excludes stays of type 2 (no admission record) and type 3 (no discharge record). Type 3 stays are never sampled, so here they are outside the initial population. Type 2 stays are in the denominator and in the denominator exclusions.
 - Pairing. An admission and a discharge record belong to one stay when the first performer (the hospice) and the admission date are the same, as the manual says.
@@ -53,7 +53,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/HospiceComprehensiveAssessmentAtAdmission.cql` and runs the 82 synthetic
+`pnpm oq test` on this directory translates `cql/HospiceComprehensiveAssessmentAtAdmission.cql` and runs the 84 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 The same logic is written a second time as SQL on FHIR: views in `views/` turn FHIR resources into
