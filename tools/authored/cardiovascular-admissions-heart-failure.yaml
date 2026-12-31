@@ -1,0 +1,1734 @@
+title: Cardiovascular Hospital Admissions for People with Heart Failure
+cmitId: "01016"
+identifiers: ["MIPS 492", "CBE 3612"]
+programs: ["MIPS"]
+steward: Centers for Medicare & Medicaid Services
+type: outcome
+improvementNotation: decrease
+domain: ["admissions", "cardiovascular"]
+setting: [ambulatory, inpatient]
+scoring: continuous-variable
+basis: boolean
+period: { start: "2026-01-01", end: "2026-12-31" }
+description: "Unplanned hospital admissions for cardiovascular causes per 100 person-years at risk, for people aged 65 and over with fee-for-service Medicare and heart failure or cardiomyopathy. A lower rate is better."
+rationale: "People with heart failure are at high risk of being admitted when symptoms get worse. Studies cited by the specification link care coordination, recommended medicines and early follow-up to fewer admissions. CMS uses the measure to encourage such care."
+specification:
+  - title: "PY 2026 measure information form: Risk-standardized Acute Cardiovascular-related Hospital Admission Rates for Patients with Heart Failure, with code workbook Version_2025_MIPS_HF_01.13.26"
+    url: https://qpp-cm-prod-content.s3.amazonaws.com/uploads/3572/2026-MIPS-Heart-Failure-Measure-Specification.zip
+    version: "Performance year 2026"
+    retrieved: "2026-12-31"
+    access: "A PDF form and an Excel workbook in one zip file."
+  - title: "CMS Measures Inventory Tool, measure 1016"
+    url: https://cmit.cms.gov/cmit/
+    version: "Record of 09/23/2025"
+    retrieved: "2026-12-31"
+    access: "Read for the day on which time at risk ends after a heart transplant, assist device or inotropic therapy, and for enrollment until death."
+  - title: "YNHHSC/CORE-modified map from AHRQ clinical categories to ICD-10 codes, version 6.0"
+    url: https://qualitynet.cms.gov/files/6a0dd165b58870567d26e47e?filename=2026_CCStoICD10_Mappings.xlsx
+    version: "2026, version 6.0"
+    retrieved: "2026-12-31"
+    access: "The code workbook names clinical categories and does not list their codes. This map expands them."
+coverage: "The unadjusted patient-level part of the measure: who is in the group, how many days each person was at risk, and which cardiovascular admissions count. It leaves out attribution to a clinician or group, and with it the later start of time at risk for new patients. CMS counts only people it can attribute to a primary care clinician or a cardiologist, and this package also counts the others. The rate it gives is an observed, unadjusted rate for whatever group of people it is run on. CMS publishes a risk-standardized rate, which comes from a statistical model fitted to all attributed patients in the country, and this package does not compute it. Never present the result as the CMS measure rate."
+decisions:
+  - "The measure is a rate of admissions per 100 person-years at risk. A FHIR ratio counts members of two populations and not days, so the measure is written as two sums over the same people: days at risk in the first group and admissions in the second. The observed rate is the second sum divided by the first, times 365.25, times 100. The specification does not say how many days a person-year has. The other groups show the same two values as counts of people."
+  - "The group needs heart failure or cardiomyopathy as the principal diagnosis of one inpatient claim, or in any position on two claims. The specification says two diagnoses. Two codes on one claim are read as one."
+  - "Inpatient claims are those of hospitals of any kind, and outpatient claims are hospital outpatient and professional claims, as section G of the form names them. Skilled nursing, home health and hospice claims are not read for diagnoses."
+  - "Table 1 marks the cardiomyopathy codes and I50.9 for use only when no other heart failure code is present. That sorts people into types of heart failure. Any code in the table brings a person into the group."
+  - "Kidney failure, heart transplant, assist device and inotropic therapy exclude a person when they are on a claim in the 12 months before the period, which is the look-back in the heading of table 2. Diagnoses are dated by the last day of the claim, procedures by their own date, and drugs by the date of the line."
+  - "A transplant, assist device or inotropic therapy in the period ends the time at risk. As CMIT says, an admission on that date or later does not count. The codes come from table 5, which is shorter than table 2, and each table is used as published."
+  - "An admission does not count when its own inpatient claim shows a transplant or an assist device of table 5, on whichever day of the stay it was done. The heading of table 5 names the claim of the admission itself as well as claims of the 12 months before it. The form is narrower and leaves out admissions that follow such care. The table was followed, because it is the more exact. When the person is first admitted to one hospital and moved to another for the device, the first admission counts, because the device is not on its claim."
+  - "Kidney failure that first appears in the period changes nothing, because table 5 does not list it."
+  - "Dobutamine (J1250) does not count on a day with a cardiac stress test on a hospital outpatient claim, or on a professional claim at place of service 11 or 22. The workbook says co-occurring. The same day is used, because the hospital can bill the drug and a physician the test."
+  - "Enrollment in fee-for-service Part A and Part B is needed to the end of the period or until death. The form asks for continuous enrollment, and CMIT adds until death. Neither ends it at hospice entry."
+  - "A person with no evaluation and management visit is excluded. The specification asks for a visit to a clinician type that is eligible for MIPS. Here a visit code from the workbook on any professional claim in the period is enough, because the clinician's specialty is not read."
+  - "Days at risk begin on the first day of the period for everyone. In the CMS measure they begin at the first visit when the person had no visit with the attributed clinician in the year before. That needs attribution, which is left out."
+  - "The day of death counts as a day at risk, because the person was alive on it. The first day of hospice care does not count, and no day after it does, even when hospice care ends again: the specification runs the time until enrollment in hospice."
+  - "Days in care are all days from admission through discharge, both included. The 10 days are the 10 calendar days after the day of discharge. An admission on the 11th day counts."
+  - "The specification takes out days in a hospital, a skilled nursing facility or an acute rehabilitation facility. Those are the facilities that bill Medicare for inpatient stays, so every inpatient claim takes its days out, for any kind of hospital. Days of planned admissions and of others that do not count are taken out too, and the 10 days follow them as well."
+  - "Stays and buffers that began before the period still take out the days that fall in it."
+  - "An admission counts when the day it began would have been a day at risk without it. One rule therefore serves for admissions from a skilled nursing or rehabilitation facility, transfers, and the 10 days."
+  - "A transfer is one admission, dated at the first hospital. The specification does not say which stay of a chain decides whether the admission was planned and what it was for. Here the first one does, because it is the one that began in the community."
+  - "When two stays began on one day, the one that ended first came first. If they also ended on one day, neither came first, and the date counts once if either stay counts."
+  - "The admissions counted are to short-term acute care and critical access hospitals, recognized by the CMS certification number. The specification says acute hospital admissions and gives no list. An admission belongs to the period by its admission date."
+  - "Observation care is outpatient care. It is not an admission and takes no days away."
+  - "An admission is cardiovascular when its principal diagnosis is in a clinical category of table 3 or is a code of table 4. The 2026 map turns the categories into codes. The two tables are kept in one list."
+  - "Planned admissions follow tables PAA1 to PAA4 of the code workbook, which are based on the 2025 lists of the CMS Planned Readmission Algorithm. The shared library PlannedReadmission has the 2026 lists. They were compared code by code over the 2026 map. The later lists add 14 procedures (new technology codes that begin with X2K, X2U or XNS) and nine acute diagnoses (T45.AX and T81.32 codes). A short list takes the procedures out again. The nine diagnoses make no difference, because none of them is a cardiovascular diagnosis in tables 3 and 4."
+  - "The specification does not say how to tell kinds of claims apart. Skilled nursing, home health and hospice claims are recognized by the ranges of the CMS certification number, and hospice claims also by type of bill 081x or 082x. An outpatient institutional claim that is neither home health nor hospice is a hospital outpatient claim."
+  - "A claim belongs to a look-back year by the last day it covers."
+limitations:
+  - "The result is unadjusted. It must not be used to compare clinicians or groups, because patients differ between them."
+  - "Nothing is attributed to a clinician, group or accountable care organization. CMS counts only people attributed to a primary care clinician or a cardiologist. CMS also starts the time at risk at the first visit for new patients, so the days and admissions here can be higher than in the CMS data. A person whose first visit in the period, as a new patient, comes after hospice care began has no time at risk for CMS and is left out. This package keeps that person, with the days before hospice care."
+  - "The workbook lists J7514 (mycophenolate) and J9076 (cyclophosphamide) as home inotropic therapy. Neither is an inotropic drug, and they look like an error in the workbook. They were kept, because CMS published them. They exclude people who take these drugs for other reasons."
+  - "A heart transplant or assist device more than 12 months before the period is found only when a claim in those 12 months has a diagnosis code for it."
+  - "Visits are read only from professional claims. A visit that is billed only on an institutional outpatient claim is not seen. That is so for most G0463 clinic visits, although the code is in the list, and for visits billed by rural health clinics, federally qualified health centers and some critical access hospitals. A person with no other visit is excluded. The form names hospital outpatient claims among its sources and does not say on which kind of claim a visit must be."
+  - "Medicare claims show skilled nursing days only while Medicare pays for them. Later days in the same facility count as days at risk."
+  - "A stay without a final bill ends on the last day billed. A person who is still in a hospital or facility after that is counted as at risk from the 11th day."
+  - "The specification does not ask that two outpatient claims be on different days. A hospital claim and a physician claim for one visit are therefore two claims."
+  - "Short-term and critical access hospitals are recognized only when all six characters of the certification number are digits. That is a rule of the shared library, and it misses hospitals with a letter in the state code."
+  - "The specification lists codes through fiscal year 2026, but the latest map of clinical categories has descriptions as of October 2024. A diagnosis code that was new in October 2025 is found only when the workbook names it."
+  - "A death shown only as Patient.deceasedBoolean, without a date, is not seen."
+  - "Durable medical equipment claims have the professional claim type and cannot be told from physician claims, so they are read as physician claims."
+  - "The engine used for the test cases does not compare the two sums. The groups that count people with 180 or more days at risk, with one admission and with two or more are compared. When the package was written, a separate script compared the days and admissions of every case with values worked out by hand, and all agreed."
+  - "Fourteen procedures are potentially planned in the 2026 edition of the shared lists and not in the tables for this measure: X2KA30A, X2U93YA, and twelve femur procedures that begin with XNSA to XNSF. They are in the CMS category map, but the terminology server does not know them. They are held as beginnings of codes, which check-codes does not look up. A script compared them with the CMS map, and no test case uses one."
+  - "The terminology server does not hold the discharge status, type of bill, revenue, place of service or CARIN Blue Button codes, so check-codes could not look them up. The place of service values are those that the workbook names."
+dataNeeded:
+  - "ExplanationOfBenefit for inpatient claims of every kind of hospital, skilled nursing and rehabilitation facility, in the CARIN Blue Button shape: type, subType, billablePeriod, diagnosis with principal type, procedure, and supportingInfo for the admission period and discharge status"
+  - "ExplanationOfBenefit for hospital outpatient, home health and hospice claims: billablePeriod, diagnosis, and supportingInfo for the type of bill, and item with productOrService and servicedDate"
+  - "ExplanationOfBenefit for professional claims: diagnosis, and item with productOrService, servicedDate and place of service"
+  - "The CMS certification number of the facility, on ExplanationOfBenefit.provider.identifier or on the Organization it points to, with system http://terminology.hl7.org/NamingSystem/CCN"
+  - "Claims from the two years before the period, and hospital claims to the end of the period"
+  - "Coverage for each part of Medicare, with the part (Part A, Part B or Part C) in class.value and the dates in period"
+  - "Patient.birthDate and Patient.deceasedDateTime"
+groups:
+  - description: "Days at risk, the denominator of the rate."
+    populations:
+      initial-population: { expression: Initial Population, description: "People with heart failure or cardiomyopathy on claims of the two years before the period, aged 65 or over at the start of the year before it, in fee-for-service Part A and Part B for all of that year, and alive on the first day of the period." }
+      measure-population: { expression: Measure Population, description: "The same people." }
+      measure-population-exclusion: { expression: Measure Population Exclusions, description: "Not in fee-for-service Part A and Part B through the period, hospice care in the year before or on the first day of the period, heart transplant, assist device, home inotropic therapy or kidney failure in the year before, no evaluation and management visit in the period, or no day at risk." }
+      measure-observation: { expression: Days At Risk, aggregate: Sum, description: "Days in the period on which the person could have been admitted from the community." }
+  - description: "Admissions, the numerator of the rate."
+    populations:
+      initial-population: { expression: Initial Population, description: "The people of the first group." }
+      measure-population: { expression: Measure Population, description: "The same people." }
+      measure-population-exclusion: { expression: Measure Population Exclusions, description: "The exclusions of the first group." }
+      measure-observation: { expression: Admissions, aggregate: Sum, description: "Unplanned acute care admissions with a cardiovascular principal diagnosis that began on a day at risk, without a transplant or assist device in the stay." }
+  - description: "People at risk for 180 days or more."
+    populations:
+      initial-population: { expression: Eligible Population, description: "People of the first group who are not excluded." }
+      measure-population: { expression: At Risk For 180 Days Or More, description: "Those with at least 180 days at risk." }
+  - description: "People with an admission."
+    populations:
+      initial-population: { expression: Eligible Population, description: "People of the first group who are not excluded." }
+      measure-population: { expression: Had An Admission, description: "Those with at least one admission that counts." }
+  - description: "People with two or more admissions."
+    populations:
+      initial-population: { expression: Eligible Population, description: "People of the first group who are not excluded." }
+      measure-population: { expression: Had Two Or More Admissions, description: "Those with at least two admissions that count." }
+cases:
+  - name: no-admission
+    description: "No admission in the period: 365 days at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: one-admission
+    description: "One unplanned admission, March 1 to 5. The stay and the 10 days after it, 15 days in all, are not at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-01", "discharge": "2026-03-05", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: two-admissions
+    description: "Two unplanned admissions, in March and June. They take away 15 and 14 days."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-01", "discharge": "2026-03-05", "principal": "I50.23"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-06-01", "discharge": "2026-06-04", "principal": "I48.0"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 1}
+  - name: admitted-day-10-after-discharge
+    description: "The second admission is on the 10th day after discharge, March 15, so it does not count. March 1 to 28 is not at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-01", "discharge": "2026-03-05", "principal": "I50.23"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-15", "discharge": "2026-03-18", "principal": "I48.0"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: admitted-day-11-after-discharge
+    description: "The second admission is on the 11th day after discharge, March 16, so it counts. March 1 to 28 is not at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-01", "discharge": "2026-03-05", "principal": "I50.23"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-16", "discharge": "2026-03-18", "principal": "I48.0"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 1}
+  - name: buffer-from-before-period-day-10
+    description: "Discharged on December 28, 2025, and admitted 10 days later, on January 7. The buffer runs into the period, so the admission does not count. January 1 to 19 is not at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-12-20", "discharge": "2025-12-28", "principal": "K57.30"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-01-07", "discharge": "2026-01-09", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: buffer-from-before-period-day-11
+    description: "The same, but admitted on January 8, 11 days after discharge."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-12-20", "discharge": "2025-12-28", "principal": "K57.30"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-01-08", "discharge": "2026-01-09", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: stay-began-before-period
+    description: "In hospital from December 28 to January 5. The admission was before the period. January 1 to 15 is not at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-12-28", "discharge": "2026-01-05", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: stay-ends-after-period
+    description: "Admitted on December 29, 2026, and discharged in 2027. December 29 to 31 is not at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-12-29", "discharge": "2027-01-04", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: admitted-last-day-of-period
+    description: "Admitted on December 31, 2026."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-12-31", "discharge": "2027-01-02", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: admitted-day-after-period
+    description: "Admitted on January 1, 2027."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2027-01-01", "discharge": "2027-01-02", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: admitted-first-day-of-period
+    description: "Admitted on January 1, 2026. January 1 to 13 is not at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-01-01", "discharge": "2026-01-03", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: planned-always-procedure
+    description: "A kidney transplant is always planned. The stay, March 1 to 6, still takes 16 days away."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-01", "discharge": "2026-03-06", "principal": "I50.23", "procedures": ["0TY00Z0"]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: unplanned-acute-diagnosis-with-procedure
+    description: "A coronary bypass, which can be planned, for an acute myocardial infarction, which is acute. The admission is unplanned."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-01", "discharge": "2026-03-06", "principal": "I21.4", "procedures": ["021109W"]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: planned-potentially-planned-procedure
+    description: "A coronary bypass with a principal diagnosis that is not acute."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-01", "discharge": "2026-03-06", "principal": "I25.10", "procedures": ["021109W"]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: planned-then-unplanned-within-10-days
+    description: "A planned admission does not count and still starts the 10 days in which the next one does not count. March 1 to 22 is not at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-01", "discharge": "2026-03-02", "principal": "I50.23", "procedures": ["0TY00Z0"]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-10", "discharge": "2026-03-12", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: admitted-from-skilled-nursing
+    description: "Moved from a skilled nursing facility to a hospital on March 1. February 1 to March 15 is not at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "015001", "admit": "2026-02-01", "discharge": "2026-03-01", "principal": "M62.81"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-01", "discharge": "2026-03-05", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: day-10-after-skilled-nursing
+    description: "Admitted on March 2, 10 days after leaving a skilled nursing facility."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "015001", "admit": "2026-02-01", "discharge": "2026-02-20", "principal": "M62.81"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-02", "discharge": "2026-03-05", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: day-11-after-skilled-nursing
+    description: "Admitted on March 3, 11 days after leaving a skilled nursing facility."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "015001", "admit": "2026-02-01", "discharge": "2026-02-20", "principal": "M62.81"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-03", "discharge": "2026-03-05", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: skilled-nursing-billed-by-month
+    description: "A skilled nursing stay on two bills, February and March 1 to 20, and an admission 5 days after it. February 1 to April 6 is not at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "015001", "admit": "2026-02-01", "discharge": "2026-02-28", "principal": "M62.81", "status": "30"}}
+      - {"hospitalStay": {"facility": "015001", "admit": "2026-02-01", "discharge": "2026-03-20", "principal": "M62.81", "from": "2026-03-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-25", "discharge": "2026-03-27", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: day-10-after-rehabilitation
+    description: "Admitted on February 24, 10 days after leaving a rehabilitation unit. February 1 to March 8 is not at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "01T001", "admit": "2026-02-01", "discharge": "2026-02-14", "principal": "S72.001D"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-02-24", "discharge": "2026-02-26", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: psychiatric-stay-then-admission
+    description: "A psychiatric hospital is not an acute care hospital, so that stay does not count. It takes days away, and the admission on the 11th day after it counts."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "014001", "admit": "2026-02-01", "discharge": "2026-02-14", "principal": "F32.2"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-02-25", "discharge": "2026-02-26", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: long-term-care-hospital
+    description: "An admission to a long-term care hospital does not count. February 1 to 24 is not at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "012001", "admit": "2026-02-01", "discharge": "2026-02-14", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: critical-access-hospital
+    description: "Critical access hospitals are acute care hospitals."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "011301", "admit": "2026-03-01", "discharge": "2026-03-05", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: transferred
+    description: "Moved to a second hospital on March 3. The two stays are one admission. March 1 to 20 is not at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-01", "discharge": "2026-03-03", "principal": "I50.23", "status": "02"}}
+      - {"hospitalStay": {"facility": "010002", "admit": "2026-03-03", "discharge": "2026-03-10", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: transferred-same-day-first-unplanned
+    description: "Two hospitals on March 1. The first stay ended that day and was unplanned, and the second was for a planned bypass. The first one decides."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-01", "discharge": "2026-03-01", "principal": "I50.23", "status": "02"}}
+      - {"hospitalStay": {"facility": "010002", "admit": "2026-03-01", "discharge": "2026-03-10", "principal": "I25.10", "procedures": ["021109W"]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: transferred-same-day-first-planned
+    description: "The same with the planned stay first. The second hospital admitted the patient from the first, so nothing counts."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-01", "discharge": "2026-03-01", "principal": "I25.10", "procedures": ["021109W"], "status": "02"}}
+      - {"hospitalStay": {"facility": "010002", "admit": "2026-03-01", "discharge": "2026-03-10", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: two-hospitals-same-dates
+    description: "Two hospitals bill the same dates. They are one admission."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-01", "discharge": "2026-03-05", "principal": "I50.23"}}
+      - {"hospitalStay": {"facility": "010002", "admit": "2026-03-01", "discharge": "2026-03-05", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: stay-billed-in-parts
+    description: "One hospital bills one stay in two parts. March 1 to April 15 is not at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-01", "discharge": "2026-03-20", "principal": "I50.23", "status": "30"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-01", "discharge": "2026-04-05", "principal": "I50.23", "from": "2026-03-21"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: cancelled-claim
+    description: "The hospital claim was cancelled."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-01", "discharge": "2026-03-05", "principal": "I50.23", "claimStatus": "cancelled"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: observation-stay
+    description: "Outpatient observation is not an admission and takes no days away."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2026-03-01", "principal": "I50.23", "lines": [{"revenue": "0762"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: entered-hospice
+    description: "Hospice care from July 1. Days at risk end on June 30, and the admission on July 10 does not count."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"outpatientClaim": {"facility": "011500", "from": "2026-07-01", "through": "2026-07-31", "principal": "C34.90", "billType": "0811", "lines": [{"revenue": "0651"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-07-10", "discharge": "2026-07-12", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: admitted-on-day-hospice-began
+    description: "Admitted on the day that hospice care began."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"outpatientClaim": {"facility": "011500", "from": "2026-07-01", "through": "2026-07-31", "principal": "C34.90", "billType": "0811", "lines": [{"revenue": "0651"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-07-01", "discharge": "2026-07-03", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: admitted-before-hospice
+    description: "Admitted on June 25 and moved to hospice care on July 1. Days at risk are January 1 to June 24, which is 175."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-06-25", "discharge": "2026-07-01", "principal": "I50.23"}}
+      - {"outpatientClaim": {"facility": "011500", "from": "2026-07-01", "through": "2026-07-31", "principal": "C34.90", "billType": "0811", "lines": [{"revenue": "0651"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: left-hospice-alive
+    description: "Hospice care for 10 days in July, then an admission in October. Time after entering hospice care does not come back in."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"outpatientClaim": {"facility": "011500", "from": "2026-07-01", "through": "2026-07-10", "principal": "C34.90", "billType": "0811", "lines": [{"revenue": "0651"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-10-05", "discharge": "2026-10-08", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: died-day-180
+    description: "Died on June 29. The day of death is the 180th day at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15", "deceasedDateTime": "2026-06-29"}
+    resources:
+      - {"medicare": {"A": ["2015-01-01", "2026-06-29"], "B": ["2015-01-01", "2026-06-29"]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: died-day-179
+    description: "Died on June 28, after 179 days at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15", "deceasedDateTime": "2026-06-28"}
+    resources:
+      - {"medicare": {"A": ["2015-01-01", "2026-06-28"], "B": ["2015-01-01", "2026-06-28"]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: died-in-hospital
+    description: "Admitted on June 1 and died there on June 5. The claim gives the date of death. Days at risk are January 1 to May 31, which is 151."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": ["2015-01-01", "2026-06-05"], "B": ["2015-01-01", "2026-06-05"]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-06-01", "discharge": "2026-06-05", "principal": "I50.23", "status": "20"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: died-before-period
+    description: "Died on December 31, 2025."
+    patient: {"gender": "female", "birthDate": "1945-06-15", "deceasedDateTime": "2025-12-31"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+    expect:
+      - {"initial-population": 0, "measure-population": 0, "measure-population-exclusion": 0}
+      - {"initial-population": 0, "measure-population": 0, "measure-population-exclusion": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: died-first-day-of-period
+    description: "Died on January 1, 2026, after a visit on that day. One day at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15", "deceasedDateTime": "2026-01-01"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-01-01", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: hospice-year-before
+    description: "In hospice care in January 2025."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"outpatientClaim": {"facility": "011500", "from": "2025-01-05", "through": "2025-01-20", "principal": "C34.90", "billType": "0811", "lines": [{"revenue": "0651"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: hospice-ended-before-year-before
+    description: "Hospice care ended on December 31, 2024, the day before the year that counts."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"outpatientClaim": {"facility": "011500", "from": "2024-12-01", "through": "2024-12-31", "principal": "C34.90", "billType": "0811", "lines": [{"revenue": "0651"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: hospice-first-day-of-year-before
+    description: "Hospice care ended on January 1, 2025."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"outpatientClaim": {"facility": "011500", "from": "2024-12-01", "through": "2025-01-01", "principal": "C34.90", "billType": "0811", "lines": [{"revenue": "0651"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: hospice-on-first-day-of-period
+    description: "Hospice care began on January 1, 2026."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"outpatientClaim": {"facility": "011500", "from": "2026-01-01", "through": "2026-01-31", "principal": "C34.90", "billType": "0811", "lines": [{"revenue": "0651"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: hospice-second-day-of-period
+    description: "Hospice care began on January 2, 2026. One day at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"outpatientClaim": {"facility": "011500", "from": "2026-01-02", "through": "2026-01-31", "principal": "C34.90", "billType": "0811", "lines": [{"revenue": "0651"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: part-b-ended
+    description: "Part B ended on August 31, 2026."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": ["2015-01-01", "2026-08-31"]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: medicare-advantage-in-period
+    description: "Joined a Medicare Advantage plan on July 1, 2026."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01", "C": "2026-07-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: medicare-advantage-year-before
+    description: "In a Medicare Advantage plan until January 31, 2025."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01", "C": ["2020-01-01", "2025-01-31"]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 0, "measure-population": 0, "measure-population-exclusion": 0}
+      - {"initial-population": 0, "measure-population": 0, "measure-population-exclusion": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: enrolled-first-day-of-year-before
+    description: "Medicare began on January 1, 2025, so the year before is complete."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2025-01-01", "B": "2025-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: enrolled-second-day-of-year-before
+    description: "Part B began on January 2, 2025."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2025-01-02"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 0, "measure-population": 0, "measure-population-exclusion": 0}
+      - {"initial-population": 0, "measure-population": 0, "measure-population-exclusion": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: no-visit
+    description: "No visit in the period."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: visit-only-year-before
+    description: "Visits in 2025 only. The visits that count are those in the period."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2025-12-31", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: visit-last-day-of-period
+    description: "The only visit is on December 31, 2026."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-12-31", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: visit-code-not-listed
+    description: "The only professional service is not a visit."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"place": "11", "cpt": "93000"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: visit-hcpcs-code
+    description: "An annual wellness visit, HCPCS G0439."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"place": "11", "hcpcs": "G0439"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: visit-in-skilled-nursing-facility
+    description: "The only visit has a nursing facility code at place of service 31."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"place": "31", "cpt": "99308"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: visit-in-nursing-home
+    description: "The same code at place of service 32 counts."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"place": "32", "cpt": "99308"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: visit-nursing-code-without-place
+    description: "The same code on a line that names no place of service. Nothing shows a skilled nursing facility, so it counts."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99308"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: never-at-risk
+    description: "In a skilled nursing facility for the whole period."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "015001", "admit": "2025-12-01", "discharge": "2026-12-31", "principal": "M62.81"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: at-risk-one-day
+    description: "In a skilled nursing facility until December 20, 2026. The 10 days after it end on December 30, so one day is at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "015001", "admit": "2025-12-01", "discharge": "2026-12-20", "principal": "M62.81"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: aged-65-at-start-of-year-before
+    description: "Turned 65 on January 1, 2025."
+    patient: {"gender": "female", "birthDate": "1960-01-01"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: aged-64-at-start-of-year-before
+    description: "Turned 65 on January 2, 2025."
+    patient: {"gender": "female", "birthDate": "1960-01-02"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 0, "measure-population": 0, "measure-population-exclusion": 0}
+      - {"initial-population": 0, "measure-population": 0, "measure-population-exclusion": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: not-cardiovascular
+    description: "An admission for pneumonia does not count, and its days are still not at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-01", "discharge": "2026-03-05", "principal": "J18.9", "secondary": ["I50.9"]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: not-cardiovascular-then-heart-failure
+    description: "A pneumonia admission does not count and still starts the 10 days. March 1 to 22 is not at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-01", "discharge": "2026-03-05", "principal": "J18.9"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-10", "discharge": "2026-03-12", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: category-diagnosis
+    description: "Syncope, from table 3 of the workbook."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-01", "discharge": "2026-03-05", "principal": "R55"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: single-code-diagnosis
+    description: "Acute respiratory failure, from table 4 of the workbook."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-01", "discharge": "2026-03-05", "principal": "J96.01"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: part-b-ended-in-hospice
+    description: "Entered hospice care on July 1, 2026, and Part B ended two months later. This measure asks for enrollment until the end of the period or death."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": ["2015-01-01", "2026-08-31"]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"outpatientClaim": {"facility": "011500", "from": "2026-07-01", "through": "2026-08-31", "principal": "C34.90", "billType": "0811", "lines": [{"revenue": "0651"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: two-visits
+    description: "Heart failure on two professional claims, one as a secondary diagnosis."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-04-01", "principal": "I50.9", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"professionalClaim": {"date": "2025-06-01", "principal": "I10", "secondary": ["I50.9"], "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: one-visit
+    description: "Heart failure on one professional claim."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-04-01", "principal": "I50.9", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 0, "measure-population": 0, "measure-population-exclusion": 0}
+      - {"initial-population": 0, "measure-population": 0, "measure-population-exclusion": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: two-codes-on-one-claim
+    description: "Two heart failure codes on one claim are one claim."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-04-01", "principal": "I50.9", "secondary": ["I42.0"], "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 0, "measure-population": 0, "measure-population-exclusion": 0}
+      - {"initial-population": 0, "measure-population": 0, "measure-population-exclusion": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: one-stay-secondary-diagnosis
+    description: "Heart failure is a secondary diagnosis of one hospital stay."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-04-01", "discharge": "2025-04-05", "principal": "I10", "secondary": ["I50.9"]}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 0, "measure-population": 0, "measure-population-exclusion": 0}
+      - {"initial-population": 0, "measure-population": 0, "measure-population-exclusion": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: stay-and-visit
+    description: "A secondary diagnosis of a hospital stay and one visit make two claims."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-04-01", "discharge": "2025-04-05", "principal": "I10", "secondary": ["I50.9"]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-06-01", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: cardiomyopathy-principal
+    description: "Cardiomyopathy is the principal diagnosis of one hospital stay."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-04-01", "discharge": "2025-04-05", "principal": "I42.0"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: stay-two-years-before
+    description: "The hospital stay ended on January 1, 2024."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2023-12-20", "discharge": "2024-01-01", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: stay-three-years-before
+    description: "The hospital stay ended on December 31, 2023."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2023-12-20", "discharge": "2023-12-31", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 0, "measure-population": 0, "measure-population-exclusion": 0}
+      - {"initial-population": 0, "measure-population": 0, "measure-population-exclusion": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: skilled-nursing-claims-only
+    description: "Heart failure on two skilled nursing claims, which are neither hospital inpatient nor outpatient claims."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "015001", "admit": "2025-04-01", "discharge": "2025-04-20", "principal": "I50.9"}}
+      - {"hospitalStay": {"facility": "015001", "admit": "2025-06-01", "discharge": "2025-06-20", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 0, "measure-population": 0, "measure-population-exclusion": 0}
+      - {"initial-population": 0, "measure-population": 0, "measure-population-exclusion": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: admitting-diagnosis-only
+    description: "Heart failure is only the diagnosis given at admission, on a stay, and there is one visit for it."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}, "use": "claim", "billablePeriod": {"start": "2025-04-01", "end": "2025-04-05"}, "created": "2025-04-05", "insurer": {"display": "Medicare"}, "provider": {"identifier": {"system": "http://terminology.hl7.org/NamingSystem/CCN", "value": "010001"}}, "outcome": "complete", "supportingInfo": [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2025-04-01", "end": "2025-04-05"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "I10"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}, {"sequence": 2, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "I50.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "admitting"}]}]}], "insurance": [{"focal": true, "coverage": {"display": "Medicare"}}], "item": [{"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0120"}]}, "productOrService": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/data-absent-reason", "code": "not-applicable"}]}, "servicedDate": "2025-04-01"}]}
+      - {"professionalClaim": {"date": "2025-06-01", "principal": "I50.9", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 0, "measure-population": 0, "measure-population-exclusion": 0}
+      - {"initial-population": 0, "measure-population": 0, "measure-population-exclusion": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: kidney-failure
+    description: "End-stage kidney disease on one claim in the year before."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"professionalClaim": {"date": "2025-06-01", "principal": "N18.6", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: kidney-failure-heart-failure-code
+    description: "The stay for heart failure has code I13.2, which also means kidney failure."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I13.2"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: kidney-failure-two-years-before
+    description: "End-stage kidney disease on a claim from December 31, 2024."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"professionalClaim": {"date": "2024-12-31", "principal": "N18.6", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: kidney-failure-in-period
+    description: "End-stage kidney disease appears in the period. It is not a reason to end the time at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"professionalClaim": {"date": "2026-06-01", "principal": "N18.6", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: heart-transplant-status
+    description: "Heart transplant status on a visit in the year before."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"professionalClaim": {"date": "2025-06-01", "principal": "I10", "secondary": ["Z94.1"], "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: assist-device-status
+    description: "Presence of an assist device on a visit in the year before."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"professionalClaim": {"date": "2025-06-01", "principal": "Z95.811", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: assist-device-year-before
+    description: "An assist device was implanted in the year before."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-06-01", "discharge": "2025-06-20", "principal": "I50.23", "procedures": [{"code": "02HA0QZ", "date": "2025-06-03"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: assist-device-only-in-cohort-table
+    description: "A device code that is in table 2 and not in table 5, in the year before."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-06-01", "discharge": "2025-06-20", "principal": "I50.23", "procedures": [{"code": "02HA0RJ", "date": "2025-06-03"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: assist-device-code-not-in-outcome-table
+    description: "The same code in the period does not end the time at risk. The stay is unplanned, and June 1 to 30 is not at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-06-01", "discharge": "2026-06-20", "principal": "I50.23", "procedures": [{"code": "02HA0RJ", "date": "2026-06-03"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: assist-device-in-period
+    description: "Admitted on June 1 for acute heart failure, and an assist device was implanted on June 3. The device is on the claim of this admission, so the admission does not count. Days at risk are January 1 to May 31."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-06-01", "discharge": "2026-06-20", "principal": "I50.23", "procedures": [{"code": "02HA0QZ", "date": "2026-06-03"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: assist-device-on-admission-day
+    description: "The device was implanted on the day of admission, so the admission does not count."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-06-01", "discharge": "2026-06-20", "principal": "I50.23", "procedures": [{"code": "02HA0QZ", "date": "2026-06-01"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: admission-after-heart-transplant
+    description: "A heart transplant in June and an admission in September."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-06-01", "discharge": "2026-06-20", "principal": "I50.23", "procedures": [{"code": "02YA0Z0", "date": "2026-06-01"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-09-01", "discharge": "2026-09-03", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: transplant-first-day-of-period
+    description: "A heart transplant on January 1, 2026, leaves no day at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-12-28", "discharge": "2026-01-20", "principal": "I50.23", "procedures": [{"code": "02YA0Z0", "date": "2026-01-01"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: inotrope-year-before
+    description: "Milrinone at home, place of service 12, in the year before."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"professionalClaim": {"date": "2025-06-01", "principal": "I10", "lines": [{"place": "12", "hcpcs": "J2260"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: inotrope-hospital-outpatient
+    description: "Milrinone on a hospital outpatient claim in the year before."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-06-01", "principal": "I50.22", "lines": [{"hcpcs": "J2260", "revenue": "0636"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: inotrope-other-place
+    description: "Milrinone at place of service 21, a hospital inpatient stay."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"professionalClaim": {"date": "2025-06-01", "principal": "I10", "lines": [{"place": "21", "hcpcs": "J2260"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: inotrope-in-period
+    description: "Milrinone at home on July 1, 2026, and an admission in September."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"professionalClaim": {"date": "2026-07-01", "principal": "I10", "lines": [{"place": "12", "hcpcs": "J2260"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-09-01", "discharge": "2026-09-03", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: inotrope-only-in-cohort-table-year-before
+    description: "J9076 is in table 2, so it excludes the person when it was given in the year before."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"professionalClaim": {"date": "2025-06-01", "principal": "I10", "lines": [{"place": "11", "hcpcs": "J9076"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: inotrope-only-in-cohort-table-in-period
+    description: "J9076 is not in table 5, so it does not end the time at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"professionalClaim": {"date": "2026-07-01", "principal": "I10", "lines": [{"place": "11", "hcpcs": "J9076"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: dobutamine
+    description: "Dobutamine at a clinic, with no stress test."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"professionalClaim": {"date": "2025-06-01", "principal": "I10", "lines": [{"place": "11", "hcpcs": "J1250"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: dobutamine-stress-test
+    description: "Dobutamine at a hospital, with a stress test on a professional claim for the same day, place of service 22."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-06-01", "principal": "I10", "lines": [{"hcpcs": "J1250", "revenue": "0636"}]}}
+      - {"professionalClaim": {"date": "2025-06-01", "principal": "I10", "lines": [{"place": "22", "cpt": "93351"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: dobutamine-stress-test-other-day
+    description: "The stress test was on another day."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-06-01", "principal": "I10", "lines": [{"hcpcs": "J1250", "revenue": "0636"}]}}
+      - {"professionalClaim": {"date": "2025-06-02", "principal": "I10", "lines": [{"place": "22", "cpt": "93351"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: milrinone-with-stress-test
+    description: "The exception for stress tests is for dobutamine only."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"professionalClaim": {"date": "2025-06-01", "principal": "I10", "lines": [{"place": "11", "hcpcs": "J2260"}]}}
+      - {"professionalClaim": {"date": "2025-06-01", "principal": "I10", "lines": [{"place": "11", "cpt": "93351"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: visit-only-on-hospital-claim
+    description: "The only visit is a G0463 line on a hospital outpatient claim. Visits are read from professional claims, so the person is excluded."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2026-02-03", "principal": "I10", "lines": [{"hcpcs": "G0463", "revenue": "0510"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: first-visit-after-hospice-began
+    description: "Hospice care from July 1, and the first visit on August 3. CMS may leave the person out as a new patient. Without attribution, the days from January 1 to June 30 are at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-08-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"outpatientClaim": {"facility": "011500", "from": "2026-07-01", "through": "2026-07-31", "principal": "C34.90", "billType": "0811", "lines": [{"revenue": "0651"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: pump-day-after-admission
+    description: "Admitted on June 1 in cardiogenic shock, and a short-term assist device was placed on June 2. The device is on the claim of this admission, so the admission does not count."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-06-01", "discharge": "2026-06-12", "principal": "R57.0", "procedures": [{"code": "02HA3RZ", "date": "2026-06-02"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: assist-device-after-period
+    description: "Admitted on December 28, and the device was implanted on January 3 of the next year. The admission does not count. January 1 to December 27 is at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-12-28", "discharge": "2027-01-20", "principal": "I50.23", "procedures": [{"code": "02HA0QZ", "date": "2027-01-03"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: assist-device-on-first-of-two-bills
+    description: "One stay is billed in two parts, and only the first bill shows the device. It is the same admission, which does not count."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-06-01", "discharge": "2026-06-20", "principal": "I50.23", "status": "30", "procedures": [{"code": "02HA0QZ", "date": "2026-06-03"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-06-01", "discharge": "2026-07-05", "principal": "I50.23", "from": "2026-06-21"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: assist-device-after-transfer
+    description: "Admitted on June 1 and moved on June 3 to a second hospital, where the device was implanted on June 5. The claim of the first hospital has no device, so that admission counts."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-06-01", "discharge": "2026-06-03", "principal": "I50.23", "status": "02"}}
+      - {"hospitalStay": {"facility": "010002", "admit": "2026-06-03", "discharge": "2026-06-20", "principal": "I50.23", "procedures": [{"code": "02HA0QZ", "date": "2026-06-05"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: admission-before-assist-device-stay
+    description: "An admission in March counts. The admission in June, in which the device was implanted, does not. March 1 to 13 is not at risk, and nothing is from June 1."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-03-01", "discharge": "2026-03-03", "principal": "I50.23"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-06-01", "discharge": "2026-06-20", "principal": "I50.23", "procedures": [{"code": "02HA0QZ", "date": "2026-06-03"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: inotrope-began-day-180
+    description: "Home milrinone from June 29, the 180th day of the year. That day is out, so 179 days are at risk."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"professionalClaim": {"date": "2026-06-29", "principal": "I10", "lines": [{"hcpcs": "J2260", "place": "12"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: assist-device-without-a-date
+    description: "The claim for June 1 to 20 shows an assist device and gives no date for it. The admission date is used, so nothing is at risk from June 1, and the admission in September does not count."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}, "use": "claim", "billablePeriod": {"start": "2026-06-01", "end": "2026-06-20"}, "created": "2026-06-20", "insurer": {"display": "Medicare"}, "provider": {"identifier": {"system": "http://terminology.hl7.org/NamingSystem/CCN", "value": "010001"}}, "outcome": "complete", "supportingInfo": [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-06-01", "end": "2026-06-20"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "I50.23"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "procedure": [{"sequence": 1, "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "02HA0QZ"}]}}], "insurance": [{"focal": true, "coverage": {"display": "Medicare"}}]}
+      - {"hospitalStay": {"facility": "010001", "admit": "2026-09-01", "discharge": "2026-09-03", "principal": "I50.23"}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: assist-device-status-two-years-before
+    description: "Presence of an assist device on a visit in 2024 only. The look-back is 12 months, so the person stays in."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"professionalClaim": {"date": "2024-06-01", "principal": "Z95.811", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: assist-device-two-years-before
+    description: "An assist device was implanted in June 2024, and no later claim shows it. The look-back is 12 months, so the person stays in."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2024-06-01", "discharge": "2024-06-20", "principal": "I50.23", "procedures": [{"code": "02HA0QZ", "date": "2024-06-03"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: inotrope-two-years-before
+    description: "Home milrinone in 2024 only, before the 12 months of the look-back."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"professionalClaim": {"date": "2024-12-31", "principal": "I10", "lines": [{"hcpcs": "J2260", "place": "12"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: inotrope-place-22
+    description: "Milrinone on a professional claim at place of service 22 in the year before."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"professionalClaim": {"date": "2025-06-01", "principal": "I10", "lines": [{"hcpcs": "J2260", "place": "22"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: dobutamine-stress-test-one-hospital-claim
+    description: "Dobutamine and a stress test on one hospital outpatient claim. The drug was for the test, so the person stays in."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-06-01", "principal": "I10", "lines": [{"hcpcs": "J1250", "revenue": "0636"}, {"cpt": "93017", "revenue": "0482"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
+  - name: dobutamine-stress-test-at-home
+    description: "Dobutamine at a clinic, and a stress test code on the same day at place of service 12. The workbook names places 11 and 22 for the test, so the drug still excludes the person."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"professionalClaim": {"date": "2025-06-01", "principal": "I10", "lines": [{"hcpcs": "J1250", "place": "11"}]}}
+      - {"professionalClaim": {"date": "2025-06-01", "principal": "I10", "lines": [{"cpt": "93015", "place": "12"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 1}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+      - {"initial-population": 0, "measure-population": 0}
+  - name: assist-device-on-skilled-nursing-claim
+    description: "A skilled nursing facility claim of the year before repeats the code of an assist device. Only claims of hospitals are read for procedures, so the person stays in."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-01", "discharge": "2025-03-05", "principal": "I50.9"}}
+      - {"professionalClaim": {"date": "2026-02-03", "principal": "I10", "lines": [{"cpt": "99213", "place": "11"}]}}
+      - {"hospitalStay": {"facility": "015001", "admit": "2025-06-20", "discharge": "2025-07-10", "principal": "I50.22", "billType": "0211", "procedures": [{"code": "02HA0QZ", "date": "2025-06-20"}]}}
+    expect:
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1, "measure-population-exclusion": 0}
+      - {"initial-population": 1, "measure-population": 1}
+      - {"initial-population": 1, "measure-population": 0}
+      - {"initial-population": 1, "measure-population": 0}
