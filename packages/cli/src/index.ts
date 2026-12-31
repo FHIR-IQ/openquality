@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { Command } from 'commander'
+import { InvalidArgumentError, Command } from 'commander'
 import { runValidate } from './commands/validate.js'
 import { runValidateAll } from './commands/validate-all.js'
 import { runPack } from './commands/pack.js'
@@ -61,6 +61,11 @@ program
     process.exitCode = await runFhirBundle(dir, opts.out, write, opts.corpus)
   })
 
+function atLeastOne(value: string): number {
+  if (!/^[1-9]\d*$/.test(value)) throw new InvalidArgumentError('It must be a whole number, 1 or more.')
+  return Number(value)
+}
+
 const COLLECTIONS = ['measures/cms-fhir-2026', 'measures/cms-dqm-2026', 'measures/community']
 
 program
@@ -79,7 +84,7 @@ program
   .argument('<roots...>', 'collection directories')
   .option('--corpus <roots...>', 'collection directories to resolve libraries from', COLLECTIONS)
   .option('--valuesets <dirs...>', 'directories of expanded ValueSet resources, first match wins (default: .cache/valuesets)')
-  .option('--jobs <n>', 'packages to run at once', Number)
+  .option('--jobs <n>', 'packages to run at once', atLeastOne)
   .option('--json <path>', 'also write every result to a file')
   .action(async (roots: string[], opts: { corpus: string[]; valuesets?: string[]; jobs?: number; json?: string }) => {
     process.exitCode = await runTestAll(roots, opts, write)
@@ -103,7 +108,7 @@ program
   .requiredOption('--period <period>', 'measurement period: a year, or start/end dates')
   .option('--corpus <roots...>', 'collection directories to resolve libraries from', COLLECTIONS)
   .option('--valuesets <dirs...>', 'directories of expanded ValueSet resources, first match wins (default: .cache/valuesets)')
-  .option('--jobs <n>', 'measures to run at once', Number)
+  .option('--jobs <n>', 'measures to run at once', atLeastOne)
   .option('--sex-from-birthsex', 'where a patient has no us-core-sex extension, use us-core-birthsex')
   .option('--json <path>', 'also write every score, with the patients in each gap, to a file')
   .action(async (dirs: string[], opts: { patients: string; period: string; corpus: string[]; valuesets?: string[]; jobs?: number; json?: string; sexFromBirthsex?: boolean }) => {

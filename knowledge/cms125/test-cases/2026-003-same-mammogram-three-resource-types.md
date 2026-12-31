@@ -63,8 +63,13 @@ To run it again you need two things this package does not carry:
   commit, `bundles/mat/CMS125FHIR-R2-MeasureExport/CMS125FHIR-v0.4.000-FHIR.json`.
   Its CMS125 CQL is identical to the file in this package.
 - **Value sets.** The pinned commit lacks 8 of the 29 that the measure needs,
-  Mammography among them. We took all 29 from
-  [cqframework/ecqm-content-cms-2025](https://github.com/cqframework/ecqm-content-cms-2025/tree/30a627013f1c41e00d6386e256d5c0337c375d1a/input/vocabulary/valueset/external).
+  Mammography among them. All 29 are in
+  [cqframework/dqm-content-qicore-2025](https://github.com/cqframework/dqm-content-qicore-2025/tree/c0d733412bcc868feaba91d0f87b2e6e607e57a7/input/vocabulary/valueset/external).
+
+Correction, 2026-12-30: this entry first pointed to `ecqm-content-cms-2025` for the
+value sets. That repository has the previous year's Mammography codes. We ran
+everything again with the source above and the results are the same. See
+[`cms125-2026-004`](https://github.com/FHIR-IQ/openquality/blob/main/knowledge/cms125/2026-004-one-value-set-version-two-code-lists.md).
 
 Set the end of the measurement period to the end of the day,
 `2026-12-31T23:59:59.999Z`. With `2026-12-31` alone, fqm-execution missed events on

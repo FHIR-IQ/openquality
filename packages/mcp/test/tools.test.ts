@@ -167,6 +167,12 @@ describe('known_issues', () => {
     expect(out.entries.length).toBeGreaterThan(0)
     expect(out.entries.every((e: any) => e.type === 'interpretation-issue')).toBe(true)
   })
+
+  it('reports an unknown measure id instead of an empty list', async () => {
+    const result = await knownIssues(source, { measure: 'CMS122' })
+    expect(result.isError).toBe(true)
+    expect(body(result)).toMatch(/search_measures/)
+  })
 })
 
 describe('every result', () => {

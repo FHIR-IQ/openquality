@@ -33,9 +33,16 @@ function isPartial(valueSet: ExpandedValueSet): boolean {
   return total !== undefined && total > (contains?.length ?? 0)
 }
 
-/** Whether a set has codes and is not one page of a longer list. */
+/**
+ * Whether the codes in the file are the whole set: an expansion that is not one
+ * page of a longer list, or a definition that does nothing but list codes. A
+ * filter, a member set or an exclusion says more than the codes beside it.
+ */
 export function isWhole(valueSet: ExpandedValueSet | undefined): boolean {
-  return hasCodes(valueSet) && !isPartial(valueSet!)
+  if (!valueSet || !hasCodes(valueSet) || isPartial(valueSet)) return false
+  if (valueSet.expansion?.contains?.length) return true
+  const { include = [], exclude } = valueSet.compose ?? {}
+  return !exclude?.length && include.every((part) => part.concept?.length && !part.filter?.length && !part.valueSet?.length)
 }
 
 /** A value set with no codes is treated as absent: evaluating against it silently answers "no". */
@@ -80,7 +87,8 @@ async function listedCodes(valueSet: ExpandedValueSet, read: (url: string) => Pr
   if (include.length === 0 || valueSet.compose?.exclude?.length || seen.includes(valueSet.url)) return undefined
   for (const part of include) {
     // Within one include, FHIR intersects the value sets with each other and with the codes.
-    if (part.filter?.length || (part.concept?.length ? 1 : 0) + (part.valueSet?.length ?? 0) !== 1) return undefined
+    // The same goes for a code system named beside a value set.
+    if (part.filter?.length || (part.system && part.valueSet?.length) || (part.concept?.length ? 1 : 0) + (part.valueSet?.length ?? 0) !== 1) return undefined
     for (const { code } of part.concept ?? []) codes.set(`${part.system}|${code}`, { system: part.system, code })
     for (const url of part.valueSet ?? []) {
       const member = await read(url.split('|')[0])
@@ -115,10 +123,10 @@ export async function resolveValueSets(urls: string[], dirs: string[]): Promise<
           return text === undefined ? undefined : (JSON.parse(text) as ExpandedValueSet)
         }
         let valueSet = await read(url)
-        if (!valueSet || !hasCodes(valueSet)) continue
-        if (isPartial(valueSet)) {
+        if (!valueSet) continue
+        if (!isWhole(valueSet)) {
           const listed = await listedCodes(valueSet, read)
-          if (!listed) continue
+          if (!listed?.size) continue
           valueSet = { ...valueSet, expansion: { ...valueSet.expansion, total: listed.size, contains: [...listed.values()] } }
         }
         store.set(url, valueSet)
@@ -168,21 +176,24 @@ export async function fetchExpansions(
     const oid = url.split('/').pop() as string
     try {
       const contains: unknown[] = []
-      let total = 0
+      let total: number | undefined
       let first: ExpandedValueSet | undefined
       for (;;) {
         const { url: address, headers } = source.request(url, contains.length)
         const response = await fetch(address, { headers: { ...headers, accept: 'application/fhir+json' }, signal: AbortSignal.timeout(60_000) })
         if (!response.ok) throw new Error(`HTTP ${response.status}`)
         const page = (await response.json()) as ExpandedValueSet
-        first ??= page
         const codes = page.expansion?.contains ?? []
+        // Without a total, only an empty page says the list has ended. A server
+        // that ignores the offset sends the first page again instead.
+        if (first && total === undefined && JSON.stringify(codes) === JSON.stringify(first.expansion?.contains)) break
+        first ??= page
         contains.push(...codes)
-        total = page.expansion?.total ?? contains.length
-        if (codes.length === 0 || contains.length >= total) break
+        total = page.expansion?.total
+        if (codes.length === 0 || (total !== undefined && contains.length >= total)) break
       }
       if (contains.length === 0) throw new Error('expansion is empty')
-      if (contains.length < total) throw new Error(`only ${contains.length} of ${total} codes were returned`)
+      if (total !== undefined && contains.length < total) throw new Error(`only ${contains.length} of ${total} codes were returned`)
       const whole = { ...first, url, expansion: { ...first?.expansion, contains } }
       const path = join(dir, `${oid}.json`)
       await writeFile(`${path}.partial`, JSON.stringify(whole))

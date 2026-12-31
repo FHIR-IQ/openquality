@@ -4,7 +4,7 @@ import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parseManifest } from '@openquality/core'
 import { TESTS_DIR, type PackageResult } from './package.js'
-import { readCase, type Difference, type TestBundle, type TestCase } from './score.js'
+import { emptyDeck, isCompared, readCase, type Difference, type TestBundle, type TestCase } from './score.js'
 import { resolveValueSets, type ExpandedValueSet } from './valuesets.js'
 import { columnsOf, runView, type Row, type ViewDefinition } from './views.js'
 
@@ -92,7 +92,12 @@ function* loadStatements({ name, columns, rows }: Table): Generator<string> {
   }
 }
 
-/** Parameters are written into the text as typed literals, because engines disagree on placeholders. */
+/**
+ * Parameters are written into the text as typed literals, because engines
+ * disagree on placeholders. The SQLQuery profile does not allow that
+ * (sqlquery-16) in a system that takes values from outside. Here the only two
+ * are the period of a test case, and anything but a date or time is refused.
+ */
 function bind({ text, parameters }: SqlQuery, values: Record<string, string>): string {
   return parameters.reduce((sql, { name, type }) => {
     const value = values[name]
@@ -175,7 +180,7 @@ function compare(testCase: TestCase, rows: Row[]): Difference[] {
     const row = rows.find((r) => Number(r.group_index ?? 0) === i)
     for (const population of group.population ?? []) {
       const code = population.code?.coding?.[0]?.code
-      if (!code || code.endsWith('-observation')) continue
+      if (!isCompared(code)) continue
       const column = code.replaceAll('-', '_')
       if (row && !(column in row)) throw new Error(`the query returns no column ${column}`)
       const expected = population.count ?? 0
@@ -215,7 +220,6 @@ export async function testSqlPackage(
   dir: string,
   valueSetDirs: string[],
   testsFrom: string = dir,
-  engines: readonly SqlEngine[] = SQL_ENGINES,
 ): Promise<SqlDeckResult[]> {
   const parsed = parseManifest(await readFile(join(dir, 'openquality.yaml'), 'utf8'))
   if (!parsed.ok) throw new Error('openquality.yaml does not parse')
@@ -237,7 +241,7 @@ export async function testSqlPackage(
   const files = (await readdir(join(testsFrom, TESTS_DIR)).catch(() => [] as string[])).filter((f) => f.endsWith('.json')).sort()
   const cases: TestCase[] = []
   const base: PackageResult = {
-    dir, id: manifest.id, cases: files.length, matched: 0, mismatched: [], unscored: [], compileErrors: [], rebound: [], unresolvedCriteria: [],
+    ...emptyDeck(), dir, id: manifest.id, cases: files.length,
     missingValueSets: urls.filter((url) => !store.has(url)), fallbackValueSets: fallback,
   }
   for (const file of files) {
@@ -247,7 +251,7 @@ export async function testSqlPackage(
   }
   const valueSets = query.dependencies.filter((d) => store.has(d.url)).map((d) => valueSetTable(store.get(d.url)!, d.label))
   return Promise.all(
-    engines.map(async (engine) => {
+    SQL_ENGINES.map(async (engine) => {
       if (base.missingValueSets.length > 0) {
         return { ...base, engine: engine.name, blocked: `${base.missingValueSets.length} of ${urls.length} value sets have no complete expansion available` }
       }

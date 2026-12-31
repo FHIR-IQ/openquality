@@ -14,13 +14,15 @@ pnpm oq test-all measures/cms-fhir-2026 measures/cms-dqm-2026 measures/community
 
 `oq test` translates the CQL to ELM with `@cqframework/cql`, runs every Bundle in `tests/` with
 [`fqm-execution`](https://github.com/projecttacoma/fqm-execution), and compares each population count
-with the `MeasureReport` inside that Bundle. It prints one of four outcomes:
+with the `MeasureReport` inside that Bundle. It compares counts of patients or episodes, and not the
+values of a measure observation. It prints one of five outcomes:
 
 | Outcome | Meaning |
 |---|---|
-| match | Every population count equals the expected one |
-| differ | At least one count does not; the case and the counts are printed |
-| invalid | Every case matches, but the translator reports an error, so another engine may refuse the CQL |
+| matches | Every case ran, and every count that was compared equals the expected one |
+| differs | A count does not equal the expected one, or a case could not be scored; the reason is printed |
+| invalid | No case differs, but the translator reports an error or a population names no definition in the CQL, so another engine may refuse the measure |
+| no cases | The CQL translates and there is nothing to compare |
 | blocked | Nothing was run, because the CQL did not translate or a value set has no codes to hand |
 
 A blocked package is not a pass. An engine that lacks a value set answers "not a member", which would
@@ -55,9 +57,14 @@ pnpm oq score measures/cms-fhir-2026/colorectal-cancer-screening measures/cms-fh
 ```
 
 The patients directory holds one FHIR R4 Bundle per patient, such as Synthea
-writes. For each measure the command prints the counts, the rate, and how many
-patients have a gap. The JSON file also lists those patients by id, so treat it
+writes. When two files have the same patient id, only the first is read, and the
+command reports the other. For each measure it prints the counts, the rate, and
+how many patients have a gap. The JSON file also lists those patients by id, so treat it
 as patient data.
+
+The command calculates a rate for proportion measures only. A ratio or continuous
+variable measure can add up observed values, such as inpatient days. For those
+the command prints the counts and says that the rate is not calculated.
 
 A gap is a patient who is left in the denominator after exclusions and
 exceptions, and who misses the numerator. When a lower rate is better, it is a
