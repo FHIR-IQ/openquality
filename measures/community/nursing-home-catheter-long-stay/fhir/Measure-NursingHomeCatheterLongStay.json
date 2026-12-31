@@ -1,0 +1,151 @@
+{
+  "resourceType": "Measure",
+  "id": "NursingHomeCatheterLongStay",
+  "url": "http://openquality.us/Measure/NursingHomeCatheterLongStay",
+  "version": "0.1.0",
+  "name": "NursingHomeCatheterLongStay",
+  "title": "Percent of Residents Who Have or Had a Catheter Inserted and Left in Their Bladder (Long Stay)",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of long-stay nursing home residents whose latest MDS 3.0 assessment in the episode records an indwelling bladder catheter in the last 7 days. Residents with neurogenic bladder or obstructive uropathy are left out. A lower rate is better.",
+  "effectivePeriod": {
+    "start": "2026-01-01",
+    "end": "2026-03-31"
+  },
+  "library": [
+    "http://openquality.us/Library/NursingHomeCatheterLongStay"
+  ],
+  "rationale": "An indwelling catheter raises the risk of urinary tract infection, pain and bleeding, and the CMS assessment manual says it should be used only with a valid medical reason. Federal rules require nursing homes to avoid a catheter that is not clinically necessary and to assess residents who have one for its removal (42 CFR 483.25(e)(2)). The specification itself gives no rationale.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "MDS 3.0 Quality Measures User's Manual, v18.0, effective January 1, 2026, March 2026 errata release",
+      "url": "https://www.cms.gov/files/zip/mds-qm-users-manual-v18-0-effective-1-1-2026-associated-user-manuals-march-2026.zip"
+    },
+    {
+      "type": "derived-from",
+      "display": "MDS 3.0 Item Sets, v1.20.1v4, effective October 1, 2025",
+      "url": "https://www.cms.gov/files/zip/final-mds-3-0-item-sets-v1-20-1v4-update-j1900-october-2025.zip"
+    },
+    {
+      "type": "derived-from",
+      "display": "Long-Term Care Facility Resident Assessment Instrument 3.0 User's Manual, v1.20.11, October 2026",
+      "url": "https://www.cms.gov/files/document/final-mds-3-0-rai-manual-v1-20-11-october-2026.pdf"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "boolean"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Residents whose latest episode ends in the target period, or is ongoing at its end, with 101 or more days in the facility.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "Long-stay residents with a target assessment.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Residents whose target assessment is an OBRA admission or PPS 5-day assessment, records neurogenic bladder or obstructive uropathy, or leaves one of these two or the catheter item unanswered.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Residents whose target assessment records an indwelling catheter in the last 7 days.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}
