@@ -54,7 +54,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/DialysisAdequacyAdultHemodialysis.cql` and runs the 74 synthetic
+`pnpm oq test` on this directory translates `cql/DialysisAdequacyAdultHemodialysis.cql` and runs the 75 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 The same logic is written a second time as SQL on FHIR: views in `views/` turn FHIR resources into
