@@ -2,7 +2,7 @@ import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parseHeader, parseManifest, resolveDependencies, type CorpusPackage, type Manifest } from '@openquality/core'
 import { ELM_CACHE_DIR, compile, type LibrarySources } from './compile.js'
-import { scoreDeck, type DeckResult, type MeasureResource, type TestBundle } from './score.js'
+import { emptyDeck, scoreDeck, type DeckResult, type MeasureResource, type TestBundle } from './score.js'
 
 /** Directory inside a package that holds its test cases, one Bundle per file. */
 export const TESTS_DIR = 'tests'
@@ -41,9 +41,7 @@ export async function testPackage(
   models: Map<string, string>,
   valueSetDirs: string[],
 ): Promise<PackageResult> {
-  const empty: DeckResult = {
-    cases: 0, matched: 0, mismatched: [], unscored: [], missingValueSets: [], fallbackValueSets: [], compileErrors: [], rebound: [], unresolvedCriteria: [],
-  }
+  const empty = emptyDeck()
   const parsed = parseManifest(await readFile(join(dir, 'openquality.yaml'), 'utf8'))
   if (!parsed.ok) return { ...empty, dir, id: dir, blocked: 'openquality.yaml does not parse' }
   const { manifest } = parsed

@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs'
 import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeAll, describe, expect, it } from 'vitest'
-import { MODELINFO, closureOf, compile, rebindIncludes, resolveValueSets, scoreDeck, type LibrarySources, type MeasureResource, type TestBundle } from '../src/index.js'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { MODELINFO, closureOf, compile, fetchExpansions, rebindIncludes, resolveValueSets, scoreDeck, terminologyServer, type LibrarySources, type MeasureResource, type TestBundle } from '../src/index.js'
 
 // The smallest model the translator accepts. The real model files are fetched
 // at run time, and these tests must not need the network.
@@ -98,6 +98,17 @@ describe('scoreDeck', () => {
     expect(result.blocked).toBe('the translator reports errors in the CQL')
   })
 
+  it('does not count a report that states no population as a match', async () => {
+    const cases = [[], [{ population: [] }], [{ population: [population('measure-observation', 7)] }]].map((group, i) => {
+      const empty = testCase(`c${i}`, 1)
+      ;(empty.bundle.entry.at(-1)!.resource as any).group = group
+      return empty
+    })
+    const result = await run(CQL('true'), cases)
+    expect(result.matched).toBe(0)
+    expect(result.unscored.map((u) => u.reason)).toEqual(Array(3).fill('its MeasureReport states no expected populations'))
+  })
+
   it('says why a case could not be scored', async () => {
     const noReport = testCase('a', 1)
     noReport.bundle.entry.pop()
@@ -151,6 +162,62 @@ describe('value sets that hold one page of a longer list', () => {
     const whole = await write({ a: { expansion: { total: 3, contains: codes('1', '2', '3') } } })
     expect((await resolveValueSets([url('a')], [short, intersect])).store.size).toBe(0)
     expect(await resolveValueSets([url('a')], [short, whole])).toMatchObject({ fallback: [url('a')] })
+  })
+})
+
+describe('value sets defined by more than the codes they list', () => {
+  const listed = { system: 's', concept: [{ code: '1' }] }
+  const resolve = async (compose: object) => {
+    const dir = await mkdtemp(join(tmpdir(), 'oq-compose-'))
+    await writeFile(join(dir, 'a.json'), JSON.stringify({ resourceType: 'ValueSet', url: 'http://example.org/a', compose }))
+    return (await resolveValueSets(['http://example.org/a'], [dir])).store.size
+  }
+
+  it('are used when every include lists its codes', async () => {
+    expect(await resolve({ include: [listed, { system: 't', concept: [{ code: '2' }] }] })).toBe(1)
+  })
+
+  it.each([
+    ['a filter', { include: [listed, { system: 's', filter: [{ property: 'concept', op: 'is-a', value: '9' }] }] }],
+    ['a member set that is absent', { include: [listed, { valueSet: ['http://example.org/b'] }] }],
+    ['a whole code system', { include: [listed, { system: 't' }] }],
+    ['an exclusion', { include: [listed], exclude: [{ system: 's', concept: [{ code: '1' }] }] }],
+  ])('count as missing when there is %s', async (_, compose) => {
+    expect(await resolve(compose)).toBe(0)
+  })
+})
+
+describe('fetchExpansions', () => {
+  const all = ['1', '2', '3', '4'].map((code) => ({ system: 's', code }))
+  afterEach(() => vi.unstubAllGlobals())
+  /** A server that answers `page` codes at a time. */
+  const serve = (expansion: (offset: number) => object) =>
+    vi.stubGlobal('fetch', async (address: string) => {
+      const offset = Number(new URL(address).searchParams.get('offset'))
+      return new Response(JSON.stringify({ resourceType: 'ValueSet', expansion: expansion(offset) }))
+    })
+  const fetchAll = async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'oq-fetch-'))
+    const result = await fetchExpansions(['http://example.org/a'], terminologyServer('http://example.org'), dir)
+    const { store } = await resolveValueSets(['http://example.org/a'], [dir])
+    return { ...result, codes: store.get('http://example.org/a')?.expansion?.contains }
+  }
+
+  it('reads every page, with or without a stated total', async () => {
+    serve((offset) => ({ total: 4, contains: all.slice(offset, offset + 2) }))
+    expect((await fetchAll()).codes).toEqual(all)
+    serve((offset) => ({ contains: all.slice(offset, offset + 2) }))
+    expect((await fetchAll()).codes).toEqual(all)
+  })
+
+  it('stops when a server ignores the offset', async () => {
+    serve(() => ({ contains: all }))
+    expect((await fetchAll()).codes).toEqual(all)
+  })
+
+  it('reports a set that ends short of its total, and does not write it', async () => {
+    serve((offset) => ({ total: 4, contains: all.slice(offset, 3) }))
+    expect(await fetchAll()).toEqual({ fetched: [], failed: [{ url: 'http://example.org/a', reason: 'only 3 of 4 codes were returned' }], codes: undefined })
   })
 })
 

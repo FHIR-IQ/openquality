@@ -14,6 +14,9 @@ pnpm oq validate-all measures/cms-fhir-2026 measures/community
 pnpm oq pack <package-dir>
 pnpm oq fhir-package <package-dir>   # emit a FHIR NPM .tgz for CQL Studio et al
 pnpm oq fhir-bundle <package-dir>    # emit the CRMI artifact Bundle ($package shape)
+pnpm oq valuesets <roots...>       # fetch value set expansions into .cache/ (never committed)
+pnpm oq test <package-dir>         # run its test cases through the CQL; test-all for roots, test-sql for SQL
+pnpm oq score <dirs...> --patients <dir> --period 2026   # counts and rates over patient Bundles
 pnpm oq-import 2026-08-01          # regenerate the seed corpus (see below)
 node --import tsx packages/mcp/src/stdio.ts --root .   # MCP server over stdio, this clone
 pnpm --filter @openquality/mcp build                   # one-file npm build in packages/mcp/dist
@@ -46,8 +49,8 @@ manifest that the code does not enforce or that you have not verified.
 
 ## Architecture
 
-Four workspace packages, one dependency direction: `importer` → `core`,
-`cli` → `core`, `mcp` → `core`.
+Five workspace packages, one dependency direction: `importer` → `core`,
+`runner` → `core`, `cli` → `runner` and `core`, `mcp` → `core`.
 
 ### `packages/core` — validation
 
@@ -143,6 +146,20 @@ Consequences for anyone editing the importer:
 Verify a change with `pnpm oq-import 2026-08-01 && git diff --exit-code -- measures/`.
 The golden fixture in `packages/importer/test/fixtures/` catches emit changes in
 under a second without the ~450 MB download.
+
+### `packages/runner` — running a package
+
+Translates CQL to ELM, runs it with `fqm-execution`, runs SQL on FHIR queries in
+DuckDB and PostgreSQL, and compares counts with each test case's `MeasureReport`.
+`docs/running-measures.md` is the user-facing description; keep it in step.
+
+- **It fails closed.** A value set that is not known to be whole, or CQL that does
+  not translate, blocks the run. An engine answers "not a member" for a code it
+  was not given, and that looks like a clinical result.
+- A passing run does not change a package's conformance level.
+- `profiles.ts` decides which retrieves see a resource that names no QI-Core
+  profile. Every type with a "not done" profile must be in `NEGATED`.
+- The unit tests use no network: models and value sets are written by the test.
 
 ### `packages/mcp` — the corpus over MCP
 

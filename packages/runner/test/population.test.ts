@@ -9,6 +9,14 @@ describe('profiles for resources that name none', () => {
     expect(names({ resourceType: 'Procedure', status: 'completed' })).toEqual(['qicore-procedure'])
     expect(names({ resourceType: 'Procedure', status: 'not-done' })).toEqual(['qicore-procedurenotdone'])
     expect(names({ resourceType: 'MedicationRequest', status: 'active', doNotPerform: true })).toEqual(['qicore-medicationnotrequested'])
+    expect(names({ resourceType: 'Immunization', status: 'not-done' })).toEqual(['qicore-immunizationnotdone'])
+    expect(names({ resourceType: 'MedicationDispense', status: 'declined' })).toEqual(['qicore-medicationdispensedeclined'])
+    const refused = (valueBoolean: boolean) => ({
+      resourceType: 'DeviceRequest', status: 'active',
+      modifierExtension: [{ url: 'http://hl7.org/fhir/5.0/StructureDefinition/extension-DeviceRequest.doNotPerform', valueBoolean }],
+    })
+    expect(names(refused(true))).toEqual(['qicore-devicenotrequested'])
+    expect(names(refused(false))).toEqual(['qicore-devicerequest'])
     expect(names({ resourceType: 'Task', status: 'rejected' })).toEqual(['qicore-taskrejected'])
   })
 

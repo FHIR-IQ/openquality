@@ -15,7 +15,10 @@ const USCORE = 'http://hl7.org/fhir/us/core/StructureDefinition/us-core-'
 /** Types whose record of something not done has a profile of its own. */
 const NEGATED: Record<string, string> = {
   Communication: 'communicationnotdone',
+  DeviceRequest: 'devicenotrequested',
+  Immunization: 'immunizationnotdone',
   MedicationAdministration: 'medicationadministrationnotdone',
+  MedicationDispense: 'medicationdispensedeclined',
   MedicationRequest: 'medicationnotrequested',
   Observation: 'observationcancelled',
   Procedure: 'procedurenotdone',
@@ -43,7 +46,10 @@ function codes(concepts: unknown): string[] {
 
 function isNegated(r: Json): boolean {
   if (r.doNotPerform === true) return true
+  // R4 has no such element on DeviceRequest, so QI-Core carries it as an extension.
+  if ((Array.isArray(r.modifierExtension) ? r.modifierExtension : []).some((e: Json) => String(e?.url).endsWith('.doNotPerform') && e.valueBoolean === true)) return true
   if (r.resourceType === 'Observation') return r.status === 'cancelled'
+  if (r.resourceType === 'MedicationDispense') return r.status === 'declined'
   if (r.resourceType === 'Task') return r.status === 'rejected'
   return r.status === 'not-done'
 }

@@ -4,7 +4,8 @@ import { join } from 'node:path'
 /**
  * The model definitions the translator needs to type-check a `using` line.
  * Fetched at a pinned commit and cached, not vendored: they are 5 MB that this
- * project does not maintain.
+ * project does not maintain. The one small copy is a test fixture, so that the
+ * tests need no network; its source and licence are beside it.
  */
 export const MODELINFO = {
   repo: 'cqframework/clinical_quality_language',
@@ -24,11 +25,11 @@ const FILES: Record<string, string> = {
 const CACHE_DIR = join('.cache', 'modelinfo', MODELINFO.ref)
 
 /** Every supported model definition, keyed `name|version`, downloaded once. */
-export async function loadModelInfo(cacheDir: string = CACHE_DIR): Promise<Map<string, string>> {
-  await mkdir(cacheDir, { recursive: true })
+export async function loadModelInfo(): Promise<Map<string, string>> {
+  await mkdir(CACHE_DIR, { recursive: true })
   const loaded = await Promise.all(
     Object.entries(FILES).map(async ([key, path]) => {
-      const cached = join(cacheDir, `${key.replace('|', '-')}.xml`)
+      const cached = join(CACHE_DIR, `${key.replace('|', '-')}.xml`)
       const hit = await readFile(cached, 'utf8').catch(() => undefined)
       if (hit !== undefined) return [key, hit] as const
       const url = `https://raw.githubusercontent.com/${MODELINFO.repo}/${MODELINFO.ref}/${path}`

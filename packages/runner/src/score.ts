@@ -56,6 +56,13 @@ export interface DeckResult {
   unresolvedCriteria: { group: number; population: string; expression: string }[]
 }
 
+export const emptyPreparation = (): Preparation => ({
+  missingValueSets: [], fallbackValueSets: [], compileErrors: [], rebound: [], unresolvedCriteria: [],
+})
+
+/** A result in which nothing has run yet. */
+export const emptyDeck = (): DeckResult => ({ cases: 0, matched: 0, mismatched: [], unscored: [], ...emptyPreparation() })
+
 const libraryUrl = (name: string) => `http://openquality.us/Library/${name}`
 
 /** The measure, its ELM and its value sets, as the one Bundle the engine takes. */
@@ -93,7 +100,7 @@ export function readCase(name: string, bundle: TestBundle): TestCase | { name: s
   const resources = bundle.entry.map((e) => e.resource)
   const report = resources.find((r) => r.resourceType === 'MeasureReport') as MeasureReport | undefined
   const patients = resources.filter((r) => r.resourceType === 'Patient')
-  if (!report?.group || patients.length !== 1 || !patients[0].id) return { name, reason: unscorable(report, patients.length) }
+  if (!report || !statesPopulations(report) || patients.length !== 1 || !patients[0].id) return { name, reason: unscorable(report, patients.length) }
   return {
     name,
     patient: patients[0].id,
@@ -103,9 +110,19 @@ export function readCase(name: string, bundle: TestBundle): TestCase | { name: s
   }
 }
 
+/** Whether a report has any count to compare. One with none would match whatever the logic does. */
+const statesPopulations = (report: MeasureReport): boolean =>
+  (report.group ?? []).some((g) => g.population?.some((p) => isCompared(p.code?.coding?.[0]?.code)))
+
+/**
+ * Whether a population's count is a membership count. An observation is a
+ * value, not a count. MADiE writes it under several codes, all ending the same way.
+ */
+export const isCompared = (code: string | undefined): code is string => code !== undefined && !code.endsWith('-observation')
+
 function unscorable(report: MeasureReport | undefined, patients: number): string {
   if (!report) return 'it carries no expected MeasureReport'
-  if (!report.group) return 'its MeasureReport states no expected populations'
+  if (!statesPopulations(report)) return 'its MeasureReport states no expected populations'
   return patients === 1 ? 'its Patient has no id' : `it has ${patients} patients, and one is needed`
 }
 
@@ -136,7 +153,7 @@ export async function prepareMeasure(
   valueSetDirs: string[],
 ): Promise<{ state: Preparation; bundle?: EngineBundle }> {
   const compiled: CompileResult = compile(root, sources, models, { cacheDir: ELM_CACHE_DIR })
-  const state: Preparation = { missingValueSets: [], fallbackValueSets: [], compileErrors: compiled.errors, rebound: compiled.rebound, unresolvedCriteria: [] }
+  const state: Preparation = { ...emptyPreparation(), compileErrors: compiled.errors, rebound: compiled.rebound }
   if (compiled.elm.size < closureOf(root, sources).names.length || compiled.elm.size === 0) {
     return { state: { ...state, blocked: 'the CQL does not translate' } }
   }
@@ -204,7 +221,7 @@ export async function scoreDeck(
   cases: { name: string; bundle: TestBundle }[],
 ): Promise<DeckResult> {
   const { state, bundle } = await prepareMeasure(measure, root, sources, models, valueSetDirs)
-  const result: DeckResult = { cases: cases.length, matched: 0, mismatched: [], unscored: [], ...state }
+  const result: DeckResult = { ...emptyDeck(), ...state, cases: cases.length }
   if (!bundle) return result
 
   // The engine takes many patients at once and keys results by patient id, so a
@@ -244,9 +261,7 @@ export async function scoreDeck(
       testCase.report.group?.forEach((group, i) => {
         for (const population of group.population ?? []) {
           const code = population.code?.coding?.[0]?.code
-          // An observation is a value, not a membership count, and is not compared.
-          // MADiE writes it under several codes, all ending the same way.
-          if (!code || code.endsWith('-observation') || unresolved.has(`${i}|${code}`)) continue
+          if (!isCompared(code) || unresolved.has(`${i}|${code}`)) continue
           const expected = population.count ?? 0
           const got = countOf(actual.detailedResults?.[i], code)
           if (got !== expected) differences.push({ group: i, population: code, expected, actual: got })

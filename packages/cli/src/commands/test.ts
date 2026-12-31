@@ -1,10 +1,13 @@
+import { writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { findPackages, readCorpus } from '@openquality/core'
 import {
   VALUESET_DIR,
+  emptyDeck,
   loadModelInfo,
   testPackage,
   type PackageResult,
+  type Preparation,
 } from '@openquality/runner'
 import { defaultJobs, runWorkers } from '../workers.js'
 import type { Writer } from './validate.js'
@@ -15,9 +18,22 @@ export interface TestOptions {
   valuesets?: string[]
 }
 
+/** What a reader needs to know about the CQL and value sets behind any result, tested or scored. */
+export function describePreparation({ compileErrors, missingValueSets, fallbackValueSets, rebound }: Preparation, write: Writer): void {
+  for (const error of compileErrors) write(`         translator: ${error}`)
+  for (const url of missingValueSets) write(`         no complete expansion: ${url}`)
+  if (fallbackValueSets.length > 0) {
+    write(`         ${fallbackValueSets.length} value sets came from a fallback directory, not the first one`)
+  }
+  if (rebound.length > 0) {
+    const pairs = new Set(rebound.map((r) => `${r.include} ${r.declared} as ${r.used}`))
+    write(`         run against other library versions than declared: ${[...pairs].sort().join(', ')}`)
+  }
+}
+
 /** One line of outcome, then the detail that explains anything short of a full match. */
 export function describeResult(result: PackageResult, write: Writer): void {
-  const { matched, cases, mismatched, unscored, blocked, compileErrors, missingValueSets, fallbackValueSets, rebound, unresolvedCriteria } = result
+  const { matched, cases, mismatched, unscored, blocked, compileErrors, unresolvedCriteria } = result
   // Cases can match while the translator still objects. Another engine may
   // refuse such CQL, so it is never reported as a plain match.
   const status = blocked ? 'BLOCKED'
@@ -30,16 +46,8 @@ export function describeResult(result: PackageResult, write: Writer): void {
     write(`         ${name}: ${detail}`)
   }
   for (const { name, reason } of unscored) write(`         ${name}: not scored, ${reason}`)
-  for (const error of compileErrors) write(`         translator: ${error}`)
   for (const c of unresolvedCriteria) write(`         group ${c.group + 1} ${c.population} not compared: the CQL defines no "${c.expression}"`)
-  for (const url of missingValueSets) write(`         no complete expansion: ${url}`)
-  if (fallbackValueSets.length > 0) {
-    write(`         ${fallbackValueSets.length} value sets came from a fallback directory, not the first one`)
-  }
-  if (rebound.length > 0) {
-    const pairs = new Set(rebound.map((r) => `${r.include} ${r.declared} as ${r.used}`))
-    write(`         run against other library versions than declared: ${[...pairs].sort().join(', ')}`)
-  }
+  describePreparation(result, write)
 }
 
 async function runOne(dir: string, options: TestOptions): Promise<PackageResult> {
@@ -71,10 +79,16 @@ export async function runTestAll(
   await loadModelInfo()
   const tasks = queue.map((dir) => ({ dir, options: { corpus: options.corpus, valuesets: options.valuesets } }))
   const results = await runWorkers<(typeof tasks)[number], PackageResult>(WORKER, tasks, options.jobs ?? defaultJobs(), ({ dir }, blocked) => ({
-    dir, id: dir, cases: 0, matched: 0, mismatched: [], unscored: [], missingValueSets: [], fallbackValueSets: [], rebound: [], unresolvedCriteria: [], compileErrors: [], blocked,
+    ...emptyDeck(), dir, id: dir, blocked,
   }))
   results.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
-  const measures = results.filter((r) => r.cases > 0 || r.blocked)
+  if (options.json) await writeFile(options.json, `${JSON.stringify(results, null, 1)}\n`)
+  return summarise(results, write)
+}
+
+/** Every result worth a line, the totals, and the exit code: 0 only when nothing failed in any package. */
+export function summarise(results: PackageResult[], write: Writer): number {
+  const measures = results.filter((r) => r.cases > 0)
   for (const result of results) if (result.cases > 0 || result.blocked || result.compileErrors.length > 0) describeResult(result, write)
 
   const sum = (pick: (r: PackageResult) => number) => measures.reduce((n, r) => n + pick(r), 0)
@@ -85,11 +99,9 @@ export async function runTestAll(
     `${ran.filter((r) => r.matched === r.cases && !passed(r)).length} match but are not valid, ${measures.length - ran.length} blocked`)
   write(`${sum((r) => r.cases)} cases: ${sum((r) => r.matched)} match, ${sum((r) => r.mismatched.length)} differ, ` +
     `${sum((r) => r.unscored.length)} not scored, ${sum((r) => (r.blocked ? r.cases : 0))} in blocked packages`)
-  if (options.json) {
-    const { writeFile } = await import('node:fs/promises')
-    await writeFile(options.json, `${JSON.stringify(results, null, 1)}\n`)
-  }
-  return measures.every(passed) ? 0 : 1
+  const others = results.filter((r) => r.cases === 0 && !passed(r))
+  if (others.length > 0) write(`${others.length} packages without test cases have a problem of their own: ${others.filter((r) => r.blocked).length} blocked, ${others.filter((r) => !r.blocked).length} not valid`)
+  return results.every(passed) ? 0 : 1
 }
 
 export { runOne }

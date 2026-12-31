@@ -3,7 +3,7 @@
  *
  * These Measure resources code the opposite of what CMS publishes, so a
  * scorecard that trusts them reports good care as bad. The packages keep what
- * upstream wrote.
+ * upstream wrote. An entry goes in only with the package it names.
  */
 
 export type Direction = 'increase' | 'decrease'
@@ -11,7 +11,6 @@ export type Direction = 'increase' | 'decrease'
 export const PUBLISHED_DIRECTION: Record<string, Direction> = {
   'cms/children-who-have-dental-decay-or-cavities': 'decrease',
   'cms/diabetes-glycemic-status-assessment-greater-than-9': 'decrease',
-  'cms-dqm/use-of-high-risk-medications-in-older-adults': 'decrease',
   'cms/excessive-radiation-dose-or-inadequate-image-quality-for-diagnostic-computed-tomography-in-adults-clinician': 'decrease',
   'cms/excessive-radiation-dose-or-inadequate-image-quality-for-diagnostic-computed-tomography-in-adults-facility-iqr': 'decrease',
   'cms/excessive-radiation-dose-or-inadequate-image-quality-for-diagnostic-computed-tomography-in-adults-facility-oqr': 'decrease',

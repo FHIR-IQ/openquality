@@ -1,7 +1,8 @@
 import { writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import { VALUESET_DIR, loadModelInfo, type PopulationScore } from '@openquality/runner'
+import { VALUESET_DIR, emptyPreparation, loadModelInfo, type PopulationScore } from '@openquality/runner'
 import { defaultJobs, runWorkers } from '../workers.js'
+import { describePreparation } from './test.js'
 import type { Writer } from './validate.js'
 
 export interface ScoreTask {
@@ -18,12 +19,15 @@ const WORKER = fileURLToPath(new URL('./score-worker.ts', import.meta.url))
 export function describeScore(score: PopulationScore, write: Writer): void {
   write(`${score.id}`)
   write(`  ${score.title.trim()}`)
-  if (score.blocked) return write(`  not scored: ${score.blocked}`)
+  if (score.blocked) {
+    write(`  not scored: ${score.blocked}`)
+    return describePreparation(score, write)
+  }
   const better = score.direction === 'decrease' ? 'lower is better' : score.direction === 'increase' ? 'higher is better' : 'no direction stated'
   score.groups.forEach((group, i) => {
     const name = score.groups.length > 1 ? `group ${i + 1}: ` : ''
     const counts = Object.entries(group.counts).map(([code, n]) => `${code} ${n}`).join(', ')
-    const rate = group.rate === undefined ? 'no rate' : `${(group.rate * 100).toFixed(1)}% (${better})`
+    const rate = group.notCalculated ? `rate not calculated (${group.notCalculated})` : group.rate === undefined ? 'no rate' : `${(group.rate * 100).toFixed(1)}% (${better})`
     write(`  ${name}${rate}; ${counts}${score.direction && group.rate !== undefined ? `; ${group.gaps.length} patients with a gap` : ''}`)
   })
   if (score.directionCorrected) write("  direction taken from CMS's published measure, because the Measure resource codes the opposite")
@@ -32,6 +36,7 @@ export function describeScore(score: PopulationScore, write: Writer): void {
     write(`  WARNING: this logic reads the us-core-sex extension, and ${score.sexNotStated} of ${score.patients + score.failed.length} patients do not carry it, so its tests of sex fail for them`)
   }
   for (const { patient, reason } of score.failed) write(`  patient ${patient} not scored: ${reason}`)
+  describePreparation(score, write)
 }
 
 /** Exit code 0 only when every measure ran and every patient was evaluated in it. */
@@ -51,7 +56,7 @@ export async function runScore(
     sexFromBirthSex: options.sexFromBirthsex,
   }))
   const scores = await runWorkers<ScoreTask, PopulationScore>(WORKER, tasks, options.jobs ?? defaultJobs(), ({ dir }, blocked) => ({
-    id: dir, title: dir, directionCorrected: false, skipped: [], sexNotStated: 0, patients: 0, groups: [], failed: [], missingValueSets: [], fallbackValueSets: [], compileErrors: [], rebound: [], unresolvedCriteria: [], blocked,
+    ...emptyPreparation(), id: dir, title: dir, directionCorrected: false, skipped: [], sexNotStated: 0, patients: 0, groups: [], failed: [], blocked,
   }))
   for (const score of scores) describeScore(score, write)
   const skipped = new Set(scores.flatMap((s) => s.skipped))
