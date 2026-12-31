@@ -1,0 +1,538 @@
+title: "Abdomen Computed Tomography (CT) - Use of Contrast Material"
+cmitId: "00005"
+identifiers: [OP-10]
+programs: [Hospital Outpatient Quality Reporting]
+steward: Centers for Medicare & Medicaid Services
+type: process
+improvementNotation: decrease
+domain: [imaging-efficiency, patient-safety]
+setting: [hospital-outpatient]
+scoring: proportion
+basis: ExplanationOfBenefit
+period: { start: "2025-07-01", end: "2026-06-30" }
+description: >-
+  Of the outpatient hospital claims for a CT of the abdomen, or of the abdomen and pelvis together, the share
+  where the patient was scanned twice in one study, first without contrast and then with it. A lower share is better.
+rationale: >-
+  Scanning once without contrast and again with it about doubles the radiation dose of a single scan and exposes the
+  patient to the risks of the contrast material. For most reasons to image the abdomen one pass is enough, so a
+  high share of double scans can point to avoidable exposure. The measure leaves out patients with conditions
+  for which the double scan may be the right test.
+specification:
+  - title: "Rural Emergency Hospital Quality Reporting Specifications Manual, Measure Information Form OP-10"
+    url: "https://edge.sitecorecloud.io/michigansta4a14-msu70a4-prod718c-8cd0/media/project/msu/mcrh/docs/programs/hospital/reh_v30a_fullmanual.pdf"
+    version: "v3.0a, encounters 2026-01-01 through 2026-12-31"
+    retrieved: "2026-12-31"
+    access: >-
+      This is the CMS manual for a sister program that reports the same OP-10 measure, read from a copy a university
+      hosts. The Hospital Outpatient Quality Reporting manual, v19.0a for 2026, sits behind a CPT license
+      agreement on QualityNet and was not opened, so its OP-10 form has not been compared line by line.
+  - title: "Imaging Efficiency Measures Overview, QualityNet"
+    url: "https://qualitynet.cms.gov/outpatient/measures/imaging-efficiency"
+    version: "calendar year 2028 payment determination"
+    retrieved: "2026-12-31"
+    access: "Source of the measurement period."
+  - title: "OP-10 2024 Annual Reevaluation Report"
+    url: "https://qualitynet.cms.gov/files/66d9a1d42702fb414b4fdf5b?filename=OP-10_2024_ReevalReport.pdf"
+    version: "2024"
+    retrieved: "2026-12-31"
+    access: "Source for who is in the initial patient population and for the use of final claims."
+references:
+  - citation: "Mazloumi M, Van Gompel G, Kersemans V, de Mey J, Buls N. The presence of contrast agent increases organ radiation dose in contrast-enhanced CT. European Radiology. 2021;31(10):7540-7549."
+    url: "https://doi.org/10.1007/s00330-021-07763-7"
+coverage: >-
+  For one patient, the package finds outpatient institutional claims with an abdomen or abdominopelvic CT in the
+  period, removes claims with an excluded diagnosis, and flags those with a combined study. It counts claims,
+  while the CMS measure counts studies. It does not check that the patient has Medicare fee-for-service or that the
+  hospital is paid under the Outpatient Prospective Payment System; whoever loads the data must load only such claims.
+  It does not compute a facility's rate or apply the CMS minimum case count.
+decisions:
+  - "The measurement period is July 1, 2025 through June 30, 2026. QualityNet gives those dates for the 2028 payment determination. The manual says only that the window is one year of claims."
+  - "Claims are read as ExplanationOfBenefit, because the specification is written for final Medicare claims and QI-Core has no profile for them. A final claim is read as status active, use claim and outcome complete."
+  - "The unit counted is the claim. The specification counts each study once, but a study is a line inside a claim, and the populations and test runner used here work on whole resources, so this package counts claims. That is a choice of this package, not a FHIR rule. A claim with two abdomen CT lines counts once, and meets the numerator if either line is a combined study. Two CQL definitions count the lines on claims that are not excluded: Count Of Studies In Denominator After Exclusions, and Count Of Combined Studies In Numerator After Exclusions. Sum each over patients to get the proportion by study."
+  - "The outpatient hospital setting is read from claim type institutional and the CARIN Blue Button claim subtype outpatient. The specification names the setting but gives no code for it."
+  - "Medicare fee-for-service and the payment system are left to whoever loads the data. The specification gives no code for either, and a claim in FHIR does not reliably state the payment system."
+  - "A study belongs to the period by the date on its claim line. If the line has a period, its first day is used. If the line has no date, the first day of the claim is used. If neither has a date, the study is not counted."
+  - "An excluded diagnosis counts when it is on the same claim as the CT, in any position. The specification says principal or secondary, so a diagnosis marked only as admitting or as the patient's reason for the visit does not count. An entry with one of those types and another type, such as principal, counts. A diagnosis with no type counts."
+  - "A diagnosis on another claim does not exclude the CT, even on the same day. The specification looks at the diagnoses on the CT claim."
+  - "Excluded claims are reported in their own population. The specification removes them from the initial patient population, which gives the same rate once a user subtracts them."
+  - "One line for a scan without contrast and another for a scan with contrast do not make a combined study. The specification defines the numerator by the combined codes alone."
+  - "No age limit is applied. The CMS inventory lists a target population of 18 and over, but the measure information form has no age criterion."
+limitations:
+  - "Counting claims gives a different number from CMS whenever one claim carries more than one abdomen or abdominopelvic CT. The two study counts in the CQL are not populations, so the test cases do not check them."
+  - "Claims from Medicare Advantage or other payers, and from hospitals not paid under the Outpatient Prospective Payment System, are counted if they are loaded."
+  - "A claim without the CARIN Blue Button outpatient subtype is not counted. Data in another claim format must be mapped first."
+  - "A diagnosis given as a reference to a Condition resource is not read. The code must be on the claim."
+  - "The package does not check that a claim or a claim line was paid. A denied claim or line is counted if it is loaded. CMS says in its April 2024 questions and answers on the imaging efficiency measures that it uses paid claims."
+  - "Some of the CMS exclusion value sets hold more than their names suggest. For example, in the expansions used for testing, Adrenal Mass includes some brain and thyroid neoplasms, and Pancreatic Diseases includes some hypoglycemia codes. The package uses the value sets as published."
+  - "The synthetic cases were run with value set expansions from the public HL7 terminology server, tx.fhir.org, dated 2023 to 2026. They were not compared with a VSAC download."
+  - "The CARIN Blue Button codes for claim subtype and diagnosis type are not on the terminology server used to check codes. They were checked against the code systems published in that implementation guide, version 2.2.0."
+dataNeeded:
+  - "ExplanationOfBenefit: status, use, outcome, type, subType, billablePeriod"
+  - "ExplanationOfBenefit.item: productOrService with a CPT code, serviced"
+  - "ExplanationOfBenefit.diagnosis: diagnosis as an ICD-10-CM code, type"
+valueSetNotes:
+  "Abdomen CT Without Contrast": "named by the specification, denominator"
+  "Abdomen CT With Contrast": "named by the specification, denominator"
+  "Abdomen CT Without then With Contrast": "named by the specification, denominator and numerator"
+  "Adrenal Mass": "named by the specification, exclusion"
+  "Diseases of the Urinary System": "named by the specification, exclusion"
+  "Hematuria": "named by the specification, exclusion"
+  "Infections of the Kidney": "named by the specification, exclusion"
+  "Jaundice": "named by the specification, exclusion"
+  "Liver Lesion (Mass or Neoplasm)": "named by the specification, exclusion"
+  "Malignant Neoplasm of Bladder": "named by the specification, exclusion"
+  "Malignant Neoplasm of the Pancreas": "named by the specification, exclusion"
+  "Non-Traumatic Aortic Disease": "named by the specification, exclusion"
+  "Pancreatic Diseases": "named by the specification, exclusion"
+  "Unspecified Disorder of the Kidney And Ureter": "named by the specification, exclusion"
+groups:
+  - populations:
+      initial-population: { expression: Initial Population, description: "Outpatient hospital claims with a CT of the abdomen, or abdomen and pelvis, dated in the period." }
+      denominator: { expression: Denominator, description: "The initial population." }
+      denominator-exclusion: { expression: Denominator Exclusions, description: "Claims with one of eleven groups of conditions as principal or secondary diagnosis." }
+      numerator: { expression: Numerator, description: "Claims where a study was done without and then with contrast." }
+cases:
+  - name: numerator-abdomen
+    description: "A combined abdomen CT for abdominal pain. Combined studies count toward the numerator."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74170"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: numerator-abdominopelvic
+    description: "A combined abdominopelvic CT for abdominal pain. Combined studies count toward the numerator."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: denominator-only-74150
+    description: "One abdomen CT without contrast. It is a study in the denominator and not a combined one."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74150"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1}
+  - name: denominator-only-74160
+    description: "One abdomen CT with contrast. It is a study in the denominator and not a combined one."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74160"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1}
+  - name: denominator-only-74176
+    description: "One abdominopelvic CT without contrast. It is a study in the denominator and not a combined one."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74176"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1}
+  - name: denominator-only-74177
+    description: "One abdominopelvic CT with contrast. It is a study in the denominator and not a combined one."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74177"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1}
+  - name: other-ct-only
+    description: "A chest CT only, so no abdomen study to count."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "71250"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {}
+  - name: no-claims
+    description: "A patient with no claims."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    expect:
+      - {}
+  - name: two-single-phase-lines
+    description: "One line without contrast and one with contrast on the same claim. Neither is a combined code, so the numerator is not met."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74150"}]}, "servicedDate": "2026-01-15"}, {"sequence": 2, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74160"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1}
+  - name: two-studies-one-claim
+    description: "A single-phase and a combined study on one claim. The package counts the claim once, and it meets the numerator. The specification would count two studies, one of them in the numerator."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74176"}]}, "servicedDate": "2026-01-15"}, {"sequence": 2, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74170"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: two-claims
+    description: "Two claims on different days, one combined and one not. A patient can be counted more than once."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-03-02", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-03-02", "end": "2026-03-02"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74177"}]}, "servicedDate": "2026-03-02"}]}
+    expect:
+      - {"initial-population": 2, "denominator": 2, "numerator": 1}
+  - name: two-claims-one-excluded
+    description: "Two combined studies on two claims. Only the claim that carries hematuria is excluded, so the other still counts."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R31.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-03-02", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-03-02", "end": "2026-03-02"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-03-02"}]}
+    expect:
+      - {"initial-population": 2, "denominator": 2, "denominator-exclusion": 1, "numerator": 1}
+  - name: inpatient-claim
+    description: "A combined study on an inpatient claim. The measure covers outpatients only."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "inpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {}
+  - name: professional-claim
+    description: "A physician's claim for the combined study. The measure reads hospital claims."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {}
+  - name: cancelled-claim
+    description: "A cancelled claim is not a final claim."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "cancelled", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {}
+  - name: preauthorization
+    description: "A preauthorization is not a claim for a study that was done."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "preauthorization", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {}
+  - name: claim-not-complete
+    description: "A claim still being processed is not a final claim."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "queued", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {}
+  - name: first-day-of-period
+    description: "A combined study on July 1, 2025, the first day of the period."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2025-07-01", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2025-07-01", "end": "2025-07-01"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2025-07-01"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: day-before-period
+    description: "A combined study on June 30, 2025, the day before the period."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2025-06-30", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2025-06-30", "end": "2025-06-30"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2025-06-30"}]}
+    expect:
+      - {}
+  - name: last-day-of-period
+    description: "A combined study on June 30, 2026, the last day of the period."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-06-30", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-06-30", "end": "2026-06-30"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-06-30"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: day-after-period
+    description: "A combined study on July 1, 2026, the day after the period."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-07-01", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-07-01", "end": "2026-07-01"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-07-01"}]}
+    expect:
+      - {}
+  - name: line-dates-differ
+    description: "A claim that spans the end of the period. The single-phase study is on the last day and the combined study is on the next, so only the first is counted."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-07-01", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-06-30", "end": "2026-07-01"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74177"}]}, "servicedDate": "2026-06-30"}, {"sequence": 2, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-07-01"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1}
+  - name: line-period
+    description: "The line has a period that starts on the last day of the measurement period. The first day decides."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-07-01", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-06-30", "end": "2026-07-01"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedPeriod": {"start": "2026-06-30", "end": "2026-07-01"}}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: line-without-date
+    description: "The line has no date, so the first day of the claim is used."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: line-without-date-outside
+    description: "The line has no date and the claim starts before the period."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2025-06-30", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2025-06-30", "end": "2025-06-30"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}}]}
+    expect:
+      - {}
+  - name: excluded-adrenal-mass
+    description: "A combined study with an adrenal neoplasm as principal diagnosis, which excludes the claim."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "D44.11"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: excluded-urinary-system
+    description: "A combined study with acute cystitis as principal diagnosis, which excludes the claim."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "N30.00"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: excluded-hematuria
+    description: "A combined study with hematuria as principal diagnosis, which excludes the claim."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R31.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: excluded-kidney-infection
+    description: "A combined study with acute kidney infection as principal diagnosis, which excludes the claim."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "N10"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: excluded-jaundice
+    description: "A combined study with jaundice as principal diagnosis, which excludes the claim."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R17"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: excluded-liver-lesion
+    description: "A combined study with a benign liver neoplasm as principal diagnosis, which excludes the claim."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "D13.4"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: excluded-bladder-cancer
+    description: "A combined study with bladder cancer as principal diagnosis, which excludes the claim."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "C67.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: excluded-pancreatic-cancer
+    description: "A combined study with pancreatic cancer as principal diagnosis, which excludes the claim."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "C25.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: excluded-aortic-disease
+    description: "A combined study with an abdominal aortic aneurysm as principal diagnosis, which excludes the claim."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "I71.40"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: excluded-pancreatic-disease
+    description: "A combined study with acute pancreatitis as principal diagnosis, which excludes the claim."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "K85.90"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: excluded-kidney-disorder
+    description: "A combined study with an unspecified kidney disorder as principal diagnosis, which excludes the claim."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "N28.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: excluded-secondary-diagnosis
+    description: "Hematuria is a secondary diagnosis on the claim. Secondary diagnoses exclude too."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}, {"sequence": 2, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R31.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: excluded-single-phase
+    description: "A single-phase study with jaundice. The claim leaves the denominator although it was never in the numerator."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R17"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74177"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: excluded-untyped-diagnosis
+    description: "Hematuria is on the claim with no diagnosis type, so it counts as a claim diagnosis."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R31.9"}]}}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: reason-for-visit-only
+    description: "Hematuria is only the patient's reason for the visit, not a principal or secondary diagnosis, so the claim stays."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}, {"sequence": 2, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R31.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "patientreasonforvisit"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: admitting-diagnosis-only
+    description: "Hematuria is only an admitting diagnosis, so the claim stays."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}, {"sequence": 2, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R31.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "admitting"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: diagnosis-on-other-claim
+    description: "Hematuria is on a separate claim the same day that has no CT. The CT claim itself has no excluded diagnosis."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R31.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: no-diagnosis-listed
+    description: "A combined study on a claim with no diagnosis. Nothing excludes it."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: child
+    description: "A patient aged 10 with a combined study. The form sets no age limit, so the claim counts."
+    patient: { gender: female, birthDate: "2015-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: principal-and-reason-for-visit
+    description: "Hematuria is one diagnosis entry marked both principal and reason for the visit. It is the principal diagnosis, so the claim is excluded."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R31.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}, {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "patientreasonforvisit"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: secondary-and-admitting
+    description: "Hematuria is one diagnosis entry marked both admitting and secondary. It is a secondary diagnosis, so the claim is excluded."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}, {"sequence": 2, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R31.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "admitting"}]}, {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: admitting-and-reason-for-visit
+    description: "Hematuria is one diagnosis entry marked admitting and reason for the visit, and nothing else. It is neither principal nor secondary, so the claim stays."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}, {"sequence": 2, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R31.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "admitting"}]}, {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "patientreasonforvisit"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: excluded-diagnosis-position-25
+    description: "Hematuria is the 25th diagnosis on the claim. Any secondary position excludes."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}, {"sequence": 2, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}, {"sequence": 3, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}, {"sequence": 4, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}, {"sequence": 5, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}, {"sequence": 6, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}, {"sequence": 7, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}, {"sequence": 8, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}, {"sequence": 9, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}, {"sequence": 10, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}, {"sequence": 11, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}, {"sequence": 12, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}, {"sequence": 13, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}, {"sequence": 14, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}, {"sequence": 15, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}, {"sequence": 16, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}, {"sequence": 17, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}, {"sequence": 18, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}, {"sequence": 19, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}, {"sequence": 20, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}, {"sequence": 21, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}, {"sequence": 22, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}, {"sequence": 23, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}, {"sequence": 24, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}, {"sequence": 25, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R31.9"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: excluded-two-conditions
+    description: "Two excluded conditions on one claim. The claim is excluded once."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R31.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}, {"sequence": 2, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R17"}]}, "type": [{"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBClaimDiagnosisType", "code": "secondary"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: excluded-claim-two-studies
+    description: "A claim with two studies and hematuria. The diagnosis excludes the whole claim."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R31.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74176"}]}, "servicedDate": "2026-01-15"}, {"sequence": 2, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74170"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: two-combined-studies-one-claim
+    description: "Two combined studies on one claim. The package counts the claim once. The specification would count two studies, both in the numerator."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74170"}]}, "servicedDate": "2026-01-15"}, {"sequence": 2, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: two-claims-same-day
+    description: "Two claims on the same day with the same code. Each study counts, so a patient is counted twice."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {"initial-population": 2, "denominator": 2, "numerator": 2}
+  - name: draft-claim
+    description: "A draft claim is not a final claim."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "draft", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {}
+  - name: claim-entered-in-error
+    description: "A claim entered in error is not a final claim."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "entered-in-error", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {}
+  - name: claim-partial-outcome
+    description: "A claim that is only partly processed is not a final claim."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "partial", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {}
+  - name: claim-error-outcome
+    description: "A claim whose processing ended in an error is not a final claim."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "error", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {}
+  - name: predetermination
+    description: "A predetermination is not a claim for a study that was done."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "predetermination", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {}
+  - name: claim-without-subtype
+    description: "An institutional claim with no subtype. Nothing shows that it is an outpatient claim, so it is not counted."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-01-15", "end": "2026-01-15"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-01-15"}]}
+    expect:
+      - {}
+  - name: line-date-over-claim-date
+    description: "The claim starts on June 30, 2025, the day before the period, and the study is on July 1. The date on the line decides, so it counts."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2025-06-30", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2025-06-30", "end": "2025-06-30"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2025-07-01"}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: line-date-outside-claim-inside
+    description: "The claim starts on June 30, 2026, the last day of the period, and the study is on July 1. The date on the line decides, so it does not count."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-06-30", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-06-30", "end": "2026-06-30"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedDate": "2026-07-01"}]}
+    expect:
+      - {}
+  - name: line-period-starts-before
+    description: "The line has a period that starts on June 30, 2025, and ends on July 1. The first day decides, so it does not count."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2025-07-01", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2025-07-01", "end": "2025-07-01"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedPeriod": {"start": "2025-06-30", "end": "2025-07-01"}}]}
+    expect:
+      - {}
+  - name: last-evening-of-period
+    description: "The study starts at 11:30 pm local time on the last day of the period, which is already July 1 in UTC. The local date decides, so it counts."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-06-30", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "billablePeriod": {"start": "2026-06-30", "end": "2026-06-30"}, "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}, "servicedPeriod": {"start": "2026-06-30T23:30:00-05:00", "end": "2026-06-30T23:50:00-05:00"}}]}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: no-date-at-all
+    description: "Neither the line nor the claim has a date, so the study cannot be placed in the period."
+    patient: { gender: female, birthDate: "1950-05-01" }
+    resources:
+      - {"resourceType": "ExplanationOfBenefit", "status": "active", "type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}, "subType": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", "code": "outpatient"}]}, "use": "claim", "created": "2026-01-15", "insurer": {"display": "Medicare"}, "provider": {"display": "Example Hospital"}, "outcome": "complete", "insurance": [{"focal": true, "coverage": {"display": "Medicare Part B"}}], "diagnosis": [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "R10.9"}]}, "type": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", "code": "principal"}]}]}], "item": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "74178"}]}}]}
+    expect:
+      - {}

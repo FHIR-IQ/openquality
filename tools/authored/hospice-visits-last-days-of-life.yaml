@@ -1,0 +1,1405 @@
+title: Hospice Visits in the Last Days of Life
+cmitId: "00329"
+identifiers: ["CBE 3645"]
+programs: [Hospice Quality Reporting Program]
+steward: Centers for Medicare & Medicaid Services
+type: process
+improvementNotation: increase
+domain: [end-of-life-care]
+setting: [hospice]
+scoring: proportion
+basis: boolean
+period: { start: "2025-01-01", end: "2026-12-31" }
+description: >-
+  Among Medicare patients whose hospice stay ended in death, the share seen in person by a registered nurse
+  or a medical social worker on two or more of their last three days.
+rationale: >-
+  Symptoms are usually heaviest in the last days before death, and patients and caregivers need more help
+  then. Medicare sets no minimum number of hospice visits for this time, so the measure shows whether
+  hospices were there.
+specification:
+  - title: "Hospice Quality Reporting Program Quality Measure Specifications User's Manual (Chapter 3 and Table 5-2)"
+    url: https://www.cms.gov/files/document/hqrp-qm-users-manual-v1-04-508c.pdf
+    version: Version 1.04, effective February 25, 2026
+    retrieved: "2026-12-31"
+  - title: "Medicare Claims Processing Manual, Chapter 11, Processing Hospice Claims (section 30.3)"
+    url: https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/Downloads/clm104c11.pdf
+    version: Rev. 13190, issued April 24, 2025
+    retrieved: "2026-12-31"
+    access: "The measure manual refers to this chapter for the revenue codes. It is used here for how claim lines are dated and counted."
+references:
+  - citation: "Hui D, et al. Clinical Signs of Impending Death in Cancer Patients. The Oncologist. 2014;19(6):681-687."
+    url: https://doi.org/10.1634/theoncologist.2013-0457
+  - citation: "Teno JM, et al. Examining Variation in Hospice Visits by Professional Staff in the Last 2 Days of Life. JAMA Internal Medicine. 2016;176(3):364-370."
+    url: https://doi.org/10.1001/jamainternmed.2015.7479
+coverage: >-
+  Computes the initial population, denominator, both denominator exclusions and the numerator for one patient
+  from hospice claims. It does not compute a hospice's score, the 20-patient reporting minimum, or the state
+  and national averages. The measure has no risk adjustment.
+decisions:
+  - "Claims are read as ExplanationOfBenefit resources in the shape of the CARIN Blue Button Institutional profiles, because the measure is calculated from Medicare claims and QI-Core has no profile for ExplanationOfBenefit."
+  - "A hospice claim is an active institutional claim with at least one level of care line (revenue code 0651, 0652, 0655 or 0656). The specification starts from Medicare hospice claims without saying how to pick them out. Home health claims use the same visit codes, so the visit codes alone are not enough."
+  - "The date of death is the end date of the claim that carries discharge status 40, 41 or 42. The claims manual says the last claim of a stay runs through the date of death. If the billing period has no end, the end of the admission period is used."
+  - "Each patient is counted once. The specification counts stays that ended in death, and a patient has one. If more than one active claim shows a death in the period, the latest is used."
+  - "The measurement period is the eight calendar quarters of 2025 and 2026. The specification pools eight quarters but does not fix which ones in the text, so set the period to match the report you compare with. A stay belongs to the period in which the patient died, even if some of the final three days came before it."
+  - "Enrollment counts both the day of admission and the day of death, because the specification says calendar days. Admission two days before death is three days and stays in the measure."
+  - "The admission date is the start of the admission period on the claim that shows the death. The CARIN outpatient profile, which fits hospice claims, does not define an admission period, so without one the package uses the first day billed in the stay. The claims manual says the first claim after an election starts on the admission date. Earlier claims by the same hospice belong to the stay as long as no day is missing between them."
+  - "Respite (0655) and general inpatient (0656) lines are dated on their first day and their units are days, so the package works out the last day from the units. Continuous home care (0652) has a separate line for each day and its units are 15 minutes, so only its date is used."
+  - "The specification writes 055x and 056x, meaning any fourth digit. The CQL tests the first three digits of the revenue code rather than listing fourth digits that the specification does not list."
+  - "A visit needs both the revenue code and the HCPCS code: 055x with G0299, or 056x other than 0569 with G0155."
+  - "A line with modifier PM is not counted. Time before death on the same day is billed on its own line and does count."
+  - "A visit recorded as a period is dated on the day it ended, as the claims manual instructs for visits that cross midnight."
+  - "Visits and levels of care are taken from all claims by the hospice that billed the death, because monthly billing can split the final three days across two claims. After a transfer, only the receiving hospice's claims are used and the stay starts on its own admission date, because the specification asks how long the patient was enrolled with the hospice and scores each hospice."
+  - "No age limit is applied. The CMS inventory record gives a target age of 18 and over, but the measure specification has no age criterion."
+  - "A patient with an exclusion is reported in the denominator and in the denominator exclusion, and not in the numerator. Subtract the exclusions to get the denominator the specification uses."
+limitations:
+  - "The package does not check that the payer is Medicare Fee-for-Service. Run it only on Medicare hospice claims."
+  - "It does not attribute patients to a hospice. Group results by the provider on the claim that shows the death."
+  - "Revenue and discharge status codes must use the National Uniform Billing Committee (NUBC) code systems named by CARIN Blue Button, with all four digits of the revenue code. The CMS Blue Button data dictionary lists CMS's own code system addresses for these two fields, so that data must be mapped first or nobody will enter the population."
+  - "NUBC and CARIN codes could not be looked up on the public terminology server used by this repository, which does not hold those code systems. They were checked by hand against the two CMS manuals and the CARIN Blue Button guide."
+  - "Outpatient claims in the CARIN shape normally carry no admission date, so the short-stay exclusion depends on the hospice's earlier claims. Load at least the claim for the month before each death. Without it, a patient who died on the first or second of a month looks newly admitted and is wrongly excluded."
+  - "Without an admission date, a patient who left the hospice and was admitted again the next day looks like one continuous stay, so a short second stay is not excluded."
+  - "A respite or general inpatient line needs its units, or a service period with an end. Without them, care that began before the final three days and continued into them is not detected, and the patient is not excluded. CARIN Blue Button does not require units."
+  - "Claims are matched to the hospice by the provider reference, or by its identifier if there is no reference. If one hospice is written in different ways on different claims, visits and levels of care on the earlier claim are missed. The same happens when a hospice changes its provider number during a stay. If the provider has neither a reference nor an identifier, only the claim that shows the death is used."
+  - "Cancelled claims are ignored only if their status says so. Remove claims that were replaced before running the measure."
+dataNeeded:
+  - "ExplanationOfBenefit: status, use, type, provider, billablePeriod"
+  - "ExplanationOfBenefit.supportingInfo: discharge-status code, and admissionperiod timing if present"
+  - "ExplanationOfBenefit.item: revenue, productOrService, modifier, serviced date or period, quantity"
+groups:
+  - populations:
+      initial-population: { expression: Initial Population, description: "Patients whose hospice stay ended in death during the measurement period, shown by discharge status 40, 41 or 42 on a hospice claim." }
+      denominator: { expression: Denominator, description: "The initial population." }
+      denominator-exclusion: { expression: Denominator Exclusions, description: "Patients with continuous home care, respite care or general inpatient care on any of the final three days, or enrolled with the hospice for fewer than three calendar days." }
+      numerator: { expression: Numerator, description: "Patients with an in-person visit by a registered nurse or medical social worker, before death, on at least two of the day of death and the two days before it." }
+cases:
+  - name: rn-and-social-worker-visit-met
+    description: "Nurse visit two days before death and social worker visit on the day of death: two of the three days have a visit."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0561"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0155"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: visits-all-three-days-met
+    description: "A nurse visit on each of the final three days."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+          - {"sequence": 4, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: social-worker-only-two-days-met
+    description: "Social worker visits on the two days before death. Either discipline is enough."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0561"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0155"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0561"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0155"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: one-visit-day-not-met
+    description: "One nurse visit, on the day before death."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1}
+  - name: no-visit-not-met
+    description: "Only a level of care line, with no visits."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+    expect:
+      - {"initial-population": 1, "denominator": 1}
+  - name: two-visits-same-day-not-met
+    description: "A nurse and a social worker both visited the day before death. That is one day."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0561"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0155"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1}
+  - name: visit-three-days-before-death-not-met
+    description: "Visits three days before death and on the day of death. The first is outside the final three days."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-07", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1}
+  - name: lpn-visit-not-counted
+    description: "Practical nurse visits (G0300) on two days and one registered nurse visit."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0300"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0300"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+          - {"sequence": 4, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1}
+  - name: aide-visit-not-counted
+    description: "Aide visits (G0156) on two days and one registered nurse visit."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0571"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0156"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0571"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0156"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+          - {"sequence": 4, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1}
+  - name: social-worker-phone-call-not-counted
+    description: "Social worker phone calls (0569) on two days and one nurse visit."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0569"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0155"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0569"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0155"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+          - {"sequence": 4, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1}
+  - name: post-mortem-visit-not-counted
+    description: "A nurse visit the day before death, and on the day of death only a visit marked PM."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "modifier": [{"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "PM"}]}], "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1}
+  - name: visit-before-and-after-death-same-day-met
+    description: "On the day of death the nurse visit is on two lines, one without PM and one with it. The first counts, with the visit the day before."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+          - {"sequence": 4, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "modifier": [{"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "PM"}]}], "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: nursing-line-without-hcpcs-not-counted
+    description: "Two nursing lines carry no HCPCS code, so they cannot be shown to be registered nurse visits."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/data-absent-reason", "code": "not-applicable"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/data-absent-reason", "code": "not-applicable"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+          - {"sequence": 4, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1}
+  - name: hcpcs-under-wrong-revenue-code-not-counted
+    description: "G0299 is billed under the aide revenue category on two days. Both the revenue code and the HCPCS code are needed."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0571"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0571"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+          - {"sequence": 4, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1}
+  - name: hcpcs-https-system-met
+    description: "The same visits, with the HCPCS code system written with https as CARIN Blue Button does."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "https://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0561"}]}, "productOrService": {"coding": [{"system": "https://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0155"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: visit-crossing-midnight-met
+    description: "A nurse visit began three days before death and ended two days before. It is dated on the day it ended. A second visit was on the day of death."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedPeriod": {"start": "2026-03-07", "end": "2026-03-08"}, "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: discharge-status-41-met
+    description: "Same visits with discharge status 41."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "41"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: discharge-status-42-met
+    description: "Same visits with discharge status 42."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "42"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: live-discharge-not-in-population
+    description: "Transferred to another hospice (status 50). The stay did not end in death."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "50"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 0}
+  - name: claim-without-discharge-status-not-in-population
+    description: "The last claim has no discharge status, so the claims do not show a death."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 0}
+  - name: no-claims-not-in-population
+    description: "A patient with no hospice claim."
+    patient: { birthDate: "1940-05-01" }
+    expect:
+      - {"initial-population": 0}
+  - name: cancelled-claim-not-in-population
+    description: "The only claim with a death status was cancelled."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "cancelled"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 0}
+  - name: claim-without-level-of-care-not-in-population
+    description: "A claim with nursing visits but no hospice level of care line is not read as a hospice claim."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 0}
+  - name: death-day-before-period
+    description: "Died the day before the measurement period starts."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2024-12-22", "end": "2024-12-31"}
+        created: "2024-12-31"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2024-12-13"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2024-12-22", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2024-12-29", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2024-12-30", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 0}
+  - name: death-first-day-of-period-met
+    description: "Died on the first day of the period. The two visits were on the two days before it, which still belong to the final three days."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2024-12-23", "end": "2025-01-01"}
+        created: "2025-01-01"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2024-12-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2024-12-23", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2024-12-30", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2024-12-31", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: death-last-day-of-period-met
+    description: "Died on the last day of the period."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-12-22", "end": "2026-12-31"}
+        created: "2026-12-31"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-12-13"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-12-22", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-12-29", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-12-30", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: death-day-after-period
+    description: "Died the day after the measurement period ends."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-12-23", "end": "2027-01-01"}
+        created: "2027-01-01"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-12-14"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-12-23", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-12-30", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-12-31", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 0}
+  - name: continuous-home-care-two-days-before-death-excluded
+    description: "Continuous home care (0652) two days before death. Nurse visits on all three days do not matter once the stay is excluded."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 7}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0652"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 40}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 2}}
+          - {"sequence": 4, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 5, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+          - {"sequence": 6, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: continuous-home-care-three-days-before-death-met
+    description: "Continuous home care three days before death only. Its 40 units are 15-minute units, not days, so it does not reach the final three days."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 6}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0652"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-07", "quantity": {"value": 40}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 3}}
+          - {"sequence": 4, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 5, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+          - {"sequence": 6, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: respite-reaching-final-three-days-excluded
+    description: "Respite care (0655) starts six days before death for five days, so its last day is two days before death."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 3}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0655"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5004"}]}, "servicedDate": "2026-03-04", "quantity": {"value": 5}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 2}}
+          - {"sequence": 4, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 5, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+          - {"sequence": 6, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: respite-ending-before-final-three-days-met
+    description: "Respite care starts six days before death for four days, so its last day is three days before death."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 3}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0655"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5004"}]}, "servicedDate": "2026-03-04", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 3}}
+          - {"sequence": 4, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 5, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+          - {"sequence": 6, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: general-inpatient-on-day-of-death-excluded
+    description: "General inpatient care (0656) on the day of death only."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 9}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0656"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5006"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 1}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 4, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+          - {"sequence": 5, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: general-inpatient-service-period-excluded
+    description: "General inpatient care given as a service period that ends two days before death."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 4}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0656"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5006"}]}, "servicedPeriod": {"start": "2026-03-05", "end": "2026-03-08"}, "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 2}}
+          - {"sequence": 4, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 5, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+          - {"sequence": 6, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: general-inpatient-service-period-earlier-met
+    description: "General inpatient care given as a service period that ends three days before death."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 4}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0656"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5006"}]}, "servicedPeriod": {"start": "2026-03-05", "end": "2026-03-07"}, "quantity": {"value": 3}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 3}}
+          - {"sequence": 4, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 5, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+          - {"sequence": 6, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: enrolled-three-calendar-days-met
+    description: "Admitted two days before death: three calendar days with the hospice, so not excluded."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-08", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-08"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 3}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: enrolled-two-calendar-days-excluded
+    description: "Admitted the day before death: two calendar days, fewer than three. Visited on both."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-09", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-09"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 2}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: died-on-admission-day-excluded
+    description: "Admitted and died on the same day."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-10", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-10"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 1}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: admission-date-missing-met
+    description: "The claim has no admission period. The stay is not excluded, because nothing shows it was shorter than three days."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: visits-on-previous-monthly-claim-met
+    description: "Died on 1 March. The visits on 27 and 28 February are on the claim for February."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-02-01", "end": "2026-02-28"}
+        created: "2026-02-28"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-01-05"}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-02-01", "quantity": {"value": 28}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-02-27", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0561"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0155"}]}, "servicedDate": "2026-02-28", "quantity": {"value": 4}}
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-01"}
+        created: "2026-03-01"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-01-05"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 1}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: level-of-care-on-previous-monthly-claim-excluded
+    description: "Died on 1 March. Continuous home care on 28 February is on the claim for February."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-02-01", "end": "2026-02-28"}
+        created: "2026-02-28"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-01-05"}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-02-01", "quantity": {"value": 28}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0652"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-02-28", "quantity": {"value": 40}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-02-27", "quantity": {"value": 4}}
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-01"}
+        created: "2026-03-01"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-01-05"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 1}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: visits-by-another-hospice-not-counted
+    description: "Transferred two days before death, so three calendar days with the receiving hospice. The first hospice visited on the transfer day; the receiving hospice visited on one day only."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-08"}
+        created: "2026-03-08"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-b"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-01-05"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "50"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 8}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-08", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-08"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 3}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1}
+  - name: through-date-from-admission-period-met
+    description: "The claim has no billing period end. The end of the admission period gives the date of death."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20", "end": "2026-03-10"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: patient-under-18-met
+    description: "A 10-year-old. The manual sets no age limit for this measure."
+    patient: { birthDate: "2015-07-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: transferred-day-before-death-excluded
+    description: "Transferred the day before death: two calendar days with the receiving hospice, although the patient had been in hospice care since January."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-09"}
+        created: "2026-03-09"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-b"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-01-05"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "50"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 9}}
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-09", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-03-09"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 2}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: two-days-without-admission-period-excluded
+    description: "No admission period. The only claim starts the day before death, so the patient was enrolled for two calendar days."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-09", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 2}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: three-days-without-admission-period-met
+    description: "No admission period. The only claim starts two days before death, which is three calendar days. Visited on two of them."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-08", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 3}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: monthly-claims-without-admission-period-met
+    description: "No admission period. Died on 1 March, but the same hospice billed all of February, so the stay is not short. Visited on 27 and 28 February."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-02-01", "end": "2026-02-28"}
+        created: "2026-02-28"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-02-01", "quantity": {"value": 28}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-02-27", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0561"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0155"}]}, "servicedDate": "2026-02-28", "quantity": {"value": 4}}
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-01"}
+        created: "2026-03-01"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 1}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: readmitted-without-admission-period-excluded
+    description: "No admission period. Transferred to another hospice on 5 March, then admitted again to the first hospice the day before death. The second stay is two calendar days."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-02-20", "end": "2026-03-05"}
+        created: "2026-03-05"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "50"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-02-20", "quantity": {"value": 14}}
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-09", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 2}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: admission-date-without-earlier-claim-not-met
+    description: "Died on 1 March and the February claim is missing. The admission date in January shows a long stay, so it is not excluded. One visit day is on file."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-01"}
+        created: "2026-03-01"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-01-05"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 1}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1}
+  - name: provider-name-only-met
+    description: "The provider has a name but no reference or identifier. Visits on the claim that shows the death still count."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"display": "Hospice A"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: provider-name-only-general-inpatient-excluded
+    description: "The provider has a name only. General inpatient care two days before death on the claim that shows the death still excludes the patient."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"display": "Hospice A"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 7}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0656"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5006"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 3}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 4, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: respite-without-units-in-final-days-excluded
+    description: "Respite care starts two days before death. The units are missing, but the start date alone puts it in the final three days."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 7}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0655"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5004"}]}, "servicedDate": "2026-03-08"}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 4, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1}
+  - name: visits-on-cancelled-claim-not-counted
+    description: "Died on 1 March with a visit that day. The February claim with two more visit days was cancelled."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "cancelled"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-02-01", "end": "2026-02-28"}
+        created: "2026-02-28"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-01-05"}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-02-01", "quantity": {"value": 28}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-02-27", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0561"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0155"}]}, "servicedDate": "2026-02-28", "quantity": {"value": 4}}
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-01"}
+        created: "2026-03-01"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-01-05"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 1}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1}
+  - name: preauthorization-not-in-population
+    description: "The only record is a preauthorization, not a claim."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "preauthorization"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 0}
+  - name: professional-claim-not-in-population
+    description: "The only record is a professional claim. Hospice stays are billed on institutional claims."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 0}
+  - name: nursing-other-fourth-digits-met
+    description: "Nurse visits under revenue codes 0550 and 0559. Any fourth digit in 055x qualifies."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0550"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-08", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0559"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: post-mortem-modifier-https-not-counted
+    description: "Visits on the day before death and the day of death, the second marked PM with the https form of the HCPCS system. One qualifying day."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+          - {"sequence": 3, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "modifier": [{"coding": [{"system": "https://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "PM"}]}], "servicedDate": "2026-03-10", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1}
+  - name: same-visit-on-two-claims-counted-once
+    description: "The original claim and its corrected version are both active and list the same nurse visit. One visit day."
+    patient: { birthDate: "1940-05-01" }
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2026-03-01", "end": "2026-03-10"}
+        created: "2026-03-10"
+        insurer: {"display": "Medicare"}
+        provider: {"reference": "Organization/hospice-a"}
+        outcome: "complete"
+        supportingInfo: [{"sequence": 1, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "admissionperiod"}]}, "timingPeriod": {"start": "2026-02-20"}}, {"sequence": 2, "category": {"coding": [{"system": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", "code": "discharge-status"}]}, "code": {"coding": [{"system": "https://www.nubc.org/CodeSystem/PatDischargeStatus", "code": "40"}]}}]
+        insurance: [{"focal": true, "coverage": {"display": "Medicare Part A"}}]
+        item:
+          - {"sequence": 1, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0651"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "Q5001"}]}, "servicedDate": "2026-03-01", "quantity": {"value": 10}}
+          - {"sequence": 2, "revenue": {"coding": [{"system": "https://www.nubc.org/CodeSystem/RevenueCodes", "code": "0551"}]}, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G0299"}]}, "servicedDate": "2026-03-09", "quantity": {"value": 4}}
+    expect:
+      - {"initial-population": 1, "denominator": 1}

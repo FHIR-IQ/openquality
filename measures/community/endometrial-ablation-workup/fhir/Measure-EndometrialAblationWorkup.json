@@ -1,0 +1,145 @@
+{
+  "resourceType": "Measure",
+  "id": "EndometrialAblationWorkup",
+  "url": "http://openquality.us/Measure/EndometrialAblationWorkup",
+  "version": "0.1.0",
+  "name": "EndometrialAblationWorkup",
+  "title": "Appropriate Workup Prior to Endometrial Ablation",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of adults having an endometrial ablation whose uterine lining was sampled, or biopsied at hysteroscopy, with results on record, in the year before the ablation.",
+  "effectivePeriod": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "library": [
+    "http://openquality.us/Library/EndometrialAblationWorkup"
+  ],
+  "rationale": "The specification reports that the guideline it cites lists endometrial cancer and hyperplasia as reasons not to ablate, and makes endometrial sampling and an assessment of the uterine cavity part of the evaluation before ablation (Laberge 2015). The guideline itself was not read for this package.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "2026 MIPS Clinical Quality Measure, Quality ID #448: Appropriate Workup Prior to Endometrial Ablation, Version 10.0, December 2025",
+      "url": "https://qpp.cms.gov/docs/QPP_quality_measure_specifications/CQM-Measures/2026_Measure_448_MIPSCQM.pdf"
+    },
+    {
+      "type": "citation",
+      "citation": "Laberge P, Leyland N, Murji A, et al. Endometrial Ablation in the Management of Abnormal Uterine Bleeding. J Obstet Gynaecol Can. 2015;37(4):362-376."
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "boolean"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Patients aged 18 or older on the date of their first endometrial ablation in the measurement period.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The initial population.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Patients who had another endometrial ablation in the 12 months before the index date.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Patients for whom endometrial sampling, or hysteroscopy with biopsy, with results was reported for the 12 months before the index date.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}

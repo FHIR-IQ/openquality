@@ -1,0 +1,141 @@
+{
+  "resourceType": "Measure",
+  "id": "NursingHomePhysicalRestraintsLongStay",
+  "url": "http://openquality.us/Measure/NursingHomePhysicalRestraintsLongStay",
+  "version": "0.1.0",
+  "name": "NursingHomePhysicalRestraintsLongStay",
+  "title": "Percent of Residents Who Were Physically Restrained (Long Stay)",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of long-stay nursing home residents whose most recent MDS 3.0 assessment in the episode records daily use of a trunk restraint, a limb restraint or a chair that prevents rising. A lower rate is better.",
+  "effectivePeriod": {
+    "start": "2026-01-01",
+    "end": "2026-03-31"
+  },
+  "library": [
+    "http://openquality.us/Library/NursingHomePhysicalRestraintsLongStay"
+  ],
+  "rationale": "Federal rules for nursing homes give residents the right to be free from physical restraints that are used for discipline or convenience and are not required to treat a medical symptom (42 CFR 483.12(a)(2)). Counting residents who are restrained every day shows where that practice persists. The specification itself gives no rationale.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "MDS 3.0 Quality Measures User's Manual, v18.0, effective January 1, 2026, March 2026 errata release",
+      "url": "https://www.cms.gov/files/zip/mds-qm-users-manual-v18-0-effective-1-1-2026-associated-user-manuals-march-2026.zip"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "boolean"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Residents whose latest episode ends in the target period, or is ongoing at its end, with 101 or more days in the facility.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "Long-stay residents with a target assessment.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Residents not in the numerator whose target assessment leaves any of the five restraint items unanswered.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Residents whose target assessment records daily use of a trunk restraint in bed, a limb restraint in bed, a trunk restraint out of bed, a limb restraint out of bed, or a chair that prevents rising.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,418 @@
+title: Appropriate Workup Prior to Endometrial Ablation
+cmitId: "00077"
+identifiers: [MIPS 448]
+programs: [MIPS]
+steward: Centers for Medicare & Medicaid Services
+type: process
+improvementNotation: increase
+domain: [womens-health]
+setting: [ambulatory, hospital]
+scoring: proportion
+basis: boolean
+period: { start: "2026-01-01", end: "2026-12-31" }
+description: >-
+  The share of adults having an endometrial ablation whose uterine lining was sampled, or biopsied at
+  hysteroscopy, with results on record, in the year before the ablation.
+rationale: >-
+  The specification reports that the guideline it cites lists endometrial cancer and hyperplasia as
+  reasons not to ablate, and makes endometrial sampling and an assessment of the uterine cavity part of
+  the evaluation before ablation (Laberge 2015). The guideline itself was not read for this package.
+specification:
+  - title: "2026 MIPS Clinical Quality Measure, Quality ID #448: Appropriate Workup Prior to Endometrial Ablation"
+    url: https://qpp.cms.gov/docs/QPP_quality_measure_specifications/CQM-Measures/2026_Measure_448_MIPSCQM.pdf
+    version: Version 10.0, December 2025
+    retrieved: "2026-12-31"
+references:
+  - citation: "Laberge P, Leyland N, Murji A, et al. Endometrial Ablation in the Management of Abnormal Uterine Bleeding. J Obstet Gynaecol Can. 2015;37(4):362-376."
+coverage: >-
+  Computes the initial population, denominator, denominator exclusion and numerator for one patient. The
+  numerator is read only from the quality data code G9823 that a clinician reports with the ablation. The
+  package does not look for the sampling procedure, the hysteroscopy or the pathology result in the record.
+decisions:
+  - "The specification says both that the measure is submitted once per performance period and that it is submitted each time a procedure is performed. The package counts each patient once, because the specification defines the index date as the first ablation in the period and every other date depends on it."
+  - "Age is taken on the index date. The specification says the date of the encounter, and the ablation is the only encounter it describes."
+  - "The 12 months before the index date start on the same calendar day one year earlier, which counts, and end the day before the index date. The specification excludes the index date but does not say whether the first day counts."
+  - "The numerator uses G9823, the only code the specification gives for it. The specification lets implementers use other codes that meet the intent but does not name any, so none were added."
+  - "G9822, G9823 and G9824 are read as Procedure resources and must be dated on the index date. Each code is a statement about the 12 months before the ablation it is reported with, so a code dated with a later ablation describes a different 12 months."
+  - "A patient is excluded by an earlier ablation record or by G9822. The specification lists the code, and the record is direct evidence of the same fact."
+  - "A procedure is dated by the day it started and must have status completed."
+  - "Exclusions are reported as their own population. The specification's flow removes them before it counts the denominator, which gives the same rate once a user subtracts them."
+  - "If G9823 and G9824 are both reported for the index ablation, the numerator is met, because the specification's flow checks G9823 first."
+limitations:
+  - "A patient whose biopsy and result are in the record but who has no G9823 is counted as not meeting the numerator. An organization without quality data codes must first map its own evidence to G9823."
+  - "The specification leaves a case with neither G9823 nor G9824 out of the performance rate and counts it against data completeness. Here that patient stays in the denominator as not met. The CQL definition Has Performance Reported tells the two apart."
+  - "Quality data codes usually arrive on claims. A Claim or ExplanationOfBenefit resource is not read; the codes must be loaded as Procedure resources."
+  - "The specification removes procedures done by telehealth. The package does not test for this, because the specification gives no code for it and an ablation is done in person."
+  - "The package does not attribute patients to a clinician or group."
+  - "The engine used for the test cases finds a resource only if its meta.profile names the QI-Core profile, so every test resource carries one."
+dataNeeded:
+  - "Patient: birthDate"
+  - "Procedure: status, code, performed (ablations, from 12 months before the measurement period, and quality data codes)"
+groups:
+  - populations:
+      initial-population: { expression: Initial Population, description: "Patients aged 18 or older on the date of their first endometrial ablation in the measurement period." }
+      denominator: { expression: Denominator, description: "The initial population." }
+      denominator-exclusion: { expression: Denominator Exclusions, description: "Patients who had another endometrial ablation in the 12 months before the index date." }
+      numerator: { expression: Numerator, description: "Patients for whom endometrial sampling, or hysteroscopy with biopsy, with results was reported for the 12 months before the index date." }
+cases:
+  - name: numerator-met
+    description: >-
+      Ablation on 2026-06-15 and the performance-met code reported that day.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedPeriod: { start: "2026-06-15T13:00:00Z", end: "2026-06-15T14:00:00Z" } }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedPeriod: { start: "2026-06-15T13:00:00Z", end: "2026-06-15T14:00:00Z" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: numerator-reported-not-met
+    description: >-
+      Ablation on 2026-06-15 with the performance-not-met code reported.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9824" }] }, performedDateTime: "2026-06-15" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: numerator-nothing-reported
+    description: >-
+      Ablation on 2026-06-15 and no quality data code. In the denominator, numerator not met.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-06-15" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: ablation-cpt-58356
+    description: >-
+      Ablation recorded with CPT 58356 and the workup reported.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58356" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-06-15" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: ablation-cpt-58563
+    description: >-
+      Ablation recorded with CPT 58563 and the workup reported.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58563" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-06-15" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: ablation-pcs-0u5b0zz
+    description: >-
+      Ablation recorded with ICD-10-PCS 0U5B0ZZ and the workup reported.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/ICD10", code: "0U5B0ZZ" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-06-15" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: ablation-pcs-0u5b3zz
+    description: >-
+      Ablation recorded with ICD-10-PCS 0U5B3ZZ and the workup reported.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/ICD10", code: "0U5B3ZZ" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-06-15" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: ablation-pcs-0u5b4zz
+    description: >-
+      Ablation recorded with ICD-10-PCS 0U5B4ZZ and the workup reported.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/ICD10", code: "0U5B4ZZ" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-06-15" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: ablation-pcs-0u5b7zz
+    description: >-
+      Ablation recorded with ICD-10-PCS 0U5B7ZZ and the workup reported.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/ICD10", code: "0U5B7ZZ" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-06-15" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: ablation-pcs-0u5b8zz
+    description: >-
+      Ablation recorded with ICD-10-PCS 0U5B8ZZ and the workup reported.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/ICD10", code: "0U5B8ZZ" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-06-15" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: no-ablation
+    description: >-
+      No ablation. A performance-met code alone does not bring the patient in.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-06-15" }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: ablation-not-done
+    description: >-
+      The only ablation has status not-done, so it did not happen.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: not-done, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-06-15" }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: age-18-on-index-date
+    description: >-
+      Turns 18 on the day of the ablation.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "2008-06-15" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-06-15" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: age-17-on-index-date
+    description: >-
+      Turns 18 the day after the ablation, so is 17 on the index date.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "2008-06-16" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-06-15" }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: ablation-first-day-of-period
+    description: >-
+      Ablation on 2026-01-01, the first day of the period.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-01-01" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-01-01" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: ablation-day-before-period
+    description: >-
+      Only ablation is on 2025-12-31, the day before the period.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2025-12-31" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2025-12-31" }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: ablation-last-day-of-period
+    description: >-
+      Ablation on 2026-12-31, the last day of the period.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-12-31" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-12-31" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: ablation-day-after-period
+    description: >-
+      Only ablation is on 2027-01-01, the day after the period.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2027-01-01" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2027-01-01" }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: exclusion-ablation-12-months-before
+    description: >-
+      Earlier ablation on 2025-06-15, exactly 12 months before the index date. Excluded.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58563" }] }, performedDateTime: "2025-06-15" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: exclusion-ablation-over-12-months-before
+    description: >-
+      Earlier ablation on 2025-06-14, one day more than 12 months before the index date. Not excluded.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58563" }] }, performedDateTime: "2025-06-14" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-06-15" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: exclusion-ablation-day-before
+    description: >-
+      Earlier ablation on 2025-12-31, the day before an index ablation on 2026-01-01. Excluded.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-01-01" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/ICD10", code: "0U5B8ZZ" }] }, performedDateTime: "2025-12-31" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: exclusion-same-day-ablation-record
+    description: >-
+      Two ablation records on the index date, one CPT and one ICD-10-PCS. The index date itself is not part of the look-back, so no exclusion.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/ICD10", code: "0U5B8ZZ" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-06-15" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: exclusion-prior-ablation-not-done
+    description: >-
+      The earlier ablation has status not-done, so it does not exclude.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: not-done, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58563" }] }, performedDateTime: "2025-12-01" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-06-15" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: exclusion-reported
+    description: >-
+      The prior-ablation code G9822 is reported on the index date with no earlier ablation record. Excluded.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9822" }] }, performedDateTime: "2026-06-15" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: exclusion-reported-on-later-ablation
+    description: >-
+      Ablations on 2026-03-02 and 2026-09-01. G9822 belongs to the second one, which is not the index ablation, so the patient is not excluded.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-03-02" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-03-02" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-09-01" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9822" }] }, performedDateTime: "2026-09-01" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: workup-reported-on-later-ablation
+    description: >-
+      Ablations on 2026-03-02 and 2026-09-01. The workup is reported only for the second. The first one is the index, so the numerator is not met.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-03-02" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-09-01" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-09-01" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: workup-code-entered-in-error
+    description: >-
+      The performance-met code has status entered-in-error, so it does not count.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: entered-in-error, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-06-15" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: both-workup-codes-reported
+    description: >-
+      G9823 and G9824 are both reported for the index ablation. The specification's flow checks G9823 first, so the numerator is met.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9824" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-06-15" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: excluded-with-workup-reported
+    description: >-
+      Earlier ablation six months before the index date, and G9823 is also reported. The flow stops at the exclusion, so the numerator is not counted.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58563" }] }, performedDateTime: "2025-12-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-06-15" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: exclusion-code-entered-in-error
+    description: >-
+      G9822 has status entered-in-error, so it does not exclude.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: entered-in-error, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9822" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-06-15" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: ablation-in-progress
+    description: >-
+      The only ablation has status in-progress, so there is no completed ablation.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: in-progress, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-06-15" }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: ablation-undated
+    description: >-
+      The only ablation has no performed date, so it cannot be placed in the period.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] } }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-06-15" }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: index-skips-ablation-not-done
+    description: >-
+      An ablation on 2026-03-02 was not done and one on 2026-09-01 was completed. The completed one sets the index date, and its workup is reported.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: not-done, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-03-02" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-09-01" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-09-01" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: age-17-at-first-of-two-ablations
+    description: >-
+      Turns 18 on 2026-06-15, between ablations on 2026-03-02 and 2026-09-01. Age is taken on the index date, the first ablation, so the patient is not in the population.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "2008-06-15" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-03-02" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-09-01" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-09-01" }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: workup-code-dated-day-before
+    description: >-
+      G9823 is dated the day before the index ablation. The code is read only when it is reported with the index ablation, a reading recorded in the README, so the numerator is not met.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-06-14" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: exclusion-code-dated-day-before
+    description: >-
+      G9822 is dated the day before the index ablation, so it was not reported with it and does not exclude.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedDateTime: "2026-06-15" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9822" }] }, performedDateTime: "2026-06-14" }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-06-15" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: ablation-crosses-into-period
+    description: >-
+      The only ablation starts at 23:30 on 2025-12-31 and ends on 2026-01-01. A procedure is dated by its start, so it is before the period.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedPeriod: { start: "2025-12-31T23:30:00Z", end: "2026-01-01T00:30:00Z" } }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-01-01" }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: ablation-crosses-out-of-period
+    description: >-
+      The ablation starts at 23:30 on 2026-12-31 and ends on 2027-01-01. It is dated by its start, the last day of the period.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedPeriod: { start: "2026-12-31T23:30:00Z", end: "2027-01-01T00:30:00Z" } }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-12-31" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: ablation-last-evening-local-time
+    description: >-
+      The ablation is at 20:00 on 2026-12-31 five hours behind UTC. The local calendar day counts, so it is in the period.
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1980-04-10" }
+    resources:
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.ama-assn.org/go/cpt", code: "58353" }] }, performedPeriod: { start: "2026-12-31T20:00:00-05:00", end: "2026-12-31T21:00:00-05:00" } }
+      - { resourceType: Procedure, meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"] }, status: completed, code: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "G9823" }] }, performedDateTime: "2026-12-31" }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }

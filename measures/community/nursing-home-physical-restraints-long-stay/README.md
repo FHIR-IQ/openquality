@@ -1,0 +1,76 @@
+# Percent of Residents Who Were Physically Restrained (Long Stay)
+
+> Draft written by AI agents from the public specification named below, and reviewed by AI agents.
+> No clinician and no measure steward has reviewed it. Do not use it for reporting or for care.
+
+## Intent
+
+The share of long-stay nursing home residents whose most recent MDS 3.0 assessment in the episode records daily use of a trunk restraint, a limb restraint or a chair that prevents rising. A lower rate is better.
+
+CMS programs that list this measure: Nursing Home Quality Initiative. CMS Measures Inventory Tool (CMIT) measure ID 00529. Steward: Centers for Medicare & Medicaid Services.
+The steward did not write, review or endorse this package.
+
+### Why it is measured
+
+Federal rules for nursing homes give residents the right to be free from physical restraints that are used for discipline or convenience and are not required to treat a medical symptom (42 CFR 483.12(a)(2)). Counting residents who are restrained every day shows where that practice persists. The specification itself gives no rationale.
+
+### What this package computes
+
+The whole measure for one resident, one facility and one calendar quarter: stays, episode, days in the facility, target assessment, exclusion and numerator. The specification applies no risk adjustment to it. Averaging a facility's quarters, as public reporting does, is left out.
+
+## How the specification was read
+
+- MDS record. One Observation (QI-Core Screening Assessment) holds one MDS record: an assessment, an entry or discharge record, or a death in facility record. Its code is the LOINC panel code for the MDS version, and each MDS item is a component with the item's LOINC code. A QuestionnaireResponse was not used because its items carry a linkId and no code in FHIR R4, so the logic would depend on one vendor's form. Separate linked Observations were not used because every rule here reads several items of the same record.
+- MDS answers. A coded answer is the LOINC answer code (A0310A = 02 is LA15-3), not the MDS digit. A dash is a component with dataAbsentReason and no value. A date item is a valueDateTime with a date only.
+- Panel codes. LOINC has one panel for the whole instrument in each MDS version and, for versions 1.14.1 to 1.20.1, one for each item set (such as NQ, the quarterly). The logic accepts both, because either is a correct code for one record. An episode can start years before the target period, so older versions are listed too, including codes LOINC has since deprecated. For versions before 1.14.1 only the whole-instrument code was found. The panel code only finds the record; what kind of record it is comes from A0310. The next MDS version needs new codes here.
+- Swing beds. The two item sets used only by swing-bed hospitals (SP and SD) are not read, because the measure is about nursing homes. The tracking item set and some older ones have one LOINC code for both settings, and those are read.
+- Item codes for dates. LOINC 50786-3 (Date of entry) stands for A1600 and 52525-3 (Discharge date) for A2000. They were chosen by name on the HL7 terminology server. The membership list of the MDS panel on loinc.org refused automated requests, so it was not checked that the panel uses these two codes.
+- Record status. Only final, amended and corrected Observations are read. An inactivated MDS record is entered-in-error, and a modified record replaces the one it corrects.
+- Target period. The measurement period is the long-stay target period, one calendar quarter. Records with a target date after it are ignored, so a resident discharged later counts as still there.
+- Target date. It is the entry date for an entry record, the discharge date for a discharge or death record and the assessment reference date for the rest. It is read from the items, not from Observation.effective. A record with no target date, or with no A0310F answer, cannot be placed and is ignored.
+- Facility. The first performer of the Observation is the facility. The specification builds episodes within one facility, so when a resident has records from several, only those of the facility with the latest record count.
+- Long stay. The logic counts the days of every stay in the latest episode and requires 101 or more. The day of entry counts and the day of discharge does not. The specification does not say whether the last day of the target period counts for a resident who is still there. It is counted, because only a day of discharge is excepted.
+- Reentry. The dates decide, as Chapter 4 says: a return within 30 days of a discharge with return anticipated continues the episode, and any other return starts a new one. A1700 is read only when the discharge record before the entry is missing. If A1700 is then missing too, the entry is taken as an admission.
+- Missing entry record. The entry date is taken from the first record of the stay when it lies within 7 days (PPS 5-day), 13 days (OBRA admission) or 106 days (other OBRA) before that record, and otherwise set to that limit. The specification gives no limit for a record with none of these reasons, such as an interim payment assessment. Its own entry date is used, or its assessment date if it has none.
+- Missing discharge record. The stay ends on the date of its last assessment, as the specification says. That day stands in for a discharge date, so it is not counted as a day in the facility.
+- Records on the same date. The specification orders them by record type and then by the assessment ID that the CMS system assigns. The item subset that sets the record type is derived from A0310A and A0310B. Observation.issued replaces the ID; the specification calls the processing time a slightly better field for the purpose. It is compared to the second.
+- Discharge and return on the same date. That order puts an entry before a discharge of the same date, although the resident left first. The logic follows it as written, and the missing-record rules then apply: the earlier stay ends at its last assessment, and the next one starts the day after the discharge. This can lower the count of days.
+- Interrupted stays. A0310G1 is not read. An interruption shows in the entry and discharge records around it, and the days between them are not counted.
+- Target assessment. It is the latest record in the episode with a qualifying reason and a target date no more than 120 days before the episode ends. The episode ends at the last discharge or death, or at the end of the target period. A long-stay resident without one is in the initial population and not in the denominator.
+- Missing restraint item. The specification excludes on a dash. An item that is absent, or whose answer is not one of the three MDS answers, is treated the same way, because reading it as "not used" would favor the facility.
+
+## Data needed
+
+- Patient
+- Observation, one per MDS record: status, category (survey), code (MDS panel, whole instrument or item set), performer (facility), issued
+- Observation.component on every record: A0310A (54583-0), A0310B (54584-8), A0310F (58108-2), A1600 entry date (50786-3)
+- Observation.component on entry records: A1700 type of entry (54590-5)
+- Observation.component on discharge and death records: A2000 discharge date (52525-3)
+- Observation.component on assessments: A2300 assessment reference date (54593-9)
+- Observation.component on assessments and discharges: P0100B (86787-9), P0100C (86788-7), P0100E (86790-3), P0100F (86791-1), P0100G (86792-9)
+
+## Terminology
+
+The logic names codes directly and uses no value set.
+
+## Run it
+
+`pnpm oq test` on this directory translates `cql/NursingHomePhysicalRestraintsLongStay.cql` and runs the 86 synthetic
+cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
+
+## Known Limitations
+
+- CMS is retiring this measure. Version 19.1 of the manual, effective January 1, 2027, lists it among the measures removed from the Nursing Home Quality Initiative. This package follows version 18.0, for target periods in 2026.
+- The engine used for the test cases finds a resource only if its meta.profile names the QI-Core profile, so every test resource carries one. Data without it returns no records on an engine configured that way.
+- No published FHIR profile for MDS records was used, and the shape of the data described above is this package's own. MDS submissions have to be converted to it first.
+- The resident's records must go back to the admission that started the episode, or at least far enough to count 101 days. With a shorter history the missing-record rules apply and can turn a long stay into a short one.
+- The logic does not check that the facility is a nursing home. It skips the item sets used only by swing-bed hospitals, but their records can also carry a whole-instrument or shared code. Leave those records out.
+- A record coded with a panel that is not listed in the logic, such as that of a later MDS version or of one section of the instrument, is ignored without a warning. An older assessment could then be taken as the target. Check the codes first.
+- The result is one resident in one quarter. For a resident with episodes in two facilities in the same quarter, run it once for each facility with only that facility's records.
+- The measure reads what the facility recorded on one assessment. It does not see restraint use between assessments, and the specification does not count bed rails or the two "other" restraint items.
+
+## Provenance
+
+Original CQL and synthetic test cases. The measure definition comes from:
+
+- [MDS 3.0 Quality Measures User's Manual](https://www.cms.gov/files/zip/mds-qm-users-manual-v18-0-effective-1-1-2026-associated-user-manuals-march-2026.zip), v18.0, effective January 1, 2026, March 2026 errata release, retrieved 2026-12-31. Table 2-23 defines the measure. Chapter 1 defines the target period, long stay and target assessment. Chapter 4 defines stays and episodes, and what to do when a record is missing

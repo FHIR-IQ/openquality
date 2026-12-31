@@ -1,0 +1,156 @@
+{
+  "resourceType": "Measure",
+  "id": "AbdomenCTContrast",
+  "url": "http://openquality.us/Measure/AbdomenCTContrast",
+  "version": "0.1.0",
+  "name": "AbdomenCTContrast",
+  "title": "Abdomen Computed Tomography (CT) - Use of Contrast Material",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "Of the outpatient hospital claims for a CT of the abdomen, or of the abdomen and pelvis together, the share where the patient was scanned twice in one study, first without contrast and then with it. A lower share is better.",
+  "effectivePeriod": {
+    "start": "2025-07-01",
+    "end": "2026-06-30"
+  },
+  "library": [
+    "http://openquality.us/Library/AbdomenCTContrast"
+  ],
+  "rationale": "Scanning once without contrast and again with it about doubles the radiation dose of a single scan and exposes the patient to the risks of the contrast material. For most reasons to image the abdomen one pass is enough, so a high share of double scans can point to avoidable exposure. The measure leaves out patients with conditions for which the double scan may be the right test.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "Rural Emergency Hospital Quality Reporting Specifications Manual, Measure Information Form OP-10, v3.0a, encounters 2026-01-01 through 2026-12-31",
+      "url": "https://edge.sitecorecloud.io/michigansta4a14-msu70a4-prod718c-8cd0/media/project/msu/mcrh/docs/programs/hospital/reh_v30a_fullmanual.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "Imaging Efficiency Measures Overview, QualityNet, calendar year 2028 payment determination",
+      "url": "https://qualitynet.cms.gov/outpatient/measures/imaging-efficiency"
+    },
+    {
+      "type": "derived-from",
+      "display": "OP-10 2024 Annual Reevaluation Report, 2024",
+      "url": "https://qualitynet.cms.gov/files/66d9a1d42702fb414b4fdf5b?filename=OP-10_2024_ReevalReport.pdf"
+    },
+    {
+      "type": "citation",
+      "citation": "Mazloumi M, Van Gompel G, Kersemans V, de Mey J, Buls N. The presence of contrast agent increases organ radiation dose in contrast-enhanced CT. European Radiology. 2021;31(10):7540-7549.",
+      "url": "https://doi.org/10.1007/s00330-021-07763-7"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Outpatient hospital claims with a CT of the abdomen, or abdomen and pelvis, dated in the period.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The initial population.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Claims with one of eleven groups of conditions as principal or secondary diagnosis.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Claims where a study was done without and then with contrast.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}

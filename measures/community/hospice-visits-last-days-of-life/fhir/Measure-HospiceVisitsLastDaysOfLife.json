@@ -1,0 +1,156 @@
+{
+  "resourceType": "Measure",
+  "id": "HospiceVisitsLastDaysOfLife",
+  "url": "http://openquality.us/Measure/HospiceVisitsLastDaysOfLife",
+  "version": "0.1.0",
+  "name": "HospiceVisitsLastDaysOfLife",
+  "title": "Hospice Visits in the Last Days of Life",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "Among Medicare patients whose hospice stay ended in death, the share seen in person by a registered nurse or a medical social worker on two or more of their last three days.",
+  "effectivePeriod": {
+    "start": "2025-01-01",
+    "end": "2026-12-31"
+  },
+  "library": [
+    "http://openquality.us/Library/HospiceVisitsLastDaysOfLife"
+  ],
+  "rationale": "Symptoms are usually heaviest in the last days before death, and patients and caregivers need more help then. Medicare sets no minimum number of hospice visits for this time, so the measure shows whether hospices were there.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "Hospice Quality Reporting Program Quality Measure Specifications User's Manual (Chapter 3 and Table 5-2), Version 1.04, effective February 25, 2026",
+      "url": "https://www.cms.gov/files/document/hqrp-qm-users-manual-v1-04-508c.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "Medicare Claims Processing Manual, Chapter 11, Processing Hospice Claims (section 30.3), Rev. 13190, issued April 24, 2025",
+      "url": "https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/Downloads/clm104c11.pdf"
+    },
+    {
+      "type": "citation",
+      "citation": "Hui D, et al. Clinical Signs of Impending Death in Cancer Patients. The Oncologist. 2014;19(6):681-687.",
+      "url": "https://doi.org/10.1634/theoncologist.2013-0457"
+    },
+    {
+      "type": "citation",
+      "citation": "Teno JM, et al. Examining Variation in Hospice Visits by Professional Staff in the Last 2 Days of Life. JAMA Internal Medicine. 2016;176(3):364-370.",
+      "url": "https://doi.org/10.1001/jamainternmed.2015.7479"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "boolean"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Patients whose hospice stay ended in death during the measurement period, shown by discharge status 40, 41 or 42 on a hospice claim.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The initial population.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Patients with continuous home care, respite care or general inpatient care on any of the final three days, or enrolled with the hospice for fewer than three calendar days.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Patients with an in-person visit by a registered nurse or medical social worker, before death, on at least two of the day of death and the two days before it.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}
