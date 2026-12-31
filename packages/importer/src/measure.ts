@@ -59,7 +59,7 @@ function decodeEntities(value: string): string {
  * QDM-to-FHIR translation, not part of the measure name.
  */
 function cleanTitle(title: string | undefined): string | undefined {
-  return title?.replace(/FHIR$/, '').trim()
+  return title?.replace(/FHIR\s*$/, '').trim()
 }
 
 /**

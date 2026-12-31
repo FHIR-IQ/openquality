@@ -4,6 +4,7 @@ import { checkReadmeSections, parseManifest } from '@openquality/core'
 import { emitLibraryManifest, emitLibraryReadme, emitManifest, emitReadme, type LibraryPlan, type PackagePlan } from '../src/emit.js'
 
 const PLAN: PackagePlan = {
+  collection: 'cms-fhir-2026',
   id: 'cms/diabetes-glycemic-status-assessment-greater-than-9',
   version: '0.5.0',
   slug: 'diabetes-glycemic-status-assessment-greater-than-9',

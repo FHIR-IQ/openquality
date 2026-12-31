@@ -1,20 +1,17 @@
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
-import { parseHeader } from './cql.js'
 import { emitLibraryManifest, emitLibraryReadme, emitManifest, emitReadme, type LibraryPlan, type PackagePlan } from './emit.js'
 import { readMeasure } from './measure.js'
-import { normalizeVersion, packageId, slugFor } from './naming.js'
 import { directDependencies, planLibrary, planPackage, resolveLibraries, type ImportContext, type Skip } from './plan.js'
 import { readTestDeck, type TestCase } from './tests.js'
-import { UPSTREAM, fetchUpstream, listCqlFiles, listMeasureFiles, readText } from './upstream.js'
-
-export const MEASURES_DIR = 'measures/cms-fhir-2026'
-export const REPORT_PATH = 'measures/import-report.md'
+import { UPSTREAM, fetchUpstream, listCqlFiles, listMeasureFiles, readText, type UpstreamSource } from './upstream.js'
 
 export interface ImportSummary {
   upstream: string
   ref: string
   retrieved: string
+  /** How many measures the source names, when it does not take every one. */
+  selected?: number
   imported: string[]
   /** Shared library packages written, by id. */
   libraries: string[]
@@ -32,6 +29,7 @@ export function renderImportReport(summary: ImportSummary): string {
     `Commit: \`${summary.ref}\``,
     `Retrieved: ${summary.retrieved}`,
     '',
+    ...(summary.selected ? [`This collection takes ${summary.selected} named measures from this repository, not all of them.`, ''] : []),
     '## Result',
     '',
     `- ${summary.imported.length} measures imported`,
@@ -101,9 +99,9 @@ async function writeLibraryPackage(dir: string, plan: LibraryPlan, cql: string):
 }
 
 /**
- * Removes every generated package subdirectory under MEASURES_DIR, so a
+ * Removes every generated package subdirectory of a collection, so a
  * measure that disappears upstream disappears here too and the drift check
- * stays meaningful. Only directories are removed: MEASURES_DIR also holds a
+ * stays meaningful. Only directories are removed: the collection also holds a
  * hand-authored README.md, which is not the importer's output and must
  * survive a re-import untouched, or every re-run (including CI's drift
  * check) would wipe it.
@@ -120,16 +118,19 @@ async function clearGeneratedPackages(dir: string): Promise<void> {
  * package directories first, so a measure that disappears upstream disappears
  * here too and the drift check stays meaningful.
  */
-export async function runImport(retrieved: string, ref: string = UPSTREAM.ref): Promise<ImportSummary> {
-  const root = await fetchUpstream(ref)
-  const context: ImportContext = { upstream: UPSTREAM.url, ref, retrieved }
+export async function runImport(date: string, source: UpstreamSource = UPSTREAM): Promise<ImportSummary> {
+  const { ref, url, collection, namespace, drafts, only } = source
+  const measuresDir = join('measures', collection)
+  const retrieved = source.retrieved ?? date
+  const root = await fetchUpstream(source)
+  const context: ImportContext = { upstream: url, ref, retrieved, collection, namespace, drafts }
 
   const cqlByLibrary = new Map<string, string>()
   for (const path of await listCqlFiles(root)) {
     cqlByLibrary.set(basename(path, '.cql'), await readText(path))
   }
 
-  await clearGeneratedPackages(MEASURES_DIR)
+  await clearGeneratedPackages(measuresDir)
 
   const skipped: Skip[] = []
   const planned: {
@@ -144,20 +145,21 @@ export async function runImport(retrieved: string, ref: string = UPSTREAM.ref): 
   for (const path of await listMeasureFiles(root)) {
     const measureJson = await readText(path)
     const measure = readMeasure(measureJson)
+    if (only && !only.includes(measure?.name ?? basename(path, '.json'))) continue
     if (!measure) {
       skipped.push({ measure: basename(path, '.json'), reason: 'not a readable Measure resource' })
       continue
     }
 
-    const source = measure.library ? cqlByLibrary.get(measure.library) : undefined
-    if (!source) {
+    const cqlSource = measure.library ? cqlByLibrary.get(measure.library) : undefined
+    if (!cqlSource) {
       skipped.push({ measure: measure.name, reason: `no CQL found for library "${measure.library ?? 'none'}"` })
       continue
     }
 
     const { plan, cql, measureJson: resource, skipped: skip } = planPackage(
       measure,
-      source,
+      cqlSource,
       context,
       measureJson,
     )
@@ -168,7 +170,7 @@ export async function runImport(retrieved: string, ref: string = UPSTREAM.ref): 
 
     // A missing library means the measure could not be evaluated. Skip rather
     // than ship a package whose dependencies do not exist.
-    const { resolved, missing } = resolveLibraries(source, cqlByLibrary)
+    const { resolved, missing } = resolveLibraries(cqlSource, cqlByLibrary)
     if (missing.length > 0) {
       skipped.push({
         measure: measure.name,
@@ -176,7 +178,7 @@ export async function runImport(retrieved: string, ref: string = UPSTREAM.ref): 
       })
       continue
     }
-    planned.push({ measureName: measure.name, plan, cql, resource: resource ?? '', source, libraries: resolved })
+    planned.push({ measureName: measure.name, plan, cql, resource: resource ?? '', source: cqlSource, libraries: resolved })
   }
 
   // Each shared library any measure reaches, planned once. A library that
@@ -204,7 +206,7 @@ export async function runImport(retrieved: string, ref: string = UPSTREAM.ref): 
       })
       continue
     }
-    p.plan.dependencies = directDependencies(p.source, cqlByLibrary)
+    p.plan.dependencies = directDependencies(p.source, cqlByLibrary, namespace)
     const deck = await readTestDeck(root, p.measureName)
     p.plan.tests = { cases: deck.cases.length, removed: deck.removed }
     if (deck.removed.length > 0) {
@@ -215,7 +217,7 @@ export async function runImport(retrieved: string, ref: string = UPSTREAM.ref): 
         `removed licensed display text from the test cases: ${deck.removed.join(', ')}`,
       ]
     }
-    await writePackage(join(MEASURES_DIR, p.plan.slug), p.plan, p.cql, p.resource, deck.cases)
+    await writePackage(join(measuresDir, p.plan.slug), p.plan, p.cql, p.resource, deck.cases)
     imported.push(p.plan.id)
     for (const name of p.libraries) writtenLibraries.add(name)
   }
@@ -226,18 +228,19 @@ export async function runImport(retrieved: string, ref: string = UPSTREAM.ref): 
     // includedBy is recomputed from the measures actually written, so a library
     // README never names a measure that was skipped.
     plan.includedBy = (usedBy.get(name) ?? []).filter((id) => imported.includes(id)).sort()
-    await writeLibraryPackage(join(MEASURES_DIR, plan.slug), plan, cql)
+    await writeLibraryPackage(join(measuresDir, plan.slug), plan, cql)
     libraries.push(plan.id)
   }
 
   const summary: ImportSummary = {
-    upstream: UPSTREAM.url,
+    upstream: url,
     ref,
     retrieved,
+    ...(only ? { selected: only.length } : {}),
     imported: imported.sort(),
     libraries,
     skipped,
   }
-  await writeFile(REPORT_PATH, renderImportReport(summary))
+  await writeFile(source.report, renderImportReport(summary))
   return summary
 }

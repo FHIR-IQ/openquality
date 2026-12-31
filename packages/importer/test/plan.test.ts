@@ -21,7 +21,7 @@ const CQL = [
   `valueset "Diabetes": 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.103.12.1001'`,
 ].join('\n')
 
-const CONTEXT = { ref: 'abc123', retrieved: '2026-08-01', upstream: 'https://example.org/upstream' }
+const CONTEXT = { ref: 'abc123', retrieved: '2026-08-01', upstream: 'https://example.org/upstream', collection: 'cms-fhir-2026', namespace: 'cms' }
 
 describe('planPackage', () => {
   it('plans a complete measure', () => {
@@ -128,7 +128,7 @@ describe('directDependencies', () => {
       ['QICoreCommon', [`library QICoreCommon version '4.0.000'`, `include FHIRHelpers version '4.4.000'`].join('\n')],
     ])
     const cql = [`include QICoreCommon version '4.0.000' called Q`, `include FHIRHelpers version '4.4.000' called FHIRHelpers`].join('\n')
-    expect(directDependencies(cql, available)).toEqual([
+    expect(directDependencies(cql, available, 'cms')).toEqual([
       { id: 'cms/lib-fhirhelpers', version: '4.4.0' },
       { id: 'cms/lib-qicorecommon', version: '4.0.0' },
     ])

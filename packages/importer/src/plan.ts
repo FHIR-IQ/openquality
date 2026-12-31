@@ -1,5 +1,5 @@
 import { parseHeader, parseIncludes, parseValueSets, stripRestrictedDisplays } from './cql.js'
-import { librarySlug, normalizeVersion, packageId, slugFor } from './naming.js'
+import { draftVersion, librarySlug, normalizeVersion, packageId, slugFor } from './naming.js'
 import { readNotices, stripMeasureDisplays, type UpstreamMeasure } from './measure.js'
 import type { LibraryPlan, PackagePlan, PackageRef } from './emit.js'
 
@@ -7,6 +7,12 @@ export interface ImportContext {
   upstream: string
   ref: string
   retrieved: string
+  /** Directory under `measures/` the packages are written to. */
+  collection: string
+  /** First half of every package id. */
+  namespace: string
+  /** Whether to publish measures upstream labels as drafts, as semver prereleases. */
+  drafts?: boolean
 }
 
 export interface Skip {
@@ -22,9 +28,6 @@ export interface PlanResult {
   measureJson?: string
   skipped?: Skip
 }
-
-/** The namespace seeded CMS-programme measures are published under. */
-export const MEASURE_NAMESPACE = 'cms'
 
 /** Maps a CQL `using` declaration to an Open Quality dataModel value. */
 function dataModelFor(model: string | undefined): string | undefined {
@@ -77,7 +80,7 @@ export function planPackage(
 ): PlanResult {
   const skip = (reason: string): PlanResult => ({ skipped: { measure: measure.name, reason } })
 
-  const version = normalizeVersion(measure.version)
+  const version = normalizeVersion(measure.version) ?? (context.drafts ? draftVersion(measure.version) : undefined)
   if (!version) return skip(`no parseable version, upstream had "${measure.version ?? 'nothing'}"`)
 
   if (!measure.title) return skip('no title on the upstream Measure resource')
@@ -115,7 +118,8 @@ export function planPackage(
 
   const measureFileName = `Measure-${measure.name}.json`
   const plan: PackagePlan = {
-    id: packageId(MEASURE_NAMESPACE, slug),
+    collection: context.collection,
+    id: packageId(context.namespace, slug),
     version,
     slug,
     title: measure.title,
@@ -151,13 +155,13 @@ export function planPackage(
  * normalized the way package versions are. An include missing from `available`
  * is left out; the caller has already turned that into a skip.
  */
-export function directDependencies(cqlSource: string, available: Map<string, string>): PackageRef[] {
+export function directDependencies(cqlSource: string, available: Map<string, string>, namespace: string): PackageRef[] {
   const refs = new Map<string, PackageRef>()
   for (const include of parseIncludes(cqlSource)) {
     const source = available.get(include.library)
     const version = normalizeVersion(source ? parseHeader(source)?.version : undefined)
     if (!version) continue
-    const id = packageId(MEASURE_NAMESPACE, librarySlug(include.library))
+    const id = packageId(namespace, librarySlug(include.library))
     refs.set(id, { id, version })
   }
   return [...refs.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
@@ -205,7 +209,7 @@ export function planLibrary(
   return {
     cql,
     plan: {
-      id: packageId(MEASURE_NAMESPACE, slug),
+      id: packageId(context.namespace, slug),
       version,
       slug,
       name,
@@ -213,7 +217,7 @@ export function planLibrary(
       dataModel,
       cqlFileName: `${name}.cql`,
       valueSets: parseValueSets(source),
-      dependencies: directDependencies(source, available),
+      dependencies: directDependencies(source, available, context.namespace),
       includedBy: [...includedBy].sort(),
       provenance: {
         upstream: context.upstream,

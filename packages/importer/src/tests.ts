@@ -24,29 +24,58 @@ export function scenarioName(fileName: string): string {
     .replace(/[^A-Za-z0-9._-]+/g, '_')
 }
 
+interface Resource {
+  resourceType?: string
+  id?: string
+}
+
+/** `DENEXPass-Hospice` for each case directory, from the index MADiE exports beside them. */
+async function madieNames(dir: string): Promise<Map<string, string>> {
+  const text = await readFile(join(dir, '.madie'), 'utf8').catch(() => '[]')
+  const index = JSON.parse(text) as { patientId: string; series?: string; title: string }[]
+  return new Map(index.map((c) => [c.patientId, [c.series, c.title].filter(Boolean).join('-').replace(/[^A-Za-z0-9._-]+/g, '_')]))
+}
+
+/** Patient first and MeasureReport last, the rest by type and id, so the order never depends on the file system. */
+function bundleOf(resources: Resource[]): unknown {
+  const rank = (r: Resource) => (r.resourceType === 'Patient' ? '0' : r.resourceType === 'MeasureReport' ? '2' : '1')
+  const key = (r: Resource) => `${rank(r)}/${r.resourceType}/${r.id}`
+  const sorted = [...resources].sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0))
+  return { resourceType: 'Bundle', type: 'collection', entry: sorted.map((resource) => ({ resource })) }
+}
+
 /**
- * Reads a measure's upstream test deck. Each case directory holds exactly one
- * Bundle; some also repeat its resources as separate files, which are the same
- * content and are not read. Sorted by name so the output is deterministic.
+ * Reads a measure's upstream test deck, one directory per case. A directory
+ * holds either one Bundle, sometimes beside separate copies of its resources
+ * that are not read, or only separate resources, which are put in a Bundle
+ * here. Sorted by name so the output is deterministic.
  */
 export async function readTestDeck(root: string, measureName: string): Promise<TestDeck> {
   const dir = join(root, 'input', 'tests', 'measure', measureName)
   const entries = await readdir(dir, { withFileTypes: true }).catch(() => [])
+  const names = await madieNames(dir)
   const cases: TestCase[] = []
   const removed = new Set<string>()
+  const add = (name: string, raw: string) => {
+    const stripped = stripMeasureDisplays(raw)
+    for (const code of stripped.removed) removed.add(code)
+    cases.push({ name, json: `${JSON.stringify(JSON.parse(stripped.json))}\n` })
+  }
   for (const entry of entries) {
     if (!entry.isDirectory()) continue
-    for (const file of await readdir(join(dir, entry.name))) {
-      if (!file.endsWith('.json')) continue
-      const raw = await readFile(join(dir, entry.name, file), 'utf8')
-      if ((JSON.parse(raw) as { resourceType?: string }).resourceType !== 'Bundle') continue
-      const stripped = stripMeasureDisplays(raw)
-      for (const code of stripped.removed) removed.add(code)
-      cases.push({ name: scenarioName(file), json: `${JSON.stringify(JSON.parse(stripped.json))}\n` })
-    }
+    const files = (await readdir(join(dir, entry.name))).filter((f) => f.endsWith('.json')).sort()
+    const contents = await Promise.all(files.map((f) => readFile(join(dir, entry.name, f), 'utf8')))
+    const parsed = contents.map((c) => JSON.parse(c) as Resource)
+    const bundles = files.map((_, i) => i).filter((i) => parsed[i].resourceType === 'Bundle')
+    if (bundles.length > 0) for (const i of bundles) add(scenarioName(files[i]), contents[i])
+    else if (parsed.length > 0) add(names.get(entry.name) ?? entry.name, JSON.stringify(bundleOf(parsed)))
   }
   cases.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
-  const repeated = cases.find((c, i) => i > 0 && cases[i - 1].name === c.name)
-  if (repeated) throw new Error(`${measureName}: two test cases are both named ${repeated.name}`)
+  // Compared without case, because two such names are one file on some systems.
+  const seen = new Set<string>()
+  for (const { name } of cases) {
+    if (seen.has(name.toLowerCase())) throw new Error(`${measureName}: two test cases are both named ${name}`)
+    seen.add(name.toLowerCase())
+  }
   return { cases, removed: [...removed].sort() }
 }

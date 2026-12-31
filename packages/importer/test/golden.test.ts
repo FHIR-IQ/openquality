@@ -11,6 +11,8 @@ const CONTEXT = {
   upstream: 'https://github.com/cqframework/ecqm-content-qicore-2025',
   ref: 'd4e0edd01b7da2a3b43d5360156b43761438190a',
   retrieved: '2026-08-01',
+  collection: 'cms-fhir-2026',
+  namespace: 'cms',
 }
 
 async function planFixture() {

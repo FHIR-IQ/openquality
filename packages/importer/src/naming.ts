@@ -14,6 +14,16 @@ export function normalizeVersion(version: string | undefined): string | undefine
 }
 
 /**
+ * Reads the label MADiE puts on an unreleased measure, "Draft based on
+ * 0.5.001", as the semver prerelease `0.5.1-draft`. Used only for a source that
+ * opts in, so a draft is never published looking like a release.
+ */
+export function draftVersion(version: string | undefined): string | undefined {
+  const base = normalizeVersion(/^Draft based on ([\d.]+)$/.exec(version?.trim() ?? '')?.[1])
+  return base && `${base}-draft`
+}
+
+/**
  * A package name slug. Must satisfy the manifest id pattern, which allows
  * lowercase alphanumerics and hyphens and must start with an alphanumeric.
  */

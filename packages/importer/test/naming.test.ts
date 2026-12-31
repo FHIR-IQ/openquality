@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { normalizeVersion, packageId, slugFor } from '../src/naming.js'
+import { draftVersion, normalizeVersion, packageId, slugFor } from '../src/naming.js'
 
 describe('normalizeVersion', () => {
   it('normalizes the upstream zero-padded form', () => {
@@ -45,5 +45,16 @@ describe('packageId', () => {
 
   it('matches the manifest id pattern', () => {
     expect(packageId('cms', 'fhir-helpers')).toMatch(/^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*$/)
+  })
+})
+
+describe('draftVersion', () => {
+  it('marks the version a draft is based on as a prerelease', () => {
+    expect(draftVersion('Draft based on 0.5.001')).toBe('0.5.1-draft')
+  })
+
+  it('does not treat any other version as a draft', () => {
+    expect(draftVersion('0.5.001')).toBeUndefined()
+    expect(draftVersion(undefined)).toBeUndefined()
   })
 })

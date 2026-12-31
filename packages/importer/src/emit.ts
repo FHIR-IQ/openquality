@@ -1,7 +1,7 @@
 import { NOASSERTION, type RightsNotice } from '@openquality/core'
 import { stringify } from 'yaml'
 import type { CqlValueSet } from './cql.js'
-import { UPSTREAM } from './upstream.js'
+import { UPSTREAM_LICENSE } from './upstream.js'
 
 export interface PlanProvenance {
   upstream: string
@@ -17,6 +17,8 @@ export interface PackageRef {
 }
 
 export interface PackagePlan {
+  /** Directory under `measures/` the package is written to. */
+  collection: string
   id: string
   version: string
   slug: string
@@ -48,9 +50,6 @@ export interface PackagePlan {
   tests?: { cases: number; removed: string[] }
   provenance: PlanProvenance
 }
-
-/** The licence the upstream repository is offered under. */
-const UPSTREAM_LICENSE = UPSTREAM.license
 
 /**
  * Says what is known and what is not, and takes no position. The upstream
@@ -207,7 +206,7 @@ export function emitReadme(plan: PackagePlan): string {
     lines.push(
       `Measure steward: ${plan.steward}. The steward is not the publisher of this`,
       'package, and Open Quality is not a measure steward. See',
-      '[`measures/cms-fhir-2026/README.md`](../README.md) for what the steward line means',
+      `[\`measures/${plan.collection}/README.md\`](../README.md) for what the steward line means`,
       'on this collection.',
       '',
     )
