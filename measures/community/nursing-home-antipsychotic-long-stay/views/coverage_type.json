@@ -1,0 +1,22 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/nursing-home-antipsychotic-long-stay-coverage_type",
+  "name": "coverage_type",
+  "description": "One row for each code of the type of each Coverage.",
+  "status": "draft",
+  "resource": "Coverage",
+  "select": [
+    {
+      "column": [
+        { "name": "coverage_id", "path": "getResourceKey()", "type": "string" }
+      ]
+    },
+    {
+      "forEach": "type.coding",
+      "column": [
+        { "name": "system", "path": "system", "type": "uri" },
+        { "name": "code", "path": "code", "type": "code" }
+      ]
+    }
+  ]
+}

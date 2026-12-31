@@ -54,6 +54,10 @@ The logic names codes directly and uses no value set.
 `pnpm oq test` on this directory translates `cql/HospitalOnsetCDifficileLabID.cql` and runs the 79 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
+The same logic is written a second time as SQL on FHIR: views in `views/` turn FHIR resources into
+tables, and the query in `sql/` returns one row per patient. `pnpm oq test-sql` on this directory runs
+it over the same cases in DuckDB and in PostgreSQL.
+
 ## Known Limitations
 
 - This is not the measure's rate. It leaves out the predicted number of events, the ratio, the reliability-adjusted score and any comparison between hospitals. The predicted number comes from CDC's regression model and needs hospital data such as bed counts, medical school affiliation and community-onset rates.

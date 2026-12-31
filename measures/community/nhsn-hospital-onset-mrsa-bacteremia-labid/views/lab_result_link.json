@@ -1,0 +1,33 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/nhsn-hospital-onset-mrsa-bacteremia-labid-lab_result_link",
+  "name": "lab_result_link",
+  "description": "One row for each result that an Observation points to. The column link says how: hasMember or derivedFrom.",
+  "status": "draft",
+  "resource": "Observation",
+  "select": [
+    {
+      "column": [
+        { "name": "result_id", "path": "getResourceKey()", "type": "string" }
+      ]
+    },
+    {
+      "unionAll": [
+        {
+          "forEach": "hasMember",
+          "column": [
+            { "name": "link", "path": "'hasMember'", "type": "string" },
+            { "name": "linked_result_id", "path": "getReferenceKey()", "type": "string" }
+          ]
+        },
+        {
+          "forEach": "derivedFrom",
+          "column": [
+            { "name": "link", "path": "'derivedFrom'", "type": "string" },
+            { "name": "linked_result_id", "path": "getReferenceKey()", "type": "string" }
+          ]
+        }
+      ]
+    }
+  ]
+}

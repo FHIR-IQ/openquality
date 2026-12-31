@@ -56,6 +56,10 @@ The logic names codes directly and uses no value set.
 `pnpm oq test` on this directory translates `cql/ContraceptiveCareAllWomen.cql` and runs the 60 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
+The same logic is written a second time as SQL on FHIR: views in `views/` turn FHIR resources into
+tables, and the query in `sql/` returns one row per patient. `pnpm oq test-sql` on this directory runs
+it over the same cases in DuckDB and in PostgreSQL.
+
 ## Known Limitations
 
 - 285 of the 1,060 drug codes (NDC) the steward lists are left out: 265 for pills, 9 for patches, 8 for rings and 3 for injections. The rules here allow a code only when the public terminology server finds it by lookup, and it does not find these. Most are not old codes: 260 belong to a product that has another package code in the logic, and the server prints 202 as the inner pack in its description of such a package. A claim for a single ring or a single blister card of pills can carry one of them. A woman whose only contraceptive claim in the year carries such a code is not counted, so rate 1 is too low by an unknown amount. The rate 2 list is complete. The CQL file lists the codes in a closing comment. For reporting, add them back from the steward's file.
