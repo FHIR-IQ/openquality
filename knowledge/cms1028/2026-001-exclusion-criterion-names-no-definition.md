@@ -3,7 +3,7 @@ id: cms1028-2026-001
 title: One numerator exclusion names a definition that does not exist
 type: defect
 measure: cms/severe-obstetric-complications
-measureVersion: "0.3.000"
+measureVersion: "0.3.0"
 measurementPeriod: 2026
 status: open
 categories: [measure-logic, measure-metadata]

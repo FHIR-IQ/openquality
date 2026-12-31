@@ -498,7 +498,7 @@ ${md(entry.body)}
   <div class="after">
     <h2>About this entry</h2>
     <p>
-      Written by a person, reviewed in a pull request, and kept in the repository as
+      Reviewed in a pull request and kept in the repository as
       Markdown with machine-readable front matter. Cite it by its id,
       <span class="mono">${esc(entry.id)}</span>, which does not change.
       If you think it is wrong, saying so is a contribution.

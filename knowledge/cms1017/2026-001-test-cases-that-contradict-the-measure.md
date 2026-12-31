@@ -3,7 +3,7 @@ id: cms1017-2026-001
 title: Seven falls test cases cannot pass as published
 type: defect
 measure: cms/hospital-harm-falls-with-injury
-measureVersion: "0.2.000"
+measureVersion: "0.2.0"
 measurementPeriod: 2026
 status: open
 categories: [test-data]

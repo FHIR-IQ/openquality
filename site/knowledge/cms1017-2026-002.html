@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A fall with no present-on-admission flag counts as an injury — Open Quality</title>
-<meta name="description" content="In the published CQL, a claim diagnosis with no present-on-admission flag meets the injury test whatever the diagnosis is. A patient who fell and was not hurt is counted as a fall with injury when the fall itself is billed without a flag.">
+<meta name="description" content="In the published CQL, a claim diagnosis with no present-on-admission flag meets the injury test whatever the diagnosis is. A patient who fell and was not hurt is counted as a fall with injury when the fall, or any other diagnosis on the encounter's claims, is billed without a flag.">
 <link rel="canonical" href="https://openquality.us/knowledge/cms1017-2026-002">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="Open Quality">
 <meta property="og:url" content="https://openquality.us/knowledge/cms1017-2026-002">
 <meta property="og:title" content="A fall with no present-on-admission flag counts as an injury — Open Quality">
-<meta property="og:description" content="In the published CQL, a claim diagnosis with no present-on-admission flag meets the injury test whatever the diagnosis is. A patient who fell and was not hurt is counted as a fall with injury when the fall itself is billed without a flag.">
+<meta property="og:description" content="In the published CQL, a claim diagnosis with no present-on-admission flag meets the injury test whatever the diagnosis is. A patient who fell and was not hurt is counted as a fall with injury when the fall, or any other diagnosis on the encounter's claims, is billed without a flag.">
 <meta property="og:image" content="https://openquality.us/og.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
 <link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -80,7 +80,7 @@
       <span class="fact on">defect</span>
       <span class="fact">open</span>
       <span class="fact mono">cms1017-2026-002</span>
-      <span class="fact mono">v0.2.000</span>
+      <span class="fact mono">v0.2.0</span>
       <span class="fact">reported by claude</span>
       <span class="fact">measure-logic</span>
       <span class="fact">cql</span>
@@ -91,7 +91,8 @@
 <h2>Summary</h2>
 <p>In the published CQL, a claim diagnosis with no present-on-admission flag meets the
 injury test whatever the diagnosis is. A patient who fell and was not hurt is counted as
-a fall with injury when the fall itself is billed without a flag.</p>
+a fall with injury when the fall, or any other diagnosis on the encounter&#39;s claims, is billed
+without a flag.</p>
 <h2>Detail</h2>
 <p><code>Encounter Where A Fall And Major Injury Occurred Not POA</code>, and the same definition for
 moderate injury, filter the claim diagnoses like this:</p>
@@ -102,49 +103,60 @@ moderate injury, filter the claim diagnoses like this:</p>
     )
 </code></pre>
 <p><code>and</code> binds before <code>or</code> in CQL, so the injury value set is checked only when a flag is
-present. The indentation suggests that one was meant to apply to both.</p>
-<p>We took the upstream case <code>NUMERPass-RVBMI</code>, whose claim lists a fall and an injury with no
-flags, and changed only the claim:</p>
+present. The definition&#39;s name suggests that it was meant to be checked in both cases.</p>
+<p>We took the upstream case <code>NUMERPass-RVBMI</code>, whose two claims list a fall and an injury with
+no flags, and changed only the claims. We ran it on 2026-12-31 with fqm-execution 1.8.6 and
+value set expansions from tx.fhir.org:</p>
 <table>
 <thead>
 <tr>
-<th>Claim diagnoses</th>
-<th>Flag</th>
+<th>Diagnoses on the encounter&#39;s claims (flag)</th>
 <th>Numerator, published CQL</th>
 <th>Numerator, corrected copy</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Fall and injury</td>
-<td>None</td>
+<td>Fall (none), injury (none)</td>
 <td>1</td>
 <td>1</td>
 </tr>
 <tr>
-<td>Fall and injury</td>
-<td>N</td>
+<td>Fall (N), injury (N)</td>
 <td>1</td>
 <td>1</td>
 </tr>
 <tr>
-<td>Fall only</td>
-<td>N</td>
+<td>Fall (N)</td>
 <td>0</td>
 <td>0</td>
 </tr>
 <tr>
-<td><strong>Fall only</strong></td>
-<td><strong>None</strong></td>
+<td><strong>Fall (none)</strong></td>
+<td><strong>1</strong></td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td><strong>Fall (none), injury (Y)</strong></td>
+<td><strong>1</strong></td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td><strong>Fall (N), unrelated diagnosis (none)</strong></td>
 <td><strong>1</strong></td>
 <td><strong>0</strong></td>
 </tr>
 </tbody></table>
-<p>No published case has a fall, no injury and no flag, so the test deck does not show this.</p>
+<p>N means not present on admission, and Y means present on admission.</p>
+<p>No published case has an encounter with an unflagged fall and no injury on any of its claims,
+so the test deck does not show this.</p>
 <p>The function that decides whether the fall itself was present on admission,
 <code>hasDiagnosisNotPresentOnAdmissionOrNull</code>, mixes <code>and</code> and <code>or</code> in the same way. We did not
 test what that changes.</p>
-<p>The rate comes out too high wherever flags are missing. A claim can lack them for a good
-reason: some diagnosis codes and some hospitals are exempt from reporting the flag.</p>
+<p>The rate can come out too high when a patient fell in hospital, had no qualifying injury, and
+any diagnosis on the encounter&#39;s claims has no flag. A flag can be missing for a good reason:
+<a href="https://www.cms.gov/medicare/payment/fee-for-service-providers/hospital-aquired-conditions-hac/coding">CMS</a>
+exempts some diagnosis codes, and asks for the flag on admissions to general acute care
+hospitals.</p>
 <h2>Resolution</h2>
 <p>Open. In the corrected copy the two flag conditions are in parentheses:</p>
 <pre><code class="language-cql">where ( MajorFallOccurred.onAdmission is null
@@ -152,15 +164,16 @@ reason: some diagnosis codes and some hospitals are exempt from reporting the fl
   and ( ... )
 </code></pre>
 <p>The package here keeps the published text. This has not been reported to the measure
-steward. Until it is settled, list the numerator encounters whose claim has no injury
-diagnosis before you act on the rate.</p>
+steward. Until it is settled, list the numerator encounters whose claims have no major
+or moderate injury that is either unflagged or flagged as not present on admission, before you
+act on the rate.</p>
 
   </article>
 
   <div class="after">
     <h2>About this entry</h2>
     <p>
-      Written by a person, reviewed in a pull request, and kept in the repository as
+      Reviewed in a pull request and kept in the repository as
       Markdown with machine-readable front matter. Cite it by its id,
       <span class="mono">cms1017-2026-002</span>, which does not change.
       If you think it is wrong, saying so is a contribution.
