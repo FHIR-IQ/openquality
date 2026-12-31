@@ -24,7 +24,7 @@ Finds the observed events in one patient's records: the numerator of the ratio, 
 - The unit counted is the event, given as the laboratory result that started it. Add the counts of all patients to get the hospital's observed number.
 - The place that counts is the unit the patient was in, not the class of the visit or its billing status, because the protocol says so. Units are read from Encounter.location and typed with CDC's Healthcare Service Location codes.
 - Inpatient units are the ones CDC's vendor file marks as inpatient, open to hospitals and open to LabID reporting. Operating rooms and other inpatient areas without beds start the hospital stay, as the form instructions say, but an event is never placed in them. It goes to the unit the patient was assigned to before. The same holds for places a patient visits for a test or treatment, such as radiology or an endoscopy suite.
-- A specimen belongs to the last unit reached by the collection time that the patient had not yet left. If that unit has no recognized type, no event is placed, because the unit could be one that must be left out. A specimen collected after the visit ended is not placed in the visit. If either time is a date only, the whole last day belongs to the visit.
+- A specimen belongs to the last unit reached by the collection time that the patient had not yet left. If that unit has no recognized type, no event is placed, because the unit could be one that must be left out. A specimen collected after the visit ended is not placed in the visit. If either time is a date only, the whole last day belongs to the visit. When a patient reached two units at the same moment, the data do not say which came later. The unit of the visit whose id sorts last is then taken, and within one visit the unit listed last, so that the result does not depend on the order of the resources.
 - Hospital day 1 is the calendar day the patient first reaches an inpatient area. Emergency department and observation area time does not count. An event is hospital onset from day 4.
 - Visits that overlap or follow each other with no day missed are one stay. The protocol treats a move to or from a rehabilitation or psychiatric unit as one stay, and counts a new admission only when the patient was not present on the previous calendar day. This package applies the second rule to the admission date too, so a patient discharged one day and admitted the next keeps the first admission date.
 - Days are counted as CDC counts them, with the earlier collection date as day 1. A result on day 14 is a repeat and one on day 15 is not.
@@ -51,7 +51,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/HospitalOnsetCDifficileLabID.cql` and runs the 79 synthetic
+`pnpm oq test` on this directory translates `cql/HospitalOnsetCDifficileLabID.cql` and runs the 81 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 The same logic is written a second time as SQL on FHIR: views in `views/` turn FHIR resources into

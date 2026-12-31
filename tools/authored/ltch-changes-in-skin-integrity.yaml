@@ -96,6 +96,8 @@ decisions:
     Stays. An admission record and a closing record form a stay when the facility and the admission date (A0220)
     are the same. When there are several closing records, the latest discharge date is used, then expired before
     unplanned before planned discharge. A record without a match is not used.
+    A record whose admission or discharge date has no day, such as 2026-11, cannot be placed in time and is not
+    used.
   - >-
     Records that still tie. The specification takes the highest assessment ID, which the CMS system assigns.
     Observation.issued replaces it, compared to the second. When that is equal too, the record whose id sorts last is taken.
@@ -2614,3 +2616,84 @@ cases:
           - { code: { coding: [{ system: "http://loinc.org", code: "54951-9" }], text: M0300G2 }, dataAbsentReason: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: unknown }], text: "-" } }
     expect:
       - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: discharge-date-without-day
+    description: "The only discharge record is dated November 2026 with no day. It cannot be placed in time, so there is no stay."
+    patient: { gender: male, birthDate: "1938-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "58214-8" }], text: M0210 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "55124-2" }], text: M0300B1 }, valueInteger: 1 }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54886-7" }], text: M0300B2 }, valueInteger: 0 }
+          - { code: { coding: [{ system: "http://loinc.org", code: "55125-9" }], text: M0300C1 }, valueInteger: 0 }
+          - { code: { coding: [{ system: "http://loinc.org", code: "55126-7" }], text: M0300D1 }, valueInteger: 0 }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54893-3" }], text: M0300E1 }, valueInteger: 0 }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54946-9" }], text: M0300F1 }, valueInteger: 0 }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54950-1" }], text: M0300G1 }, valueInteger: 0 }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: second-discharge-date-without-day
+    description: "Two discharge records for one stay. One is dated October 2026 with no day and has no other answers. It is ignored, and the one of November 5 closes the stay. Numerator."
+    patient: { gender: male, birthDate: "1938-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113119-2" }] }
+        effectiveDateTime: "2026-10-10"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-10" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "113166-3" }] }
+        effectiveDateTime: "2026-11-05"
+        performer: [{ reference: Organization/ltch-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "52454-6" }], text: A0250 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA18067-1", display: "Planned discharge" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52455-3" }], text: A0220 }, valueDateTime: "2026-10-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A0270 }, valueDateTime: "2026-11-05" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "58214-8" }], text: M0210 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "55124-2" }], text: M0300B1 }, valueInteger: 1 }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54886-7" }], text: M0300B2 }, valueInteger: 0 }
+          - { code: { coding: [{ system: "http://loinc.org", code: "55125-9" }], text: M0300C1 }, valueInteger: 0 }
+          - { code: { coding: [{ system: "http://loinc.org", code: "55126-7" }], text: M0300D1 }, valueInteger: 0 }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54893-3" }], text: M0300E1 }, valueInteger: 0 }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54946-9" }], text: M0300F1 }, valueInteger: 0 }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54950-1" }], text: M0300G1 }, valueInteger: 0 }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }

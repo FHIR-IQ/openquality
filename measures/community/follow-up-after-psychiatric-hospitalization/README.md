@@ -32,7 +32,7 @@ Computes both rates for one patient from Medicare claims, enrollment and the dat
 - One emergency room code anywhere on a claim removes the whole claim, because the manual speaks of claims with those codes.
 - Discharged alive means a discharge status other than 20. Status 30, still a patient, is also left out, because that claim does not end a stay.
 - An admission or transfer is any other claim with a listed room and board revenue code whose admission date falls on day 0 to day 30. The hospital claim itself is not compared with itself, and a later bill for a stay that began earlier does not count.
-- Hospice use is any claim with a listed hospice code that overlaps the 12 months of the measurement period. The manual says measurement year here, and its other term, measurement period, adds 30 days. The 12 months are used.
+- Hospice use is any claim with a listed hospice code that overlaps the 12 months of the measurement period. The manual says measurement year here, and its other term, measurement period, adds 30 days. The 12 months are used. A claim with an end and no start is taken to have begun earlier. A claim with no dates does not exclude, because nothing shows that it falls in the period.
 - Enrollment is read from Coverage in the shape of CMS Blue Button: one resource for each part, named in the plan class. A Part C period in either month stands for the health maintenance organization indicator. An ended part has status cancelled and still counts for the time it covers.
 - The initial population and the denominator are the same, because the specification gives one list of conditions.
 - Six self-harm codes in the codebook, T40.4X2 and T40.7X2 with each seventh character, are left out. They are not in the CMS ICD-10-CM files for 2024 or 2025, so no claim in the period can carry them validly. Their replacements, which the codebook also lists, are included.
@@ -51,7 +51,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/FollowUpAfterPsychiatricHospitalization.cql` and runs the 91 synthetic
+`pnpm oq test` on this directory translates `cql/FollowUpAfterPsychiatricHospitalization.cql` and runs the 93 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 The same logic is written a second time as SQL on FHIR: views in `views/` turn FHIR resources into

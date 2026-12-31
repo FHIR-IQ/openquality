@@ -30,7 +30,7 @@ The unadjusted, patient-level part of the measure for one calendar year, stay by
 - Panel codes. LOINC has one panel for the whole data set and one for each of the four item sets, and the logic accepts both. Versions 5.0, 5.1 and 5.3 are listed. LOINC has no panel for a version 5.2, and the CMS page goes from 5.1 to 5.3. The panel code only finds the record. What kind of record it is comes from A0250.
 - Item codes. The LOINC codes for the items and answers were read from the definitions of the LCDS panels for the three versions, as published by the National Library of Medicine.
 - What is counted. The specification counts stays, so a patient with two stays in the year counts twice. Each population is a list of the Observations that close a stay: the discharge record or the expired record.
-- Stays. An admission record and a closing record form a stay when the facility and the admission date (A0220) are the same. When there are several closing records, the latest discharge date is used, then expired before unplanned before planned discharge. A record without a match is not used.
+- Stays. An admission record and a closing record form a stay when the facility and the admission date (A0220) are the same. When there are several closing records, the latest discharge date is used, then expired before unplanned before planned discharge. A record without a match is not used. A record whose admission or discharge date has no day, such as 2026-11, cannot be placed in time and is not used.
 - Records that still tie. The specification takes the highest assessment ID, which the CMS system assigns. Observation.issued replaces it, compared to the second. When that is equal too, the record whose id sorts last is taken.
 - Facility. The first performer of the Observation is the facility. Stays in two hospitals are separate and never overlap.
 - Overlap. The specification speaks of an overlap of more than one day and explains it as a later admission date that is earlier than the prior discharge date. The explanation is followed, so an overlap of one day is enough. Every pair of stays is compared, not only neighbors, and all stays are compared before the target period is applied, because that is the order of the steps.
@@ -53,7 +53,7 @@ The logic names codes directly and uses no value set.
 
 ## Run it
 
-`pnpm oq test` on this directory translates `cql/LTCHChangesInSkinIntegrity.cql` and runs the 61 synthetic
+`pnpm oq test` on this directory translates `cql/LTCHChangesInSkinIntegrity.cql` and runs the 63 synthetic
 cases in `tests/`. See [Running measures](../../../docs/running-measures.md).
 
 The same logic is written a second time as SQL on FHIR: views in `views/` turn FHIR resources into

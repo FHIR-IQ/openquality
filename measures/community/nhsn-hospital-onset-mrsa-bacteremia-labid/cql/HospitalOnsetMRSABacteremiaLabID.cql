@@ -467,6 +467,7 @@ define "Hospital Visits":
         and Visit.period.low is not null
         and lastDay is not null
       return Tuple {
+        id: Visit.id,
         firstDay: date from Visit.period.low,
         lastDay: lastDay,
         begins: Visit.period.low,
@@ -489,8 +490,9 @@ define "Unit Stays":
       let unitsInOrder: Count(Visit.stays) = 1
         or not exists (Visit.stays Stay where Stay.period.low is null)
       return (
-        Visit.stays Stay
+        ("Positions"(Count(Visit.stays))) Position
           let
+            Stay: Visit.stays[Position],
             begins: Coalesce(Stay.period.low, if Count(Visit.stays) = 1 then Visit.begins else null),
             place: singleton from (
               "Locations" Place
@@ -498,10 +500,14 @@ define "Unit Stays":
             )
           where begins is not null
           return Tuple {
+            visitId: Visit.id,
+            position: Position,
             visitFirstDay: Visit.firstDay,
             visitLastDay: Visit.lastDay,
             visitEnds: Visit.ends,
             begins: "At Hour If Missing"(begins, 0, 0),
+            beginsSecond: difference in seconds between @2000-01-01T00:00:00.0Z and "At Hour If Missing"(begins, 0, 0),
+            beginsMillisecond: Coalesce(millisecond from begins, 0),
             ends: "At Hour If Missing"(Stay.period.high, 23, 59),
             unit: place.id,
             canHoldEvents: unitsInOrder
@@ -542,18 +548,20 @@ define "Inpatient Periods":
 
 // The unit the patient was assigned to when the specimen was collected: the last unit reached
 // by then that the patient had not left, or else the last unit reached. It may be a unit of
-// unknown type.
+// unknown type. Of units reached at the same moment, the one of the visit whose id sorts last is
+// taken, and within a visit the one listed last. The sort is by whole numbers and ids, because
+// some engines do not see two equal times as a tie and would never reach the later keys.
 define function "Unit At"(collected DateTime, moment DateTime):
   Coalesce(
     Last(
       ("Unit Stays Begun By"(collected, moment)) Stay
         where Stay.ends is null
           or Stay.ends >= moment
-        sort by begins
+        sort by beginsSecond, beginsMillisecond, visitId, position
     ),
     Last(
       ("Unit Stays Begun By"(collected, moment)) Stay
-        sort by begins
+        sort by beginsSecond, beginsMillisecond, visitId, position
     )
   )
 
@@ -565,6 +573,12 @@ define function "Unit Stays Begun By"(collected DateTime, moment DateTime):
       and Stay.begins <= moment
       and date from moment in Interval[Stay.visitFirstDay, Stay.visitLastDay]
       and not Coalesce(collected after Stay.visitEnds, false)
+
+// 0, 1, ... size - 1
+define function "Positions"(size Integer):
+  if size < 1 then List<Integer>{ }
+    else ( expand { Interval[0, size - 1] } ) Unit
+      return all start of Unit
 
 // A time recorded as a date only is given an hour, so that any two times can be ordered.
 define function "At Hour If Missing"(value DateTime, hourIfMissing Integer, minuteIfMissing Integer):

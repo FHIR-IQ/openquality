@@ -42,7 +42,7 @@ decisions:
   - >-
     Quality episode. Records are grouped by agency and start of care date (M0030) and sorted by effective date and then by M0100. An episode is a start (01) or resumption (03) of care whose next record in the group is a transfer (06, 07), death (08) or discharge (09). This gives the same pairs as the manual's step-by-step search: a start followed by another start is dropped, and so is an end with no start before it. Follow-up records (04, 05) are left out first.
   - >-
-    Effective date. It is M0030 for a start of care, M0032 for a resumption and M0906 for an end record. It is read from the items, not from Observation.effective. A record without its effective date or without M0030 cannot be placed and is ignored.
+    Effective date. It is M0030 for a start of care, M0032 for a resumption and M0906 for an end record. It is read from the items, not from Observation.effective. A record without its effective date or without M0030 cannot be placed and is ignored. A date without a day, such as 2026-06, counts as no date.
   - >-
     Records with the same date and the same reason. The manual gives no rule for them. The OASIS manual has an agency correct a record by sending a modified one, and does not let it change key fields that way. So when records share the agency, M0030, reason and effective date, only the one with the latest Observation.issued is used, for start and end records alike. A record without issued counts as the oldest. When the times are equal or all missing, which one is used is not defined, so send issued on every record.
   - >-
@@ -2229,3 +2229,64 @@ cases:
           - { code: { coding: [{ system: "http://loinc.org", code: "46582-3" }], text: "M0906" }, valueDateTime: "2026-06-20" }
     expect:
       - { initial-population: 1, denominator: 0, numerator: 0 }
+  - name: end-date-without-day
+    description: "The discharge record has June 2026 with no day in M0906. It cannot be placed in time, so there is no episode."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1948-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: "survey" }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106523-4" }] }
+        effectiveDateTime: "2026-01-12"
+        performer: [{ reference: "Organization/agency-a" }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "46497-4" }], text: "M0030" }, valueDateTime: "2026-01-12" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57200-8" }], text: "M0100" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6390-4", display: "Start of care - further visits planned" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57199-2" }], text: "M0150" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: "survey" }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106529-1" }] }
+        effectiveDateTime: "2026-02-20"
+        performer: [{ reference: "Organization/agency-a" }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "46497-4" }], text: "M0030" }, valueDateTime: "2026-01-12" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57200-8" }], text: "M0100" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6184-1", display: "Discharge from agency" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "46582-3" }], text: "M0906" }, valueDateTime: "2026-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "85915-7" }], text: "M1041" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57208-1" }], text: "M1046" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27623-0", display: "Yes; received from your agency during this episode of care (SOC/ROC to Transfer/Discharge)" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }
+  - name: resumption-date-without-day
+    description: "The only start is a resumption record with January 2026 and no day in M0032. It cannot be placed in time, so there is no episode."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: female, birthDate: "1948-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: "survey" }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106525-9" }] }
+        effectiveDateTime: "2026-01-12"
+        performer: [{ reference: "Organization/agency-a" }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "46497-4" }], text: "M0030" }, valueDateTime: "2026-01-12" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57200-8" }], text: "M0100" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6366-4", display: "Resumption of care (after inpatient stay)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57199-2" }], text: "M0150" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6259-1", display: "Medicare (traditional fee-for-service)" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "46498-2" }], text: "M0032" }, valueDateTime: "2026-01" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: "survey" }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "106529-1" }] }
+        effectiveDateTime: "2026-02-20"
+        performer: [{ reference: "Organization/agency-a" }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "46497-4" }], text: "M0030" }, valueDateTime: "2026-01-12" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57200-8" }], text: "M0100" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA6184-1", display: "Discharge from agency" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "46582-3" }], text: "M0906" }, valueDateTime: "2026-02-20" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "85915-7" }], text: "M1041" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA33-6", display: "Yes" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "57208-1" }], text: "M1046" }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA27623-0", display: "Yes; received from your agency during this episode of care (SOC/ROC to Transfer/Discharge)" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, numerator: 0 }

@@ -74,6 +74,7 @@ decisions:
     Target date. It is the entry date for an entry record, the discharge date for a discharge or death record and
     the assessment reference date for the rest. It is read from the items, not from Observation.effective. A record
     with no target date, or with no A0310F answer, cannot be placed and is ignored.
+    A date without a day, such as 2026-02, counts as no date. That holds for the entry date on an assessment too.
   - >-
     Facility. The first performer of the Observation is the facility. The specification builds episodes within one
     facility, so when a resident has records from several, only those of the facility with the latest record count.
@@ -129,6 +130,7 @@ decisions:
   - >-
     Date of a claim line. The fill date or the first day of service on the line decides. A line without a date takes
     the first day of the claim.
+    So does a line whose servicedPeriod has an end and no start.
   - >-
     Claims that count. Only active claims with use "claim" that name a Medicare or Medicaid coverage are read. Drugs
     given by a clinician are read from professional claims and from institutional claims with the subtype
@@ -7600,5 +7602,140 @@ cases:
           - { code: { coding: [{ system: "http://loinc.org", code: "54593-9" }], text: A2300 }, valueDateTime: "2026-02-10" }
           - { code: { coding: [{ system: "http://loinc.org", code: "93153-5" }], text: N0415_1 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA30297-8", display: "Antipsychotic" }] } }
           - { code: { coding: [{ system: "http://loinc.org", code: "86671-5" }], text: Section I }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9-3", display: "None of the above" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: entry-date-without-day
+    description: "The entry record is dated June 2025 with no day. It is ignored, and the entry date is worked out as for a missing entry record. The stay still passes 100 days. Denominator only."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: male, birthDate: "1935-05-14" }
+    resources:
+      - { resourceType: Coverage, id: entry-date-without-day-a, status: active, type: { coding: [{ system: "https://nahdo.org/sopt", code: "1" }] }, period: { start: "2020-01-01" }, payor: [{ display: Medicare }], class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: "plan" }] }, value: "Part A" }] }
+      - { resourceType: Coverage, id: entry-date-without-day-b, status: active, type: { coding: [{ system: "https://nahdo.org/sopt", code: "1" }] }, period: { start: "2020-01-01" }, payor: [{ display: Medicare }], class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: "plan" }] }, value: "Part B" }] }
+      - { resourceType: Coverage, id: entry-date-without-day-d, status: active, type: { coding: [{ system: "https://nahdo.org/sopt", code: "1" }] }, period: { start: "2020-01-01" }, payor: [{ display: Medicare }], class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: "plan" }] }, value: "Part D" }] }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103563-3" }] }
+        effectiveDateTime: "2025-06-01"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "54583-0" }], text: A0310A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9-3", display: "None of the above" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54584-8" }], text: A0310B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9-3", display: "None of the above" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "58108-2" }], text: A0310F }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA12627-8", display: "Entry tracking record" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "50786-3" }], text: A1600 }, valueDateTime: "2025-06" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54590-5" }], text: A1700 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "108256-9" }] }
+        effectiveDateTime: "2026-02-10"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "54583-0" }], text: A0310A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA15-3", display: "Quarterly review assessment" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54584-8" }], text: A0310B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9-3", display: "None of the above" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "58108-2" }], text: A0310F }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9-3", display: "None of the above" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "50786-3" }], text: A1600 }, valueDateTime: "2025-06-01" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54593-9" }], text: A2300 }, valueDateTime: "2026-02-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "93153-5" }], text: N0415_1 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9-3", display: "None of the above" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "86671-5" }], text: Section I }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9-3", display: "None of the above" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: discharge-date-without-day
+    description: "A discharge record is dated February 2026 with no day. It is ignored, so the resident counts as still in the facility. Denominator only."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: male, birthDate: "1935-05-14" }
+    resources:
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "108256-9" }] }
+        effectiveDateTime: "2026-02-10"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "54583-0" }], text: A0310A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA15-3", display: "Quarterly review assessment" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54584-8" }], text: A0310B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9-3", display: "None of the above" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "58108-2" }], text: A0310F }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9-3", display: "None of the above" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "50786-3" }], text: A1600 }, valueDateTime: "2025-06-01" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54593-9" }], text: A2300 }, valueDateTime: "2026-02-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "93153-5" }], text: N0415_1 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9-3", display: "None of the above" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "86671-5" }], text: Section I }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9-3", display: "None of the above" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "108256-9" }] }
+        effectiveDateTime: "2026-02-20"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "54583-0" }], text: A0310A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9-3", display: "None of the above" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54584-8" }], text: A0310B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9-3", display: "None of the above" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "58108-2" }], text: A0310F }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA12628-6", display: "Discharge assessment - return not anticipated" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "50786-3" }], text: A1600 }, valueDateTime: "2025-06-01" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "52525-3" }], text: A2000 }, valueDateTime: "2026-02" }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103563-3" }] }
+        effectiveDateTime: "2025-06-01"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "54583-0" }], text: A0310A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9-3", display: "None of the above" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54584-8" }], text: A0310B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9-3", display: "None of the above" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "58108-2" }], text: A0310F }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA12627-8", display: "Entry tracking record" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "50786-3" }], text: A1600 }, valueDateTime: "2025-06-01" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54590-5" }], text: A1700 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+      - { resourceType: Coverage, id: discharge-date-without-day-a, status: active, type: { coding: [{ system: "https://nahdo.org/sopt", code: "1" }] }, period: { start: "2020-01-01" }, payor: [{ display: Medicare }], class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: "plan" }] }, value: "Part A" }] }
+      - { resourceType: Coverage, id: discharge-date-without-day-b, status: active, type: { coding: [{ system: "https://nahdo.org/sopt", code: "1" }] }, period: { start: "2020-01-01" }, payor: [{ display: Medicare }], class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: "plan" }] }, value: "Part B" }] }
+      - { resourceType: Coverage, id: discharge-date-without-day-d, status: active, type: { coding: [{ system: "https://nahdo.org/sopt", code: "1" }] }, period: { start: "2020-01-01" }, payor: [{ display: Medicare }], class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: "plan" }] }, value: "Part D" }] }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: line-period-without-start
+    description: "The period of the injection line has an end and no start, so the line has no first day of service. The first day of the claim, January 18, is used. Numerator."
+    patient: { meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-patient"] }, gender: male, birthDate: "1948-05-14" }
+    resources:
+      - { resourceType: Coverage, id: line-period-without-start-a, status: active, type: { coding: [{ system: "https://nahdo.org/sopt", code: "1" }] }, period: { start: "2020-01-01" }, payor: [{ display: Medicare }], class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: "plan" }] }, value: "Part A" }] }
+      - { resourceType: Coverage, id: line-period-without-start-b, status: active, type: { coding: [{ system: "https://nahdo.org/sopt", code: "1" }] }, period: { start: "2020-01-01" }, payor: [{ display: Medicare }], class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: "plan" }] }, value: "Part B" }] }
+      - { resourceType: Coverage, id: line-period-without-start-d, status: active, type: { coding: [{ system: "https://nahdo.org/sopt", code: "1" }] }, period: { start: "2020-01-01" }, payor: [{ display: Medicare }], class: [{ type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/coverage-class", code: "plan" }] }, value: "Part D" }] }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "103563-3" }] }
+        effectiveDateTime: "2025-06-01"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "54583-0" }], text: A0310A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9-3", display: "None of the above" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54584-8" }], text: A0310B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9-3", display: "None of the above" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "58108-2" }], text: A0310F }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA12627-8", display: "Entry tracking record" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "50786-3" }], text: A1600 }, valueDateTime: "2025-06-01" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54590-5" }], text: A1700 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA10922-5", display: "Admission" }] } }
+      - resourceType: Observation
+        meta: { profile: ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-observation-screening-assessment"] }
+        status: final
+        category: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey }] }]
+        code: { coding: [{ system: "http://loinc.org", code: "108256-9" }] }
+        effectiveDateTime: "2026-02-10"
+        performer: [{ reference: Organization/facility-a }]
+        component:
+          - { code: { coding: [{ system: "http://loinc.org", code: "54583-0" }], text: A0310A }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA15-3", display: "Quarterly review assessment" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54584-8" }], text: A0310B }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9-3", display: "None of the above" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "58108-2" }], text: A0310F }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9-3", display: "None of the above" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "50786-3" }], text: A1600 }, valueDateTime: "2025-06-01" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "54593-9" }], text: A2300 }, valueDateTime: "2026-02-10" }
+          - { code: { coding: [{ system: "http://loinc.org", code: "93153-5" }], text: N0415_1 }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9-3", display: "None of the above" }] } }
+          - { code: { coding: [{ system: "http://loinc.org", code: "86671-5" }], text: Section I }, valueCodeableConcept: { coding: [{ system: "http://loinc.org", code: "LA9-3", display: "None of the above" }] } }
+      - resourceType: Claim
+        status: active
+        use: claim
+        type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "professional" }] }
+        billablePeriod: { start: "2026-01-18", end: "2026-01-20" }
+        created: "2026-01-20"
+        provider: { display: Billing provider }
+        priority: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/processpriority", code: "normal" }] }
+        insurance: [{ sequence: 1, focal: true, coverage: { reference: "Coverage/line-period-without-start-b" } }]
+        item:
+          - { sequence: 1, productOrService: { coding: [{ system: "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", code: "J1631" }] }, servicedPeriod: { end: "2026-01-20" } }
     expect:
       - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }

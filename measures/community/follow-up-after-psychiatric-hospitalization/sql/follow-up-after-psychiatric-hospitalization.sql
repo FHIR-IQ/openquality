@@ -423,7 +423,7 @@ was_admitted_or_transferred AS (
 ),
 -- Any hospice claim with a day in the measurement period.
 -- One with an end and no start is taken to have begun earlier. One with no dates is not counted, because
--- nothing shows that it falls in the period. The CQL does count it.
+-- nothing shows that it falls in the period.
 used_hospice AS (
   SELECT c.patient_id
   FROM active_claims c
