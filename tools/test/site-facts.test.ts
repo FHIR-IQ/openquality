@@ -18,7 +18,7 @@ let facts: Facts
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'oq-facts-'))
   for (const d of ['cql', 'fhir', 'tests']) await mkdir(join(dir, d))
-  await writeFile(join(dir, 'README.md'), '# Small\n\n> Draft written by AI agents from the public specification.\n')
+  await writeFile(join(dir, 'README.md'), '# Small\n\n> Draft written by AI agents from the public specification.\n\n### What this package computes\n\nThe unadjusted part. It is not the CMS rate.\n\n## Next\n')
   await writeFile(join(dir, 'openquality.yaml'), `id: test/small
 version: 0.1.0
 license: CC0-1.0
@@ -58,6 +58,7 @@ describe('readFacts', () => {
     expect(facts.groups[0].populations.map((p) => [p.cases, p.stated])).toEqual([[2, true], [0, true], [1, true], [0, false]])
   })
   it('lets a group setting win over the measure setting', () => expect(facts.groups[0]).toMatchObject({ scoring: 'proportion', basis: 'boolean' }))
+  it('reads what the package leaves out', () => expect(facts.computes).toBe('The unadjusted part. It is not the CMS rate.'))
   it('knows which packages say AI agents wrote them', () => expect(facts.byAgents).toBe(true))
 })
 
@@ -74,6 +75,7 @@ describe('a measure page', () => {
   })
   it('names a population whose definition the CQL does not have', async () =>
     expect(await page()).toContain('so they are not drawn: Numerator (&quot;Absent&quot;).'))
+  it('says at the top what the package leaves out', async () => expect((await page()).split('<section')[0]).toContain('It is not the CMS rate.'))
   it('escapes a file name in its link', async () => {
     const manifest = { ...facts.manifest, artifacts: [...facts.manifest.artifacts, { path: 'cql/a"><b>.cql', type: 'cql' as const }] }
     const html = await page({ manifest })

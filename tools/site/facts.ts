@@ -22,6 +22,8 @@ export interface Facts {
   sql: string[]
   /** The README says AI agents wrote the package. */
   byAgents: boolean
+  /** What the README says the package computes and leaves out, such as risk adjustment. Empty when it does not say. */
+  computes: string
 }
 
 type Json = Record<string, any>
@@ -106,11 +108,13 @@ export async function readFacts(dir: string, corpus: Map<string, CorpusPackage>,
   const needs = new Map<string, Need & { url: string }>()
   if (library) for (const g of groups) for (const p of g.populations) for (const n of reach(p.expression, library, libraries).needs) needs.set(`${n.type}|${n.filter}`, n)
   const paths = manifest.artifacts.map((a) => a.path)
+  const readme = await readFile(join(dir, 'README.md'), 'utf8').catch(() => '')
   return {
     dir, slug: dir.split('/').pop()!, manifest, title: manifest.measure?.title ?? dir, groups, cases, library, libraries,
     description: measure.description ?? '',
     needs: [...needs.values()].sort((a, b) => a.type.localeCompare(b.type) || a.filter.localeCompare(b.filter)),
-    byAgents: (await readFile(join(dir, 'README.md'), 'utf8').catch(() => '')).includes('written by AI agents'),
+    byAgents: readme.includes('written by AI agents'),
+    computes: withoutCptNames(/^### What this package computes\n+([\s\S]*?)(?=\n#|$(?![\s\S]))/m.exec(readme)?.[1].trim() ?? '', cpt),
     sql: paths.filter((p) => p.endsWith('.sql')).sort(),
   }
 }

@@ -33,6 +33,7 @@ export async function readMeasures(corpus: Map<string, CorpusPackage>): Promise<
 const STYLE = `${ENTRY_STYLE}
   .entry-head p{white-space:pre-line; max-width:760px; margin:0 0 16px; font-size:16px}
   .fact{text-decoration:none} a.fact:hover{border-color:var(--accent); color:var(--accent)}
+  .entry-head p.warn{margin-top:20px} .entry-head p.computes{font-size:15px; margin-top:16px} .computes b{font-weight:600}
   .part{padding:30px 0; border-bottom:1px solid var(--hairline)}
   .part h2{font-size:22px; font-weight:600; letter-spacing:-.02em; margin:0 0 8px}
   .part h3{font-size:16px; font-weight:600; margin:24px 0 6px}
@@ -196,6 +197,7 @@ export function render(page: MeasurePage, known: Known[], advice: { r: Recommend
     <div class="facts" style="margin-top:8px">${facets.flatMap((f) => categories.values[f].map((v) => `<a class="fact" href="/explore?${f}=${v}">${esc(humanFacet(f, v))}</a>`)).join('')}</div>
     ${categories.otherPrograms.length ? `<p class="note" style="margin-top:14px">Other versions of this measure, with their own rules, are used in: ${esc(categories.otherPrograms.map((p) => p.name).join(', '))}.</p>` : ''}
     <p class="warn">Draft. ${facts.byAgents ? 'AI agents wrote it from the public specification, and no clinician has reviewed it.' : 'Open Quality has not validated it clinically.'} Do not use it for reporting or care. Its <a href="${file('README.md')}">README</a> lists known limits.</p>
+    ${facts.computes ? `<p class="computes"><b>What it computes.</b> ${esc(facts.computes)}</p>` : ''}
     ${Object.values(categories.notes).length ? `<p class="note" style="margin-top:14px">${Object.entries(categories.notes).map(([f, why]) => `${FACETS[f as Facet].title}: ${esc(why)}`).join(' ')} (This project's own reading.)</p>` : ''}
     ${categories.values.timing.length && !categories.notes.timing ? `<p class="note" style="margin-top:14px">Timing is a guess, made only from the fact that this measure counts ${categories.values.counts[0] === 'patients' ? 'patients' : 'stays, visits or records'}.</p>` : ''}
   </div>
