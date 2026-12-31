@@ -57,47 +57,34 @@
   <section class="part" id="logic"><h2>How the logic fits together</h2>
     <p class="note">Pick a population to see what it is built from: definitions in this measure, definitions from shared libraries, and the records they read (dashed). Select a box to see only the paths through it and open its CQL below.</p>
     
-    <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population 1</button><button class="pick" type="button" data-start="d8" aria-pressed="false">Denominator 1</button><button class="pick" type="button" data-start="d9" aria-pressed="false">Denominator exclusion 1</button><button class="pick" type="button" data-start="d40" aria-pressed="false">Numerator 1</button><button class="pick" type="button" data-start="d42" aria-pressed="false">Initial population 2, Denominator 2</button><button class="pick" type="button" data-start="d43" aria-pressed="false">Denominator exclusion 2</button><button class="pick" type="button" data-start="d44" aria-pressed="false">Numerator 2</button><button class="pick" type="button" data-start="d45" aria-pressed="false">Initial population 3, Denominator 3</button><button class="pick" type="button" data-start="d46" aria-pressed="false">Denominator exclusion 3</button><button class="pick" type="button" data-start="d47" aria-pressed="false">Numerator 3</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
+    <div class="picks" id="picks"><button class="pick" type="button" data-start="d1" aria-pressed="false">Initial population 1</button><button class="pick" type="button" data-start="d6" aria-pressed="false">Denominator 1</button><button class="pick" type="button" data-start="d7" aria-pressed="false">Denominator exclusion 1</button><button class="pick" type="button" data-start="d38" aria-pressed="false">Numerator 1</button><button class="pick" type="button" data-start="d40" aria-pressed="false">Initial population 2, Denominator 2</button><button class="pick" type="button" data-start="d41" aria-pressed="false">Denominator exclusion 2</button><button class="pick" type="button" data-start="d42" aria-pressed="false">Numerator 2</button><button class="pick" type="button" data-start="d43" aria-pressed="false">Initial population 3, Denominator 3</button><button class="pick" type="button" data-start="d44" aria-pressed="false">Denominator exclusion 3</button><button class="pick" type="button" data-start="d45" aria-pressed="false">Numerator 3</button><button class="pick" type="button" id="whole" hidden>Show everything</button></div>
     <div class="map" id="map" hidden></div>
     <h3>Definitions</h3>
     <p class="note">Drawn from the text of <a href="https://github.com/FHIR-IQ/openquality/blob/main/measures/community/hospital-wide-30-day-mortality/cql/HospitalWideMortality30Day.cql">cql/HospitalWideMortality30Day.cql</a>, without a CQL translator. The file is what runs. CPT codes are shown by number.</p>
-    <details class="def" id="d1" data-name="Initial Population" data-to="d2 d3 d4 d6 x1 x2 x3"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
+    <details class="def" id="d1" data-name="Initial Population" data-to="d2 d3 d4 x1 x2 x3 x4"><summary>Initial Population</summary><pre>define &quot;Initial Population&quot;:
   Claims.&quot;Acute Care Stays&quot; Stay
     where Claims.&quot;Discharge Date&quot;(Stay) in day of &quot;Performance Period&quot;
       and CalculateAgeInYearsAt(Patient.birthDate.value, Claims.&quot;Admission Date&quot;(Stay)) between 65 and 94
       and not &quot;Is Still A Patient&quot;(Stay)
-      and not &quot;Is Transferred In&quot;(Stay)
+      and not Claims.&quot;Is Transferred In&quot;(Stay)
       and &quot;Was Enrolled Before And During&quot;(Stay)</pre></details>
 <details class="def" id="d2" data-name="Performance Period" data-to=""><summary>Performance Period</summary><pre>define &quot;Performance Period&quot;:
   Interval[date from start of &quot;Measurement Period&quot;, date from end of &quot;Measurement Period&quot;]</pre></details>
-<details class="def" id="d3" data-name="Is Still A Patient" data-to="x4"><summary>Is Still A Patient</summary><pre>define function &quot;Is Still A Patient&quot;(stay FHIR.ExplanationOfBenefit):
+<details class="def" id="d3" data-name="Is Still A Patient" data-to="x5"><summary>Is Still A Patient</summary><pre>define function &quot;Is Still A Patient&quot;(stay FHIR.ExplanationOfBenefit):
   '30' in Claims.&quot;Discharge Status Codes&quot;(stay)</pre></details>
-<details class="def" id="d4" data-name="Is Transferred In" data-to="d5 x5 x1 x6 x7 x8"><summary>Is Transferred In</summary><pre>define function &quot;Is Transferred In&quot;(stay FHIR.ExplanationOfBenefit):
-  Claims.&quot;Is Transferred In&quot;(stay)
-    or exists (
-      Claims.&quot;Acute Care Stays&quot; Part
-        where Part.id != stay.id
-          and Claims.&quot;Same Facility&quot;(Part, stay)
-          and exists (Claims.&quot;Principal Diagnosis Codes&quot;(Part) intersect Claims.&quot;Principal Diagnosis Codes&quot;(stay))
-          and Claims.&quot;Is Later Stay&quot;(stay, Part)
-          and &quot;First Admission Date&quot;(Part) = &quot;First Admission Date&quot;(stay)
-          and Claims.&quot;Is Transferred In&quot;(Part)
-    )</pre></details>
-<details class="def" id="d5" data-name="First Admission Date" data-to="x9 x7"><summary>First Admission Date</summary><pre>define function &quot;First Admission Date&quot;(stay FHIR.ExplanationOfBenefit):
-  Readmission.&quot;First Admission Date&quot;(stay, Claims.&quot;Principal Diagnosis Codes&quot;(stay))</pre></details>
-<details class="def" id="d6" data-name="Was Enrolled Before And During" data-to="d7 x10 x11 x3"><summary>Was Enrolled Before And During</summary><pre>define function &quot;Was Enrolled Before And During&quot;(stay FHIR.ExplanationOfBenefit):
+<details class="def" id="d4" data-name="Was Enrolled Before And During" data-to="d5 x6 x7 x3"><summary>Was Enrolled Before And During</summary><pre>define function &quot;Was Enrolled Before And During&quot;(stay FHIR.ExplanationOfBenefit):
   Claims.&quot;Covers&quot;(Claims.&quot;Fee-For-Service Part A Or Medicare Advantage Periods&quot;,
     Interval[Claims.&quot;Admission Date&quot;(stay) - 1 year, &quot;Last Day Alive In Hospital&quot;(stay)])</pre></details>
-<details class="def" id="d7" data-name="Last Day Alive In Hospital" data-to="x12 x3 x2"><summary>Last Day Alive In Hospital</summary><pre>define function &quot;Last Day Alive In Hospital&quot;(stay FHIR.ExplanationOfBenefit):
+<details class="def" id="d5" data-name="Last Day Alive In Hospital" data-to="x8 x3 x2"><summary>Last Day Alive In Hospital</summary><pre>define function &quot;Last Day Alive In Hospital&quot;(stay FHIR.ExplanationOfBenefit):
   if Claims.&quot;Date Of Death&quot; between Claims.&quot;Admission Date&quot;(stay) and Claims.&quot;Discharge Date&quot;(stay)
     then Claims.&quot;Date Of Death&quot;
     else Claims.&quot;Discharge Date&quot;(stay)</pre></details>
-<details class="def" id="d8" data-name="Denominator" data-to="d1"><summary>Denominator</summary><pre>define &quot;Denominator&quot;:
+<details class="def" id="d6" data-name="Denominator" data-to="d1"><summary>Denominator</summary><pre>define &quot;Denominator&quot;:
   &quot;Initial Population&quot;</pre></details>
-<details class="def" id="d9" data-name="Denominator Exclusions" data-to="d1 d10"><summary>Denominator Exclusions</summary><pre>define &quot;Denominator Exclusions&quot;:
+<details class="def" id="d7" data-name="Denominator Exclusions" data-to="d1 d8"><summary>Denominator Exclusions</summary><pre>define &quot;Denominator Exclusions&quot;:
   &quot;Initial Population&quot; Stay
     where not (Stay in &quot;Index Stays&quot;)</pre></details>
-<details class="def" id="d10" data-name="Index Stays" data-to="d11 x3 x2"><summary>Index Stays</summary><pre>define &quot;Index Stays&quot;:
+<details class="def" id="d8" data-name="Index Stays" data-to="d9 x3 x2"><summary>Index Stays</summary><pre>define &quot;Index Stays&quot;:
   &quot;Stays Without Another Exclusion&quot; Stay
     where not exists (
       &quot;Stays Without Another Exclusion&quot; Earlier
@@ -108,7 +95,7 @@
                 or ( Claims.&quot;Discharge Date&quot;(Earlier) = Claims.&quot;Discharge Date&quot;(Stay)
                   and Earlier.id.value &lt; Stay.id.value ) ) ) )
     )</pre></details>
-<details class="def" id="d11" data-name="Stays Without Another Exclusion" data-to="d1 d12 d16 d17 d18 d20 d23 d26 d28 d31 d35 d36 d37 x13"><summary>Stays Without Another Exclusion</summary><pre>define &quot;Stays Without Another Exclusion&quot;:
+<details class="def" id="d9" data-name="Stays Without Another Exclusion" data-to="d1 d10 d14 d15 d16 d18 d21 d24 d26 d29 d33 d34 d35 x9"><summary>Stays Without Another Exclusion</summary><pre>define &quot;Stays Without Another Exclusion&quot;:
   &quot;Initial Population&quot; Stay
     where (&quot;Had Major Surgery&quot;(Stay) or &quot;Has Principal Diagnosis In&quot;(Stay, &quot;Non-Surgical Division Diagnoses&quot;))
       and not &quot;Is Cancer Hospital&quot;(Stay)
@@ -121,7 +108,7 @@
       and not &quot;Has Principal Diagnosis In&quot;(Stay, &quot;Injury Diagnoses&quot;)
       and not &quot;Has Principal Diagnosis In&quot;(Stay, &quot;Psychiatric Diagnoses&quot;)
       and not &quot;Was Admitted For Rehabilitation&quot;(Stay)</pre></details>
-<details class="def" id="d12" data-name="Had Major Surgery" data-to="d13 x1 x14"><summary>Had Major Surgery</summary><pre>define function &quot;Had Major Surgery&quot;(stay FHIR.ExplanationOfBenefit):
+<details class="def" id="d10" data-name="Had Major Surgery" data-to="d11 x1 x10"><summary>Had Major Surgery</summary><pre>define function &quot;Had Major Surgery&quot;(stay FHIR.ExplanationOfBenefit):
   &quot;Shows Major Surgery&quot;(stay)
     or exists (
       Claims.&quot;Acute Care Stays&quot; Next
@@ -129,19 +116,19 @@
           and Claims.&quot;Is Transfer Between&quot;(stay, Next)
           and &quot;Shows Major Surgery&quot;(Next)
     )</pre></details>
-<details class="def" id="d13" data-name="Shows Major Surgery" data-to="d14 d15 x15"><summary>Shows Major Surgery</summary><pre>define function &quot;Shows Major Surgery&quot;(stay FHIR.ExplanationOfBenefit):
+<details class="def" id="d11" data-name="Shows Major Surgery" data-to="d12 d13 x11"><summary>Shows Major Surgery</summary><pre>define function &quot;Shows Major Surgery&quot;(stay FHIR.ExplanationOfBenefit):
   exists (
     (Claims.&quot;Procedure Codes Of Stay&quot;(stay)) Performed
       where &quot;Is Listed&quot;(Performed, &quot;Major Surgical Procedures&quot;)
   )</pre></details>
-<details class="def" id="d14" data-name="Is Listed" data-to=""><summary>Is Listed</summary><pre>define function &quot;Is Listed&quot;(value String, listed String):
+<details class="def" id="d12" data-name="Is Listed" data-to=""><summary>Is Listed</summary><pre>define function &quot;Is Listed&quot;(value String, listed String):
   PositionOf(' ' + value + '= ', listed) &gt;= 0
     or exists (
       ({ 1, 2, 3, 4, 5, 6, 7 }) Size
         where Size &lt;= Length(value)
           and PositionOf(' ' + Substring(value, 0, Size) + ' ', listed) &gt;= 0
     )</pre></details>
-<details class="def" id="d15" data-name="Major Surgical Procedures" data-to=""><summary>Major Surgical Procedures</summary><pre>define &quot;Major Surgical Procedures&quot;:
+<details class="def" id="d13" data-name="Major Surgical Procedures" data-to=""><summary>Major Surgical Procedures</summary><pre>define &quot;Major Surgical Procedures&quot;:
   ' 001 0050 0051 0052 0056 0057 0058 0059 005A 005B 005C 005D 005T 005W 005X 005Y 007 008 009000 00900ZZ 009030 
   00903ZZ 009040 00904ZZ 009100 00910ZZ 009130 00913ZZ 009140 00914ZZ 009200 00920ZZ 009230 00923ZZ 009240 
   00924ZZ 009300 00930ZZ 009330 00933ZZ 009340 00934ZZ 009400 00940ZZ 009430 00943ZZ 009440 00944ZZ 009500 
@@ -826,9 +813,9 @@
   3E0W3T 3E1938Z 3E1978Z 3E1988Z 3E1B38Z 3E1B78Z 3E1B88Z 3E1P38Z 3E1P78Z 3E1P88Z 4A06 4A16 5A02110 5A02116 
   5A0211D 5A02210 5A02216 5A0221D 8E0ZXY1 X05 X0HQ X28 X2A7 X2HX X2K X2RF X2RJ X2U4 X2U9 X2V7 XH XKU XNH6 XNH7 
   XNR XNS XNU XR XV XW09 XW0V0 '</pre></details>
-<details class="def" id="d16" data-name="Has Principal Diagnosis In" data-to="d14 x7"><summary>Has Principal Diagnosis In</summary><pre>define function &quot;Has Principal Diagnosis In&quot;(stay FHIR.ExplanationOfBenefit, listed String):
+<details class="def" id="d14" data-name="Has Principal Diagnosis In" data-to="d12 x12"><summary>Has Principal Diagnosis In</summary><pre>define function &quot;Has Principal Diagnosis In&quot;(stay FHIR.ExplanationOfBenefit, listed String):
   exists ((Claims.&quot;Principal Diagnosis Codes&quot;(stay)) Entry where &quot;Is Listed&quot;(Entry, listed))</pre></details>
-<details class="def" id="d17" data-name="Non-Surgical Division Diagnoses" data-to=""><summary>Non-Surgical Division Diagnoses</summary><pre>define &quot;Non-Surgical Division Diagnoses&quot;:
+<details class="def" id="d15" data-name="Non-Surgical Division Diagnoses" data-to=""><summary>Non-Surgical Division Diagnoses</summary><pre>define &quot;Non-Surgical Division Diagnoses&quot;:
   ' A0 A1 A2 A30 A31 A32 A35 A36 A37 A38 A39 A40 A41 A42 A43 A44 A46 A480 A481 A482 A483 A484 A4852 A488 A49 A5 A6 
   A7 A8 A9 B C0 C1 C2 C3 C4 C5 C6 C70 C71 C72 C73 C74 C75 C76 C7A C7B00 C7B09 C7B1 C7B8 C8 C9 D E F01 F02 F03 F04 
   F05 F067 F07 F09 F1 F482 F55 G0 G1 G2 G3 G4 G5 G6 G7 G8 G90 G91 G92 G93 G94 G95 G960 G9612 G9619 G968 G969 G97 
@@ -929,31 +916,31 @@
   Z81 Z82 Z83 Z84 Z85 Z860 Z861 Z862 Z8631 Z8639 Z865 Z866 Z867 Z870 Z871 Z872 Z873 Z874 Z875 Z876 Z877 Z8781 
   Z87821 Z87828 Z87891 Z87892 Z87898 Z88 Z89 Z90 Z910 Z911 Z914 Z9181 Z9182 Z9184 Z9185 Z9189 Z91A Z922 Z923 Z928 
   Z93 Z94 Z95 Z96 Z970 Z971 Z972 Z973 Z974 Z978 Z980 Z981 Z982 Z983 Z984 Z986 Z988 Z99 '</pre></details>
-<details class="def" id="d18" data-name="Is Cancer Hospital" data-to="d19 x16"><summary>Is Cancer Hospital</summary><pre>define function &quot;Is Cancer Hospital&quot;(stay FHIR.ExplanationOfBenefit):
+<details class="def" id="d16" data-name="Is Cancer Hospital" data-to="d17 x13"><summary>Is Cancer Hospital</summary><pre>define function &quot;Is Cancer Hospital&quot;(stay FHIR.ExplanationOfBenefit):
   exists (Claims.&quot;Certification Numbers&quot;(stay) intersect &quot;Cancer Hospitals&quot;)</pre></details>
-<details class="def" id="d19" data-name="Cancer Hospitals" data-to=""><summary>Cancer Hospitals</summary><pre>define &quot;Cancer Hospitals&quot;:
+<details class="def" id="d17" data-name="Cancer Hospitals" data-to=""><summary>Cancer Hospitals</summary><pre>define &quot;Cancer Hospitals&quot;:
   {
     '050146', '050660', '100079', '100271', '220162', '330154', '330354', '360242', '390196', '450076', '500138'
   }</pre></details>
-<details class="def" id="d20" data-name="Has Unknown Or Inconsistent Death Date" data-to="d21 d22 x12 x3 x2"><summary>Has Unknown Or Inconsistent Death Date</summary><pre>define function &quot;Has Unknown Or Inconsistent Death Date&quot;(stay FHIR.ExplanationOfBenefit):
+<details class="def" id="d18" data-name="Has Unknown Or Inconsistent Death Date" data-to="d19 d20 x8 x3 x2"><summary>Has Unknown Or Inconsistent Death Date</summary><pre>define function &quot;Has Unknown Or Inconsistent Death Date&quot;(stay FHIR.ExplanationOfBenefit):
   &quot;Died On An Unknown Day&quot;
     or Coalesce(Claims.&quot;Date Of Death&quot; before Claims.&quot;Admission Date&quot;(stay), false)
     or ( Coalesce(Claims.&quot;Date Of Death&quot; before Claims.&quot;Discharge Date&quot;(stay), false)
       and not &quot;Died In Hospital&quot;(stay) )</pre></details>
-<details class="def" id="d21" data-name="Died On An Unknown Day" data-to="x12"><summary>Died On An Unknown Day</summary><pre>define &quot;Died On An Unknown Day&quot;:
+<details class="def" id="d19" data-name="Died On An Unknown Day" data-to="x8"><summary>Died On An Unknown Day</summary><pre>define &quot;Died On An Unknown Day&quot;:
   ( Coalesce((Patient.deceased as FHIR.boolean).value, false) and Claims.&quot;Date Of Death&quot; is null )
     or ( Claims.&quot;Date Of Death&quot; is not null and day from Claims.&quot;Date Of Death&quot; is null )</pre></details>
-<details class="def" id="d22" data-name="Died In Hospital" data-to="x4"><summary>Died In Hospital</summary><pre>define function &quot;Died In Hospital&quot;(stay FHIR.ExplanationOfBenefit):
+<details class="def" id="d20" data-name="Died In Hospital" data-to="x5"><summary>Died In Hospital</summary><pre>define function &quot;Died In Hospital&quot;(stay FHIR.ExplanationOfBenefit):
   exists ((Claims.&quot;Discharge Status Codes&quot;(stay)) Status where Status in { '20', '40', '41', '42' })</pre></details>
-<details class="def" id="d23" data-name="Had Hospice Care Before Or Early In Stay" data-to="d24 x3"><summary>Had Hospice Care Before Or Early In Stay</summary><pre>define function &quot;Had Hospice Care Before Or Early In Stay&quot;(stay FHIR.ExplanationOfBenefit):
+<details class="def" id="d21" data-name="Had Hospice Care Before Or Early In Stay" data-to="d22 x3"><summary>Had Hospice Care Before Or Early In Stay</summary><pre>define function &quot;Had Hospice Care Before Or Early In Stay&quot;(stay FHIR.ExplanationOfBenefit):
   &quot;Had Hospice Care During&quot;(Interval[Claims.&quot;Admission Date&quot;(stay) - 1 year, Claims.&quot;Admission Date&quot;(stay) + 2 days])</pre></details>
-<details class="def" id="d24" data-name="Had Hospice Care During" data-to="d25 x17 x18"><summary>Had Hospice Care During</summary><pre>define function &quot;Had Hospice Care During&quot;(window Interval&lt;Date&gt;):
+<details class="def" id="d22" data-name="Had Hospice Care During" data-to="d23 x14 x15"><summary>Had Hospice Care During</summary><pre>define function &quot;Had Hospice Care During&quot;(window Interval&lt;Date&gt;):
   exists (
     &quot;Hospice Claims&quot; Hospice
       where Coalesce(Claims.&quot;Statement From Date&quot;(Hospice), Claims.&quot;Claim End Date&quot;(Hospice)) on or before end of window
         and Claims.&quot;Claim End Date&quot;(Hospice) on or after start of window
   )</pre></details>
-<details class="def" id="d25" data-name="Hospice Claims" data-to="x19"><summary>Hospice Claims</summary><pre>define &quot;Hospice Claims&quot;:
+<details class="def" id="d23" data-name="Hospice Claims" data-to="x16"><summary>Hospice Claims</summary><pre>define &quot;Hospice Claims&quot;:
   Claims.&quot;Active Claims&quot; Claim
     where exists (
       Claim.supportingInfo Info
@@ -965,24 +952,24 @@
           )
     )
     return all Claim</pre></details>
-<details class="def" id="d26" data-name="Had Cancer And Hospice Care During Stay" data-to="d16 d27 d24 x3 x2"><summary>Had Cancer And Hospice Care During Stay</summary><pre>define function &quot;Had Cancer And Hospice Care During Stay&quot;(stay FHIR.ExplanationOfBenefit):
+<details class="def" id="d24" data-name="Had Cancer And Hospice Care During Stay" data-to="d14 d25 d22 x3 x2"><summary>Had Cancer And Hospice Care During Stay</summary><pre>define function &quot;Had Cancer And Hospice Care During Stay&quot;(stay FHIR.ExplanationOfBenefit):
   &quot;Has Principal Diagnosis In&quot;(stay, &quot;Cancer Diagnoses&quot;)
     and &quot;Had Hospice Care During&quot;(Interval[Claims.&quot;Admission Date&quot;(stay), Claims.&quot;Discharge Date&quot;(stay)])</pre></details>
-<details class="def" id="d27" data-name="Cancer Diagnoses" data-to=""><summary>Cancer Diagnoses</summary><pre>define &quot;Cancer Diagnoses&quot;:
+<details class="def" id="d25" data-name="Cancer Diagnoses" data-to=""><summary>Cancer Diagnoses</summary><pre>define &quot;Cancer Diagnoses&quot;:
   ' C0 C1 C2 C3 C4 C5 C6 C70 C71 C72 C73 C74 C75 C76 C7A C801 C802 C81 C82 C83 C84 C85 C86 C88 C9 D0 D37 D38 D39 
   D40 D41 D42 D43 D44 D45 D46 D47 D480 D481= D482 D483 D484 D485 D486 D487 D489 D49 E3122 E3123 R85610 R85611 
   R85612 R85613 R85614 R87610 R87611 R87612 R87613 R87614 R87620 R87621 R87622 R87623 R87624 Z510 Z511 Z85 Z8600 
   Z86012 Z86018 Z8603 '</pre></details>
-<details class="def" id="d28" data-name="Has Metastatic Cancer" data-to="d29 x20"><summary>Has Metastatic Cancer</summary><pre>define function &quot;Has Metastatic Cancer&quot;(stay FHIR.ExplanationOfBenefit):
+<details class="def" id="d26" data-name="Has Metastatic Cancer" data-to="d27 x17"><summary>Has Metastatic Cancer</summary><pre>define function &quot;Has Metastatic Cancer&quot;(stay FHIR.ExplanationOfBenefit):
   exists ((Claims.&quot;Claims Of Stay&quot;(stay)) Bill where &quot;Shows Metastatic Cancer&quot;(Bill))</pre></details>
-<details class="def" id="d29" data-name="Shows Metastatic Cancer" data-to="d16 d30 d14 x21"><summary>Shows Metastatic Cancer</summary><pre>define function &quot;Shows Metastatic Cancer&quot;(claim FHIR.ExplanationOfBenefit):
+<details class="def" id="d27" data-name="Shows Metastatic Cancer" data-to="d14 d28 d12 x18"><summary>Shows Metastatic Cancer</summary><pre>define function &quot;Shows Metastatic Cancer&quot;(claim FHIR.ExplanationOfBenefit):
   &quot;Has Principal Diagnosis In&quot;(claim, &quot;Metastatic Cancer Diagnoses&quot;)
     or exists ((Claims.&quot;Secondary Diagnosis Codes&quot;(claim)) Entry where &quot;Is Listed&quot;(Entry, &quot;Metastatic Cancer Diagnoses&quot;))</pre></details>
-<details class="def" id="d30" data-name="Metastatic Cancer Diagnoses" data-to=""><summary>Metastatic Cancer Diagnoses</summary><pre>define &quot;Metastatic Cancer Diagnoses&quot;:
+<details class="def" id="d28" data-name="Metastatic Cancer Diagnoses" data-to=""><summary>Metastatic Cancer Diagnoses</summary><pre>define &quot;Metastatic Cancer Diagnoses&quot;:
   ' C77 C78 C79 C7B C800 J910 R180 '</pre></details>
-<details class="def" id="d31" data-name="Has Diagnosis With Limited Survival" data-to="d32 x20"><summary>Has Diagnosis With Limited Survival</summary><pre>define function &quot;Has Diagnosis With Limited Survival&quot;(stay FHIR.ExplanationOfBenefit):
+<details class="def" id="d29" data-name="Has Diagnosis With Limited Survival" data-to="d30 x17"><summary>Has Diagnosis With Limited Survival</summary><pre>define function &quot;Has Diagnosis With Limited Survival&quot;(stay FHIR.ExplanationOfBenefit):
   exists ((Claims.&quot;Claims Of Stay&quot;(stay)) Bill where &quot;Shows Diagnosis With Limited Survival&quot;(Bill))</pre></details>
-<details class="def" id="d32" data-name="Shows Diagnosis With Limited Survival" data-to="d16 d33 d14 d34 x22 x21"><summary>Shows Diagnosis With Limited Survival</summary><pre>define function &quot;Shows Diagnosis With Limited Survival&quot;(claim FHIR.ExplanationOfBenefit):
+<details class="def" id="d30" data-name="Shows Diagnosis With Limited Survival" data-to="d14 d31 d12 d32 x19 x18"><summary>Shows Diagnosis With Limited Survival</summary><pre>define function &quot;Shows Diagnosis With Limited Survival&quot;(claim FHIR.ExplanationOfBenefit):
   &quot;Has Principal Diagnosis In&quot;(claim, &quot;Limited Survival Diagnoses&quot;)
     or exists (
       (Claims.&quot;Secondary Diagnosis Codes Present On Admission&quot;(claim)) Entry
@@ -992,7 +979,7 @@
       (Claims.&quot;Secondary Diagnosis Codes&quot;(claim)) Entry
         where &quot;Is Listed&quot;(Entry, &quot;Limited Survival Diagnoses That Need No Indicator&quot;)
     )</pre></details>
-<details class="def" id="d33" data-name="Limited Survival Diagnoses" data-to=""><summary>Limited Survival Diagnoses</summary><pre>define &quot;Limited Survival Diagnoses&quot;:
+<details class="def" id="d31" data-name="Limited Survival Diagnoses" data-to=""><summary>Limited Survival Diagnoses</summary><pre>define &quot;Limited Survival Diagnoses&quot;:
   ' A190 A270 A394 A810 A812 A8181 A829 A831 A833 A838 A89 A925 B162 B464 B5809 B6011 B602 B787 C399 C44221 C44390 
   C452 C463 C4651 C4720 C4A60 C639 C6960 C7230 C759 C8130 C8133 C8135 C8138 C8139 C8378 C8388 C8419 C8460 C8468 
   C8474 C8493 C8494 C84A2 C84A3 C84Z2 C8524 C9132 C9192 C9200 C9202 C9230 C9232 C9240 C9242 C9250 C9252 C9260 
@@ -1015,7 +1002,7 @@
   T3177 T3185 T3188 T3198 T3199 T3220 T3471XA T3499XA T368X2A T43223A T43293A T440X2A T445X2A T462X4A T48294A 
   T511X3A T512X4A T524X1A T542X2A T5804XA T588X2A T59891S T600X2A T603X1A T622X2A T650X1A T71122A T71151A T71154A 
   T71161A T71164A T71191A T719XXA T751XXA T791XXA T79A3XA T8111XA T82321A T8602 Z515 Z5289 Z87820 '</pre></details>
-<details class="def" id="d34" data-name="Limited Survival Diagnoses That Need No Indicator" data-to=""><summary>Limited Survival Diagnoses That Need No Indicator</summary><pre>define &quot;Limited Survival Diagnoses That Need No Indicator&quot;:
+<details class="def" id="d32" data-name="Limited Survival Diagnoses That Need No Indicator" data-to=""><summary>Limited Survival Diagnoses That Need No Indicator</summary><pre>define &quot;Limited Survival Diagnoses That Need No Indicator&quot;:
   ' I69815 Q400 S060X0D S060X0S S060X1D S060X1S S060X9D S060X9S S060XAD S060XAS S061X0D S061X0S S061X1D S061X1S 
   S061X2D S061X2S S061X3D S061X3S S061X4D S061X4S S061X5D S061X5S S061X6D S061X6S S061X9D S061X9S S061XAD S061XAS 
   S062X0D S062X0S S062X1D S062X1S S062X2D S062X2S S062X3D S062X3S S062X4D S062X4S S062X5D S062X5S S062X6D S062X6S 
@@ -1043,11 +1030,11 @@
   S069X1D S069X1S S069X2D S069X2S S069X3D S069X3S S069X4D S069X4S S069X5D S069X5S S069X6D S069X6S S069X9D S069X9S 
   S069XAD S069XAS S06A0XD S06A0XS S06A1XD S06A1XS S12091D S12100D S12130K S12330G S14151S S22010S S22078D S31104D 
   S32435G S3613XD S42361P S72492D S728X2S S7290XP S92154G T59891S Z515 Z5289 Z87820 '</pre></details>
-<details class="def" id="d35" data-name="Injury Diagnoses" data-to=""><summary>Injury Diagnoses</summary><pre>define &quot;Injury Diagnoses&quot;:
+<details class="def" id="d33" data-name="Injury Diagnoses" data-to=""><summary>Injury Diagnoses</summary><pre>define &quot;Injury Diagnoses&quot;:
   ' G9611 S01 S02 S052 S053 S054 S055 S056 S0570XA S0571XA S0572XA S07 S08 S090 S0912 S092 S0931 S11 S140 S141 S15 
   S162 S17 S21 S240 S241 S25 S26 S27 S28 S2902 S31 S340 S341 S35 S36 S37 S38 S3902 S45 S47 S55 S57 S65 S67 S75 
   S77 S85 S87 S95 S97 T2 T30 T31 T32 '</pre></details>
-<details class="def" id="d36" data-name="Psychiatric Diagnoses" data-to=""><summary>Psychiatric Diagnoses</summary><pre>define &quot;Psychiatric Diagnoses&quot;:
+<details class="def" id="d34" data-name="Psychiatric Diagnoses" data-to=""><summary>Psychiatric Diagnoses</summary><pre>define &quot;Psychiatric Diagnoses&quot;:
   ' F060 F061 F062 F063 F064 F068 F2 F3 F40 F41 F42 F43 F44 F45 F481 F488 F489 F50 F51 F52 F53 F54 F59 F6 F7 F8 F9 
   O906 R37 R4183 R452 R453 R454 R455 R456 R457 R4581 R4582 R4583 R4584 R4585 R4586 R4588 R4589 R46 R480 T1491 
   T360X2 T361X2 T362X2 T363X2 T364X2 T365X2 T366X2 T367X2 T368X2 T3692 T370X2 T371X2 T372X2 T373X2 T374X2 T375X2 
@@ -1071,7 +1058,7 @@
   T63792 T63812 T63822 T63832 T63892 T6392 T6402 T6482 T650X2 T651X2 T65212 T65222 T65292 T653X2 T654X2 T655X2 
   T656X2 T65812 T65822 T65832 T65892 T6592 T71112 T71122 T71132 T71152 T71162 T71192 T71222 T71232 X7 X8 Z87890 
   Z915 Z9183 '</pre></details>
-<details class="def" id="d37" data-name="Was Admitted For Rehabilitation" data-to="d16 d38 d39 x20"><summary>Was Admitted For Rehabilitation</summary><pre>define function &quot;Was Admitted For Rehabilitation&quot;(stay FHIR.ExplanationOfBenefit):
+<details class="def" id="d35" data-name="Was Admitted For Rehabilitation" data-to="d14 d36 d37 x17"><summary>Was Admitted For Rehabilitation</summary><pre>define function &quot;Was Admitted For Rehabilitation&quot;(stay FHIR.ExplanationOfBenefit):
   &quot;Has Principal Diagnosis In&quot;(stay, &quot;Rehabilitation Diagnoses&quot;)
     or exists (
       (Claims.&quot;Claims Of Stay&quot;(stay)) Bill
@@ -1084,37 +1071,37 @@
             )
         )
     )</pre></details>
-<details class="def" id="d38" data-name="Rehabilitation Diagnoses" data-to=""><summary>Rehabilitation Diagnoses</summary><pre>define &quot;Rehabilitation Diagnoses&quot;:
+<details class="def" id="d36" data-name="Rehabilitation Diagnoses" data-to=""><summary>Rehabilitation Diagnoses</summary><pre>define &quot;Rehabilitation Diagnoses&quot;:
   ' Z440 Z441 Z443 Z448 Z449 Z451 Z453 Z454 Z4581 Z4682 Z4689 Z469 '</pre></details>
-<details class="def" id="d39" data-name="Rehabilitation Revenue Codes" data-to=""><summary>Rehabilitation Revenue Codes</summary><pre>define &quot;Rehabilitation Revenue Codes&quot;:
+<details class="def" id="d37" data-name="Rehabilitation Revenue Codes" data-to=""><summary>Rehabilitation Revenue Codes</summary><pre>define &quot;Rehabilitation Revenue Codes&quot;:
   { '0024', '0118', '0128', '0138', '0148', '0158' }</pre></details>
-<details class="def" id="d40" data-name="Numerator" data-to="d10 d41"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
+<details class="def" id="d38" data-name="Numerator" data-to="d8 d39"><summary>Numerator</summary><pre>define &quot;Numerator&quot;:
   &quot;Index Stays&quot; Stay
     where &quot;Died Within 30 Days&quot;(Stay)</pre></details>
-<details class="def" id="d41" data-name="Died Within 30 Days" data-to="x23 x12"><summary>Died Within 30 Days</summary><pre>define function &quot;Died Within 30 Days&quot;(stay FHIR.ExplanationOfBenefit):
+<details class="def" id="d39" data-name="Died Within 30 Days" data-to="x20 x8"><summary>Died Within 30 Days</summary><pre>define function &quot;Died Within 30 Days&quot;(stay FHIR.ExplanationOfBenefit):
   Coalesce(
     (difference in days between Claims.&quot;First Day Of Care&quot;(stay) and Claims.&quot;Date Of Death&quot;) between 0 and 30,
     false
   )</pre></details>
-<details class="def" id="d42" data-name="Surgical Initial Population" data-to="d1 d12"><summary>Surgical Initial Population</summary><pre>define &quot;Surgical Initial Population&quot;:
+<details class="def" id="d40" data-name="Surgical Initial Population" data-to="d1 d10"><summary>Surgical Initial Population</summary><pre>define &quot;Surgical Initial Population&quot;:
   &quot;Initial Population&quot; Stay
     where &quot;Had Major Surgery&quot;(Stay)</pre></details>
-<details class="def" id="d43" data-name="Surgical Denominator Exclusions" data-to="d9 d42"><summary>Surgical Denominator Exclusions</summary><pre>define &quot;Surgical Denominator Exclusions&quot;:
+<details class="def" id="d41" data-name="Surgical Denominator Exclusions" data-to="d7 d40"><summary>Surgical Denominator Exclusions</summary><pre>define &quot;Surgical Denominator Exclusions&quot;:
   &quot;Denominator Exclusions&quot; Stay
     where Stay in &quot;Surgical Initial Population&quot;</pre></details>
-<details class="def" id="d44" data-name="Surgical Numerator" data-to="d40 d42"><summary>Surgical Numerator</summary><pre>define &quot;Surgical Numerator&quot;:
+<details class="def" id="d42" data-name="Surgical Numerator" data-to="d38 d40"><summary>Surgical Numerator</summary><pre>define &quot;Surgical Numerator&quot;:
   &quot;Numerator&quot; Stay
     where Stay in &quot;Surgical Initial Population&quot;</pre></details>
-<details class="def" id="d45" data-name="Non-Surgical Initial Population" data-to="d1 d42"><summary>Non-Surgical Initial Population</summary><pre>define &quot;Non-Surgical Initial Population&quot;:
+<details class="def" id="d43" data-name="Non-Surgical Initial Population" data-to="d1 d40"><summary>Non-Surgical Initial Population</summary><pre>define &quot;Non-Surgical Initial Population&quot;:
   &quot;Initial Population&quot; Stay
     where not (Stay in &quot;Surgical Initial Population&quot;)</pre></details>
-<details class="def" id="d46" data-name="Non-Surgical Denominator Exclusions" data-to="d9 d45"><summary>Non-Surgical Denominator Exclusions</summary><pre>define &quot;Non-Surgical Denominator Exclusions&quot;:
+<details class="def" id="d44" data-name="Non-Surgical Denominator Exclusions" data-to="d7 d43"><summary>Non-Surgical Denominator Exclusions</summary><pre>define &quot;Non-Surgical Denominator Exclusions&quot;:
   &quot;Denominator Exclusions&quot; Stay
     where Stay in &quot;Non-Surgical Initial Population&quot;</pre></details>
-<details class="def" id="d47" data-name="Non-Surgical Numerator" data-to="d40 d45"><summary>Non-Surgical Numerator</summary><pre>define &quot;Non-Surgical Numerator&quot;:
+<details class="def" id="d45" data-name="Non-Surgical Numerator" data-to="d38 d43"><summary>Non-Surgical Numerator</summary><pre>define &quot;Non-Surgical Numerator&quot;:
   &quot;Numerator&quot; Stay
     where Stay in &quot;Non-Surgical Initial Population&quot;</pre></details>
-    <details class="more"><summary>23 definitions from shared libraries</summary><ul><li id="x1" data-name="Acute Care Stays" data-sub="MedicareClaims" data-to="n1 n2"><code>MedicareClaims</code> Acute Care Stays</li><li id="x2" data-name="Discharge Date" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Discharge Date</li><li id="x3" data-name="Admission Date" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Admission Date</li><li id="x4" data-name="Discharge Status Codes" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Discharge Status Codes</li><li id="x5" data-name="Is Transferred In" data-sub="MedicareClaims" data-to="n1 n2"><code>MedicareClaims</code> Is Transferred In</li><li id="x6" data-name="Same Facility" data-sub="MedicareClaims" data-to="n2"><code>MedicareClaims</code> Same Facility</li><li id="x7" data-name="Principal Diagnosis Codes" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Principal Diagnosis Codes</li><li id="x8" data-name="Is Later Stay" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Is Later Stay</li><li id="x9" data-name="First Admission Date" data-sub="PlannedReadmission" data-to="n1 n2"><code>PlannedReadmission</code> First Admission Date</li><li id="x10" data-name="Covers" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Covers</li><li id="x11" data-name="Fee-For-Service Part A Or Medicare Advantage Periods" data-sub="MedicareClaims" data-to="n3"><code>MedicareClaims</code> Fee-For-Service Part A Or Medicare Advantage Periods</li><li id="x12" data-name="Date Of Death" data-sub="MedicareClaims" data-to="n1"><code>MedicareClaims</code> Date Of Death</li><li id="x13" data-name="Left Against Medical Advice" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Left Against Medical Advice</li><li id="x14" data-name="Is Transfer Between" data-sub="MedicareClaims" data-to="n2"><code>MedicareClaims</code> Is Transfer Between</li><li id="x15" data-name="Procedure Codes Of Stay" data-sub="MedicareClaims" data-to="n1 n2"><code>MedicareClaims</code> Procedure Codes Of Stay</li><li id="x16" data-name="Certification Numbers" data-sub="MedicareClaims" data-to="n2"><code>MedicareClaims</code> Certification Numbers</li><li id="x17" data-name="Statement From Date" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Statement From Date</li><li id="x18" data-name="Claim End Date" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Claim End Date</li><li id="x19" data-name="Active Claims" data-sub="MedicareClaims" data-to="n1"><code>MedicareClaims</code> Active Claims</li><li id="x20" data-name="Claims Of Stay" data-sub="MedicareClaims" data-to="n1 n2"><code>MedicareClaims</code> Claims Of Stay</li><li id="x21" data-name="Secondary Diagnosis Codes" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Secondary Diagnosis Codes</li><li id="x22" data-name="Secondary Diagnosis Codes Present On Admission" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Secondary Diagnosis Codes Present On Admission</li><li id="x23" data-name="First Day Of Care" data-sub="MedicareClaims" data-to="n1 n2"><code>MedicareClaims</code> First Day Of Care</li></ul></details>
+    <details class="more"><summary>20 definitions from shared libraries</summary><ul><li id="x1" data-name="Acute Care Stays" data-sub="MedicareClaims" data-to="n1 n2"><code>MedicareClaims</code> Acute Care Stays</li><li id="x2" data-name="Discharge Date" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Discharge Date</li><li id="x3" data-name="Admission Date" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Admission Date</li><li id="x4" data-name="Is Transferred In" data-sub="MedicareClaims" data-to="n1 n2"><code>MedicareClaims</code> Is Transferred In</li><li id="x5" data-name="Discharge Status Codes" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Discharge Status Codes</li><li id="x6" data-name="Covers" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Covers</li><li id="x7" data-name="Fee-For-Service Part A Or Medicare Advantage Periods" data-sub="MedicareClaims" data-to="n3"><code>MedicareClaims</code> Fee-For-Service Part A Or Medicare Advantage Periods</li><li id="x8" data-name="Date Of Death" data-sub="MedicareClaims" data-to="n1"><code>MedicareClaims</code> Date Of Death</li><li id="x9" data-name="Left Against Medical Advice" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Left Against Medical Advice</li><li id="x10" data-name="Is Transfer Between" data-sub="MedicareClaims" data-to="n2"><code>MedicareClaims</code> Is Transfer Between</li><li id="x11" data-name="Procedure Codes Of Stay" data-sub="MedicareClaims" data-to="n1 n2"><code>MedicareClaims</code> Procedure Codes Of Stay</li><li id="x12" data-name="Principal Diagnosis Codes" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Principal Diagnosis Codes</li><li id="x13" data-name="Certification Numbers" data-sub="MedicareClaims" data-to="n2"><code>MedicareClaims</code> Certification Numbers</li><li id="x14" data-name="Statement From Date" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Statement From Date</li><li id="x15" data-name="Claim End Date" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Claim End Date</li><li id="x16" data-name="Active Claims" data-sub="MedicareClaims" data-to="n1"><code>MedicareClaims</code> Active Claims</li><li id="x17" data-name="Claims Of Stay" data-sub="MedicareClaims" data-to="n1 n2"><code>MedicareClaims</code> Claims Of Stay</li><li id="x18" data-name="Secondary Diagnosis Codes" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Secondary Diagnosis Codes</li><li id="x19" data-name="Secondary Diagnosis Codes Present On Admission" data-sub="MedicareClaims" data-to=""><code>MedicareClaims</code> Secondary Diagnosis Codes Present On Admission</li><li id="x20" data-name="First Day Of Care" data-sub="MedicareClaims" data-to="n1 n2"><code>MedicareClaims</code> First Day Of Care</li></ul></details>
     <ul hidden><li id="n1" data-name="Any code" data-sub="ExplanationOfBenefit"></li><li id="n2" data-name="Any code" data-sub="Organization"></li><li id="n3" data-name="Any code" data-sub="Coverage"></li></ul></section>
   <section class="part" id="data"><h2>Data it needs</h2>
     <p class="note">The kinds of record the populations read, through shared libraries too, found in the CQL text. Where a medication record points to a separate Medication, send that too. Value set contents need a free <a href="https://uts.nlm.nih.gov/uts/signup-login">UMLS account</a>, so this site links to them and does not copy them.</p>
