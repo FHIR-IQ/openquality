@@ -1,0 +1,740 @@
+title: "Hospital Visits After Colonoscopy in an Ambulatory Surgical Center"
+cmitId: "00253"
+identifiers: ["ASC-12", "CBE 2539"]
+programs: ["Ambulatory Surgical Center Quality Reporting"]
+steward: "Centers for Medicare & Medicaid Services"
+type: "outcome"
+improvementNotation: "decrease"
+domain: ["care-coordination", "gastroenterology"]
+setting: ["ambulatory"]
+scoring: "proportion"
+basis: "ExplanationOfBenefit"
+period: {"start": "2023-01-01", "end": "2025-12-31"}
+description: "The share of colonoscopies in ambulatory surgical centers, for people aged 65 and over with fee-for-service Medicare, that are followed by an unplanned hospital visit within 7 days. A hospital visit is an emergency visit, an observation stay or an unplanned admission."
+rationale: "Pain, bleeding, infection and other problems after a same-day procedure can send a patient to a hospital, and the facility that did the procedure often never hears of it. CMS reports the measure so that facilities can see these visits and prevent more of them."
+specification:
+  - title: "Colonoscopy Measure Data Dictionary, ambulatory surgical centers"
+    url: "https://qualitynet.cms.gov/files/69a5d718cf8dd6ca0fb1f4e5?filename=ASCColonoscopy-PY2027-202509.xlsx"
+    version: "Payment year 2027, September 2025"
+    retrieved: "2026-12-31"
+  - title: "2023 Measure Updates and Specifications Report: General Surgery, Orthopedic, Urology and Colonoscopy (in the zip file)"
+    url: "https://qualitynet.cms.gov/files/69a5e046cf8dd6ca0fb20a23?filename=ASC-12_CY25_PaymentDtrmn.pdf"
+    version: "2023"
+    retrieved: "2026-12-31"
+  - title: "Frequently Asked Questions on ASC-12, ASC-17, ASC-18 and ASC-19"
+    url: "https://qualitynet.cms.gov/files/6515cb1170a30f001c387f10?filename=CY23_ASC_12_17_18_19_FAQs.pdf"
+    version: "2023"
+    retrieved: "2026-12-31"
+  - title: "Fall 2025 Claims Detail Report User Guide, Ambulatory Surgical Center Quality Reporting"
+    url: "https://qualitynet.cms.gov/files/69a5d99644e09670457d1e8c?filename=Fall-2025-ASCQR-CDR-User-Guide.pdf"
+    version: "Fall 2025"
+    retrieved: "2026-12-31"
+    access: "Read for the exclusions in use now."
+  - title: "2026 CCS to ICD-10 Mappings (YNHHSC/CORE-modified AHRQ categories)"
+    url: "https://qualitynet.cms.gov/files/6a0dd165b58870567d26e47e?filename=2026_CCStoICD10_Mappings.xlsx"
+    version: "6.0"
+    retrieved: "2026-12-31"
+    access: "Used to turn category numbers into ICD-10 codes."
+  - title: "Facility 7-Day Risk-Standardized Hospital Visit Rate after Outpatient Colonoscopy: Measure Technical Report"
+    url: "https://qualitynet.cms.gov/files/5d0d37ae764be766b010196e?filename=ClnscpyMsr_TechReport.pdf"
+    version: "2014"
+    retrieved: "2026-12-31"
+    access: "Read for the data source and the reasons behind each rule."
+coverage: "The unadjusted patient-level part of the measure: which colonoscopies are counted, which are excluded, and which are followed by an unplanned hospital visit. The share it gives is an observed, unadjusted rate. CMS publishes a risk-standardized rate, which comes from a statistical model fitted to every facility in the country, and this package does not compute it. Never present the result as the CMS measure rate. It covers ambulatory surgical centers only (ASC-12). The version for hospital outpatient departments (OP-32) has more exclusions and is not in this package."
+decisions:
+  - "The unit counted is the procedure. One professional claim stands for all claims of the same date with a listed code and place of service 24, because the surgeon and the center each send one. CMS counts the claim of the center. Data in the CARIN Blue Button shape has no standard field that tells the two apart, so either is accepted."
+  - "A colonoscopy is not in the cohort when a high-risk colonoscopy code or a total colectomy code is billed for the same date on any professional or outpatient hospital claim. The report names only the high-risk codes. The dictionary lists the total colectomy codes beside them as a check on the data."
+  - "A high-risk upper endoscopy excludes the colonoscopy when it is billed for the same date, on any professional or outpatient hospital claim."
+  - "Inflammatory bowel disease or diverticulitis excludes in any diagnosis position, on any claim that ended in the 12 months before the colonoscopy or on its date, on the colonoscopy claim, and on a claim for a hospital visit on days 0 to 7. A planned admission is a hospital visit here."
+  - "A colonoscopy followed by another on days 1 to 7 is excluded, and the later one is counted when it qualifies. The report says so. The questions and answers of the same year say instead that both count. This package follows the report and the Fall 2025 user guide. The later one can be in a center, a hospital outpatient department or an office."
+  - "The later colonoscopy must have a code of the cohort list and no high-risk code for the same date. The report calls it the index procedure of the two, which a high-risk colonoscopy cannot be, and the questions and answers for hospital outpatient departments speak of another qualifying colonoscopy. The report and the user guide name the exclusion only as a subsequent colonoscopy or another colonoscopy, so CMS may also exclude a colonoscopy that a high-risk one follows. The first is counted here."
+  - "A hospital visit on the day of the colonoscopy always counts, whatever the diagnosis. A table in the 2023 questions and answers for surgical centers takes a colonoscopy out of the cohort for an emergency visit that day at the same hospital without a complication of care, or for observation on the claim of the colonoscopy. The 2023 report for hospital outpatient departments limits those exclusions to colonoscopies done there. The report for surgical centers and the Fall 2025 user guide do not list them. A surgical center is not the hospital of the visit and sends its own claim, so this package does not apply them."
+  - "The exclusion for enrollment makes no exception for a patient who died, because neither the report nor the user guide has one. It matters only when the Coverage dates end with the death."
+  - "Day 0 is the day of the procedure. Visits count from day 0 through day 7. An admission on day 0 or day 1 always counts as unplanned, and one on days 2 to 7 counts when the planned admission algorithm does not call it planned. Emergency visits and observation stays are never planned."
+  - "One outpatient hospital claim is one visit, dated by its first emergency or observation line. An emergency visit that went on to observation the next day is dated by the emergency visit, so it cannot count for two procedures. A visit that began before the day of the procedure does not count."
+  - "Emergency visits and observation stays count from any outpatient hospital claim, because the CMS reports include rural emergency hospitals and give no rule to recognize them. Admissions count only to short-term acute care and critical access hospitals, recognized by the CMS certification number."
+  - "The patient needs fee-for-service Part A and Part B for the 12 months that end the day before the procedure, and from the day of the procedure through day 7. A day in Medicare Advantage (Part C) is not a fee-for-service day, even when Part A and Part B are also in the data. Enrollment is read to the day."
+  - "This measure uses longer lists for planned care than the surgery measures: 13 more procedure categories, and 5 more acute diagnosis codes. A script took both from the dictionary."
+  - "The planned admission lists come from the shared library PlannedReadmission, which holds the 2026 lists. A script compared them with the 2025 lists in the data dictionary. They differ only in retired codes that the dictionary still shows and in 23 codes new since October 2024 (14 procedures, 9 diagnoses) that the dictionary does not have yet."
+limitations:
+  - "The result is unadjusted. It must not be used to compare surgical centers, because patients differ between them."
+  - "Visits to Veterans Affairs hospitals, and visits paid by a Medicare Advantage plan or another insurer, are not in Medicare fee-for-service claims."
+  - "Revenue codes belong to the National Uniform Billing Committee and are used as code values only. The public terminology server does not hold them, so those that mean an emergency visit or observation were compared with the CMS data dictionary. The CARIN Blue Button codes, and the discharge status, type of bill and other revenue codes in the test cases, could not be checked on that server."
+  - "CPT codes belong to the American Medical Association and are listed without descriptions. A script compared the code lists with the data dictionary."
+  - "Two colonoscopies on one date count as one, and one claim with colonoscopies on two dates counts once, on the first."
+  - "Two of the five extra acute diagnosis codes, I48.1 and I48.2, have been split into longer codes. The dictionary does not list the longer ones, so persistent and chronic atrial fibrillation do not make an admission acute here."
+  - "The four ICD-10-PCS codes for total colectomy in the dictionary are not used, because a surgical center does not bill them."
+  - "The code lists are for procedures from January 2023 to December 2025. Other years need their own lists. The dictionary was published in September 2025 and its cover names procedures through May 2025, so a later edition may change codes for the rest of the year."
+dataNeeded:
+  - "ExplanationOfBenefit for professional claims, in the CARIN Blue Button shape: type, billablePeriod, diagnosis, and item with productOrService (CPT or HCPCS), servicedDate and place of service in locationCodeableConcept"
+  - "ExplanationOfBenefit for outpatient hospital claims: subType, and item with revenue, productOrService, servicedDate and quantity"
+  - "ExplanationOfBenefit for inpatient hospital claims: subType, diagnosis with principal type, procedure, and supportingInfo for the admission period"
+  - "The CMS certification number of the hospital, on ExplanationOfBenefit.provider.identifier or on the Organization it points to, with system http://terminology.hl7.org/NamingSystem/CCN"
+  - "Coverage for each part of Medicare, with the part (Part A, Part B or Part C) in class.value and the dates in period"
+  - "All claims with diagnoses from the 12 months before the colonoscopy"
+  - "Patient.birthDate"
+groups:
+  - populations:
+      initial-population: {"expression": "Initial Population", "description": "Colonoscopies in an ambulatory surgical center in the period, for a patient aged 65 or over with 12 months of fee-for-service Medicare before, without a high-risk colonoscopy or total colectomy on the same date."}
+      denominator: {"expression": "Denominator", "description": "The same procedures."}
+      denominator-exclusion: {"expression": "Denominator Exclusions", "description": "No fee-for-service Part A and Part B through day 7, a high-risk upper endoscopy on the same date, inflammatory bowel disease or diverticulitis, or another colonoscopy within 7 days."}
+      numerator: {"expression": "Numerator", "description": "Colonoscopies followed by an emergency visit, an observation stay or an unplanned admission within 7 days."}
+cases:
+  - name: no-hospital-visit
+    description: "No hospital visit afterwards."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: emergency-visit-day-3
+    description: "An emergency visit 3 days after the colonoscopy."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: observation-day-3
+    description: "An observation stay 3 days later, with no emergency visit on the claim."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"hcpcs": "G0378", "revenue": "0762", "quantity": 20}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: unplanned-admission-day-3
+    description: "An admission for pneumonia 3 days later."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-13", "discharge": "2025-03-16", "principal": "J18.9"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: emergency-visit-day-7
+    description: "An emergency visit on day 7, the last day that counts."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-17", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: emergency-visit-day-8
+    description: "An emergency visit on day 8, one day too late."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-18", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: admission-day-7
+    description: "An unplanned admission on day 7."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-17", "discharge": "2025-03-19", "principal": "J18.9"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: admission-day-8
+    description: "An unplanned admission on day 8, one day too late."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-18", "discharge": "2025-03-19", "principal": "J18.9"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: emergency-visit-day-before
+    description: "An emergency visit the day before the colonoscopy, on its own claim."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-09", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: emergency-visit-over-midnight-before
+    description: "One emergency claim with lines on the day before and the day of the colonoscopy. The visit is dated by its first line, so it came before."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010002", "date": "2025-03-09", "principal": "R07.9", "lines": [{"revenue": "0450", "date": "2025-03-09"}, {"revenue": "0450", "date": "2025-03-10"}], "through": "2025-03-10"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: emergency-visit-then-observation
+    description: "One claim of another hospital with an emergency visit the day before the colonoscopy and observation on the day itself. It is one visit, and it began before."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010002", "date": "2025-03-09", "principal": "R07.9", "lines": [{"revenue": "0450", "date": "2025-03-09"}, {"hcpcs": "G0378", "revenue": "0762", "quantity": 10, "date": "2025-03-10"}], "through": "2025-03-10"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: stay-began-before
+    description: "A hospital stay that began the day before the colonoscopy."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010002", "admit": "2025-03-09", "discharge": "2025-03-12", "principal": "J18.9"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: admission-same-day
+    description: "An unplanned admission on the day of the colonoscopy, on a separate claim."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-10", "discharge": "2025-03-12", "principal": "J18.9"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: planned-procedure-day-2
+    description: "A kidney transplant on day 2. That procedure is always planned."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-12", "discharge": "2025-03-18", "principal": "N18.6", "procedures": ["0TY00Z0"]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: planned-procedure-day-1
+    description: "The same admission on day 1. Admissions on day 0 and day 1 always count as unplanned."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-11", "discharge": "2025-03-18", "principal": "N18.6", "procedures": ["0TY00Z0"]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: planned-diagnosis
+    description: "An admission for chemotherapy on day 4. That diagnosis is always planned."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-14", "discharge": "2025-03-16", "principal": "Z51.11"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: potentially-planned-procedure
+    description: "A knee replacement for osteoarthritis on day 5, which is planned because the diagnosis is not acute."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-15", "discharge": "2025-03-17", "principal": "M17.11", "procedures": ["0SRC0J9"]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: potentially-planned-acute-diagnosis
+    description: "Gallbladder removal for acute cholecystitis on day 5. The acute diagnosis makes it unplanned."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-15", "discharge": "2025-03-17", "principal": "K80.00", "procedures": ["0FT44ZZ"]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: planned-then-unplanned
+    description: "A planned admission on day 2 and an emergency visit on day 6. Any unplanned visit counts."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-12", "discharge": "2025-03-14", "principal": "Z51.11"}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-16", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: planned-stay-billed-in-parts
+    description: "A kidney transplant stay from day 3 that the hospital billed in two parts. Only the first claim lists the transplant, and it plans the whole stay."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-13", "discharge": "2025-03-15", "principal": "N18.6", "procedures": ["0TY00Z0"], "status": "30"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-13", "discharge": "2025-03-18", "principal": "N18.6", "from": "2025-03-15"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: critical-access-hospital
+    description: "An unplanned admission to a critical access hospital."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "011300", "admit": "2025-03-13", "discharge": "2025-03-16", "principal": "J18.9"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: rehabilitation-hospital
+    description: "An admission to a rehabilitation hospital, which is not acute care."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "013025", "admit": "2025-03-13", "discharge": "2025-03-22", "principal": "J18.9"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: emergency-visit-without-certification-number
+    description: "An emergency visit whose claim has no certification number, as can happen for a rural emergency hospital."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"outpatientClaim": {"date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: physician-emergency-claim-only
+    description: "A physician bills an emergency visit and no hospital does. Only hospital claims count."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "place": "23"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: cancelled-emergency-claim
+    description: "The only emergency claim was cancelled."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}], "claimStatus": "cancelled"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: age-65-that-day
+    description: "The 65th birthday is the day of the colonoscopy."
+    patient: {"gender": "male", "birthDate": "1960-03-10"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: age-64
+    description: "The 65th birthday is the day after the colonoscopy."
+    patient: {"gender": "male", "birthDate": "1960-03-11"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: enrolled-12-months
+    description: "Part A and Part B began exactly 12 months before the colonoscopy."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2024-03-10", "B": "2024-03-10"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: enrolled-one-day-short
+    description: "Part A and Part B began one day later than that."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2024-03-11", "B": "2024-03-11"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: part-a-only
+    description: "No Part B."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: medicare-advantage-before
+    description: "In a Medicare Advantage plan for four months of the year before the colonoscopy."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01", "C": ["2024-06-01", "2024-09-30"]}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: medicare-advantage-after
+    description: "Joined a Medicare Advantage plan 5 days after the colonoscopy. An emergency visit on day 3 does not count, because the colonoscopy is excluded."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01", "C": "2025-03-15"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: coverage-ended-day-6
+    description: "Part B ended on day 6 and the patient is alive."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": ["2015-01-01", "2025-03-16"]}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: coverage-ended-day-7
+    description: "Part B ended on day 7, the last day needed."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": ["2015-01-01", "2025-03-17"]}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: two-claims-one-day
+    description: "The surgeon and the facility each send a claim for the same colonoscopy. It counts once."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: other-procedure
+    description: "A cataract operation, which is not in the code list."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "66984", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: no-claims
+    description: "A patient with Medicare and no claims."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: cancelled-procedure-claim
+    description: "The professional claim was cancelled."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}], "claimStatus": "cancelled"}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: emergency-visit-same-day
+    description: "An emergency visit at a hospital on the day of the colonoscopy."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-10", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: died-day-3
+    description: "Died on day 3, when enrollment ended. This measure makes no exception for a death."
+    patient: {"gender": "female", "birthDate": "1945-06-15", "deceasedDateTime": "2025-03-13"}
+    resources:
+      - {"medicare": {"A": ["2015-01-01", "2025-03-13"], "B": ["2015-01-01", "2025-03-13"]}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-12", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: observation-same-day
+    description: "An observation stay on the day of the colonoscopy."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-10", "principal": "R07.9", "lines": [{"hcpcs": "G0378", "revenue": "0762", "quantity": 20}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: screening-code
+    description: "A screening colonoscopy billed with a HCPCS code."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"hcpcs": "G0121", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: high-risk-colonoscopy-same-claim
+    description: "A high-risk colonoscopy on the same claim. Such a procedure is not in the cohort."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}, {"cpt": "45390", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: high-risk-colonoscopy-other-claim
+    description: "A high-risk colonoscopy the same day on another claim."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45390", "place": "24"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: high-risk-colonoscopy-next-day
+    description: "A high-risk colonoscopy the next day, which is not at the same time."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-11", "principal": "Z12.11", "lines": [{"cpt": "45390", "place": "24"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: colectomy-same-day
+    description: "A total colectomy code on the same date."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "C18.9", "lines": [{"cpt": "44150", "place": "21"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: high-risk-upper-endoscopy-same-day
+    description: "A high-risk upper endoscopy on the same claim, then an emergency visit."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}, {"cpt": "43255", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: high-risk-upper-endoscopy-day-before
+    description: "A high-risk upper endoscopy the day before."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-09", "principal": "K92.2", "lines": [{"cpt": "43255", "place": "22"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: bowel-disease-one-year-before
+    description: "Crohn disease on an office claim exactly one year before."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2024-03-10", "principal": "K50.90", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: bowel-disease-over-one-year-before
+    description: "The same office claim one day earlier."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2024-03-09", "principal": "K50.90", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: diverticulitis-on-colonoscopy-claim
+    description: "Diverticulitis as a secondary diagnosis on the colonoscopy claim."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}], "secondary": ["K57.32"]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: diverticulosis-on-colonoscopy-claim
+    description: "Diverticulosis without diverticulitis, which does not exclude."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}], "secondary": ["K57.30"]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: bowel-disease-on-visit-claim
+    description: "Ulcerative colitis as a secondary diagnosis on the claim of an emergency visit on day 5."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-15", "principal": "R10.9", "secondary": ["K51.90"], "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: diverticulitis-on-stay-claim
+    description: "An admission for diverticulitis on day 4."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-14", "discharge": "2025-03-18", "principal": "K57.32"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: diverticulitis-on-first-part-of-stay
+    description: "A stay from day 4 that the hospital billed in two parts, with diverticulitis only on the first claim."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-14", "discharge": "2025-03-16", "principal": "K65.0", "secondary": ["K57.20"], "status": "30"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-14", "discharge": "2025-03-19", "principal": "K65.0", "from": "2025-03-16"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: bowel-disease-on-later-visit
+    description: "Ulcerative colitis on an emergency claim on day 8, after the 7 days."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-18", "principal": "K51.90", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: bowel-disease-office-visit-day-5
+    description: "Ulcerative colitis on an office claim on day 5. Only a claim for a hospital visit counts after the colonoscopy."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-15", "principal": "K51.90", "lines": [{"cpt": "99213", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: second-colonoscopy-day-4
+    description: "A second colonoscopy on day 4 and an emergency visit on day 6. The first is excluded, and the second is counted."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-14", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-16", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 2, "denominator": 2, "denominator-exclusion": 1, "numerator": 1}
+  - name: second-colonoscopy-high-risk
+    description: "A second colonoscopy on day 4 with a high-risk code on the same claim. The second is not in the cohort, so it does not take the place of the first."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-14", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}, {"cpt": "45390", "place": "24"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: second-colonoscopy-hospital-day-7
+    description: "A second colonoscopy on day 7 in a hospital outpatient department."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-17", "principal": "Z12.11", "lines": [{"cpt": "45378", "revenue": "0750"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: second-colonoscopy-hospital-physician-claim
+    description: "The same, known only from the claim of the physician, with place of service 22."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-17", "principal": "Z12.11", "lines": [{"cpt": "45378", "place": "22"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: second-colonoscopy-office
+    description: "A second colonoscopy on day 5 in an office, place of service 11."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-15", "principal": "Z12.11", "lines": [{"cpt": "45378", "place": "11"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: second-colonoscopy-off-campus
+    description: "A second colonoscopy on day 5 in an off-campus hospital department, place of service 19."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-15", "principal": "Z12.11", "lines": [{"cpt": "45378", "place": "19"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: second-colonoscopy-day-8
+    description: "A second colonoscopy on day 8. Both are counted, and an emergency visit on day 10 belongs to the second."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-18", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-20", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 2, "denominator": 2, "denominator-exclusion": 0, "numerator": 1}
+  - name: planned-colon-procedure
+    description: "An admission on day 3 to remove a polyp with a colonoscopic procedure. This measure adds such procedures to the list of planned care."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-13", "discharge": "2025-03-14", "principal": "D12.2", "procedures": ["0DBN8ZX"]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: colon-procedure-perforation
+    description: "The same procedure on day 3 for a perforated bowel, which this measure treats as acute."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-13", "discharge": "2025-03-16", "principal": "K63.1", "procedures": ["0DBN8ZX"]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: colon-procedure-atrial-fibrillation
+    description: "The same procedure on day 3 with atrial fibrillation as the principal diagnosis, which this measure treats as acute."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-13", "discharge": "2025-03-16", "principal": "I48.91", "procedures": ["0DBN8ZX"]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: hospital-outpatient-department
+    description: "The colonoscopy was in a hospital outpatient department, place of service 22."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "22"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: physician-office
+    description: "The colonoscopy was in an office, place of service 11."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "11"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: hospital-claim-for-procedure
+    description: "An outpatient hospital claim holds the colonoscopy, and no professional claim has place of service 24."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-10", "principal": "Z12.11", "lines": [{"cpt": "45380", "revenue": "0360"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: first-day-of-period
+    description: "The colonoscopy was on the first day of the period."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2023-01-01", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: day-before-period
+    description: "The colonoscopy was the day before the period."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2022-12-31", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: last-day-of-period
+    description: "The colonoscopy was on the last day of the period, and an emergency visit followed 5 days later, after the period."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-12-31", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2026-01-05", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: day-after-period
+    description: "The colonoscopy was the day after the period."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2026-01-01", "principal": "Z12.11", "lines": [{"cpt": "45380", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2026-01-03", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}

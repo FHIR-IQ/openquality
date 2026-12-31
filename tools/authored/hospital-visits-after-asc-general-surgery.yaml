@@ -1,0 +1,659 @@
+title: "Hospital Visits After General Surgery in an Ambulatory Surgical Center"
+cmitId: "00254"
+identifiers: ["ASC-19", "CBE 3357"]
+programs: ["Ambulatory Surgical Center Quality Reporting"]
+steward: "Centers for Medicare & Medicaid Services"
+type: "outcome"
+improvementNotation: "decrease"
+domain: ["care-coordination", "surgery"]
+setting: ["ambulatory"]
+scoring: "proportion"
+basis: "ExplanationOfBenefit"
+period: {"start": "2024-01-01", "end": "2025-12-31"}
+description: "The share of general surgery procedures in ambulatory surgical centers, for people aged 65 and over with fee-for-service Medicare, that are followed by an unplanned hospital visit within 7 days. A hospital visit is an emergency visit, an observation stay or an unplanned admission."
+rationale: "Pain, bleeding, infection and other problems after a same-day procedure can send a patient to a hospital, and the facility that did the procedure often never hears of it. CMS reports the measure so that facilities can see these visits and prevent more of them."
+specification:
+  - title: "General Surgery Measure Data Dictionary"
+    url: "https://qualitynet.cms.gov/files/69b358c960cb3bcc37b4112f?filename=ASCGeneralSurgery-PY2027-202509.xlsx"
+    version: "Payment year 2027, September 2025"
+    retrieved: "2026-12-31"
+  - title: "2023 Measure Updates and Specifications Report: General Surgery, Orthopedic, Urology and Colonoscopy (in the zip file)"
+    url: "https://qualitynet.cms.gov/files/69a5e046cf8dd6ca0fb20a23?filename=ASC-12_CY25_PaymentDtrmn.pdf"
+    version: "2023"
+    retrieved: "2026-12-31"
+  - title: "Frequently Asked Questions on ASC-12, ASC-17, ASC-18 and ASC-19"
+    url: "https://qualitynet.cms.gov/files/6515cb1170a30f001c387f10?filename=CY23_ASC_12_17_18_19_FAQs.pdf"
+    version: "2023"
+    retrieved: "2026-12-31"
+  - title: "Fall 2025 Claims Detail Report User Guide, Ambulatory Surgical Center Quality Reporting"
+    url: "https://qualitynet.cms.gov/files/69a5d99644e09670457d1e8c?filename=Fall-2025-ASCQR-CDR-User-Guide.pdf"
+    version: "Fall 2025"
+    retrieved: "2026-12-31"
+    access: "Read for the exclusions in use now."
+  - title: "General Surgery ASC Measure Technical Report"
+    url: "https://www.cms.gov/medicare/quality-initiatives-patient-assessment-instruments/hospitalqualityinits/downloads/version-10_hospital-visits_general-surgery-asc-procedures_measure-technical-report_092017.zip"
+    version: "2017"
+    retrieved: "2026-12-31"
+    access: "Read for the data source and the reasons behind each rule."
+coverage: "The unadjusted patient-level part of the measure: which general surgery procedures are counted, which are excluded, and which are followed by an unplanned hospital visit. The share it gives is an observed, unadjusted rate. CMS publishes a risk-standardized ratio, which comes from a statistical model fitted to every facility in the country, and this package does not compute it. Never present the result as the CMS measure rate."
+decisions:
+  - "The unit counted is the procedure. One professional claim stands for all claims of the same date with a listed code and place of service 24, because the surgeon and the center each send one. CMS counts the claim of the center. Data in the CARIN Blue Button shape has no standard field that tells the two apart, so either is accepted."
+  - "The code list is table 1 of the data dictionary. It includes one code that was removed for 2025 and is valid in 2024, because the period covers both years."
+  - "The CMS reports keep a patient who did not live 7 days, and exclude one who did and lost fee-for-service enrollment. The Fall 2025 user guide says the same."
+  - "Living 7 days is read as no death on days 0 to 6."
+  - "Day 0 is the day of the procedure. Visits count from day 0 through day 7. An admission on day 0 or day 1 always counts as unplanned, and one on days 2 to 7 counts when the planned admission algorithm does not call it planned. Emergency visits and observation stays are never planned."
+  - "One outpatient hospital claim is one visit, dated by its first emergency or observation line. An emergency visit that went on to observation the next day is dated by the emergency visit, so it cannot count for two procedures. A visit that began before the day of the procedure does not count."
+  - "Emergency visits and observation stays count from any outpatient hospital claim, because the CMS reports include rural emergency hospitals and give no rule to recognize them. Admissions count only to short-term acute care and critical access hospitals, recognized by the CMS certification number."
+  - "The patient needs fee-for-service Part A and Part B for the 12 months that end the day before the procedure, and from the day of the procedure through day 7. A day in Medicare Advantage (Part C) is not a fee-for-service day, even when Part A and Part B are also in the data. Enrollment is read to the day."
+  - "When another qualifying procedure follows within 7 days, both are counted, and each hospital visit belongs to one of them only. A visit on the day of the second belongs to the first. The CMS reports put the day of the next procedure in the first follow-up, and the questions and answers give a visit only to the nearest procedure before it. The claims do not show whether a visit that day came before or after the second procedure. An admission that day is therefore judged planned or unplanned by the days since the first procedure."
+  - "A procedure that is excluded does not end the follow-up of another one and takes no visit from it, because CMS shares visits between index procedures only, and its glossary limits that term to procedures in the calculation. The reports give no example of this."
+  - "The next procedure ends a follow-up also when it falls after the performance period."
+  - "The planned admission lists come from the shared library PlannedReadmission, which holds the 2026 lists. A script compared them with the 2025 lists in the data dictionary. They differ only in retired codes that the dictionary still shows and in 23 codes new since October 2024 (14 procedures, 9 diagnoses) that the dictionary does not have yet."
+limitations:
+  - "The result is unadjusted. It must not be used to compare surgical centers, because patients differ between them."
+  - "Visits to Veterans Affairs hospitals, and visits paid by a Medicare Advantage plan or another insurer, are not in Medicare fee-for-service claims."
+  - "Revenue codes belong to the National Uniform Billing Committee and are used as code values only. The public terminology server does not hold them, so those that mean an emergency visit or observation were compared with the CMS data dictionary. The CARIN Blue Button codes, and the discharge status, type of bill and other revenue codes in the test cases, could not be checked on that server."
+  - "CPT codes belong to the American Medical Association and are listed without descriptions. A script compared the code lists with the data dictionary."
+  - "Two procedures on one date in two different centers count as one, and one claim with procedures on two dates counts once, on the first."
+  - "The code list is for procedures in 2024 and 2025. Other years need their own list. The dictionary was published in September 2025 and its cover names procedures through May 2025, so a later edition may change codes for the rest of the year."
+dataNeeded:
+  - "ExplanationOfBenefit for professional claims, in the CARIN Blue Button shape: type, billablePeriod, diagnosis, and item with productOrService (CPT or HCPCS), servicedDate and place of service in locationCodeableConcept"
+  - "ExplanationOfBenefit for outpatient hospital claims: subType, and item with revenue, productOrService, servicedDate and quantity"
+  - "ExplanationOfBenefit for inpatient hospital claims: subType, diagnosis with principal type, procedure, and supportingInfo for the admission period"
+  - "The CMS certification number of the hospital, on ExplanationOfBenefit.provider.identifier or on the Organization it points to, with system http://terminology.hl7.org/NamingSystem/CCN"
+  - "Coverage for each part of Medicare, with the part (Part A, Part B or Part C) in class.value and the dates in period"
+  - "Patient.birthDate and Patient.deceasedDateTime"
+groups:
+  - populations:
+      initial-population: {"expression": "Initial Population", "description": "General surgery procedures in an ambulatory surgical center in the period, for a patient aged 65 or over with 12 months of fee-for-service Medicare before."}
+      denominator: {"expression": "Denominator", "description": "The same procedures."}
+      denominator-exclusion: {"expression": "Denominator Exclusions", "description": "Alive on day 7 and without fee-for-service Part A and Part B through day 7."}
+      numerator: {"expression": "Numerator", "description": "Procedures followed by an emergency visit, an observation stay or an unplanned admission within 7 days, or by the day of the next counted procedure."}
+cases:
+  - name: no-hospital-visit
+    description: "No hospital visit afterwards."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: emergency-visit-day-3
+    description: "An emergency visit 3 days after the hernia repair."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: observation-day-3
+    description: "An observation stay 3 days later, with no emergency visit on the claim."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"hcpcs": "G0378", "revenue": "0762", "quantity": 20}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: unplanned-admission-day-3
+    description: "An admission for pneumonia 3 days later."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-13", "discharge": "2025-03-16", "principal": "J18.9"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: emergency-visit-day-7
+    description: "An emergency visit on day 7, the last day that counts."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-17", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: emergency-visit-day-8
+    description: "An emergency visit on day 8, one day too late."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-18", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: admission-day-7
+    description: "An unplanned admission on day 7."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-17", "discharge": "2025-03-19", "principal": "J18.9"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: admission-day-8
+    description: "An unplanned admission on day 8, one day too late."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-18", "discharge": "2025-03-19", "principal": "J18.9"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: emergency-visit-day-before
+    description: "An emergency visit the day before the hernia repair, on its own claim."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-09", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: emergency-visit-over-midnight-before
+    description: "One emergency claim with lines on the day before and the day of the hernia repair. The visit is dated by its first line, so it came before."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010002", "date": "2025-03-09", "principal": "R07.9", "lines": [{"revenue": "0450", "date": "2025-03-09"}, {"revenue": "0450", "date": "2025-03-10"}], "through": "2025-03-10"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: emergency-visit-then-observation
+    description: "One claim of another hospital with an emergency visit the day before the hernia repair and observation on the day itself. It is one visit, and it began before."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010002", "date": "2025-03-09", "principal": "R07.9", "lines": [{"revenue": "0450", "date": "2025-03-09"}, {"hcpcs": "G0378", "revenue": "0762", "quantity": 10, "date": "2025-03-10"}], "through": "2025-03-10"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: stay-began-before
+    description: "A hospital stay that began the day before the hernia repair."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010002", "admit": "2025-03-09", "discharge": "2025-03-12", "principal": "J18.9"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: admission-same-day
+    description: "An unplanned admission on the day of the hernia repair, on a separate claim."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-10", "discharge": "2025-03-12", "principal": "J18.9"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: planned-procedure-day-2
+    description: "A kidney transplant on day 2. That procedure is always planned."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-12", "discharge": "2025-03-18", "principal": "N18.6", "procedures": ["0TY00Z0"]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: planned-procedure-day-1
+    description: "The same admission on day 1. Admissions on day 0 and day 1 always count as unplanned."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-11", "discharge": "2025-03-18", "principal": "N18.6", "procedures": ["0TY00Z0"]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: planned-diagnosis
+    description: "An admission for chemotherapy on day 4. That diagnosis is always planned."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-14", "discharge": "2025-03-16", "principal": "Z51.11"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: potentially-planned-procedure
+    description: "A knee replacement for osteoarthritis on day 5, which is planned because the diagnosis is not acute."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-15", "discharge": "2025-03-17", "principal": "M17.11", "procedures": ["0SRC0J9"]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: potentially-planned-acute-diagnosis
+    description: "Gallbladder removal for acute cholecystitis on day 5. The acute diagnosis makes it unplanned."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-15", "discharge": "2025-03-17", "principal": "K80.00", "procedures": ["0FT44ZZ"]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: planned-then-unplanned
+    description: "A planned admission on day 2 and an emergency visit on day 6. Any unplanned visit counts."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-12", "discharge": "2025-03-14", "principal": "Z51.11"}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-16", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: planned-stay-billed-in-parts
+    description: "A kidney transplant stay from day 3 that the hospital billed in two parts. Only the first claim lists the transplant, and it plans the whole stay."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-13", "discharge": "2025-03-15", "principal": "N18.6", "procedures": ["0TY00Z0"], "status": "30"}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-13", "discharge": "2025-03-18", "principal": "N18.6", "from": "2025-03-15"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: colon-procedure-admission
+    description: "An admission on day 3 to remove a polyp with a colonoscopic procedure. Only the colonoscopy measure treats that as planned, so it is unplanned here."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-13", "discharge": "2025-03-14", "principal": "D12.2", "procedures": ["0DBN8ZX"]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: critical-access-hospital
+    description: "An unplanned admission to a critical access hospital."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "011300", "admit": "2025-03-13", "discharge": "2025-03-16", "principal": "J18.9"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: rehabilitation-hospital
+    description: "An admission to a rehabilitation hospital, which is not acute care."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "013025", "admit": "2025-03-13", "discharge": "2025-03-22", "principal": "J18.9"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: emergency-visit-without-certification-number
+    description: "An emergency visit whose claim has no certification number, as can happen for a rural emergency hospital."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: physician-emergency-claim-only
+    description: "A physician bills an emergency visit and no hospital does. Only hospital claims count."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "place": "23"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: cancelled-emergency-claim
+    description: "The only emergency claim was cancelled."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}], "claimStatus": "cancelled"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: age-65-that-day
+    description: "The 65th birthday is the day of the hernia repair."
+    patient: {"gender": "male", "birthDate": "1960-03-10"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: age-64
+    description: "The 65th birthday is the day after the hernia repair."
+    patient: {"gender": "male", "birthDate": "1960-03-11"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: enrolled-12-months
+    description: "Part A and Part B began exactly 12 months before the hernia repair."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2024-03-10", "B": "2024-03-10"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: enrolled-one-day-short
+    description: "Part A and Part B began one day later than that."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2024-03-11", "B": "2024-03-11"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: part-a-only
+    description: "No Part B."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: medicare-advantage-before
+    description: "In a Medicare Advantage plan for four months of the year before the hernia repair."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01", "C": ["2024-06-01", "2024-09-30"]}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: medicare-advantage-after
+    description: "Joined a Medicare Advantage plan 5 days after the hernia repair. An emergency visit on day 3 does not count, because the hernia repair is excluded."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01", "C": "2025-03-15"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: coverage-ended-day-6
+    description: "Part B ended on day 6 and the patient is alive."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": ["2015-01-01", "2025-03-16"]}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: coverage-ended-day-7
+    description: "Part B ended on day 7, the last day needed."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": ["2015-01-01", "2025-03-17"]}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: two-claims-one-day
+    description: "The surgeon and the facility each send a claim for the same hernia repair. It counts once."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: other-procedure
+    description: "A cataract operation, which is not in the code list."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "66984", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: no-claims
+    description: "A patient with Medicare and no claims."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: cancelled-procedure-claim
+    description: "The professional claim was cancelled."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}], "claimStatus": "cancelled"}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: emergency-visit-same-day
+    description: "An emergency visit on the day of the hernia repair. A visit that day counts whatever the diagnosis."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-10", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: observation-same-day
+    description: "An observation stay on the day of the hernia repair."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-10", "principal": "R07.9", "lines": [{"hcpcs": "G0378", "revenue": "0762", "quantity": 20}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: died-day-3
+    description: "Died on day 3, when enrollment ended, after an emergency visit on day 2. A patient who died before day 7 is kept."
+    patient: {"gender": "female", "birthDate": "1945-06-15", "deceasedDateTime": "2025-03-13"}
+    resources:
+      - {"medicare": {"A": ["2015-01-01", "2025-03-13"], "B": ["2015-01-01", "2025-03-13"]}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-12", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: died-day-6
+    description: "Died on day 6, when enrollment ended. The patient did not live 7 days and is kept."
+    patient: {"gender": "female", "birthDate": "1945-06-15", "deceasedDateTime": "2025-03-16"}
+    resources:
+      - {"medicare": {"A": ["2015-01-01", "2025-03-16"], "B": ["2015-01-01", "2025-03-16"]}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: died-day-7-coverage-ended
+    description: "Died on day 7. Part B had ended on day 6, so the patient lived 7 days without full enrollment."
+    patient: {"gender": "female", "birthDate": "1945-06-15", "deceasedDateTime": "2025-03-17"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": ["2015-01-01", "2025-03-16"]}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: died-later-coverage-ended
+    description: "Died on day 10. Part B had ended on day 5, so the patient lived 7 days without full enrollment."
+    patient: {"gender": "female", "birthDate": "1945-06-15", "deceasedDateTime": "2025-03-20"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": ["2015-01-01", "2025-03-15"]}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: hospital-outpatient-department
+    description: "The hernia repair was in a hospital outpatient department, place of service 22."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "22"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: physician-office
+    description: "The hernia repair was in an office, place of service 11."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "11"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: hospital-claim-for-procedure
+    description: "An outpatient hospital claim holds the hernia repair, and no professional claim has place of service 24."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "revenue": "0360"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-13", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: first-day-of-period
+    description: "The hernia repair was on the first day of the period."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2024-01-01", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: day-before-period
+    description: "The hernia repair was the day before the period."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2023-12-31", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: last-day-of-period
+    description: "The hernia repair was on the last day of the period, and an emergency visit followed 5 days later, after the period."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-12-31", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2026-01-05", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 1}
+  - name: day-after-period
+    description: "The hernia repair was the day after the period."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2026-01-01", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2026-01-03", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "denominator-exclusion": 0, "numerator": 0}
+  - name: two-procedures-visit-after-second
+    description: "A second hernia repair on day 4 and an emergency visit on day 6. Both are counted, and the visit belongs to the second only."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-14", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-16", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 2, "denominator": 2, "denominator-exclusion": 0, "numerator": 1}
+  - name: two-procedures-visit-between
+    description: "A second hernia repair on day 4 and an emergency visit on day 2, which belongs to the first."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-14", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-12", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 2, "denominator": 2, "denominator-exclusion": 0, "numerator": 1}
+  - name: two-procedures-visit-same-day-as-second
+    description: "A second hernia repair on day 4 and, at another hospital, an emergency visit the same day. The visit belongs to one of them only, and that day is the last of the first follow-up."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-14", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010002", "date": "2025-03-14", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 2, "denominator": 2, "denominator-exclusion": 0, "numerator": 1}
+  - name: two-procedures-visits-day-4-and-5
+    description: "A second hernia repair on day 4, an emergency visit the same day at another hospital, and one the next day. The first visit belongs to the first hernia repair and the next one to the second."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-14", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010002", "date": "2025-03-14", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+      - {"outpatientClaim": {"facility": "010002", "date": "2025-03-15", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 2, "denominator": 2, "denominator-exclusion": 0, "numerator": 2}
+  - name: two-procedures-visit-into-observation
+    description: "A second hernia repair on day 4 and one claim of another hospital with an emergency visit that day and observation the next day. It is one visit, and it belongs to the first."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-14", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010002", "date": "2025-03-14", "principal": "R07.9", "lines": [{"revenue": "0450", "date": "2025-03-14"}, {"hcpcs": "G0378", "revenue": "0762", "quantity": 10, "date": "2025-03-15"}], "through": "2025-03-15"}}
+    expect:
+      - {"initial-population": 2, "denominator": 2, "denominator-exclusion": 0, "numerator": 1}
+  - name: two-procedures-day-7
+    description: "A second hernia repair on day 7 and, at another hospital, an emergency visit the same day. Day 7 is still in the first follow-up, so the visit belongs to the first only."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-17", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010002", "date": "2025-03-17", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 2, "denominator": 2, "denominator-exclusion": 0, "numerator": 1}
+  - name: two-procedures-planned-admission-day-6
+    description: "A second hernia repair on day 4 and an admission for chemotherapy on day 6. That is 2 days after the second, so it can be planned."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-14", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-16", "discharge": "2025-03-18", "principal": "Z51.11"}}
+    expect:
+      - {"initial-population": 2, "denominator": 2, "denominator-exclusion": 0, "numerator": 0}
+  - name: two-procedures-planned-admission-day-5
+    description: "A second hernia repair on day 4 and an admission for chemotherapy on day 5. That is the day after the second, so it counts as unplanned."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-14", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010001", "admit": "2025-03-15", "discharge": "2025-03-18", "principal": "Z51.11"}}
+    expect:
+      - {"initial-population": 2, "denominator": 2, "denominator-exclusion": 0, "numerator": 1}
+  - name: two-procedures-planned-admission-day-4
+    description: "A second hernia repair on day 4 and an admission for chemotherapy the same day at another hospital. The admission belongs to the first, where it comes on day 4 and is planned."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-14", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"hospitalStay": {"facility": "010002", "admit": "2025-03-14", "discharge": "2025-03-16", "principal": "Z51.11"}}
+    expect:
+      - {"initial-population": 2, "denominator": 2, "denominator-exclusion": 0, "numerator": 0}
+  - name: second-procedure-excluded
+    description: "A second hernia repair on day 3 and an emergency visit on day 5. Part B ended on day 8, so the second is excluded and does not end the follow-up of the first."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": ["2015-01-01", "2025-03-18"]}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-13", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2025-03-15", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 2, "denominator": 2, "denominator-exclusion": 1, "numerator": 1}
+  - name: previous-procedure-before-period
+    description: "One hernia repair on the day before the period and one 3 days later, with an emergency visit at another hospital on the day of the second. The visit belongs to the first, which is outside the period."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2023-12-31", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2024-01-03", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010002", "date": "2024-01-03", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
+  - name: two-procedures-day-8
+    description: "A second hernia repair on day 8 and, at another hospital, an emergency visit the same day. The follow-up of the first ended on day 7."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-03-10", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2025-03-18", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010002", "date": "2025-03-18", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 2, "denominator": 2, "denominator-exclusion": 0, "numerator": 1}
+  - name: next-procedure-after-period
+    description: "One hernia repair on the last day but one of the period and one 3 days later, with an emergency visit 2 days after that. The visit belongs to the second, which is outside the period."
+    patient: {"gender": "female", "birthDate": "1945-06-15"}
+    resources:
+      - {"medicare": {"A": "2015-01-01", "B": "2015-01-01"}}
+      - {"professionalClaim": {"date": "2025-12-30", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"professionalClaim": {"date": "2026-01-02", "principal": "K40.90", "lines": [{"cpt": "49505", "place": "24"}]}}
+      - {"outpatientClaim": {"facility": "010001", "date": "2026-01-04", "principal": "R07.9", "lines": [{"cpt": "99284", "revenue": "0450"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 0, "numerator": 0}
