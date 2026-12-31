@@ -44,6 +44,8 @@ export interface PackagePlan {
   valueSets: CqlValueSet[]
   /** The Measure resource's own copyright and disclaimer text, verbatim. */
   notices: RightsNotice[]
+  /** The upstream test cases written to `tests/`, and the licensed displays removed from them. */
+  tests?: { cases: number; removed: string[] }
   provenance: PlanProvenance
 }
 
@@ -157,6 +159,22 @@ export function emitReadme(plan: PackagePlan): string {
 
   lines.push('## Intent', '')
   lines.push(plan.description ?? plan.title, '')
+
+  if (plan.tests && plan.tests.cases > 0) {
+    lines.push('## Test Cases', '')
+    lines.push(
+      `\`tests/\` holds the ${plan.tests.cases} synthetic test cases upstream publishes for this measure. Each file`,
+      'is a FHIR Bundle with one patient and the MeasureReport upstream expects for it.',
+      'Upstream content, re-serialized onto one line per file.',
+      ...(plan.tests.removed.length > 0
+        ? [`Licensed display text was removed from: ${plan.tests.removed.join(', ')}.`]
+        : []),
+      '',
+      'Run them with `pnpm oq test <this directory>`. Value set expansions are not in this',
+      'repository; [`docs/running-measures.md`](../../../docs/running-measures.md) says how to get them.',
+      '',
+    )
+  }
 
   lines.push('## Known Limitations', '')
   lines.push(

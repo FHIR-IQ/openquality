@@ -1,0 +1,186 @@
+import { Calculator, type CalculatorTypes } from 'fqm-execution'
+import { ELM_CACHE_DIR, closureOf, compile, type CompileResult, type ElmDocument, type LibrarySources, type Rebinding } from './compile.js'
+import { resolveValueSets } from './valuesets.js'
+
+/** The engine's own FHIR Bundle type, taken from its signature. */
+type EngineBundle = Parameters<typeof Calculator.calculate>[0]
+
+interface Resource {
+  resourceType: string
+  id?: string
+  [key: string]: unknown
+}
+interface ReportPopulation {
+  code?: { coding?: { code?: string }[] }
+  count?: number
+}
+interface MeasureReport extends Resource {
+  period: { start: string; end: string }
+  group?: { population?: ReportPopulation[] }[]
+}
+export interface TestBundle {
+  resourceType: 'Bundle'
+  entry: { resource: Resource }[]
+}
+export interface MeasureResource extends Resource {
+  name: string
+  library?: string[]
+}
+
+export interface Difference {
+  group: number
+  population: string
+  expected: number
+  actual: number
+}
+
+export interface DeckResult {
+  cases: number
+  matched: number
+  mismatched: { name: string; differences: Difference[] }[]
+  /** Cases no result was compared for, each with why. */
+  unscored: { name: string; reason: string }[]
+  /** Set when nothing was run. A blocked deck is neither a pass nor a failure. */
+  blocked?: string
+  missingValueSets: string[]
+  /** Value sets read from a fallback directory rather than the first one. */
+  fallbackValueSets: string[]
+  compileErrors: string[]
+  rebound: Rebinding[]
+}
+
+const libraryUrl = (name: string) => `http://openquality.us/Library/${name}`
+
+/** The measure, its ELM and its value sets, as the one Bundle the engine takes. */
+function measureBundle(measure: MeasureResource, root: string, elm: Map<string, ElmDocument>, valueSets: unknown[]) {
+  const libraries = [...elm].map(([name, document]) => ({
+    resourceType: 'Library',
+    id: name,
+    name,
+    url: libraryUrl(name),
+    version: document.library.identifier.version,
+    status: 'active',
+    type: { coding: [{ code: 'logic-library' }] },
+    content: [{ contentType: 'application/elm+json', data: Buffer.from(JSON.stringify(document)).toString('base64') }],
+  }))
+  return {
+    resourceType: 'Bundle',
+    type: 'collection',
+    entry: [{ ...measure, library: [libraryUrl(root)] }, ...libraries, ...valueSets].map((resource) => ({ resource })),
+  } as unknown as EngineBundle
+}
+
+function unscorable(report: MeasureReport | undefined, patients: number): string {
+  if (!report) return 'it carries no expected MeasureReport'
+  if (!report.group) return 'its MeasureReport states no expected populations'
+  return patients === 1 ? 'its Patient has no id' : `it has ${patients} patients, and one is needed`
+}
+
+/** Population counts for one group: episodes when the measure counts them, otherwise 0 or 1. */
+function countOf(group: CalculatorTypes.DetailedPopulationGroupResult | undefined, population: string): number {
+  const holds = (results: { populationType: string; result: boolean }[] | undefined) =>
+    results?.some((r) => r.populationType === population && r.result) ?? false
+  if (group?.episodeResults) return group.episodeResults.filter((e) => holds(e.populationResults)).length
+  return holds(group?.populationResults) ? 1 : 0
+}
+
+/**
+ * Runs a measure over its test cases and compares every population count with
+ * the MeasureReport each case carries.
+ *
+ * Fails closed. A measure that does not translate, or that references a value
+ * set with no codes to hand, is reported as blocked instead of being run: an
+ * engine answers "not a member" for a value set it does not have, and that
+ * would look like a clinical result.
+ */
+export async function scoreDeck(
+  measure: MeasureResource,
+  root: string,
+  sources: LibrarySources,
+  models: Map<string, string>,
+  valueSetDirs: string[],
+  cases: { name: string; bundle: TestBundle }[],
+): Promise<DeckResult> {
+  const compiled: CompileResult = compile(root, sources, models, { cacheDir: ELM_CACHE_DIR })
+  const result: DeckResult = {
+    cases: cases.length,
+    matched: 0,
+    mismatched: [],
+    unscored: [],
+    missingValueSets: [],
+    fallbackValueSets: [],
+    compileErrors: compiled.errors,
+    rebound: compiled.rebound,
+  }
+  if (compiled.elm.size < closureOf(root, sources).names.length || compiled.elm.size === 0) {
+    return { ...result, blocked: 'the CQL does not translate' }
+  }
+  const needed = new Set<string>()
+  for (const document of compiled.elm.values()) for (const v of document.library.valueSets?.def ?? []) needed.add(v.id)
+  const { store: valueSets, fallback } = await resolveValueSets([...needed], valueSetDirs)
+  result.fallbackValueSets = fallback
+  result.missingValueSets = [...needed].filter((url) => !valueSets.has(url)).sort()
+  if (result.missingValueSets.length > 0) {
+    return { ...result, blocked: `${result.missingValueSets.length} of ${needed.size} value sets have no expansion available` }
+  }
+  const bundle = measureBundle(measure, root, compiled.elm, [...needed].sort().map((url) => valueSets.get(url)))
+
+  // The engine takes many patients at once and keys results by patient id, so a
+  // batch is one measurement period and no repeated patient id.
+  const batches = new Map<string, { name: string; patient: string; report: MeasureReport; bundle: TestBundle }[]>()
+  for (const { name, bundle: testCase } of cases) {
+    const resources = testCase.entry.map((e) => e.resource)
+    const report = resources.find((r) => r.resourceType === 'MeasureReport') as MeasureReport | undefined
+    const patients = resources.filter((r) => r.resourceType === 'Patient')
+    if (!report?.group || patients.length !== 1 || !patients[0].id) {
+      result.unscored.push({ name, reason: unscorable(report, patients.length) })
+      continue
+    }
+    const patient = patients[0].id
+    const period = `${report.period.start.slice(0, 10)}|${report.period.end.slice(0, 10)}`
+    let key = period
+    for (let n = 1; batches.get(key)?.some((c) => c.patient === patient); n++) key = `${period}|${n}`
+    const batch = batches.get(key) ?? []
+    batch.push({
+      name,
+      patient,
+      report,
+      bundle: { ...testCase, entry: testCase.entry.filter((e) => e.resource.resourceType !== 'MeasureReport') },
+    })
+    batches.set(key, batch)
+  }
+
+  for (const [key, batch] of batches) {
+    const [measurementPeriodStart, measurementPeriodEnd] = key.split('|')
+    const { results } = await Calculator.calculate(bundle, batch.map((c) => c.bundle as unknown as EngineBundle), {
+      measurementPeriodStart,
+      measurementPeriodEnd,
+      calculateHTML: false,
+      calculateSDEs: false,
+      calculateClauseCoverage: false,
+    })
+    const byPatient = new Map(results.map((r) => [r.patientId, r]))
+    for (const testCase of batch) {
+      const actual = byPatient.get(testCase.patient)
+      if (!actual) {
+        result.unscored.push({ name: testCase.name, reason: 'the engine returned no result' })
+        continue
+      }
+      const differences: Difference[] = []
+      testCase.report.group?.forEach((group, i) => {
+        for (const population of group.population ?? []) {
+          const code = population.code?.coding?.[0]?.code
+          // An observation is a value, not a membership count, and is not compared.
+          if (!code || code === 'measure-observation') continue
+          const expected = population.count ?? 0
+          const got = countOf(actual.detailedResults?.[i], code)
+          if (got !== expected) differences.push({ group: i, population: code, expected, actual: got })
+        }
+      })
+      if (differences.length > 0) result.mismatched.push({ name: testCase.name, differences })
+      else result.matched++
+    }
+  }
+  result.mismatched.sort((a, b) => (a.name < b.name ? -1 : 1))
+  return result
+}

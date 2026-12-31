@@ -1,0 +1,69 @@
+import { readFile, readdir } from 'node:fs/promises'
+import { join } from 'node:path'
+import { findPackages, parseHeader, parseManifest } from '@openquality/core'
+import { ELM_CACHE_DIR, compile, type LibrarySources } from './compile.js'
+import { scoreDeck, type DeckResult, type MeasureResource, type TestBundle } from './score.js'
+
+/** Directory inside a package that holds its test cases, one Bundle per file. */
+export const TESTS_DIR = 'tests'
+
+/** Every CQL library in the packages under these roots, by library name. */
+export async function readLibrarySources(roots: string[]): Promise<LibrarySources> {
+  const sources: LibrarySources = new Map()
+  for (const root of roots) {
+    for (const dir of await findPackages(root)) await addSources(dir, sources)
+  }
+  return sources
+}
+
+async function addSources(dir: string, sources: LibrarySources): Promise<void> {
+  for (const file of (await readdir(join(dir, 'cql')).catch(() => [] as string[])).sort()) {
+    if (!file.endsWith('.cql')) continue
+    const cql = await readFile(join(dir, 'cql', file), 'utf8')
+    const header = parseHeader(cql)
+    if (header) sources.set(header.name, cql)
+  }
+}
+
+export interface PackageResult extends DeckResult {
+  dir: string
+  id: string
+}
+
+/** Runs one package's test deck. A library package has no measure to run, so only its translation is checked. */
+export async function testPackage(
+  dir: string,
+  sources: LibrarySources,
+  models: Map<string, string>,
+  valueSetDirs: string[],
+): Promise<PackageResult> {
+  const empty: DeckResult = {
+    cases: 0, matched: 0, mismatched: [], unscored: [], missingValueSets: [], fallbackValueSets: [], compileErrors: [], rebound: [],
+  }
+  const parsed = parseManifest(await readFile(join(dir, 'openquality.yaml'), 'utf8'))
+  if (!parsed.ok) return { ...empty, dir, id: dir, blocked: 'openquality.yaml does not parse' }
+  const { manifest } = parsed
+  // The package under test wins over a corpus copy with the same library name.
+  const own: LibrarySources = new Map(sources)
+  await addSources(dir, own)
+
+  const cqlPath = manifest.artifacts.find((a) => a.type === 'cql')?.path
+  if (!cqlPath) return { ...empty, dir, id: manifest.id, blocked: 'the package has no CQL' }
+  const root = parseHeader(await readFile(join(dir, cqlPath), 'utf8'))?.name
+  if (!root) return { ...empty, dir, id: manifest.id, blocked: `${cqlPath} declares no library name and version` }
+
+  const measurePath = manifest.artifacts.find((a) => a.type === 'fhir/Measure')?.path
+  if (!measurePath) {
+    const { errors, rebound } = compile(root, own, models, { cacheDir: ELM_CACHE_DIR })
+    return { ...empty, dir, id: manifest.id, compileErrors: errors, rebound }
+  }
+  const measure = JSON.parse(await readFile(join(dir, measurePath), 'utf8')) as MeasureResource
+  const files = (await readdir(join(dir, TESTS_DIR)).catch(() => [] as string[])).filter((f) => f.endsWith('.json')).sort()
+  const cases = await Promise.all(
+    files.map(async (file) => ({
+      name: file.replace(/\.json$/, ''),
+      bundle: JSON.parse(await readFile(join(dir, TESTS_DIR, file), 'utf8')) as TestBundle,
+    })),
+  )
+  return { ...(await scoreDeck(measure, root, own, models, valueSetDirs, cases)), dir, id: manifest.id }
+}
