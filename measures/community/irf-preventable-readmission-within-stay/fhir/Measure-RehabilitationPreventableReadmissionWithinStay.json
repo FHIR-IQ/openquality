@@ -1,0 +1,171 @@
+{
+  "resourceType": "Measure",
+  "id": "RehabilitationPreventableReadmissionWithinStay",
+  "url": "http://openquality.us/Measure/RehabilitationPreventableReadmissionWithinStay",
+  "version": "0.1.0",
+  "name": "RehabilitationPreventableReadmissionWithinStay",
+  "title": "Potentially Preventable Within Stay Readmission Measure for Inpatient Rehabilitation Facilities",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of inpatient rehabilitation stays, for people in fee-for-service Medicare who came from a hospital, during which the person had an unplanned hospital stay that good care might have prevented.",
+  "effectivePeriod": {
+    "start": "2021-10-01",
+    "end": "2023-09-30"
+  },
+  "library": [
+    "http://openquality.us/Library/RehabilitationPreventableReadmissionWithinStay"
+  ],
+  "rationale": "Many people return to a hospital soon after they leave one. The 2016 CMS specification cites estimates that 17 to 20 percent of people on Medicare were readmitted within 30 days and that most of those readmissions could have been avoided. Good care in rehabilitation can prevent some of them.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "Inpatient Rehabilitation Facility Quality Reporting Program: Claims-Based Measures Specifications Manual, December 2023",
+      "url": "https://www.cms.gov/files/document/1-irf-qrp-claims-based-measures-specifications-manual.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "Inpatient Rehabilitation Facility Claims-Based Measures: Supplemental Codes and Covariates, 2023",
+      "url": "https://www.cms.gov/files/zip/irf-qrp-claims-based-measures-supplemental-files.zip"
+    },
+    {
+      "type": "derived-from",
+      "display": "2024 Hospital-Wide Readmission files, code specifications and map from AHRQ categories to ICD-10 codes, 13.0, 2024",
+      "url": "https://qualitynet.cms.gov/inpatient/measures/readmission/resources"
+    },
+    {
+      "type": "derived-from",
+      "display": "Measure Specifications for Measures in the Fiscal Year 2017 Inpatient Rehabilitation Facility Quality Reporting Program Final Rule, July 2016",
+      "url": "https://www.cms.gov/Medicare/Quality-Initiatives-Patient-Assessment-Instruments/IRF-Quality-Reporting/Downloads/Measure-Specifications-for-FY17-IRF-QRP-Final-Rule.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "Home Health Measure Code Lists: Potentially Preventable Readmission, Discharge to Community and Potentially Preventable Hospitalization, Calendar year 2026",
+      "url": "https://www.cms.gov/files/zip/hh-ppr-dtc-pph-ffs-only-code-lists-cy2026-zip.zip"
+    },
+    {
+      "type": "derived-from",
+      "display": "2026 CCS to ICD-10 Mappings, 2026",
+      "url": "https://qualitynet.cms.gov/files/6a0dd165b58870567d26e47e?filename=2026_CCStoICD10_Mappings.xlsx"
+    },
+    {
+      "type": "derived-from",
+      "display": "State Operations Manual, chapter 2, section 2779, Sections revised 2020 and 2024",
+      "url": "https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/som107c02.pdf"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "ExplanationOfBenefit"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Rehabilitation stays that end in the period.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The same stays.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorExclusion_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exclusion",
+                "display": "Denominator Exclusion"
+              }
+            ]
+          },
+          "description": "Age under 18, no hospital stay in the 30 days before, a hospital stay for medical cancer treatment, left against advice, discharged to a federal hospital, not in fee-for-service Part A throughout, or a facility abroad.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exclusions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Index stays with an unplanned, potentially preventable acute or long-term care hospital stay that began on a day of the stay, from the day of admission to the day of discharge.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}

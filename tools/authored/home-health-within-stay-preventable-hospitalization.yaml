@@ -1,0 +1,942 @@
+title: "Home Health Within Stay Potentially Preventable Hospitalization"
+cmitId: "01222"
+programs: ["Home Health Quality Reporting Program"]
+steward: Centers for Medicare & Medicaid Services
+type: outcome
+improvementNotation: decrease
+domain: [care-coordination, patient-safety]
+setting: ["home-health"]
+scoring: proportion
+basis: ExplanationOfBenefit
+period: { start: "2025-01-01", end: "2025-12-31" }
+description: "The share of home health stays, for people in fee-for-service Medicare, during which the person had an unplanned hospital stay or observation stay that good care might have prevented."
+rationale: "Hospital stays are common and costly among people on Medicare, and many can be prevented. The CMS report cites a study in which 26 percent of 74,580 Medicare home health patients were in a hospital again within 30 days. How an agency manages chronic conditions can decide whether a patient stays out of the hospital."
+specification:
+  - title: "Home Health Within-Stay Potentially Preventable Hospitalization Measure: Technical Specification Report"
+    url: "https://www.cms.gov/files/document/hh-pph-technical-specification-report-ffs-only-pdf.pdf"
+    version: "July 2026, updated September 2026"
+    retrieved: "2026-12-31"
+    access: "Published on the CMS website. The rules in this package follow it."
+  - title: "Home Health Measure Code Lists: Potentially Preventable Readmission, Discharge to Community and Potentially Preventable Hospitalization"
+    url: "https://www.cms.gov/files/zip/hh-ppr-dtc-pph-ffs-only-code-lists-cy2026-zip.zip"
+    version: "Calendar year 2026"
+    retrieved: "2026-12-31"
+    access: "A zip file. The preventable diagnoses, the planned admission tables, and the CPT and HCPCS codes for observation stays. Codes only were taken from it."
+  - title: "2026 CCS to ICD-10 Mappings"
+    url: "https://qualitynet.cms.gov/files/6a0dd165b58870567d26e47e?filename=2026_CCStoICD10_Mappings.xlsx"
+    version: "2026"
+    retrieved: "2026-12-31"
+    access: "Used to expand clinical categories into ICD-10 codes."
+  - title: "State Operations Manual, chapter 2, section 2779"
+    url: "https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/som107c02.pdf"
+    version: "Sections revised 2020 and 2024"
+    retrieved: "2026-12-31"
+    access: "Certification number ranges for kinds of facility, and the state codes."
+  - title: "Medicare Claims Processing Manual, chapter 10"
+    url: "https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/Downloads/clm104c10.pdf"
+    version: "As retrieved"
+    retrieved: "2026-12-31"
+    access: "The type of bill of home health claims and of notices of admission."
+  - title: "Home Health Claims-Based Utilization Measures: Technical Documentation"
+    url: "https://www.cms.gov/medicare/quality-initiatives-patient-assessment-instruments/homehealthqualityinits/downloads/claims-based-ac-and-ed-use-measures-technical-documentation-and-risk-adjustmentzip.zip"
+    version: "January 2017"
+    retrieved: "2026-12-31"
+    access: "Older measures of hospital and emergency care during home health. Used only to see how CMS built home health stays before."
+coverage: "The unadjusted patient-level part of the measure: which home health stays are index stays, which are excluded, and during which there was a potentially preventable hospital or observation stay. The rate it gives is an observed, unadjusted rate. CMS publishes a risk-standardized rate, which comes from a statistical model fitted to every agency in the country, and this package does not compute it. Never present the result as the CMS measure rate."
+decisions:
+  - "The unit counted is the home health stay: claims in a row, with fewer than two days between one and the next. The report says that stays are separated by at least two days. This package reads that as two full days without care, as older CMS home health measures do: a claim that begins on the third day after the last one ended starts a new stay."
+  - "The stay is built across agencies, because the report excludes stays with more than one. The last claim stands for the stay. The dates of a claim are its billing period."
+  - "A home health claim has the certification number of an agency (last four digits 3100 to 3199, 7000 to 8499 or 9000 to 9799) and type of bill 32 with a last character that is not 0, 2, 8, A or D. Those are claims that are not paid, requests, cancelled claims and notices of admission. The report names no codes for this."
+  - "The initial population is every stay that ends in the calendar year. The report's reasons to remove a stay are denominator exclusions."
+  - "Enrollment is Part A with no day in Medicare Advantage, from 12 months before the first day to the last day of the stay, or to the date of death."
+  - "A stay begins with a low utilization payment when its first claim has the Blue Button indicator for it with code L. A later claim with it does not matter."
+  - "Missing information for risk adjustment is applied where the inventory record names it and claims show it: no birth date, or a gender that is not female or male."
+  - "The report excludes stays whose look-back touches the start of the COVID-19 emergency, January to June 2020. For the year 2025 this can only be a stay that began before July 2021."
+  - "A hospital stay is one in a short-term, critical access or long-term care hospital. The report does not say whether long-term care hospitals count. They are included because the CMS readmission measures for rehabilitation, which the report names as its model, include them. Psychiatric stays are left out, because those measures take them as planned."
+  - "The hospital or observation stay must begin on a day of the home health stay, with the first and last day. The report does not name the days. A stay that ended on or before the first day came before home health care and does not count."
+  - "The report does not define an observation stay. Here it is an outpatient institutional claim with revenue code 0762 or HCPCS code G0378. It begins on the first date of such a line."
+  - "The preventable diagnoses are those for the time in home health, read from the principal diagnosis. Three groups count only with a second diagnosis on the same claim: stomach and bowel illness with dehydration, hypernatremia with dehydration, and acute bronchitis with chronic lung disease."
+  - "Planned admissions follow the CMS Planned Readmission Algorithm version 4.0 with the additions for post-acute care. A stay is planned when it has a procedure or a principal diagnosis that is always planned, or a potentially planned procedure and a principal diagnosis that is not acute. The lists are in the shared libraries PlannedReadmission and PreventableReadmission. The text of the report could be read to look for acute diagnoses anywhere on the claim, and for planned admissions through any diagnosis. The algorithm it names uses the principal diagnosis, so this package does too."
+  - "An observation stay has no ICD-10 procedures. It is planned when its principal diagnosis is always planned, or when it has a CPT or HCPCS code from the CMS list and its principal diagnosis is not acute."
+  - "The CMS table names 35 procedures that count only with an encounter diagnosis for wound closure or stoma care. All 35 are also listed without that condition through a clinical category, so the condition changes nothing and is not written."
+  - "A stay billed in several claims is read as a whole for procedures, because a later claim need not repeat them. The principal and secondary diagnoses come from the claim that ends the stay."
+limitations:
+  - "The result is unadjusted. It must not be used to compare agencies, because their patients differ."
+  - "The inventory record also excludes stays with no payment authorization code or with an unusual Medicare status code. This package does not apply these two."
+  - "An older CMS measure removed home health claims with no covered visits. The current report does not say so, and this package keeps them."
+  - "The low utilization indicator comes from the Blue Button claims of CMS. In data without it, those stays are not excluded."
+  - "The code lists are for calendar year 2026 and the period here is 2025. Codes that began after them are not covered."
+  - "The CPT and HCPCS codes of the CMS list were copied by script and compared with it. They were not checked one by one against their publishers' lists."
+  - "Whether a stay ended in the year is known only from the claims that follow it. If no claims from after the period are loaded, a stay that went on into the next year is counted as ended, and an agency change or a hospital stay later in that stay is missed."
+  - "A facility is recognized only by its CMS certification number. Claims without the number are not counted."
+  - "Discharge status, revenue and type of bill codes belong to the National Uniform Billing Committee. Only code values are used, and the terminology server does not hold them, so they were not checked there."
+  - "The terminology server also does not hold the CARIN Blue Button code systems for claims or the Blue Button low utilization indicator, so those codes are unchecked."
+dataNeeded:
+  - "ExplanationOfBenefit for home health, inpatient hospital and outpatient hospital claims, in the CARIN Blue Button shape: type, subType, billablePeriod, diagnosis with principal type, procedure, and supportingInfo for the admission period and discharge status"
+  - "The CMS certification number of each facility, on ExplanationOfBenefit.provider.identifier or on the Organization it points to, with system http://terminology.hl7.org/NamingSystem/CCN"
+  - "Coverage for each part of Medicare, with the part (Part A, Part B or Part C) in class.value and the dates in period"
+  - "On home health claims, the type of bill and the low utilization payment indicator (https://bluebutton.cms.gov/resources/variables/clm_hha_lupa_ind_cd) in supportingInfo"
+  - "Home health claims that begin after the end of the period, at least until a gap of two days without care, to show whether a stay in late December went on. Hospital and outpatient claims that go with such a stay are needed too"
+  - "Patient.birthDate, Patient.gender and Patient.deceasedDateTime"
+groups:
+  - populations:
+      initial-population: { expression: Initial Population, description: "Home health stays that end in the period." }
+      denominator: { expression: Denominator, description: "The same stays." }
+      denominator-exclusion: { expression: Denominator Exclusions, description: "Age under 18, not in fee-for-service Part A from 12 months before to the end, a first claim with a low utilization payment, more than one agency, no birth date or a gender that is not female or male, or a look-back that touches January to June 2020." }
+      numerator: { expression: Numerator, description: "Index stays with an unplanned, potentially preventable hospital stay or observation stay that began on a day of the stay." }
+cases:
+  - name: no-hospital-stay
+    description: "Home health care with no hospital stay."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: pneumonia
+    description: "A hospital stay for pneumonia during home health care."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: code-without-point
+    description: "The diagnosis is written without the decimal point."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J189" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: not-preventable
+    description: "A hospital stay for acute pancreatitis, which is not on the list."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "K85.90" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: preventable-only-as-secondary
+    description: "Pneumonia is only a secondary diagnosis. The principal diagnosis decides."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", secondary: ["J18.9"], principal: "K85.90" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: hip-fracture
+    description: "A hip fracture is on the list."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "S72.001A" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: critical-access-hospital
+    description: "The stay is in a critical access hospital."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "011300", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: long-term-care-hospital
+    description: "The stay is in a long-term care hospital."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "012001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: hospital-with-letter-in-state-code
+    description: "The number of the hospital has a letter in its state code."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "A00001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: psychiatric-hospital
+    description: "The stay is in a psychiatric hospital, which is taken as planned."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "014000", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: rehabilitation-facility
+    description: "The stay is in an inpatient rehabilitation facility."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "013025", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: skilled-nursing-facility
+    description: "The stay is in a skilled nursing facility."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "015001", admit: "2025-03-10", discharge: "2025-03-14", billType: "0211", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: cancelled-hospital-claim
+    description: "The claim of the hospital stay was cancelled."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", claimStatus: "cancelled", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: gastroenteritis-with-dehydration
+    description: "Gastroenteritis with dehydration as a secondary diagnosis."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", secondary: ["E86.0"], principal: "K52.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: gastroenteritis-alone
+    description: "Gastroenteritis without dehydration does not count."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "K52.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: bronchitis-with-copd
+    description: "Acute bronchitis with chronic obstructive pulmonary disease."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", secondary: ["J44.1"], principal: "J20.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: bronchitis-alone
+    description: "Acute bronchitis without chronic lung disease does not count."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J20.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: hypernatremia-with-dehydration
+    description: "Hypernatremia with dehydration as a secondary diagnosis."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", secondary: ["E86.0"], principal: "E87.0" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: hypernatremia-alone
+    description: "Hypernatremia without dehydration does not count in home health."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "E87.0" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: newer-code-copd
+    description: "J44.89, a code that began in October 2023, is on the home health list."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J44.89" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: newer-code-hypertension
+    description: "I1A.0, a code that began in October 2023, is on the home health list."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "I1A.0" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: always-planned-procedure
+    description: "A kidney transplant is always planned, also with an acute diagnosis."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", procedures: ["0TY00Z0"], principal: "N17.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: potentially-planned-procedure
+    description: "Ablation for atrial fibrillation, which is not acute. The stay is planned."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", procedures: ["02583ZZ"], principal: "I48.91" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: potentially-planned-with-acute-diagnosis
+    description: "Ablation in a stay for acute heart failure. The stay is unplanned."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", procedures: ["02583ZZ"], principal: "I50.23" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: post-acute-addition
+    description: "A feeding tube. Only the additions for post-acute care make this procedure planned."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", procedures: ["0DH63UZ"], principal: "I48.91" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: hospital-first-day
+    description: "The hospital stay for pneumonia was from 2025-03-01 to 2025-03-04. Home health care was from 2025-03-01 to 2025-03-30."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-04", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: hospital-last-day
+    description: "The hospital stay for pneumonia was from 2025-03-30 to 2025-04-04. Home health care was from 2025-03-01 to 2025-03-30."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-30", discharge: "2025-04-04", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: hospital-day-after
+    description: "The hospital stay for pneumonia was from 2025-03-31 to 2025-04-04. Home health care was from 2025-03-01 to 2025-03-30."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-31", discharge: "2025-04-04", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: hospital-stay-before
+    description: "The hospital stay for pneumonia was from 2025-02-25 to 2025-03-01. Home health care was from 2025-03-01 to 2025-03-30."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-02-25", discharge: "2025-03-01", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: hospital-one-day-on-first-day
+    description: "The hospital stay for pneumonia was from 2025-03-01 to 2025-03-01. Home health care was from 2025-03-01 to 2025-03-30."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-01", discharge: "2025-03-01", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: hospital-stay-began-before
+    description: "The hospital stay for pneumonia was from 2025-02-27 to 2025-03-04. Home health care was from 2025-03-01 to 2025-03-30."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-02-27", discharge: "2025-03-04", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: observation
+    description: "An observation stay for pneumonia."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { outpatientClaim: { facility: "010001", from: "2025-03-10", through: "2025-03-11", principal: "J18.9", lines: [{ revenue: "0762", hcpcs: "G0378", date: "2025-03-10", quantity: 20 }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: observation-revenue-only
+    description: "Observation is shown by revenue code 0762 alone."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { outpatientClaim: { facility: "010001", from: "2025-03-10", through: "2025-03-11", principal: "J18.9", lines: [{ revenue: "0762", date: "2025-03-10" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: observation-hcpcs-only
+    description: "Observation is shown by HCPCS code G0378 alone."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { outpatientClaim: { facility: "010001", from: "2025-03-10", through: "2025-03-11", principal: "J18.9", lines: [{ revenue: "0760", hcpcs: "G0378", date: "2025-03-10", quantity: 20 }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: emergency-visit-only
+    description: "An emergency department visit without observation."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { outpatientClaim: { facility: "010001", from: "2025-03-10", through: "2025-03-11", principal: "J18.9", lines: [{ revenue: "0450", cpt: "99284", date: "2025-03-10" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: observation-not-preventable
+    description: "An observation stay for acute pancreatitis."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { outpatientClaim: { facility: "010001", from: "2025-03-10", through: "2025-03-11", principal: "K85.90", lines: [{ revenue: "0762", hcpcs: "G0378", date: "2025-03-10", quantity: 20 }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: observation-planned
+    description: "Observation with CPT 93653 for atrial fibrillation. The code is potentially planned and the diagnosis is not acute."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { outpatientClaim: { facility: "010001", from: "2025-03-10", through: "2025-03-11", principal: "I48.91", lines: [{ revenue: "0762", hcpcs: "G0378", date: "2025-03-10", quantity: 20 }, { revenue: "0480", cpt: "93653", date: "2025-03-10" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: observation-with-acute-diagnosis
+    description: "Observation with CPT 93653 for acute heart failure. It is unplanned."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { outpatientClaim: { facility: "010001", from: "2025-03-10", through: "2025-03-11", principal: "I50.23", lines: [{ revenue: "0762", hcpcs: "G0378", date: "2025-03-10", quantity: 20 }, { revenue: "0480", cpt: "93653", date: "2025-03-10" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: observation-ordinary-procedure
+    description: "Observation with CPT 93005, which is not on the planned list."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { outpatientClaim: { facility: "010001", from: "2025-03-10", through: "2025-03-11", principal: "I48.91", lines: [{ revenue: "0762", hcpcs: "G0378", date: "2025-03-10", quantity: 20 }, { revenue: "0480", cpt: "93005", date: "2025-03-10" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: observation-began-after-visit
+    description: "An emergency visit the day before home health care, and observation from its first day."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { outpatientClaim: { facility: "010001", from: "2025-02-28", through: "2025-03-02", principal: "J18.9", lines: [{ revenue: "0450", cpt: "99284", date: "2025-02-28" }, { revenue: "0762", hcpcs: "G0378", date: "2025-03-01", quantity: 24 }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: observation-before
+    description: "Observation began the day before home health care."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { outpatientClaim: { facility: "010001", from: "2025-02-28", through: "2025-03-02", principal: "J18.9", lines: [{ revenue: "0762", hcpcs: "G0378", date: "2025-02-28", quantity: 20 }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: observation-after
+    description: "Observation began the day after home health care ended."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { outpatientClaim: { facility: "010001", from: "2025-03-31", through: "2025-04-01", principal: "J18.9", lines: [{ revenue: "0762", hcpcs: "G0378", date: "2025-03-31", quantity: 20 }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: observation-over-on-first-day
+    description: "Observation began and ended on the first day of home health care."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { outpatientClaim: { facility: "010001", from: "2025-03-01", through: "2025-03-01", principal: "J18.9", lines: [{ revenue: "0762", hcpcs: "G0378", date: "2025-03-01", quantity: 20 }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: observation-on-professional-claim
+    description: "A professional claim with an observation code is not an observation stay."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { professionalClaim: { date: "2025-03-10", principal: "J18.9", lines: [{ hcpcs: "G0378", place: "22" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: two-events
+    description: "A hospital stay and an observation stay. The home health stay counts once."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+      - { outpatientClaim: { facility: "010001", from: "2025-03-20", through: "2025-03-21", principal: "N39.0", lines: [{ revenue: "0762", hcpcs: "G0378", date: "2025-03-20", quantity: 20 }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: planned-stay-and-preventable-observation
+    description: "A planned hospital stay and a preventable observation stay."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", procedures: ["02583ZZ"], principal: "I48.91" } }
+      - { outpatientClaim: { facility: "010001", from: "2025-03-20", through: "2025-03-21", principal: "N39.0", lines: [{ revenue: "0762", hcpcs: "G0378", date: "2025-03-20", quantity: 20 }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: rehabilitation-list-only
+    description: "X2CY3T7 is potentially planned on the CMS list for rehabilitation and not on the one for home health. The stay is unplanned."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", procedures: ["X2CY3T7"], principal: "I48.91" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: home-health-list-only
+    description: "06LY7CC is potentially planned on the CMS list for home health. The stay is planned."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", procedures: ["06LY7CC"], principal: "I48.91" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: home-health-list-delivery
+    description: "10D00Z1, a delivery, is always planned on the CMS list for home health."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", procedures: ["10D00Z1"], principal: "N39.0" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: two-claims-one-stay
+    description: "Two claims in a row are one stay. The hospital stay is in the second."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-31", through: "2025-04-29", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-31" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-04-10", discharge: "2025-04-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: one-day-between-claims
+    description: "One day between two claims. They are one stay, and a hospital stay that began on that day is within it."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { outpatientClaim: { facility: "017001", from: "2025-04-01", through: "2025-04-29", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-04-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-31", discharge: "2025-04-03", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: two-days-between-claims
+    description: "Two days between two claims. They are two stays, and a hospital stay that began in between is in neither."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { outpatientClaim: { facility: "017001", from: "2025-04-02", through: "2025-04-29", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-04-02" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-31", discharge: "2025-04-03", principal: "J18.9" } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 0, numerator: 0 }
+  - name: event-in-second-of-two-stays
+    description: "Two stays, with a hospital stay in the second."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { outpatientClaim: { facility: "017001", from: "2025-04-02", through: "2025-04-29", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-04-02" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-04-10", discharge: "2025-04-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 0, numerator: 1 }
+  - name: two-claims-end-on-one-day
+    description: "Two claims of one agency end on the same day. They are one stay and count once."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-15", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-15" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: two-agencies-in-one-stay
+    description: "A second agency takes over the next day. The stay is excluded."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { outpatientClaim: { facility: "017002", from: "2025-03-31", through: "2025-04-29", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-31" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: two-agencies-two-stays
+    description: "A second agency begins after two days without care. Each stay has one agency."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { outpatientClaim: { facility: "017002", from: "2025-04-02", through: "2025-04-29", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-04-02" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 2, denominator: 2, denominator-exclusion: 0, numerator: 1 }
+  - name: stay-counts-by-its-end
+    description: "The stay began in 2024 and ended on the first day of 2025."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2024-12-03", through: "2025-01-01", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2024-12-03" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2024-12-20", discharge: "2024-12-24", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: stay-ended-before-period
+    description: "The stay ended on the last day of 2024."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2024-12-02", through: "2024-12-31", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2024-12-02" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: stay-ended-last-day-of-period
+    description: "The stay ended on the last day of 2025."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-12-02", through: "2025-12-31", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-12-02" }] } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 0 }
+  - name: stay-goes-on-after-period
+    description: "The first claim ended in 2025 and the stay ended in 2026."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-12-02", through: "2025-12-31", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-12-02" }] } }
+      - { outpatientClaim: { facility: "017001", from: "2026-01-01", through: "2026-01-10", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2026-01-01" }] } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: agency-013100
+    description: "The agency has the certification number 013100."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "013100", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: agency-018499
+    description: "The agency has the certification number 018499."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "018499", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: agency-019799
+    description: "The agency has the certification number 019799."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "019799", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: agency-A07001
+    description: "The agency has the certification number A07001."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "A07001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: not-agency-018500
+    description: "Certification number 018500 is not a home health agency."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "018500", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: not-agency-019800
+    description: "Certification number 019800 is not a home health agency."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "019800", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: not-agency-015001
+    description: "Certification number 015001 is not a home health agency."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "015001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: bill-type-three-digits
+    description: "The type of bill is written without the leading zero."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: adjusted-claim
+    description: "The type of bill of an adjusted claim counts."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0327", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: bill-type-032a
+    description: "Type of bill 032A is a notice of admission. It is not a home health stay."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "032A", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: bill-type-0322
+    description: "Type of bill 0322 is an old request for advance payment. It is not a home health stay."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0322", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: bill-type-0320
+    description: "Type of bill 0320 is a claim that is not paid. It is not a home health stay."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0320", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: bill-type-0328
+    description: "Type of bill 0328 is a cancelled claim. It is not a home health stay."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0328", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: bill-type-0341
+    description: "Type of bill 0341 is care outside a plan of home health care. It is not a home health stay."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0341", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: notice-from-another-agency
+    description: "A notice of admission from a second agency is not care by it."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { outpatientClaim: { facility: "017002", from: "2025-03-20", through: "2025-03-20", principal: "I50.9", billType: "032A", lines: [{ revenue: "0551", date: "2025-03-20" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: cancelled-home-health-claim
+    description: "The home health claim was cancelled."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }], claimStatus: "cancelled" } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 0, denominator: 0, denominator-exclusion: 0, numerator: 0 }
+  - name: age-18
+    description: "Eighteen on the first day of the stay."
+    patient: { gender: "female", birthDate: "2007-03-01" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: age-17
+    description: "Eighteen on the second day of the stay."
+    patient: { gender: "female", birthDate: "2007-03-02" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: male
+    description: "A man."
+    patient: { gender: "male", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: gender-other
+    description: "Gender other. CMS leaves these stays out because its model needs female or male."
+    patient: { gender: "other", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: no-birth-date
+    description: "No birth date."
+    patient: { gender: "female" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: first-claim-low-utilization
+    description: "The first claim of the stay got the low utilization payment adjustment."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "outpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-01", end: "2025-03-30" }, created: "2025-03-30", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "017001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "typeofbill" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/TypeOfBill", code: "0329" }] } }, { sequence: 2, category: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claiminformationcategory", code: "info" }] }, code: { coding: [{ system: "https://bluebutton.cms.gov/resources/variables/clm_hha_lupa_ind_cd", code: "L" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "I50.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }] }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0551" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-01" }] }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-31", through: "2025-04-29", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-31" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: second-claim-low-utilization
+    description: "Only the second claim got the low utilization payment adjustment."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "outpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-31", end: "2025-04-29" }, created: "2025-04-29", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "017001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "typeofbill" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/TypeOfBill", code: "0329" }] } }, { sequence: 2, category: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claiminformationcategory", code: "info" }] }, code: { coding: [{ system: "https://bluebutton.cms.gov/resources/variables/clm_hha_lupa_ind_cd", code: "L" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "I50.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }] }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0551" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-31" }] }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: low-utilization-only
+    description: "The only claim got the low utilization payment adjustment."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { resourceType: "ExplanationOfBenefit", status: "active", type: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claim-type", code: "institutional" }] }, subType: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBInstitutionalClaimSubType", code: "outpatient" }] }, use: "claim", billablePeriod: { start: "2025-03-01", end: "2025-03-30" }, created: "2025-03-30", insurer: { display: "Medicare" }, provider: { identifier: { system: "http://terminology.hl7.org/NamingSystem/CCN", value: "017001" } }, outcome: "complete", supportingInfo: [{ sequence: 1, category: { coding: [{ system: "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType", code: "typeofbill" }] }, code: { coding: [{ system: "https://www.nubc.org/CodeSystem/TypeOfBill", code: "0329" }] } }, { sequence: 2, category: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/claiminformationcategory", code: "info" }] }, code: { coding: [{ system: "https://bluebutton.cms.gov/resources/variables/clm_hha_lupa_ind_cd", code: "L" }] } }], diagnosis: [{ sequence: 1, diagnosisCodeableConcept: { coding: [{ system: "http://hl7.org/fhir/sid/icd-10-cm", code: "I50.9" }] }, type: [{ coding: [{ system: "http://terminology.hl7.org/CodeSystem/ex-diagnosistype", code: "principal" }] }] }], insurance: [{ focal: true, coverage: { display: "Medicare" } }], item: [{ sequence: 1, revenue: { coding: [{ system: "https://www.nubc.org/CodeSystem/RevenueCodes", code: "0551" }] }, productOrService: { coding: [{ system: "http://terminology.hl7.org/CodeSystem/data-absent-reason", code: "not-applicable" }] }, servicedDate: "2025-03-01" }] }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: enrolled-12-months-before
+    description: "Part A began 12 months before the stay."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2024-03-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: enrolled-one-day-less
+    description: "Part A began one day later than 12 months before the stay."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2024-03-02" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: part-a-until-end
+    description: "Part A ended on the last day of the stay."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: ["2015-01-01", "2025-03-30"] } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: part-a-ended-before-end
+    description: "Part A ended the day before the last day of the stay."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: ["2015-01-01", "2025-03-29"] } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: medicare-advantage-in-year-before
+    description: "A month in Medicare Advantage in the year before."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01", C: ["2024-10-01", "2024-10-31"] } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: medicare-advantage-on-last-day
+    description: "Medicare Advantage began on the last day of the stay."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", C: "2025-03-30" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: medicare-advantage-after
+    description: "Medicare Advantage began the day after the stay."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", C: "2025-03-31" } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: died-during-stay
+    description: "Died on 2025-03-20. Enrollment ended with death, and the hospital stay counts."
+    patient: { gender: "female", birthDate: "1945-06-15", deceasedDateTime: "2025-03-20" }
+    resources:
+      - { medicare: { A: ["2015-01-01", "2025-03-20"] } }
+      - { outpatientClaim: { facility: "017001", from: "2025-03-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2025-03-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
+  - name: look-back-touches-pandemic
+    description: "The stay began on 2021-06-30, so its 12 months before began on 2020-06-30. One long claim keeps the case short."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2021-06-30", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2021-06-30" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 1, numerator: 0 }
+  - name: look-back-after-pandemic
+    description: "The stay began on 2021-07-01, so its 12 months before began on 2020-07-01."
+    patient: { gender: "female", birthDate: "1945-06-15" }
+    resources:
+      - { medicare: { A: "2015-01-01", B: "2015-01-01" } }
+      - { outpatientClaim: { facility: "017001", from: "2021-07-01", through: "2025-03-30", principal: "I50.9", billType: "0329", lines: [{ revenue: "0551", date: "2021-07-01" }] } }
+      - { hospitalStay: { facility: "010001", admit: "2025-03-10", discharge: "2025-03-14", principal: "J18.9" } }
+    expect:
+      - { initial-population: 1, denominator: 1, denominator-exclusion: 0, numerator: 1 }
