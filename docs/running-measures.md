@@ -85,8 +85,10 @@ the command uses the direction CMS publishes, and says so
 ([corpus-2026-011](../knowledge/corpus/2026-011-improvement-direction-coded-backwards.md)).
 
 A rate from this command is a calculation on the data you gave it. It is not a
-reported score, and the quality measures in this repository are not the measures
-CMS uses for Medicare Advantage Star Ratings.
+reported score. No package calculates a CMS star rating.
+[Working on a CMS star rating](star-ratings.md) says which packages touch the same
+ground, and [From draft to production](from-draft-to-production.md) says what to
+check before you rely on a rate.
 
 ### Value sets
 
