@@ -218,6 +218,10 @@ export interface KnownIssuesInput {
 export function knownIssues(source: CorpusSource, input: KnownIssuesInput): Promise<ToolResult> {
   return guarded(source, 'known_issues', async () => {
     const catalogue = await loadCatalogue(source)
+    // An empty list means "no known issues", so an id that matches no package must not return one.
+    if (input.measure && !findPackage(catalogue, input.measure)) {
+      return fail(source, `known_issues: no package with id "${input.measure}". Use search_measures to find one.`)
+    }
     const matches = catalogue.knowledge.filter(
       (k) =>
         (!input.measure || k.measure === input.measure) &&
