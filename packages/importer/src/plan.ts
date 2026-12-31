@@ -1,4 +1,13 @@
-import { parseHeader, parseIncludes, parseValueSets, stripRestrictedDisplays } from './cql.js'
+import {
+  parseHeader,
+  parseIncludes,
+  parseValueSets,
+  renameCodes,
+  renameCodesInJson,
+  restrictedCodeRenames,
+  stripRestrictedDisplays,
+} from './cql.js'
+import type { CodeRename } from './cql.js'
 import { librarySlug, normalizeVersion, packageId, slugFor } from './naming.js'
 import { readNotices, stripMeasureDisplays, type UpstreamMeasure } from './measure.js'
 import type { LibraryPlan, PackagePlan, PackageRef } from './emit.js'
@@ -93,8 +102,14 @@ export function planPackage(
     return skip(`the CQL declares an unmapped data model, "${header.model ?? 'none'}"`)
   }
 
-  const { cql, removed } = stripRestrictedDisplays(cqlSource)
-  const measureResource = stripMeasureDisplays(measureJson)
+  const { cql: strippedCql, removed } = stripRestrictedDisplays(cqlSource)
+  const renames = restrictedCodeRenames(strippedCql)
+  const cql = renameCodes(strippedCql, renames)
+  const strippedMeasure = stripMeasureDisplays(measureJson)
+  const measureResource = {
+    json: renameCodesInJson(strippedMeasure.json, renames),
+    removed: strippedMeasure.removed,
+  }
 
   const slug = slugFor(measure.title)
 
@@ -112,6 +127,7 @@ export function planPackage(
         `Measure resource: ${measureResource.removed.join(', ')}`,
     )
   }
+  if (renames.length > 0) modifications.push(renameNote(renames))
 
   const measureFileName = `Measure-${measure.name}.json`
   const plan: PackagePlan = {
@@ -193,6 +209,11 @@ export function planLibrary(
   if (!dataModel) return skip(`the CQL declares an unmapped data model, "${header.model ?? 'none'}"`)
 
   const { cql, removed } = stripRestrictedDisplays(source)
+  // Another package could refer to a renamed code in a shared library, and this
+  // plan cannot see that package. No shared library upstream declares one today.
+  if (restrictedCodeRenames(cql).length > 0) {
+    return skip('the library names a code from a system whose descriptors are licensed')
+  }
   const slug = librarySlug(name)
   const modifications =
     removed.length > 0
@@ -224,4 +245,11 @@ export function planLibrary(
       },
     },
   }
+}
+
+function renameNote(renames: CodeRename[]): string {
+  return (
+    `renamed ${renames.length} ${renames.length === 1 ? 'code' : 'codes'} whose name can carry ` +
+    `licensed descriptor text, to the code system and number: ${renames.map((r) => r.code).join(', ')}`
+  )
 }

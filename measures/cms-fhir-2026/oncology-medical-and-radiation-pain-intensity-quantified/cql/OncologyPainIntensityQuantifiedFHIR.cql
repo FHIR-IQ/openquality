@@ -16,7 +16,7 @@ valueset "Office Visit": 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883
 valueset "Radiation Treatment Management": 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.526.3.1026'
 valueset "Standardized Pain Assessment Tool": 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.526.3.1028'
 
-code "Radiation treatment management, 5 treatments": '77427' from "CPT"
+code "CPT 77427": '77427' from "CPT"
 
 parameter "Measurement Period" Interval<DateTime>
 
@@ -72,7 +72,7 @@ define "Numerator 2":
     with "Standard Pain Assessment with Result" PainAssessed
       such that case
         when exists ( ( RadiationManagementEncounter.type ) RadiationManagement
-            where RadiationManagement ~ "Radiation treatment management, 5 treatments"
+            where RadiationManagement ~ "CPT 77427"
         ) then PainAssessed.effective.toInterval ( ) 6 days or less on or before day of start of RadiationManagementEncounter.period 
         else PainAssessed.effective.toInterval ( ) during day of RadiationManagementEncounter.period end
 

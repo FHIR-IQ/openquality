@@ -31,7 +31,7 @@ valueset "Preventive Care, Established Office Visit, 0 to 17": 'http://cts.nlm.n
 valueset "Telephone Visits": 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.101.12.1080'
 valueset "Virtual Encounter": 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.101.12.1089'
 
-code "Unlisted preventive medicine service": '99429' from "CPT"
+code "CPT 99429": '99429' from "CPT"
 
 parameter "Measurement Period" Interval<DateTime>
 
@@ -96,7 +96,7 @@ define "Qualifying Encounters":
       union [Encounter: "Preventive Care Services Group Counseling"]
       union ( [Encounter] E
           where exists ( ( E.type ) T
-              where T ~ "Unlisted preventive medicine service"
+              where T ~ "CPT 99429"
           )
       )
       union [Encounter: "Preventive Care Services, Initial Office Visit, 0 to 17"]

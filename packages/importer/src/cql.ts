@@ -83,3 +83,46 @@ export function stripRestrictedDisplays(cql: string): StripResult {
 
   return { cql: rewritten, removed }
 }
+
+/** A declared code name: group 1 is the quoted name as written, group 2 the code, group 3 the alias. */
+const CODE_NAME = /^\s*code\s+("(?:[^"\\]|\\.)*")\s*:\s*'((?:[^'\\]|\\.)*)'\s+from\s+"((?:[^"\\]|\\.)*)"/gim
+
+export interface CodeRename {
+  /** The quoted name upstream declares, quotes included. */
+  from: string
+  /** The quoted name to use instead, such as `"CPT 99211"`. */
+  to: string
+  /** "<system name> <code>". */
+  code: string
+}
+
+/**
+ * Upstream often names a code after its descriptor, so stripping the display
+ * clause leaves the same licensed words in the name. This gives each code from
+ * a restricted system its system and number as a name.
+ */
+export function restrictedCodeRenames(cql: string): CodeRename[] {
+  const aliases = codeSystemAliases(cql)
+  const renames: CodeRename[] = []
+  for (const [, from, code, alias] of cql.matchAll(CODE_NAME)) {
+    const policy = policyFor(aliases.get(alias) ?? '')
+    if (!policy || policy.displayAllowed) continue
+    const label = `${policy.name} ${code}`
+    if (from !== `"${label}"`) renames.push({ from, to: `"${label}"`, code: label })
+  }
+  return renames
+}
+
+/** Applies renames to CQL text: the declaration and every reference to it. */
+export function renameCodes(cql: string, renames: CodeRename[]): string {
+  return renames.reduce((text, r) => text.replaceAll(r.from, r.to), cql)
+}
+
+/**
+ * Applies renames to the CQL text a FHIR resource carries inside JSON strings.
+ * Works on the raw text, so a resource with no such text keeps its bytes.
+ */
+export function renameCodesInJson(json: string, renames: CodeRename[]): string {
+  const escaped = (quoted: string) => JSON.stringify(quoted).slice(1, -1)
+  return renames.reduce((text, r) => text.replaceAll(escaped(r.from), escaped(r.to)), json)
+}

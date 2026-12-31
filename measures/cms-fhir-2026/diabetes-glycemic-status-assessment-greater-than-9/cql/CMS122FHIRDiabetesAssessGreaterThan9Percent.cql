@@ -26,9 +26,9 @@ valueset "Telephone Visits": 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.11
 
 code "Glucose management indicator": '97506-0' from "LOINC" display 'Glucose management indicator'
 code "Medical nutrition therapy, reassessment and subsequent intervention(s) following second referral in same year for change in diagnosis, medical condition, or treatment regimen (including additional hours needed for renal disease), group (2 or more individuals), each 30 minutes": 'G0271' from "HCPCS" display 'Medical nutrition therapy, reassessment and subsequent intervention(s) following second referral in same year for change in diagnosis, medical condition, or treatment regimen (including additional hours needed for renal disease), group (2 or more individuals), each 30 minutes'
-code "Medical nutrition therapy; group (2 or more individual(s)), each 30 minutes": '97804' from "CPT"
-code "Medical nutrition therapy; initial assessment and intervention, individual, face-to-face with the patient, each 15 minutes": '97802' from "CPT"
-code "Medical nutrition therapy; re-assessment and intervention, individual, face-to-face with the patient, each 15 minutes": '97803' from "CPT"
+code "CPT 97804": '97804' from "CPT"
+code "CPT 97802": '97802' from "CPT"
+code "CPT 97803": '97803' from "CPT"
 code "Medical nutrition therapy; reassessment and subsequent intervention(s) following second referral in same year for change in diagnosis, medical condition or treatment regimen (including additional hours needed for renal disease), individual, face to face with the patient, each 15 minutes": 'G0270' from "HCPCS" display 'Medical nutrition therapy; reassessment and subsequent intervention(s) following second referral in same year for change in diagnosis, medical condition or treatment regimen (including additional hours needed for renal disease), individual, face to face with the patient, each 15 minutes'
 
 parameter "Measurement Period" Interval<DateTime>
@@ -79,17 +79,17 @@ define "Qualifying Encounters":
       union [Encounter: "Nutrition Services"]
       union ( [Encounter] E
           where exists ( ( E.type ) T
-              where T ~ "Medical nutrition therapy; initial assessment and intervention, individual, face-to-face with the patient, each 15 minutes"
+              where T ~ "CPT 97802"
           )
       )
       union ( [Encounter] E
           where exists ( ( E.type ) T
-              where T ~ "Medical nutrition therapy; re-assessment and intervention, individual, face-to-face with the patient, each 15 minutes"
+              where T ~ "CPT 97803"
           )
       )
       union ( [Encounter] E
           where exists ( ( E.type ) T
-              where T ~ "Medical nutrition therapy; group (2 or more individual(s)), each 30 minutes"
+              where T ~ "CPT 97804"
           )
       )
       union ( [Encounter] E

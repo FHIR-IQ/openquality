@@ -160,6 +160,33 @@ function checkCqlDisplays(path: string, content: string): Finding[] {
   return findings
 }
 
+/** A code declaration's name, code and code system alias, with or without display text. */
+const CODE_NAME =
+  /^[ \t]*code\s+"((?:[^"\\]|\\.)*)"\s*:\s*'((?:[^'\\]|\\.)*)'\s+from\s+"((?:[^"\\]|\\.)*)"/gim
+
+/**
+ * An author can also carry a descriptor as the name of the code. This check
+ * cannot tell a descriptor from the author's own words, so it warns and never
+ * blocks a level.
+ */
+export function checkCodeNames(path: string, content: string): Finding[] {
+  const aliases = codeSystemAliases(content)
+  const findings: Finding[] = []
+  for (const [, name, code, alias] of matchesIn(CODE_NAME, content)) {
+    const policy = policyFor(aliases.get(alias) ?? '')
+    if (!policy || policy.displayAllowed || name === `${policy.name} ${code}`) continue
+    findings.push({
+      check: 'content.forbidden',
+      severity: 'warning',
+      message:
+        `code '${code}' from "${alias}" is named "${name}". If that is the ${policy.name} ` +
+        `descriptor, it is licensed text. Name the code "${policy.name} ${code}" instead.`,
+      path,
+    })
+  }
+  return findings
+}
+
 /** A FHIR Coding carrying display text, wherever it sits in a resource. */
 interface FoundCoding {
   system: string

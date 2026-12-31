@@ -36,7 +36,12 @@ for both:
   `cqf-directReferenceCode` extension with the descriptor in
   `valueCoding.display`.
 
-Neither check gates on the file extension. The bytes are redistributed whether
+A descriptor can also be used as the **name** of a CQL code. The importer renames
+every CPT code to its system and number, such as `"CPT 99211"`. For other packages
+the check cannot tell a descriptor from an author's own words, so it reports a
+warning, which does not block a level.
+
+None of these checks gates on the file extension. The bytes are redistributed whether
 they sit in a `.cql` file, a `.json` file, or a README, so all three are read
 the same way. See `packages/core/src/terminology.ts`.
 

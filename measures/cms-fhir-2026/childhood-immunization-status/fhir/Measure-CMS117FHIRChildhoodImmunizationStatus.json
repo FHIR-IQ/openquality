@@ -1184,7 +1184,7 @@
             },
             {
               "url": "statement",
-              "valueString": "define \"Qualifying Encounters\":\n  ( ( [Encounter: \"Office Visit\"]\n      union [Encounter: \"Home Healthcare Services\"]\n      union [Encounter: \"Preventive Care, Established Office Visit, 0 to 17\"]\n      union [Encounter: \"Preventive Care Services, Initial Office Visit, 0 to 17\"]\n      union ( [Encounter] E\n          where exists ( ( E.type ) T\n              where T ~ \"Office or other outpatient visit for the evaluation and management of an established patient that may not require the presence of a physician or other qualified health care professional\"\n          )\n      )\n      union [Encounter: \"Virtual Encounter\"]\n      union [Encounter: \"Telephone Visits\"]\n  ).isEncounterPerformed ( ) ) ValidEncounters\n    where ValidEncounters.period.toInterval ( ) during day of \"Measurement Period\""
+              "valueString": "define \"Qualifying Encounters\":\n  ( ( [Encounter: \"Office Visit\"]\n      union [Encounter: \"Home Healthcare Services\"]\n      union [Encounter: \"Preventive Care, Established Office Visit, 0 to 17\"]\n      union [Encounter: \"Preventive Care Services, Initial Office Visit, 0 to 17\"]\n      union ( [Encounter] E\n          where exists ( ( E.type ) T\n              where T ~ \"CPT 99211\"\n          )\n      )\n      union [Encounter: \"Virtual Encounter\"]\n      union [Encounter: \"Telephone Visits\"]\n  ).isEncounterPerformed ( ) ) ValidEncounters\n    where ValidEncounters.period.toInterval ( ) during day of \"Measurement Period\""
             },
             {
               "url": "displaySequence",

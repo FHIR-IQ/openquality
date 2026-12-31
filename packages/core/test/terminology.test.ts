@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkTerminology, displayAllowed } from '../src/terminology.js'
+import { checkCodeNames, checkTerminology, displayAllowed } from '../src/terminology.js'
 
 const CPT_CQL = [
   `library Example version '1.0.000'`,
@@ -324,5 +324,20 @@ describe('licensed display text inside a FHIR resource', () => {
       `code "N": '97804' from "CPT" display 'licensed'`,
     ].join('\n')
     expect(checkTerminology('x.cql', cql)).toHaveLength(1)
+  })
+})
+
+describe('names of codes from a restricted system', () => {
+  const cql = (name: string) =>
+    `codesystem "CPT": 'http://www.ama-assn.org/go/cpt'\ncode "${name}": '99211' from "CPT"\n`
+
+  it('warns, and does not raise an error, when the name could be a descriptor', () => {
+    const findings = checkCodeNames('cql/A.cql', cql('Office visit'))
+    expect(findings.map((f) => f.severity)).toEqual(['warning'])
+    expect(findings[0].message).toContain('"CPT 99211"')
+  })
+
+  it('accepts the system and number as a name', () => {
+    expect(checkCodeNames('cql/A.cql', cql('CPT 99211'))).toEqual([])
   })
 })
