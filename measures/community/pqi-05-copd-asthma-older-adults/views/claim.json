@@ -1,0 +1,41 @@
+{
+  "resourceType": "ViewDefinition",
+  "url": "http://openquality.us/ViewDefinition/pqi-05-copd-asthma-older-adults-claim",
+  "name": "claim",
+  "description": "One row for each ExplanationOfBenefit, or more when its type or subtype carries several codings.",
+  "status": "draft",
+  "resource": "ExplanationOfBenefit",
+  "constant": [
+    { "name": "info_type", "valueUri": "http://hl7.org/fhir/us/carin-bb/CodeSystem/C4BBSupportingInfoType" }
+  ],
+  "select": [
+    {
+      "column": [
+        { "name": "claim_id", "path": "getResourceKey()", "type": "string" },
+        { "name": "patient_id", "path": "patient.getReferenceKey(Patient)", "type": "string" },
+        { "name": "status", "path": "status", "type": "code" },
+        { "name": "claim_use", "path": "use", "type": "code" },
+        { "name": "outcome", "path": "outcome", "type": "code" },
+        { "name": "billable_start", "path": "billablePeriod.start", "type": "dateTime" },
+        { "name": "billable_end", "path": "billablePeriod.end", "type": "dateTime" },
+        { "name": "has_admission_period", "description": "True when the claim has an admission period, with or without dates.", "path": "supportingInfo.where(category.coding.where(system = %info_type and code = 'admissionperiod').exists()).exists()", "type": "boolean" },
+        { "name": "admission_start", "description": "Start of the first admission period on the claim.", "path": "supportingInfo.where(category.coding.where(system = %info_type and code = 'admissionperiod').exists()).first().timing.ofType(Period).start", "type": "dateTime" },
+        { "name": "admission_end", "description": "End of the first admission period on the claim.", "path": "supportingInfo.where(category.coding.where(system = %info_type and code = 'admissionperiod').exists()).first().timing.ofType(Period).end", "type": "dateTime" }
+      ]
+    },
+    {
+      "forEach": "type.coding",
+      "column": [
+        { "name": "type_system", "path": "system", "type": "uri" },
+        { "name": "type_code", "path": "code", "type": "code" }
+      ]
+    },
+    {
+      "forEach": "subType.coding",
+      "column": [
+        { "name": "subtype_system", "path": "system", "type": "uri" },
+        { "name": "subtype_code", "path": "code", "type": "code" }
+      ]
+    }
+  ]
+}
