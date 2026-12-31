@@ -1,0 +1,141 @@
+{
+  "resourceType": "Measure",
+  "id": "FunctionalOutcomeAssessment",
+  "url": "http://openquality.us/Measure/FunctionalOutcomeAssessment",
+  "version": "0.1.0",
+  "name": "FunctionalOutcomeAssessment",
+  "title": "Functional Outcome Assessment",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of visits by adults for which a current assessment of function with a standardized tool is on record and, if the assessment found deficits, a care plan was documented within two days.",
+  "effectivePeriod": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "library": [
+    "http://openquality.us/Library/FunctionalOutcomeAssessment"
+  ],
+  "rationale": "The specification argues that standardized tools make limits in function measurable, so that a clinician can plan care around them and see whether the patient improves, and that clinicians use such tools less than they should. The specification has no reference list, and its rationale names sources by author and year only, so none are cited here.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "2026 MIPS Clinical Quality Measure, Quality ID #182: Functional Outcome Assessment, Version 10.0, December 2025",
+      "url": "https://qpp.cms.gov/docs/QPP_quality_measure_specifications/CQM-Measures/2026_Measure_182_MIPSCQM.pdf"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "Encounter"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Qualifying visits in the measurement period by patients aged 18 or older on the visit date.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The initial population.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorException_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exception",
+                "display": "Denominator Exception"
+              }
+            ]
+          },
+          "description": "Visits where the patient was reported as not eligible for the assessment or for a care plan, and no performance-met code was reported.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exceptions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Visits for which a current assessment was reported, with a care plan if it found deficits.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}

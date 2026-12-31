@@ -1,0 +1,151 @@
+{
+  "resourceType": "Measure",
+  "id": "ElectiveDeliveryBefore39Weeks",
+  "url": "http://openquality.us/Measure/ElectiveDeliveryBefore39Weeks",
+  "version": "0.1.0",
+  "name": "ElectiveDeliveryBefore39Weeks",
+  "title": "Maternity Care: Elective Delivery (Without Medical Indication) at < 39 Weeks (Overuse)",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "Of deliveries of one live baby before 39 weeks of pregnancy, the share that were cesareans or inductions chosen without a medical reason. A lower share is better.",
+  "effectivePeriod": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "library": [
+    "http://openquality.us/Library/ElectiveDeliveryBefore39Weeks"
+  ],
+  "rationale": "The specification says that babies born before 39 weeks have more breathing and other problems, and more intensive care stays, than babies born later (Clark 2009), and that early elective cesareans have been more common among Black women than White women (Kozhimannil 2018). The cited papers were not read for this package.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "2026 MIPS Clinical Quality Measure, Quality ID #335: Maternity Care: Elective Delivery (Without Medical Indication) at < 39 Weeks (Overuse), Version 10.0, December 2025",
+      "url": "https://qpp.cms.gov/docs/QPP_quality_measure_specifications/CQM-Measures/2026_Measure_335_MIPSCQM.pdf"
+    },
+    {
+      "type": "citation",
+      "citation": "Clark SL, Miller DD, Belfort MA, et al. Neonatal and maternal outcomes associated with elective term delivery. Am J Obstet Gynecol. 2009;200(2):156.e1-156.e4.",
+      "url": "https://doi.org/10.1016/j.ajog.2008.08.068"
+    },
+    {
+      "type": "citation",
+      "citation": "Kozhimannil KB, Muoto I, Darney BG, et al. Early elective delivery disparities between non-Hispanic Black and White women after statewide policy implementation. Womens Health Issues. 2018;28(3):224-231.",
+      "url": "https://doi.org/10.1016/j.whi.2017.11.008"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "Procedure"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "outcome"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "decrease"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Delivery procedures in the measurement period with one live baby and a report that the delivery was before 39 weeks.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The initial population.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorException_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exception",
+                "display": "Denominator Exception"
+              }
+            ]
+          },
+          "description": "Deliveries with a medical reason reported for the early cesarean or induction.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exceptions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Deliveries reported as an elective cesarean or induction without a medical reason.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}

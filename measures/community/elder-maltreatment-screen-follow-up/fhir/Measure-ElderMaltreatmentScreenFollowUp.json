@@ -1,0 +1,166 @@
+{
+  "resourceType": "Measure",
+  "id": "ElderMaltreatmentScreenFollowUp",
+  "url": "http://openquality.us/Measure/ElderMaltreatmentScreenFollowUp",
+  "version": "0.1.0",
+  "name": "ElderMaltreatmentScreenFollowUp",
+  "title": "Elder Maltreatment Screen and Follow-Up Plan",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "Open Quality contributors",
+  "description": "The share of patients aged 60 or older with a qualifying visit during the year, not counting telehealth visits, who were screened for elder maltreatment with a named tool at a visit and, if the screen was positive, had a report to protective services or another responsible agency documented that day.",
+  "effectivePeriod": {
+    "start": "2026-01-01",
+    "end": "2026-12-31"
+  },
+  "library": [
+    "http://openquality.us/Library/ElderMaltreatmentScreenFollowUp"
+  ],
+  "rationale": "The specification argues that abuse of older adults is common, seldom reported by clinicians and linked to worse health, and that a standard tool helps find it. It cites a national survey in which 14 percent of adults aged 70 or older reported some form of abuse in the past year (Rosay 2016), and a review of screening tools (Gallione 2017). It also cites the US Preventive Services Task Force, which found too little evidence to weigh the benefits and harms of screening older adults who show no signs of abuse (USPSTF 2018). These sources were not read for this package.",
+  "relatedArtifact": [
+    {
+      "type": "derived-from",
+      "display": "2026 MIPS Clinical Quality Measure, Quality ID #181: Elder Maltreatment Screen and Follow-Up Plan, Version 10.0, December 2025",
+      "url": "https://qpp.cms.gov/docs/QPP_quality_measure_specifications/CQM-Measures/2026_Measure_181_MIPSCQM.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "2026 Medicare Part B Claims Measure, Quality ID #181: Elder Maltreatment Screen and Follow-Up Plan, Version 10.0, December 2025",
+      "url": "https://qpp.cms.gov/docs/QPP_quality_measure_specifications/Claims-Registry-Measures/2026_Measure_181_MedicarePartBClaims.pdf"
+    },
+    {
+      "type": "derived-from",
+      "display": "January 2026 Alpha-Numeric HCPCS File, January 2026",
+      "url": "https://www.cms.gov/files/zip/january-2026-alpha-numeric-hcpcs-file.zip"
+    },
+    {
+      "type": "citation",
+      "citation": "Rosay AB, Mulford CF. Prevalence estimates and correlates of elder abuse in the United States: The National Intimate Partner and Sexual Violence Survey. Journal of Elder Abuse & Neglect. 2016;29(1):1-14.",
+      "url": "https://doi.org/10.1080/08946566.2016.1249817"
+    },
+    {
+      "type": "citation",
+      "citation": "Gallione C, Dal Molin A, Cristina FVB, Ferns H, Mattioli M, Suardi B. Screening tools for identification of elder abuse: a systematic review. Journal of Clinical Nursing. 2017;26(15-16):2154-2176.",
+      "url": "https://doi.org/10.1111/jocn.13721"
+    },
+    {
+      "type": "citation",
+      "citation": "US Preventive Services Task Force. Intimate Partner Violence, Elder Abuse, and Abuse of Vulnerable Adults: Screening. 2018.",
+      "url": "https://uspreventiveservicestaskforce.org/uspstf/recommendation/intimate-partner-violence-and-abuse-of-elderly-and-vulnerable-adults-screening"
+    }
+  ],
+  "group": [
+    {
+      "id": "Group_1",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-scoring",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+                "code": "proportion"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-populationBasis",
+          "valueCode": "boolean"
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-type",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-type",
+                "code": "process"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-improvementNotation",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-improvement-notation",
+                "code": "increase"
+              }
+            ]
+          }
+        }
+      ],
+      "population": [
+        {
+          "id": "InitialPopulation_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population",
+                "display": "Initial Population"
+              }
+            ]
+          },
+          "description": "Patients with a qualifying visit in the measurement period at age 60 or older, not counting visits marked as telehealth.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Initial Population"
+          }
+        },
+        {
+          "id": "Denominator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "description": "The initial population.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator"
+          }
+        },
+        {
+          "id": "DenominatorException_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator-exception",
+                "display": "Denominator Exception"
+              }
+            ]
+          },
+          "description": "Patients reported as not eligible for the screen, because they declined or the visit was urgent, and for whom no completed screen was reported.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Denominator Exceptions"
+          }
+        },
+        {
+          "id": "Numerator_1",
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "description": "Patients with a negative screen, or a positive screen and a follow-up plan, reported for a qualifying visit.",
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Numerator"
+          }
+        }
+      ]
+    }
+  ]
+}

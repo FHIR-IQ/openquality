@@ -1,0 +1,2052 @@
+title: "Contraceptive Care - Postpartum Women (CCP)"
+cmitId: "00166"
+programs: [Medicaid Adult Core Set, Medicaid and CHIP Child Core Set]
+steward: HHS Office of Population Affairs
+type: intermediate-outcome
+improvementNotation: increase
+domain: [reproductive-health]
+setting: [ambulatory, inpatient]
+scoring: proportion
+basis: ExplanationOfBenefit
+period: { start: "2025-01-01", end: "2025-12-31" }
+description: "The share of live birth deliveries, among women ages 15 to 44, after which the mother was provided contraception within 3 days and within 90 days. Rate 1 counts a most or moderately effective method: sterilization, IUD, implant, injection, pill, patch or ring. Rate 2 counts a long-acting reversible method: IUD or implant."
+rationale: "Contraception after a birth helps women who want to space their pregnancies. The steward cites advice to leave at least 18 months between a birth and the next pregnancy. The 3-day rates show care given around the delivery stay. The 90-day rates cover the whole postpartum period, including a visit by 12 weeks. No rate has a target, because the choice belongs to the patient."
+specification:
+  - { title: "Contraceptive Care - Postpartum Women Ages 15 to 44, measure specification", url: "https://opa.hhs.gov/sites/default/files/2026-08/2025-CCP-Measure-Specs.pdf", version: "2025", retrieved: "2026-12-31", access: "OPA publishes the full specification and code sets on its public website. Both were read in full." }
+  - { title: "2025 Claims Code Sets", url: "https://opa.hhs.gov/sites/default/files/2026-08/2025%20Claims%20Code%20Sets.zip", version: "2025", retrieved: "2026-12-31" }
+  - { title: "SAS programs for the contraceptive care measures", url: "https://opa.hhs.gov/sites/default/files/2025-06/SAS%20programs_v5.02.zip", version: "v5.02", retrieved: "2026-12-31", access: "Read for the steps the text leaves open. The programs were not run." }
+references:
+  - { citation: "HHS Office of Population Affairs. Contraceptive Care Measures.", url: "https://opa.hhs.gov/research-evaluation/title-x-services-research/contraceptive-care-measures" }
+  - { citation: "HHS Office of Population Affairs. Interpreting rates for the contraceptive care measures.", url: "https://opa.hhs.gov/sites/default/files/2020-07/interpreting-rates-for-contraceptive-care-measures.pdf" }
+  - { citation: "American College of Obstetricians and Gynecologists. Optimizing Postpartum Care. Committee Opinion 736. Obstetrics and Gynecology. 2018;131(5):e140-e150.", url: "https://doi.org/10.1097/AOG.0000000000002633" }
+coverage: "All four rates for each delivery of one patient: live birth, age, enrollment, exclusions, and contraception within 3 and 90 days, from claims and enrollment spans. It leaves out 285 of the steward's drug codes, among them inner-pack codes of products on the market, so rate 1 is too low where claims use them. It does not stratify the result by age group."
+decisions:
+  - "This package calculates the measure for calendar year 2025, the latest year for which OPA had published a specification and code sets when it was written. The code lists change every year, so another year needs that year's lists."
+  - "Claims are read as ExplanationOfBenefit resources in the shape of the CARIN Blue Button profiles, because the measure is calculated from claims and QI-Core has no profile for that type."
+  - "The measure counts deliveries, not women. Each population returns one claim for each delivery, the claim that dates the live birth, because the counted item has to be a resource."
+  - "The follow-up window is 90 days, as in the steward's 2025 specification. The description in the CMS inventory still says 60 days, which the steward replaced in its 2022 update."
+  - "Every active claim counts whatever the payment decision, because the specification includes paid, suspended, pending and denied claims. Cancelled, draft and entered-in-error records, prior authorizations and predeterminations are not claims for a service and are ignored."
+  - "The specification covers ages 15 to 44 and reports ages 15 to 20 and 21 to 44 separately. The Adult Core Set uses the older group. The population here is 15 to 44, and the definitions Age 15 To 20 and Age 21 To 44 split it. Age is taken on the last day of the year."
+  - "The specification counts women. Patient.gender female is used, as claims carry no other field for it."
+  - "Live birth codes less than 180 days apart are one delivery. The first code 180 days or more after the delivery date is a second delivery. A third could only fall in the last week of the year, where it would be excluded, so it is not counted."
+  - "A delivery is dated by the earliest delivery procedure with a date of a single day on any of its claims. Without one, it is dated on the first day of its earliest claim. The specification makes the day of delivery day 0 but does not say where the date comes from. The steward's program takes the earliest claim, but it has one service date for each claim. A labor care claim that starts the day before the birth would then move day 0, even when the hospital claim dates the delivery."
+  - "A delivery after September 30 is excluded by its delivery date, as the text says. The steward's program uses the month of the last claim with a birth code instead, so it would also exclude a September birth whose code is repeated in October. The text is followed."
+  - "The text excludes deliveries that did not end in a live birth but does not say which claims to look at. The steward's program looks at all claims it assigns to the delivery: from day 180 on for a second delivery, and all others in the year for the first. That is followed. A pregnancy loss months before or after a live birth therefore excludes that birth."
+  - "Contraception counts from the day of delivery to day 3 or day 90. A code that has only its claim's dates, such as a diagnosis, counts when any day of the claim is in the window. Otherwise a sterilization diagnosis on a delivery claim that starts the day before the birth would be lost."
+  - "Enrollment must run from the day of delivery to day 90 without a gap. For a delivery after October 2 it is checked to December 31, because the specification stays within the measurement year. Those deliveries are excluded anyway."
+  - "A Coverage resource gives an enrollment span. Active and cancelled records are both read, because an ended span may be marked cancelled. A span without an end runs on, and one without a start is ignored."
+  - "The specification takes excluded deliveries out of the denominator. They are reported here as denominator exclusions. Subtract them to get the denominator the specification uses."
+  - "Surveillance codes count for rate 1 and not for rate 2, as the specification says. The code lists already make this split."
+  - "The steward's rate 2 list has one of the two copper IUD drug codes in its rate 1 list, and leaves out NDC 59365512901. The lists are followed as published, so a claim with only that code meets rate 1 and not rate 2. This may be an oversight in the lists."
+  - "CARIN Blue Button writes the HCPCS code system address with https. The CQL accepts both forms."
+  - "Improvement notation is set to increase because the format needs a direction. The steward says a high rate is not a goal in itself, since the method is the patient's choice."
+limitations:
+  - "285 of the 1,060 drug codes (NDC) the steward lists are left out: 265 for pills, 9 for patches, 8 for rings and 3 for injections. The rules here allow a code only when the public terminology server finds it by lookup, and it does not find these. Most are not old codes: 260 belong to a product that has another package code in the logic, and the server prints 202 as the inner pack in its description of such a package. A claim for a single ring or a single blister card of pills can carry one of them. A delivery whose only contraceptive claim in the window carries such a code is not counted, so rate 1 is too low by an unknown amount. The rate 2 list is complete. The CQL file lists the codes in a closing comment. For reporting, add them back from the steward's file."
+  - "There is no lookback. A birth code on a claim in early January for a December birth looks like a new delivery."
+  - "When no claim dates the delivery procedure on a single day, day 0 is the first day of the earliest claim with a birth code. If that claim starts before the birth, care on the last days of a window can be missed."
+  - "A delivery procedure billed with the wrong date moves day 0, because its date is used before any claim date."
+  - "A birth code repeated 180 days or more after the delivery looks like a second delivery."
+  - "Breastfeeding as a method of contraception is not counted, and claims do not show it."
+  - "Every Coverage record is taken as Medicaid or CHIP medical or family planning coverage. Load only that coverage. The package does not check the type of benefit."
+  - "Drug codes must be written as 11 digits without hyphens, as on claims. Hyphenated codes do not match."
+  - "The packaged cases use the standard HCPCS address. The https form used by CARIN Blue Button was tried separately and gave the same result."
+  - "The steward advises against using this measure for payment and against setting a target rate."
+dataNeeded:
+  - "Patient: gender, birthDate"
+  - "Coverage: status, period"
+  - "ExplanationOfBenefit: status, use, billablePeriod"
+  - "ExplanationOfBenefit.diagnosis: diagnosisCodeableConcept (ICD-10-CM)"
+  - "ExplanationOfBenefit.procedure: procedureCodeableConcept (ICD-10-PCS), date"
+  - "ExplanationOfBenefit.item: productOrService (CPT, HCPCS or NDC), serviced date or period, detail.productOrService (NDC)"
+groups:
+  - description: "Rate 1: most or moderately effective method within 3 days"
+    populations:
+      initial-population: { expression: Initial Population, description: "Live birth deliveries in the year to women ages 15 to 44 on December 31 who were enrolled from the delivery to day 90." }
+      denominator: { expression: Denominator, description: "The initial population." }
+      denominator-exclusion: { expression: Denominator Exclusions, description: "Deliveries after September 30, and deliveries whose claims have a code for a miscarriage, ectopic pregnancy, stillbirth or induced abortion." }
+      numerator: { expression: Numerator 1 Within 3 Days, description: "Deliveries followed by sterilization, an IUD, an implant, an injection, pills, a patch or a ring from the day of delivery to day 3." }
+  - description: "Rate 1: most or moderately effective method within 90 days"
+    populations:
+      initial-population: { expression: Initial Population, description: "Live birth deliveries in the year to women ages 15 to 44 on December 31 who were enrolled from the delivery to day 90." }
+      denominator: { expression: Denominator, description: "The initial population." }
+      denominator-exclusion: { expression: Denominator Exclusions, description: "Deliveries after September 30, and deliveries whose claims have a code for a miscarriage, ectopic pregnancy, stillbirth or induced abortion." }
+      numerator: { expression: Numerator 1 Within 90 Days, description: "Deliveries followed by sterilization, an IUD, an implant, an injection, pills, a patch or a ring from the day of delivery to day 90." }
+  - description: "Rate 2: long-acting reversible method within 3 days"
+    populations:
+      initial-population: { expression: Initial Population, description: "Live birth deliveries in the year to women ages 15 to 44 on December 31 who were enrolled from the delivery to day 90." }
+      denominator: { expression: Denominator, description: "The initial population." }
+      denominator-exclusion: { expression: Denominator Exclusions, description: "Deliveries after September 30, and deliveries whose claims have a code for a miscarriage, ectopic pregnancy, stillbirth or induced abortion." }
+      numerator: { expression: Numerator 2 Within 3 Days, description: "Deliveries followed by provision of an IUD or implant from the day of delivery to day 3." }
+  - description: "Rate 2: long-acting reversible method within 90 days"
+    populations:
+      initial-population: { expression: Initial Population, description: "Live birth deliveries in the year to women ages 15 to 44 on December 31 who were enrolled from the delivery to day 90." }
+      denominator: { expression: Denominator, description: "The initial population." }
+      denominator-exclusion: { expression: Denominator Exclusions, description: "Deliveries after September 30, and deliveries whose claims have a code for a miscarriage, ectopic pregnancy, stillbirth or induced abortion." }
+      numerator: { expression: Numerator 2 Within 90 Days, description: "Deliveries followed by provision of an IUD or implant from the day of delivery to day 90." }
+
+cases:
+  - name: iud-on-day-of-delivery
+    description: "Delivery on May 10 with an IUD inserted the same day. Day 0 is in both windows."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}, {"sequence": 2, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "0UH97HZ"}]}}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: implant-on-day-3
+    description: "Delivery on May 10 and an implant on May 13, the last day of the 3-day window."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-13", "end": "2025-05-13"}
+        created: "2025-05-13"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "11981"}]}, "servicedDate": "2025-05-13"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: implant-on-day-4
+    description: "Delivery on May 10 and an implant on May 14. Only the 90-day rates are met."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-14", "end": "2025-05-14"}
+        created: "2025-05-14"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "11981"}]}, "servicedDate": "2025-05-14"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: pills-on-day-90
+    description: "Pills dispensed on August 8, day 90."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-08-08"}
+        created: "2025-08-08"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "72789045079"}]}, "servicedDate": "2025-08-08"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: pills-on-day-91
+    description: "Pills dispensed on August 9, day 91."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-08-09"}
+        created: "2025-08-09"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "72789045079"}]}, "servicedDate": "2025-08-09"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: iud-on-day-90
+    description: "An IUD inserted on August 8, day 90."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-08-08", "end": "2025-08-08"}
+        created: "2025-08-08"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "58300"}]}, "servicedDate": "2025-08-08"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: iud-on-day-91
+    description: "An IUD inserted on August 9, day 91."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-08-09", "end": "2025-08-09"}
+        created: "2025-08-09"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "58300"}]}, "servicedDate": "2025-08-09"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: pills-before-delivery
+    description: "Pills dispensed the day before delivery do not count."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09"}
+        created: "2025-05-09"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "72789045079"}]}, "servicedDate": "2025-05-09"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: no-contraception
+    description: "A live birth and no contraceptive code."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: sterilization-diagnosis-on-delivery-claim
+    description: "The delivery claim carries the sterilization diagnosis. The code has no date of its own and the stay is in the window. Sterilization is not a long-acting reversible method."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}, {"sequence": 2, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z30.2"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: injection-hcpcs-on-day-2
+    description: "A contraceptive injection two days after delivery."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-12", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "J1050"}]}, "servicedDate": "2025-05-12"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: ring-within-90-days
+    description: "A vaginal ring dispensed six weeks after delivery."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-06-21"}
+        created: "2025-06-21"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "59212014603"}]}, "servicedDate": "2025-06-21"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: patch-ndc-in-line-detail
+    description: "The drug code of a patch sits in the detail of a claim line."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-06-21", "end": "2025-06-21"}
+        created: "2025-06-21"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2025-06-21", "detail": [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "42291093003"}]}}]}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: iud-check-rate-1-only
+    description: "A routine IUD check at six weeks. Surveillance never counts for rate 2."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-06-21", "end": "2025-06-21"}
+        created: "2025-06-21"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z30.431"}]}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2025-06-21"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: claim-without-codes-ignored
+    description: "A claim with no diagnosis, procedure or line does not hide the delivery and implant claims beside it."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-02-01"}
+        created: "2025-02-01"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-13", "end": "2025-05-13"}
+        created: "2025-05-13"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "11981"}]}, "servicedDate": "2025-05-13"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: denied-claim-counts
+    description: "The implant claim was denied. The specification counts denied claims."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-13", "end": "2025-05-13"}
+        created: "2025-05-13"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        disposition: "Denied"
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "11981"}]}, "servicedDate": "2025-05-13"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: cancelled-implant-claim-ignored
+    description: "The only implant claim was cancelled."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "cancelled"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-13", "end": "2025-05-13"}
+        created: "2025-05-13"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "11981"}]}, "servicedDate": "2025-05-13"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: birth-by-cpt-line
+    description: "The birth appears only on the physician claim, as a procedure line."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-10", "end": "2025-05-10"}
+        created: "2025-05-10"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59409"}]}, "servicedDate": "2025-05-10"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-13", "end": "2025-05-13"}
+        created: "2025-05-13"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "11981"}]}, "servicedDate": "2025-05-13"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: birth-by-diagnosis-only
+    description: "The birth appears only as a diagnosis, so the claim is dated on its first day, May 9. An implant on May 13 is then on day 4."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-13", "end": "2025-05-13"}
+        created: "2025-05-13"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "11981"}]}, "servicedDate": "2025-05-13"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: birth-code-repeated-counted-once
+    description: "The live birth code is repeated on a June claim. It is the same delivery, dated on May 10."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-06-20", "end": "2025-06-20"}
+        created: "2025-06-20"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2025-06-20"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-08-08"}
+        created: "2025-08-08"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "72789045079"}]}, "servicedDate": "2025-08-08"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: birth-code-repeated-in-october
+    description: "Delivery on September 15, with the birth code repeated on October 5. The delivery is still in September, so it stays."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-09-15", "end": "2025-09-17"}
+        created: "2025-09-17"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-09-15", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-10-05", "end": "2025-10-05"}
+        created: "2025-10-05"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2025-10-05"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: two-births-180-days-apart
+    description: "Births on January 5 and July 4, 180 days apart, with an implant only after the second. Each delivery is counted."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-01-05", "end": "2025-01-07"}
+        created: "2025-01-07"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-01-05", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-07-04", "end": "2025-07-06"}
+        created: "2025-07-06"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-07-04", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-07-05", "end": "2025-07-05"}
+        created: "2025-07-05"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "11981"}]}, "servicedDate": "2025-07-05"}]
+    expect:
+      - {"initial-population": 2, "denominator": 2, "numerator": 1}
+      - {"initial-population": 2, "denominator": 2, "numerator": 1}
+      - {"initial-population": 2, "denominator": 2, "numerator": 1}
+      - {"initial-population": 2, "denominator": 2, "numerator": 1}
+  - name: birth-codes-179-days-apart
+    description: "Birth codes on January 5 and July 3, 179 days apart. They are one delivery, dated on January 5."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-01-05", "end": "2025-01-07"}
+        created: "2025-01-07"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-01-05", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-07-03", "end": "2025-07-05"}
+        created: "2025-07-05"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-07-03", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-07-05", "end": "2025-07-05"}
+        created: "2025-07-05"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "11981"}]}, "servicedDate": "2025-07-05"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: birth-on-september-30
+    description: "The last delivery date that leaves 90 days in the year."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-09-30", "end": "2025-10-02"}
+        created: "2025-10-02"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-09-30", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "pharmacy"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-12-29"}
+        created: "2025-12-29"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://hl7.org/fhir/sid/ndc", "code": "72789045079"}]}, "servicedDate": "2025-12-29"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: birth-on-october-1-excluded
+    description: "A delivery after September 30 is excluded, even with an implant the next day."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-10-01", "end": "2025-10-03"}
+        created: "2025-10-03"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-10-01", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-10-02", "end": "2025-10-02"}
+        created: "2025-10-02"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "11981"}]}, "servicedDate": "2025-10-02"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: second-birth-in-october-excluded
+    description: "Births on March 1 and October 10. The first stays and the second is excluded."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-03-01", "end": "2025-03-03"}
+        created: "2025-03-03"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-03-01", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-10-10", "end": "2025-10-12"}
+        created: "2025-10-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-10-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-03-02", "end": "2025-03-02"}
+        created: "2025-03-02"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "11981"}]}, "servicedDate": "2025-03-02"}]
+    expect:
+      - {"initial-population": 2, "denominator": 2, "denominator-exclusion": 1, "numerator": 1}
+      - {"initial-population": 2, "denominator": 2, "denominator-exclusion": 1, "numerator": 1}
+      - {"initial-population": 2, "denominator": 2, "denominator-exclusion": 1, "numerator": 1}
+      - {"initial-population": 2, "denominator": 2, "denominator-exclusion": 1, "numerator": 1}
+  - name: stillbirth-not-in-population
+    description: "A delivery coded only as a stillbirth. There is no live birth."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-10", "end": "2025-05-10"}
+        created: "2025-05-10"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.1"}]}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2025-05-10"}]
+    expect:
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+  - name: live-birth-and-ectopic-code-excluded
+    description: "A live birth in May and an ectopic pregnancy in November. The steward's program excludes the delivery when any of its claims has such a code."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-11-10", "end": "2025-11-10"}
+        created: "2025-11-10"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "O00.90"}]}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2025-11-10"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: loss-code-between-two-births
+    description: "Births on January 5 and September 1, and a miscarriage code on August 10. That claim falls after day 180, so only the second delivery is excluded."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-01-05", "end": "2025-01-07"}
+        created: "2025-01-07"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-01-05", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-08-10", "end": "2025-08-10"}
+        created: "2025-08-10"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "O03.9"}]}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2025-08-10"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-09-01", "end": "2025-09-03"}
+        created: "2025-09-03"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-09-01", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+    expect:
+      - {"initial-population": 2, "denominator": 2, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 2, "denominator": 2, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 2, "denominator": 2, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 2, "denominator": 2, "denominator-exclusion": 1, "numerator": 0}
+  - name: birth-on-first-day-of-year
+    description: "Delivery on January 1."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-01-01", "end": "2025-01-03"}
+        created: "2025-01-03"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-01-01", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: birth-day-before-year
+    description: "Delivery on December 31 of the year before."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2024-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2024-12-31", "end": "2025-01-02"}
+        created: "2025-01-02"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2024-12-31", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+    expect:
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+  - name: cancelled-delivery-claim
+    description: "The only delivery claim was cancelled."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "cancelled"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-10", "end": "2025-05-10"}
+        created: "2025-05-10"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59409"}]}, "servicedDate": "2025-05-10"}]
+    expect:
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+  - name: no-live-birth
+    description: "Enrolled, with an IUD and no delivery."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-10", "end": "2025-05-10"}
+        created: "2025-05-10"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "58300"}]}, "servicedDate": "2025-05-10"}]
+    expect:
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+  - name: age-15-on-last-day
+    description: "She turns 15 on December 31."
+    patient: {"gender": "female", "birthDate": "2010-12-31"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: age-14-on-last-day
+    description: "She turns 15 the day after the year ends."
+    patient: {"gender": "female", "birthDate": "2011-01-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+    expect:
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+  - name: age-44-on-last-day
+    description: "She turns 45 the day after the year ends."
+    patient: {"gender": "female", "birthDate": "1981-01-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: age-45-on-last-day
+    description: "She was 44 at delivery and turns 45 on December 31. Age is taken at the end of the year."
+    patient: {"gender": "female", "birthDate": "1980-12-31"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+    expect:
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+  - name: male-not-in-population
+    description: "A birth code on a claim for a man, such as a miscoded newborn or father claim."
+    patient: {"gender": "male", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+    expect:
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+  - name: enrolled-through-day-90
+    description: "Coverage from the delivery on May 10 to August 8, day 90."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-05-10", "end": "2025-08-08"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: enrolled-through-day-89
+    description: "Coverage ends on August 7, day 89."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-05-10", "end": "2025-08-07"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+    expect:
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+  - name: enrolled-from-day-1
+    description: "Coverage starts the day after delivery."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-05-11", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+    expect:
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+  - name: one-day-gap-after-delivery
+    description: "One day without coverage in June. No gap is allowed."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-06-14"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-06-16", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+    expect:
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+  - name: back-to-back-spans
+    description: "Two spans that follow each other without a missing day."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "cancelled"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-06-14"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-06-15"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: not-enrolled
+    description: "No coverage on record."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+    expect:
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+  - name: labor-claim-starts-day-before
+    description: "The hospital claim dates the delivery procedure on May 10. A separate labor care claim for May 9 to 10 shows the birth by diagnosis. Day 0 is May 10, so an implant on May 13 is on day 3."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-10"}
+        created: "2025-05-10"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "01967"}]}, "servicedPeriod": {"start": "2025-05-09", "end": "2025-05-10"}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-13", "end": "2025-05-13"}
+        created: "2025-05-13"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "11981"}]}, "servicedDate": "2025-05-13"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: labor-claim-starts-day-before-iud-on-day-90
+    description: "The same two delivery claims, with an IUD on August 8, day 90 after the May 10 delivery."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-10"}
+        created: "2025-05-10"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "01967"}]}, "servicedPeriod": {"start": "2025-05-09", "end": "2025-05-10"}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-08-08", "end": "2025-08-08"}
+        created: "2025-08-08"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "58300"}]}, "servicedDate": "2025-08-08"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: labor-claim-starts-day-before-iud-on-day-91
+    description: "The same two delivery claims, with an IUD on August 9, day 91."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-10"}
+        created: "2025-05-10"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "01967"}]}, "servicedPeriod": {"start": "2025-05-09", "end": "2025-05-10"}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-08-09", "end": "2025-08-09"}
+        created: "2025-08-09"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "58300"}]}, "servicedDate": "2025-08-09"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: delivery-line-covers-several-days
+    description: "The physician's delivery line runs from May 8 to May 12 and does not show the day of birth. The hospital's procedure date, May 10, does. An implant on May 13 is on day 3."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-08", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59409"}]}, "servicedPeriod": {"start": "2025-05-08", "end": "2025-05-12"}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-13", "end": "2025-05-13"}
+        created: "2025-05-13"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "11981"}]}, "servicedDate": "2025-05-13"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: two-claims-for-one-delivery
+    description: "The hospital and the physician both bill the delivery on May 10. It is counted once."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-09", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-10", "end": "2025-05-10"}
+        created: "2025-05-10"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59409"}]}, "servicedDate": "2025-05-10"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: labor-claim-september-born-october
+    description: "A labor care claim for September 30 to October 1 shows the birth by diagnosis. The delivery procedure is dated October 1, so the delivery is excluded."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-09-30", "end": "2025-10-01"}
+        created: "2025-10-01"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "01967"}]}, "servicedPeriod": {"start": "2025-09-30", "end": "2025-10-01"}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-09-30", "end": "2025-10-03"}
+        created: "2025-10-03"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-10-01", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "denominator-exclusion": 1, "numerator": 0}
+  - name: second-delivery-dated-by-procedure
+    description: "Births on January 5 and August 20. A labor care claim for the second starts on August 19. An implant on August 23 is on day 3 of the second delivery."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-01-05", "end": "2025-01-07"}
+        created: "2025-01-07"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-01-05", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-08-19", "end": "2025-08-20"}
+        created: "2025-08-20"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "01967"}]}, "servicedPeriod": {"start": "2025-08-19", "end": "2025-08-20"}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-08-19", "end": "2025-08-22"}
+        created: "2025-08-22"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-08-20", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-08-23", "end": "2025-08-23"}
+        created: "2025-08-23"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "11981"}]}, "servicedDate": "2025-08-23"}]
+    expect:
+      - {"initial-population": 2, "denominator": 2, "numerator": 1}
+      - {"initial-population": 2, "denominator": 2, "numerator": 1}
+      - {"initial-population": 2, "denominator": 2, "numerator": 1}
+      - {"initial-population": 2, "denominator": 2, "numerator": 1}
+  - name: cancelled-ectopic-claim-stays
+    description: "A live birth in May. The only ectopic pregnancy claim was cancelled, so the delivery is not excluded."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-10", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "cancelled"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-11-10", "end": "2025-11-10"}
+        created: "2025-11-10"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "O00.90"}]}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2025-11-10"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: loss-code-before-year-stays
+    description: "A miscarriage code on December 31 of the year before does not touch a birth in September. There is no lookback."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-09-20", "end": "2025-09-22"}
+        created: "2025-09-22"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-09-20", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2024-12-31", "end": "2024-12-31"}
+        created: "2024-12-31"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "O03.9"}]}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "99213"}]}, "servicedDate": "2024-12-31"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: preauthorization-ignored
+    description: "A prior authorization for an implant two days after delivery is not a claim for one."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-10", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "professional"}]}
+        use: "preauthorization"
+        billablePeriod: {"start": "2025-05-12", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        item: [{"sequence": 1, "productOrService": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "11981"}]}, "servicedDate": "2025-05-12"}]
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: coverage-entered-in-error
+    description: "The only coverage record was entered in error, so she is not enrolled."
+    patient: {"gender": "female", "birthDate": "1995-05-01"}
+    resources:
+      - resourceType: "Coverage"
+        status: "entered-in-error"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "SUBSIDIZ"}]}
+        period: {"start": "2025-01-01", "end": "2025-12-31"}
+        payor: [{"display": "Medicaid"}]
+      - resourceType: "ExplanationOfBenefit"
+        status: "active"
+        type: {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional"}]}
+        use: "claim"
+        billablePeriod: {"start": "2025-05-10", "end": "2025-05-12"}
+        created: "2025-05-12"
+        insurer: {"display": "Medicaid"}
+        provider: {"display": "Example provider"}
+        outcome: "complete"
+        insurance: [{"focal": true, "coverage": {"display": "Medicaid"}}]
+        diagnosis: [{"sequence": 1, "diagnosisCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "Z37.0"}]}}]
+        procedure: [{"sequence": 1, "date": "2025-05-10", "procedureCodeableConcept": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/ICD10", "code": "10E0XZZ"}]}}]
+    expect:
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+      - {"initial-population": 0}
+      - {"initial-population": 0}

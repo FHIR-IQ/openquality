@@ -1,0 +1,511 @@
+title: "Maternity Care: Postpartum Follow-up and Care Coordination"
+cmitId: "00420"
+identifiers: [MIPS 336]
+programs: [MIPS]
+steward: Centers for Medicare & Medicaid Services
+type: process
+improvementNotation: increase
+domain: [maternal-health]
+setting: [ambulatory]
+scoring: proportion
+basis: boolean
+period: { start: "2026-01-01", end: "2026-12-31" }
+description: >-
+  Of patients who gave birth and came to a postpartum visit within 12 weeks, the share who received at a
+  postpartum visit all the parts of care that apply to them, from breastfeeding and depression to contraception and
+  immunizations. The measure lists eight parts. Glucose screening applies only after gestational diabetes, cessation
+  help only to tobacco users, and lifestyle advice to the patients the clinician judges it right for.
+rationale: >-
+  The specification describes the weeks after birth as a period that shapes the long-term health of mother and
+  child. It cites guidance that a postpartum visit should assess physical, social and psychological well-being
+  (ACOG Committee Opinion 736). The guidance was not read for this package.
+specification:
+  - title: "2026 MIPS Clinical Quality Measure, Quality ID #336: Maternity Care: Postpartum Follow-up and Care Coordination"
+    url: https://qpp.cms.gov/docs/QPP_quality_measure_specifications/CQM-Measures/2026_Measure_336_MIPSCQM.pdf
+    version: Version 10.0, December 2025
+    retrieved: "2026-12-31"
+references:
+  - { citation: "American College of Obstetricians and Gynecologists. Committee Opinion No. 736: Optimizing Postpartum Care. 2018, reaffirmed 2021." }
+coverage: >-
+  Computes the initial population, denominator and numerator for one patient. The numerator is read only from
+  G9357, the quality data code by which a clinician reports that the required parts were done. The package does not
+  check the parts one by one in the clinical record.
+decisions:
+  - "Each patient counts once. The specification asks for at least one submission per patient and uses the most favorable code if there are more, so one G9357 meets the numerator even when G9358 is also reported."
+  - "The measurement period limits the date of the maternity procedure only. The denominator criteria put no period limit on the visit, while the reporting instructions speak of patients seen during the performance period. The package follows the criteria, so a visit early in the next year counts."
+  - "The postpartum visit is read from M1445, the only code the specification gives for it."
+  - "M1445 and the performance code must be dated from the day of the maternity procedure through the day 12 weeks (84 days) later. The specification defines the visit and each component by that limit after the birth, and the procedure date is the only birth date in its criteria."
+  - "The performance code must follow a maternity procedure that also has a qualifying visit, so a report for one pregnancy does not count for another."
+  - "The specification removes procedures and visits done by telehealth but gives no code for them. A maternity procedure, M1445, G9357 or G9358 is ignored when it names an Encounter whose class is virtual, unless that Encounter was cancelled or entered in error. The specification does not say outright that a telehealth visit cannot meet the numerator. The package reads it that way because such a visit is not eligible for the measure."
+  - "The quality data codes are read as Procedure resources with status completed."
+  - "A maternity procedure is dated by the day it started and must have status completed."
+limitations:
+  - "A patient whose record shows all the parts that apply but who has no G9357 counts as not meeting the numerator. An organization without quality data codes must first map its own evidence to G9357. That mapping must not require glucose screening without gestational diabetes, cessation help for a patient who does not use tobacco, or lifestyle advice the clinician judged unsuitable."
+  - "The specification leaves a patient with neither G9357 nor G9358 out of the rate and counts the patient against data completeness. Here that patient stays in the denominator as not met. The CQL definition Has Performance Reported tells the two apart."
+  - "CPT 59430 is not a delivery code, so its date is not the birth date. For those patients the 12-week limit rests on M1445, which itself states it."
+  - "The other CPT codes cover the delivery and care around it. They must be dated with the delivery date. If a biller dates them, or CPT 59430, later than the visit, the visit is missed."
+  - "Telehealth is seen only through the Encounter that a code itself names. A code that names no Encounter, or one whose class is not virtual, is taken as in person, even if another code from the same visit names a virtual Encounter."
+  - "A visit after the period ends counts here, but the program may not accept it for that year. See the reading of the measurement period above."
+  - "Results for deliveries late in the period are complete only 12 weeks after the period ends."
+  - "The public terminology server used to check codes holds the January 2025 HCPCS release, which is older than M1445, and reports that code as unknown. M1445 was checked instead in the CMS January 2026 HCPCS file, which lists it as added on 2026-01-01."
+  - "Quality data codes usually arrive on claims. A Claim or ExplanationOfBenefit resource is not read; the codes must be loaded as Procedure resources."
+  - "The package does not attribute patients to a clinician or group."
+dataNeeded:
+  - "Procedure: status, code, performed, encounter (maternity procedures and quality data codes)"
+  - "Encounter: class, status (to find telehealth visits)"
+groups:
+  - populations:
+      initial-population: { expression: Initial Population, description: "Patients with a listed maternity procedure in the measurement period and a postpartum visit within 12 weeks, neither known to be telehealth." }
+      denominator: { expression: Denominator, description: "The initial population." }
+      numerator: { expression: Numerator, description: "Patients for whom the required parts of postpartum care were reported as done at a visit not known to be telehealth." }
+cases:
+  - name: numerator-met
+    description: "Delivery on 2026-03-01, postpartum visit six weeks later, all components reported."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: numerator-not-met
+    description: "Postpartum visit with the components reported as not performed."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9358"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: nothing-reported
+    description: "Postpartum visit with no performance code. In the denominator, numerator not met."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: both-performance-codes
+    description: "Both performance codes are reported. The most favorable one is used."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9358"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: no-postpartum-visit
+    description: "No M1445, so the patient is not in the denominator."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: no-maternity-procedure
+    description: "A visit code and a performance code without a maternity procedure."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: delivery-only-code
+    description: "CPT 59409 is not on this measure's list."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59409"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: maternity-procedure-entered-in-error
+    description: "The delivery was entered in error."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "entered-in-error", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: visit-entered-in-error
+    description: "The visit code was entered in error."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "entered-in-error", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: performance-entered-in-error
+    description: "The performance code was entered in error."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "entered-in-error", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: visit-without-date
+    description: "The visit code has no date."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: same-day
+    description: "The procedure, visit and performance codes share a date."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-03-01"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: visit-day-84
+    description: "The visit is exactly 12 weeks after the delivery."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-05-24"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-05-24"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: visit-day-85
+    description: "The visit is 12 weeks and one day after the delivery."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-05-25"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-05-25"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: visit-before-delivery
+    description: "The visit code is dated the day before the delivery."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-02-28"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-02-28"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: performance-day-84
+    description: "The performance code is dated exactly 12 weeks after the delivery."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-05-24"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: performance-day-85
+    description: "The performance code is dated 12 weeks and one day after the delivery."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-05-25"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: performance-before-delivery
+    description: "The performance code is dated the day before the delivery."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-02-28"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: telehealth-visit
+    description: "The postpartum visit was a virtual encounter."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Encounter", "id": "visit-a", "status": "finished", "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "VR"}, "type": [{"coding": [{"system": "http://snomed.info/sct", "code": "308335008"}]}], "period": {"start": "2026-04-12T09:00:00Z", "end": "2026-04-12T09:30:00Z"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12", "encounter": {"reference": "Encounter/visit-a"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12", "encounter": {"reference": "Encounter/visit-a"}}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: in-person-visit
+    description: "The postpartum visit names an ambulatory encounter."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Encounter", "id": "visit-b", "status": "finished", "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB"}, "type": [{"coding": [{"system": "http://snomed.info/sct", "code": "308335008"}]}], "period": {"start": "2026-04-12T09:00:00Z", "end": "2026-04-12T09:30:00Z"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12", "encounter": {"reference": "Encounter/visit-b"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12", "encounter": {"reference": "Encounter/visit-b"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: telehealth-and-in-person-visits
+    description: "One virtual and one in-person postpartum visit. The in-person one qualifies."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Encounter", "id": "visit-c", "status": "finished", "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "VR"}, "type": [{"coding": [{"system": "http://snomed.info/sct", "code": "308335008"}]}], "period": {"start": "2026-04-12T09:00:00Z", "end": "2026-04-12T09:30:00Z"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12", "encounter": {"reference": "Encounter/visit-c"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-20"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-20"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: period-first-day
+    description: "Delivery on the first day of the period."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-01-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-02-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-02-12"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: period-last-day
+    description: "Delivery on the last day of the period and a visit in the next year."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-12-31"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2027-02-11"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2027-02-11"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: delivery-before-period
+    description: "Delivery the day before the period, with the visit in the period."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2025-12-31"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-02-11"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-02-11"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: delivery-after-period
+    description: "Delivery the day after the period."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2027-01-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2027-02-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2027-02-12"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: no-delivery-in-period-cpt-59430
+    description: "The delivery was before the period and done elsewhere. The only maternity procedure in the period is CPT 59430."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59430"}]}, "performedDateTime": "2026-01-20"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-01-20"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-01-20"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: two-deliveries
+    description: "Two deliveries in the period, with the components reported after the second only. The patient counts once and meets the numerator."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-01-05"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-02-16"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9358"}]}, "performedDateTime": "2026-02-16"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59510"}]}, "performedDateTime": "2026-11-20"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-12-30"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-12-30"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: performance-for-delivery-without-visit
+    description: "Two deliveries. The first has a visit and no components; the second has components and no visit code."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-01-05"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-02-16"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9358"}]}, "performedDateTime": "2026-02-16"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59510"}]}, "performedDateTime": "2026-11-20"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-12-30"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: age-15
+    description: "The measure has no age limit."
+    patient: { gender: female, birthDate: "2010-06-05" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: maternity-cpt-59410
+    description: "Delivery recorded with CPT 59410, with a visit and all components reported."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59410"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: maternity-cpt-59510
+    description: "Delivery recorded with CPT 59510, with a visit and all components reported."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59510"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: maternity-cpt-59515
+    description: "Delivery recorded with CPT 59515, with a visit and all components reported."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59515"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: maternity-cpt-59610
+    description: "Delivery recorded with CPT 59610, with a visit and all components reported."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59610"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: maternity-cpt-59614
+    description: "Delivery recorded with CPT 59614, with a visit and all components reported."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59614"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: maternity-cpt-59618
+    description: "Delivery recorded with CPT 59618, with a visit and all components reported."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59618"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: maternity-cpt-59622
+    description: "Delivery recorded with CPT 59622, with a visit and all components reported."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59622"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: performance-from-telehealth-visit
+    description: "The in-person visit has the components reported as not done. A later virtual visit reports them as done. A telehealth visit is not eligible, so it cannot meet the numerator."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Encounter", "id": "visit-d", "status": "finished", "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "VR"}, "type": [{"coding": [{"system": "http://snomed.info/sct", "code": "308335008"}]}], "period": {"start": "2026-04-12T09:00:00Z", "end": "2026-04-12T09:30:00Z"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-03-20"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9358"}]}, "performedDateTime": "2026-03-20"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12", "encounter": {"reference": "Encounter/visit-d"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12", "encounter": {"reference": "Encounter/visit-d"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: telehealth-after-in-person-numerator-met
+    description: "The components are reported as done at an in-person visit. A later virtual visit reports them as not done and changes nothing."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Encounter", "id": "visit-e", "status": "finished", "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "VR"}, "type": [{"coding": [{"system": "http://snomed.info/sct", "code": "308335008"}]}], "period": {"start": "2026-04-12T09:00:00Z", "end": "2026-04-12T09:30:00Z"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-03-20"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-03-20"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12", "encounter": {"reference": "Encounter/visit-e"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9358"}]}, "performedDateTime": "2026-04-12", "encounter": {"reference": "Encounter/visit-e"}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: maternity-procedure-by-telehealth
+    description: "CPT 59430 names a virtual encounter, and the visit and performance codes name none. The visit was by telehealth, so the patient is removed."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Encounter", "id": "visit-f", "status": "finished", "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "VR"}, "type": [{"coding": [{"system": "http://snomed.info/sct", "code": "308335008"}]}], "period": {"start": "2026-04-12T09:00:00Z", "end": "2026-04-12T09:30:00Z"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59430"}]}, "performedDateTime": "2026-04-12", "encounter": {"reference": "Encounter/visit-f"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: maternity-procedure-in-person
+    description: "CPT 59430 names an ambulatory encounter."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Encounter", "id": "visit-g", "status": "finished", "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB"}, "type": [{"coding": [{"system": "http://snomed.info/sct", "code": "308335008"}]}], "period": {"start": "2026-04-12T09:00:00Z", "end": "2026-04-12T09:30:00Z"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59430"}]}, "performedDateTime": "2026-04-12", "encounter": {"reference": "Encounter/visit-g"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: virtual-encounter-cancelled
+    description: "The visit code names a virtual encounter that was cancelled, so nothing valid shows telehealth."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Encounter", "id": "visit-h", "status": "cancelled", "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "VR"}, "type": [{"coding": [{"system": "http://snomed.info/sct", "code": "308335008"}]}], "period": {"start": "2026-04-12T09:00:00Z", "end": "2026-04-12T09:30:00Z"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12", "encounter": {"reference": "Encounter/visit-h"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: virtual-encounter-entered-in-error
+    description: "The visit code names a virtual encounter that was entered in error, so nothing valid shows telehealth."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Encounter", "id": "visit-i", "status": "entered-in-error", "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "VR"}, "type": [{"coding": [{"system": "http://snomed.info/sct", "code": "308335008"}]}], "period": {"start": "2026-04-12T09:00:00Z", "end": "2026-04-12T09:30:00Z"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12", "encounter": {"reference": "Encounter/visit-i"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: virtual-encounter-not-named
+    description: "The patient also has a virtual encounter that none of the codes name."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Encounter", "id": "visit-j", "status": "finished", "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "VR"}, "type": [{"coding": [{"system": "http://snomed.info/sct", "code": "308335008"}]}], "period": {"start": "2026-03-15T09:00:00Z", "end": "2026-03-15T09:30:00Z"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
+  - name: maternity-procedure-not-done
+    description: "The delivery procedure has status not-done."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "not-done", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: maternity-procedure-without-date
+    description: "The delivery procedure has no date, so it cannot be placed in the period."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-04-12"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: performance-without-date
+    description: "The performance code has no date, so it cannot be placed within 12 weeks."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedDateTime": "2026-03-01"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-04-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 0}
+  - name: delivery-spans-period-start
+    description: "The delivery procedure started the day before the period and ended on its first day. It is dated by its start."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedPeriod": {"start": "2025-12-31T22:00:00Z", "end": "2026-01-01T03:00:00Z"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2026-02-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2026-02-12"}
+    expect:
+      - {"initial-population": 0, "denominator": 0, "numerator": 0}
+  - name: delivery-spans-period-end
+    description: "The delivery procedure started on the last day of the period and ended the next day. It is dated by its start."
+    patient: { gender: female, birthDate: "1994-04-10" }
+    resources:
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "59400"}]}, "performedPeriod": {"start": "2026-12-31T22:00:00Z", "end": "2027-01-01T03:00:00Z"}}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "M1445"}]}, "performedDateTime": "2027-02-12"}
+      - {"resourceType": "Procedure", "meta": {"profile": ["http://hl7.org/fhir/us/qicore/StructureDefinition/qicore-procedure"]}, "status": "completed", "code": {"coding": [{"system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets", "code": "G9357"}]}, "performedDateTime": "2027-02-12"}
+    expect:
+      - {"initial-population": 1, "denominator": 1, "numerator": 1}
