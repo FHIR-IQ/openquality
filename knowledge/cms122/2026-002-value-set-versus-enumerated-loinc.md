@@ -51,3 +51,9 @@ Open. Two candidate answers worth discussing:
    machine-readable rather than a comment.
 
 Neither is decided. Comments welcome.
+
+## Update, 2026-12-31
+
+The public server tx.fhir.org now expands the value set to 5 codes, against the 3 in the
+ViewDefinition. So "the two agree today" no longer holds against that server. We did not
+compare with VSAC, which needs a UMLS licence.
