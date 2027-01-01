@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { mkdir, readFile, writeFile, rm, cp } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, writeFile, rm, cp } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { packageDirsFor, renderReport } from '../pr-report.js'
 
 // Written against real directories under measures/, because the whole job of
@@ -7,7 +9,6 @@ import { packageDirsFor, renderReport } from '../pr-report.js'
 // A mocked filesystem would test the mock.
 const SEEDED = 'measures/cms-fhir-2026/severe-obstetric-complications'
 const TEMPLATE = 'measures/TEMPLATE'
-const SCRATCH = 'measures/cms-fhir-2026/__pr_report_fixture__'
 
 describe('packageDirsFor', () => {
   it('finds the package root from a file nested inside it', async () => {
@@ -70,25 +71,28 @@ describe('renderReport', () => {
 })
 
 describe('renderReport on a package that fails', () => {
+  // Outside measures/, because other test files read that folder at the same time.
+  let scratch: string
   beforeEach(async () => {
-    await cp(TEMPLATE, SCRATCH, { recursive: true })
+    scratch = await mkdtemp(join(tmpdir(), 'oq-pr-report-'))
+    await cp(TEMPLATE, scratch, { recursive: true })
   })
   afterEach(async () => {
-    await rm(SCRATCH, { recursive: true, force: true })
+    await rm(scratch, { recursive: true, force: true })
   })
 
   it('fails, shows the finding, and tells the author they can fix it in the browser', async () => {
     // Licensed display text: the rule most likely to catch a real contributor,
     // and the one they cannot guess from the manifest schema.
-    await mkdir(`${SCRATCH}/cql`, { recursive: true })
+    await mkdir(`${scratch}/cql`, { recursive: true })
     await writeFile(
-      `${SCRATCH}/cql/TemplateMeasure.cql`,
+      `${scratch}/cql/TemplateMeasure.cql`,
       `codesystem "CPT": 'http://www.ama-assn.org/go/cpt'\n` +
         `code "N": '97804' from "CPT" display 'licensed descriptor'\n`,
       'utf8',
     )
 
-    const { markdown, ok } = await renderReport([SCRATCH])
+    const { markdown, ok } = await renderReport([scratch])
 
     expect(ok).toBe(false)
     expect(markdown).toContain('❌')
@@ -100,15 +104,15 @@ describe('renderReport on a package that fails', () => {
   })
 
   it('escapes a pipe so one message cannot break the table', async () => {
-    await writeFile(`${SCRATCH}/openquality.yaml`, 'id: a|b/c\nversion: 1.0.0\nlicense: MIT\nartifacts: []\n', 'utf8')
-    const { markdown } = await renderReport([SCRATCH])
+    await writeFile(`${scratch}/openquality.yaml`, 'id: a|b/c\nversion: 1.0.0\nlicense: MIT\nartifacts: []\n', 'utf8')
+    const { markdown } = await renderReport([scratch])
     expect(markdown).not.toMatch(/\| a\|b\/c/)
   })
 
   it('fails on a dependency that is not a package, which CI would otherwise be first to catch', async () => {
     const manifest = await readFile(`${TEMPLATE}/openquality.yaml`, 'utf8')
-    await writeFile(`${SCRATCH}/openquality.yaml`, manifest + 'dependencies:\n  - id: cms/lib-gone\n    version: 1.0.0\n', 'utf8')
-    const { markdown, ok } = await renderReport([SCRATCH])
+    await writeFile(`${scratch}/openquality.yaml`, manifest + 'dependencies:\n  - id: cms/lib-gone\n    version: 1.0.0\n', 'utf8')
+    const { markdown, ok } = await renderReport([scratch])
     expect(ok).toBe(false)
     expect(markdown).toContain('cms/lib-gone@1.0.0, which is not a package')
   })
