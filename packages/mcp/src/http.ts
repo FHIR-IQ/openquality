@@ -10,6 +10,12 @@ const CORS = {
 }
 
 /**
+ * The largest request body accepted, in bytes. The longest string any tool takes is 500 characters,
+ * so a real call is far smaller. The SDK's default is 4 MiB.
+ */
+export const MAX_REQUEST_BYTES = 64 * 1024
+
+/**
  * A stateless Streamable HTTP handler on web-standard Request and Response.
  *
  * One server and one transport per request, with no sessions: every tool is a
@@ -30,7 +36,11 @@ export function createHandler(source: CorpusSource): (request: Request) => Promi
       )
     }
     const server = createServer(source)
-    const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true })
+    const transport = new WebStandardStreamableHTTPServerTransport({
+      sessionIdGenerator: undefined,
+      enableJsonResponse: true,
+      maxRequestBodySize: MAX_REQUEST_BYTES,
+    })
     await server.connect(transport)
     const response = await transport.handleRequest(request)
     const headers = new Headers(response.headers)

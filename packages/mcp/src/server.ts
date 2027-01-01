@@ -10,6 +10,9 @@ const READ_ONLY = { readOnlyHint: true, openWorldHint: false } as const
 const id = z.string().min(1).max(200).describe('Package id, for example cms/diabetes-glycemic-status-assessment-greater-than-9')
 const limit = z.number().int().min(1).max(50).optional().describe('Maximum results, default 20')
 
+// No tool takes more than five arguments. The SDK sets no limit unless told to.
+const MAX_TOOL_INPUT_ELEMENTS = 100
+
 const INSTRUCTIONS = `Open Quality is an open corpus of healthcare quality measures: CQL, SQL and SQL-on-FHIR \
 packages with verified provenance, plus a typed record of what implementers learned about each measure. \
 Start with search_measures, then get_measure for provenance and the file list, get_artifact for code, \
@@ -18,7 +21,10 @@ Everything is read-only and served from the commit named in each result.`
 
 /** The MCP server over one corpus source. Transport-independent. */
 export function createServer(source: CorpusSource): McpServer {
-  const server = new McpServer({ name: SERVER_NAME, version: SERVER_VERSION }, { instructions: INSTRUCTIONS })
+  const server = new McpServer(
+    { name: SERVER_NAME, version: SERVER_VERSION },
+    { instructions: INSTRUCTIONS, maxToolInputElements: MAX_TOOL_INPUT_ELEMENTS },
+  )
 
   server.registerTool(
     'search_measures',
