@@ -76,15 +76,9 @@ function findPackage(catalogue: Catalogue, id: string): PackageEntry | undefined
   return catalogue.packages.find((p) => p.id === id)
 }
 
-/**
- * Entries not filed under this package that may still affect it: those about CQL
- * or the whole corpus, and those filed under another package with the same CMS id.
- */
+/** Entries not filed under this package that may still affect it: those that name it, and those about CQL or the whole corpus. */
 function relatedKnowledge(catalogue: Catalogue, pkg: PackageEntry): KnowledgeEntry[] {
-  const siblings = new Set(
-    catalogue.packages.filter((p) => p.id !== pkg.id && p.identifiers.some((i) => pkg.identifiers.includes(i))).map((p) => p.id),
-  )
-  return catalogue.knowledge.filter((k) => !k.measure || siblings.has(k.measure))
+  return catalogue.knowledge.filter((k) => !k.measure || k.mentions?.includes(pkg.id))
 }
 
 async function readManifest(source: CorpusSource, pkg: PackageEntry): Promise<Manifest> {
@@ -250,8 +244,8 @@ export function knownIssues(source: CorpusSource, input: KnownIssuesInput): Prom
       entries,
       related: related.map(({ id, title, status, summary: text, source: path }) => ({ id, title, status, summary: text, source: path })),
       note:
-        '`total` counts entries filed under this package. `related` entries are about CQL, the whole corpus, or another ' +
-        'package with the same CMS id, and may affect it too. Read their `source` with get_artifact before saying there are no known issues.',
+        '`total` counts entries filed under this package. `related` entries are filed elsewhere but name this package, ' +
+        'or are about CQL or the whole corpus, and may affect it too. Read their `source` with get_artifact before saying there are no known issues.',
     })
   })
 }

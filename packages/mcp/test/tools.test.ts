@@ -15,6 +15,7 @@ const source = new FsSource(ROOT)
 const DERIVED = 'cms/appropriate-testing-for-pharyngitis'
 const CMS122 = 'cms/diabetes-glycemic-status-assessment-greater-than-9'
 const SQL122 = 'community/glycemic-status-assessment-sql-on-fhir'
+const CMS144 = 'cms/heart-failure-hf-beta-blocker-therapy-for-left-ventricular-systolic-dysfunction-lvsd'
 
 function body(result: ToolResult): string {
   return result.content[0]!.text
@@ -190,14 +191,25 @@ describe('known_issues', () => {
     expect(body(await getArtifact(source, { path: out.related[0].source }))).toContain(`id: ${ids[0]}`)
   })
 
-  it('relates every entry that names a package to that package', async () => {
+  it('relates an entry about two measures to the one it is not filed under', async () => {
+    const out = json(await knownIssues(source, { measure: CMS144 }))
+    expect(out.total).toBe(0)
+    expect(out.related.map((e: any) => e.id)).toContain('cms135-2026-001')
+    expect(out.note).toMatch(/before saying there are no known issues/)
+    expect(json(await getMeasure(source, { id: CMS144 })).relatedKnowledge).toContain('cms135-2026-001')
+  })
+
+  it('relates every entry that names a package by id, directory or CMS number, and lists none twice', async () => {
     const { packages, knowledge } = await loadCatalogue(source)
-    for (const entry of knowledge) {
-      const text = await source.readText(entry.source)
-      for (const { id } of packages.filter((p) => text.includes(p.id))) {
-        const out = json(await knownIssues(source, { measure: id, limit: 50 }))
-        expect([...out.entries, ...out.related].map((e: any) => e.id), id).toContain(entry.id)
-      }
+    const texts = await Promise.all(knowledge.map((k) => source.readText(k.source)))
+    for (const pkg of packages) {
+      const numbers = pkg.identifiers.map((i) => new RegExp(`\\b${i.replace('FHIR', '')}(FHIR)?\\b`))
+      const naming = knowledge.filter((_, i) =>
+        new RegExp(`(${pkg.id}|${pkg.path})(?![\\w-])`).test(texts[i]!) || numbers.some((n) => n.test(texts[i]!)))
+      const out = json(await knownIssues(source, { measure: pkg.id, limit: 50 }))
+      const ids = [...out.entries, ...out.related].map((e: any) => e.id)
+      expect(ids, pkg.id).toEqual(expect.arrayContaining(naming.map((k) => k.id)))
+      expect(new Set(ids).size, pkg.id).toBe(ids.length)
     }
   })
 

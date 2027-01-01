@@ -34,6 +34,8 @@ export interface KnowledgeEntry {
   measure?: string
   measureVersion?: string
   categories?: string[]
+  /** Other packages the entry names. */
+  mentions?: string[]
   summary: string
   reporter?: string
   page: string

@@ -980,7 +980,8 @@ async function renderIndex(packages: Pkg[], entries: Entry[]): Promise<string> {
         title: e.title,
         type: e.type,
         status: e.status,
-        ...(e.scope ? { scope: e.scope } : { measure: e.measure }),
+        // `mentions` is the other packages it names, so a reader of one of those can find it.
+        ...(e.scope ? { scope: e.scope } : { measure: e.measure, mentions: mentions(e, packages) }),
         ...(e.measureVersion ? { measureVersion: e.measureVersion } : {}),
         categories: e.categories,
         summary: e.summary,
@@ -995,6 +996,20 @@ async function renderIndex(packages: Pkg[], entries: Entry[]): Promise<string> {
     null,
     2,
   )}\n`
+}
+
+/**
+ * The other packages an entry names, by id, directory or CMS number. An entry also
+ * counts as naming the CMS number of the measure it is filed under.
+ */
+function mentions(entry: Entry, packages: Pkg[]): string[] {
+  const filed = packages.find((p) => p.id === entry.measure)?.identifiers ?? []
+  const text = [entry.title, entry.summary, entry.body, ...filed].join('\n')
+  const names = (p: Pkg) => {
+    const terms = [p.id, p.dir, ...p.identifiers.map((i) => `${i.replace(/FHIR$/, '')}(FHIR)?`)]
+    return new RegExp(`(?<![\\w-])(${terms.join('|')})(?![\\w-])`).test(text)
+  }
+  return packages.filter((p) => p.id !== entry.measure && names(p)).map((p) => p.id)
 }
 
 function renderSitemap(entries: Entry[]): string {
