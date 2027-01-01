@@ -161,9 +161,7 @@ the 59 SQL packages that uses value sets, so it proves that step.
    the synthetic patients, and they are loaded into a private schema. The value set tables
    hold only codes the synthetic patients already carry, worked out on the laptop, so no
    VSAC expansion is uploaded. Each query runs on the warehouse and every count must equal
-   the expected one. Small edits are likely: some queries use `CAST(... AS VARCHAR)` with no
-   length, which Databricks may reject. An edited query must still pass in DuckDB and
-   PostgreSQL.
+   the expected one. An edited query must still pass in DuckDB and PostgreSQL.
 2. **Results.** Two tables join the share: `synthetic_results` (case, population, expected,
    actual) and `engine_runs` (package, commit, engine, date, matched, compared). The value
    set tables are never shared.
@@ -182,10 +180,16 @@ the 59 SQL packages that uses value sets, so it proves that step.
 
 | | Published SQL, translated | CQL, compiled by `cql-on-databricks` |
 |---|---|---|
-| Source | This project | [databricks-industry-solutions/cql-on-databricks](https://github.com/databricks-industry-solutions/cql-on-databricks), first published September 2026 |
+| Source | This project | [databricks-industry-solutions/cql-on-databricks](https://github.com/databricks-industry-solutions/cql-on-databricks), first commit October 2026 |
 | Covers | The 59 packages with SQL | In principle every package with CQL. Its README reports 68 of the 71 draft 2026 CMS measures running in full and agreeing with the CQF reference engine. We have not checked that |
-| Licence | This repository's | The Databricks licence: use only with Databricks services. It is never copied into this repository |
+| Licence | CC0-1.0, as each package's manifest declares | The Databricks licence: use only with Databricks services. It is never copied into this repository |
 | Evidence so far | On a Databricks SQL warehouse, 59 of 59 packages match in every case (4,060 of 4,060) on 2026-12-31, after one step in five dialysis queries was rewritten. On local Apache Spark 4.3.0, 56 match and three stop on an internal Spark error | None of ours yet |
+
+The warehouse run did not follow the value set rule in stage 2. For `abdomen-ct-contrast` it
+sent the whole value set files, with code descriptions, including those of six CPT codes, inside
+the query text to the maintainer's private workspace. It created no table and shared nothing.
+Before stage 2 runs again, the loader must send only codes the patients carry, and no
+descriptions.
 
 Stage 2 tries both on the same test patients. The CQL route is preferred if it reproduces our
 expected counts, because it runs the published logic itself. The SQL route stays as the open
@@ -205,7 +209,7 @@ starts with a named customer and gets its own design.
 ## Cost
 
 Loading and testing use the existing small warehouse, which stops itself when idle. A full
-copy of the stage 1 data is about 41 MB, so AINPI's transfer bill ($29.91 in 30 days, for a
+copy of the stage 1 tables is about 56 MB as uncompressed JSON, so AINPI's transfer bill ($29.91 in 30 days, for a
 much larger archive) is an upper guide, not an estimate. The publish check prints the
 warehouse time used.
 
