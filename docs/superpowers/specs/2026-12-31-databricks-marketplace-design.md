@@ -112,9 +112,9 @@ maintainer's existing sign-in. It builds the tables from the commit that is chec
 - No secrets in the repository, and nothing runs from CI. Publishing is done by hand.
 - A takedown must make the content unreadable, including in older table versions. AINPI
   found that deleted rows stay readable through a share's history until the old files are
-  purged. So tables are shared without history. Each listing's steps go in
-  `docs/databricks-listings.md` and end with reading the share as a recipient. Copies a customer already made are outside
-  our reach, and the terms say so.
+  purged. So tables are shared without history. The steps for each shared listing go in
+  `docs/databricks-listings.md` and end with reading the share as a recipient. Copies a
+  customer already made are outside our reach, and the terms say so.
 
 ### Listings
 
