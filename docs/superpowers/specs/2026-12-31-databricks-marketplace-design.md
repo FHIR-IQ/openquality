@@ -1,7 +1,8 @@
 # Open Quality on Databricks: design
 
 Date: 2026-12-31
-Status: Draft, waiting for the maintainer's approval. Nothing here is built.
+Status: Approved by the maintainer on 2026-12-31. A throwaway sample engine is on
+`spike/databricks-engine`; nothing here is published.
 
 ## Intent
 
@@ -176,6 +177,23 @@ the 59 SQL packages that uses value sets, so it proves that step.
 5. **Ontology in the workspace.** A "Quality Measures" domain with pages generated from
    `ontology.yaml`, created as drafts for the maintainer to publish.
 
+### Two ways to run a measure (added 2026-12-31)
+
+| | Published SQL, translated | CQL, compiled by `cql-on-databricks` |
+|---|---|---|
+| Source | This project | [databricks-industry-solutions/cql-on-databricks](https://github.com/databricks-industry-solutions/cql-on-databricks), first published September 2026 |
+| Covers | The 59 packages with SQL | In principle every package with CQL. Its README reports 68 of the 71 draft 2026 CMS measures running in full and agreeing with the CQF reference engine. We have not checked that |
+| Licence | This repository's | The Databricks licence: use only with Databricks services. It is never copied into this repository |
+| Evidence so far | 56 of 59 packages match in every case on local Apache Spark 4.3.0 (3,843 of 4,060 cases). Three stop on an internal Spark error; none gave a wrong count. Not yet run on Databricks | None of ours yet |
+
+Stage 2 tries both on the same test patients. The CQL route is preferred if it reproduces our
+expected counts, because it runs the published logic itself. The SQL route stays as the open
+alternative and as an independent check.
+
+A FHIR server is not needed: both routes read FHIR files loaded into tables. A customer who
+wants a live FHIR API on Databricks can look at Aidbox on Lakebase (commercial, free for
+development) or dbxplum, a small community deployment of Medplum.
+
 ## Stage 3: the full engine
 
 Not designed in detail. It adds a skill that maps a customer's tables to the measure
@@ -198,12 +216,9 @@ the maintainer labels `ready`.
 
 ## Decisions for the maintainer
 
-1. **Measures with unresolved rights.** Databricks' provider policy asks for all rights
-   needed to share a product. For 52 packages the repository says the governing terms are
-   unresolved. Recommended: list them with notices on every row, as the public site does,
-   and say so at the top of the listing. The alternative is to list only the 19 packages
-   with a stated licence: 17 shared libraries and only 2 measures. The table builder is the
-   same either way, so work on it can start before this is settled.
+1. **Measures with unresolved rights.** Decided 2026-12-31: list all 54 measures, with
+   notices on every row, and say at the top of the listing that the governing terms of 52
+   of them are unresolved.
 2. **Terms and privacy pages.** Listings take public links to both, and openquality.us has
    neither. The loop can draft them; the maintainer approves them.
 3. **Each public listing** is created only after the maintainer approves that listing.
