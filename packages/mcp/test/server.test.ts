@@ -28,16 +28,19 @@ describe('protocol', () => {
     await client.close()
   })
 
-  it('accepts the id of every package in the catalogue, in each tool that takes one', async () => {
+  it('accepts the id and title of every package in the catalogue, in each tool that takes one', async () => {
     const server = createServer(new FsSource(ROOT))
     const [a, b] = InMemoryTransport.createLinkedPair()
     await server.connect(a)
     const client = new Client({ name: 'test', version: '0' })
     await client.connect(b)
-    const { packages } = JSON.parse(await readFile(join(ROOT, 'site/index.json'), 'utf8')) as { packages: { id: string }[] }
+    const { packages } = JSON.parse(await readFile(join(ROOT, 'site/index.json'), 'utf8')) as { packages: { id: string; title: string }[] }
     const refused: string[] = []
-    for (const { id } of packages) {
-      for (const [name, args] of [['get_measure', { id }], ['get_bundle', { id }], ['known_issues', { measure: id }]] as const) {
+    for (const { id, title } of packages) {
+      for (const [name, args] of [
+        ['get_measure', { id }], ['get_bundle', { id }], ['known_issues', { measure: id }],
+        ['search_measures', { query: id }], ['search_measures', { query: title }],
+      ] as const) {
         const result = await client.callTool({ name, arguments: args })
         if (result.isError) refused.push(`${name} ${id}`)
       }
@@ -53,7 +56,7 @@ describe('protocol', () => {
     await server.connect(a)
     const client = new Client({ name: 'test', version: '0' })
     await client.connect(b)
-    const result = await client.callTool({ name: 'search_measures', arguments: { query: 'x'.repeat(201) } })
+    const result = await client.callTool({ name: 'search_measures', arguments: { query: 'x'.repeat(301) } })
     expect(result.isError).toBe(true)
     await client.close()
   })

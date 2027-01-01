@@ -7,8 +7,9 @@ export const SERVER_NAME = 'openquality'
 export const SERVER_VERSION = '0.2.0'
 
 const READ_ONLY = { readOnlyHint: true, openWorldHint: false } as const
-// Ids carry the measure's full title; the longest in the catalogue has 205 characters.
-const id = z.string().min(1).max(300).describe('Package id, for example cms/diabetes-glycemic-status-assessment-greater-than-9')
+// Measure ids and titles are long: up to 205 and 212 characters in the catalogue.
+const MAX_NAME = 300
+const id = z.string().min(1).max(MAX_NAME).describe('Package id, for example cms/diabetes-glycemic-status-assessment-greater-than-9')
 const limit = z.number().int().min(1).max(50).optional().describe('Maximum results, default 20')
 
 // No tool takes more than five arguments. The SDK sets no limit unless told to.
@@ -35,7 +36,7 @@ export function createServer(source: CorpusSource): McpServer {
         'Find measure packages by CMS id, title words, steward or package id. Every word must match. ' +
         'Shared CQL libraries are packages too; pass kind "library" to search them.',
       inputSchema: {
-        query: z.string().min(1).max(200).describe('Words to match, for example "CMS122" or "diabetes glycemic"'),
+        query: z.string().min(1).max(MAX_NAME).describe('Words to match, for example "CMS122" or "diabetes glycemic"'),
         collection: z.string().max(100).optional().describe('Limit to a collection, for example cms-fhir-2026 or community'),
         dataModel: z.string().max(50).optional().describe('Limit to a data model, for example qi-core or sql-on-fhir'),
         kind: z
