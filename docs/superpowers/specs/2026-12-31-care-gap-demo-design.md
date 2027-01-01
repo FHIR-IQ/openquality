@@ -1,8 +1,8 @@
 # Care gap demo: design
 
 Date: 2026-12-31
-Status: Approved by the maintainer on 2026-12-31. Nothing here is built. The measure list has a
-proposed change, below, that is not yet approved.
+Status: Approved by the maintainer on 2026-12-31. Nothing here is built. The maintainer
+accepted the changed measure list the same day, with the plan that is built on it.
 
 ## Intent
 
@@ -173,14 +173,14 @@ else. It has no connection to Medplum or HealthClaw.
 | Breast cancer screening | Shows why a gap is a question and not a finding | Prepared people: one with the result the measure counts, one with the mammogram recorded only as a procedure |
 | Antidepressant medication management | The pharmacy story, through fills | A prepared person with fills |
 
-### Proposed change (2026-12-31, after approval)
+### Changed measure list (2026-12-31, accepted with the plan)
 
-All five measures above are owned by NCQA. Their notice allows "internal, noncommercial
+All five measures in the first list, above, are owned by NCQA. Their notice allows "internal, noncommercial
 purposes" without approval. It names vendors that embed the measures in a product or service as
 a use NCQA must approve. CareAgents is a product, so showing these measures in it needs that
 question answered first.
 
-Proposed for stage 1 instead, from the same CMS release:
+Stage 1 uses these instead, from the same CMS release:
 
 | Measure | Owner named in the notice |
 |---|---|
@@ -272,7 +272,7 @@ a `ready` label, the council, and local checks.
 ## Decisions for the maintainer
 
 1. Approve this design. Done on 2026-12-31.
-2. Choose the measures: see "Proposed change" under Measures.
+2. Choose the measures. Done on 2026-12-31: see "Changed measure list" under Measures.
 
 Calls made by the author, open to correction:
 
