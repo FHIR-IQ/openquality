@@ -115,7 +115,7 @@ describe('a score', () => {
     const text = printed((write) => describeFiles([scored(), scored()], ['.DS_Store', 'bad.json', 'more.ndjson', 'ok.json', 'two.json'], write))
     expect(text.split('\n')).toEqual([
       'Files without exactly one patient, not read: two.json',
-      'WARNING: files that are not valid JSON, not read: bad.json',
+      'WARNING: files that could not be used, not read: bad.json',
       'Files whose names do not end in .json, not read: more.ndjson',
     ])
   })

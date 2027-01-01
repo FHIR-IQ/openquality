@@ -46,7 +46,7 @@ describe('reading a patient', () => {
     { fullUrl: 'urn:uuid:c', resource: { resourceType: 'Claim', id: 'c1' } },
   ]
   it('resolves urn references and drops types the logic does not retrieve', () => {
-    const read = readPatient({ entry }, new Set(['Patient', 'Encounter']))!
+    const read = readPatient({ entry }, new Set(['Patient', 'Encounter'])) as { patient: string; bundle: { entry: any[] } }
     const resources = (read.bundle as any).entry.map((e: any) => e.resource)
     expect(resources.map((r: any) => r.resourceType)).toEqual(['Patient', 'Encounter'])
     expect(resources[1].subject.reference).toBe('Patient/p1')
