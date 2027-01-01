@@ -50,8 +50,9 @@ manifest that the code does not enforce or that you have not verified.
 
 ## Architecture
 
-Five workspace packages, one dependency direction: `importer` → `core`,
-`runner` → `core`, `cli` → `runner` and `core`, `mcp` → `core`.
+Six workspace packages, one dependency direction: `importer` → `core`,
+`runner` → `core`, `cli` → `runner` and `core`, `mcp` → `core`, `check` →
+`runner` and `core`.
 
 ### `packages/core` — validation
 
@@ -203,6 +204,22 @@ A read-only MCP server with five tools (`search_measures`, `get_measure`,
   openquality.us --private-key "$(openssl pkey -in KEY.pem -outform DER | tail -c
   32 | xxd -p -c 64)"`. The registry docs' `-text | grep priv:` form breaks
   under OpenSSL 4. Do not delete the `.well-known` file.
+
+### `packages/check` — one person's record to results
+
+Private and never published. Runs measures over one synthetic person's record
+and returns one of four statuses per measure. Design:
+`docs/superpowers/specs/2026-12-31-care-gap-demo-design.md`.
+
+- **A failure is `could_not_check`**, never `met` or `not_applicable`. That
+  includes a Patient with no whole birth date, because the engine would answer
+  "not in the population".
+- **Nothing from the record leaves.** A result has no date, value or id from it,
+  except when it was loaded. Never pass on an engine or reader error: its text
+  can quote the record.
+- `statusOf` uses the runner's `scoreGroup`, so it cannot disagree with `oq score`.
+- `wording.ts` holds every sentence a person is shown. A measure without wording
+  is refused.
 
 ### Content policy
 
