@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { scanContent } from '../src/scanner.js'
 import { checkCodeNames, checkTerminology, displayAllowed } from '../src/terminology.js'
 
 const CPT_CQL = [
@@ -335,6 +336,19 @@ describe('names of codes from a restricted system', () => {
     const findings = checkCodeNames('cql/A.cql', cql('Office visit'))
     expect(findings.map((f) => f.severity)).toEqual(['warning'])
     expect(findings[0].message).toContain('"CPT 99211"')
+    // Findings reach public pull request comments, so the name stays out.
+    expect(findings[0].message).not.toContain('Office visit')
+  })
+
+  it('is reported once when a file is scanned', () => {
+    const named = (f: { message: string }) => f.message.includes('not named by its system and number')
+    expect(scanContent('cql/A.cql', cql('Office visit')).filter(named)).toHaveLength(1)
+    expect(scanContent('cql/A.cql', cql('CPT 99211')).filter(named)).toEqual([])
+  })
+
+  it('sees a declaration with a comment between its tokens', () => {
+    const commented = cql('Office visit').replace('from', '/* note */ from')
+    expect(checkCodeNames('cql/A.cql', commented)).toHaveLength(1)
   })
 
   it('accepts the system and number as a name', () => {

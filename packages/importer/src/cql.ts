@@ -1,4 +1,4 @@
-import { codeSystemAliases, parseHeader, parseIncludes, policyFor } from '@openquality/core'
+import { codeSystemAliases, parseHeader, parseIncludes, policyFor, restrictedCodeNames } from '@openquality/core'
 
 // parseHeader and parseIncludes moved to @openquality/core so the CLI can reach
 // them without depending on the importer. Re-exported here because this
@@ -84,9 +84,6 @@ export function stripRestrictedDisplays(cql: string): StripResult {
   return { cql: rewritten, removed }
 }
 
-/** A declared code name: group 1 is the quoted name as written, group 2 the code, group 3 the alias. */
-const CODE_NAME = /^\s*code\s+("(?:[^"\\]|\\.)*")\s*:\s*'((?:[^'\\]|\\.)*)'\s+from\s+"((?:[^"\\]|\\.)*)"/gim
-
 export interface CodeRename {
   /** The quoted name upstream declares, quotes included. */
   from: string
@@ -102,15 +99,30 @@ export interface CodeRename {
  * a restricted system its system and number as a name.
  */
 export function restrictedCodeRenames(cql: string): CodeRename[] {
-  const aliases = codeSystemAliases(cql)
-  const renames: CodeRename[] = []
-  for (const [, from, code, alias] of cql.matchAll(CODE_NAME)) {
-    const policy = policyFor(aliases.get(alias) ?? '')
-    if (!policy || policy.displayAllowed) continue
-    const label = `${policy.name} ${code}`
-    if (from !== `"${label}"`) renames.push({ from, to: `"${label}"`, code: label })
-  }
-  return renames
+  return restrictedCodeNames(cql).map(({ name, label }) => ({
+    from: `"${name}"`,
+    to: `"${label}"`,
+    code: label,
+  }))
+}
+
+/** The quoted name of anything a library declares. */
+const DECLARED_NAME =
+  /^\s*(?:(?:public|private)\s+)?(?:codesystem|valueset|code|concept|parameter|define(?:\s+(?:fluent\s+)?function)?)\s+("(?:[^"\\]|\\.)*")/gim
+
+/**
+ * The first code that cannot be renamed safely, or undefined. Renaming replaces
+ * a quoted name wherever it stands, so the old name must belong to that code
+ * alone and the new name must not be taken.
+ */
+export function renameConflict(cql: string, renames: CodeRename[]): string | undefined {
+  const declared = [...cql.matchAll(DECLARED_NAME)].map((m) => m[1])
+  return renames.find(
+    (r) =>
+      declared.filter((name) => name === r.from).length > 1 ||
+      declared.includes(r.to) ||
+      renames.filter((other) => other.to === r.to).length > 1,
+  )?.code
 }
 
 /** Applies renames to CQL text: the declaration and every reference to it. */

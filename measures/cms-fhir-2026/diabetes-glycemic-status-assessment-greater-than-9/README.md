@@ -33,7 +33,7 @@ Modified from the upstream content:
 
 - removed licensed display text from 3 code declarations in the CQL: CPT 97804, CPT 97802, CPT 97803
 - removed licensed display text from 3 codings in the Measure resource: CPT 97802, CPT 97803, CPT 97804
-- renamed 3 codes whose name can carry licensed descriptor text, to the code system and number: CPT 97804, CPT 97802, CPT 97803
+- renamed 3 codes whose name can carry licensed descriptor text, to the code system and number, in the CQL and in the CQL text the Measure resource carries: CPT 97804, CPT 97802, CPT 97803
 - removed licensed display text from the test cases, or put the code in its place: CPT 97802, CPT 97803, CPT 97804, CPT 99386, CPT 99395, CPT 99509
 - rewrote each test case that held such text, so a number such as 1.0 is written 1
 

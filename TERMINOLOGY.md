@@ -36,14 +36,18 @@ for both:
   `cqf-directReferenceCode` extension with the descriptor in
   `valueCoding.display`.
 
-A descriptor can also be used as the **name** of a CQL code. The importer renames
-every CPT code to its system and number, such as `"CPT 99211"`. For other packages
-the check cannot tell a descriptor from an author's own words, so it reports a
-warning, which does not block a level.
-
-None of these checks gates on the file extension. The bytes are redistributed whether
+Neither check gates on the file extension. The bytes are redistributed whether
 they sit in a `.cql` file, a `.json` file, or a README, so all three are read
 the same way. See `packages/core/src/terminology.ts`.
+
+A descriptor can also be used as the **name** of a CQL code. Where a CMS measure's
+own CQL declares a CPT code, the importer names it by system and number, such as
+`"CPT 99211"`, in the CQL and in the copy of that CQL inside the `Measure`
+resource. It does not import a shared library that declares a CPT code under any
+other name, or a measure that needs that library. For other packages, the
+validator cannot tell a descriptor from an author's own words, so it reports a
+warning, which does not block a level. That warning reads CQL declarations only.
+It does not see a name in CQL text held inside a FHIR resource.
 
 ## Attribution
 

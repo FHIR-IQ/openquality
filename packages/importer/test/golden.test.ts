@@ -48,11 +48,12 @@ describe('golden import', () => {
     const { measureJson, plan } = await planFixture()
     expect(measureJson).not.toContain('Medical nutrition therapy; group')
     expect(measureJson).toContain('"code": "97804"')
+    expect(measureJson).toContain(String.raw`exists [Procedure: \"CPT 97804\"]`)
     expect(measureJson).toContain('Glucose management indicator')
     expect(plan!.provenance.modifications).toEqual([
       'removed licensed display text from 1 code declaration in the CQL: CPT 97804',
       'removed licensed display text from 1 coding in the Measure resource: CPT 97804',
-      'renamed 1 code whose name can carry licensed descriptor text, to the code system and number: CPT 97804',
+      'renamed 1 code whose name can carry licensed descriptor text, to the code system and number, in the CQL and in the CQL text the Measure resource carries: CPT 97804',
     ])
   })
 })

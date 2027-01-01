@@ -4,6 +4,7 @@ import {
   parseValueSets,
   renameCodes,
   renameCodesInJson,
+  renameConflict,
   restrictedCodeRenames,
   stripRestrictedDisplays,
 } from './cql.js'
@@ -104,6 +105,8 @@ export function planPackage(
 
   const { cql: strippedCql, removed } = stripRestrictedDisplays(cqlSource)
   const renames = restrictedCodeRenames(strippedCql)
+  const conflict = renameConflict(strippedCql, renames)
+  if (conflict) return skip(`the name of ${conflict} cannot be replaced without changing another declaration`)
   const cql = renameCodes(strippedCql, renames)
   const strippedMeasure = stripMeasureDisplays(measureJson)
   const measureResource = {
@@ -127,7 +130,9 @@ export function planPackage(
         `Measure resource: ${measureResource.removed.join(', ')}`,
     )
   }
-  if (renames.length > 0) modifications.push(renameNote(renames))
+  if (renames.length > 0) {
+    modifications.push(renameNote(renames, measureResource.json !== strippedMeasure.json))
+  }
 
   const measureFileName = `Measure-${measure.name}.json`
   const plan: PackagePlan = {
@@ -247,9 +252,12 @@ export function planLibrary(
   }
 }
 
-function renameNote(renames: CodeRename[]): string {
+/** Names the Measure resource only when renaming changed it, since it is a separate file. */
+function renameNote(renames: CodeRename[], inMeasure: boolean): string {
   return (
     `renamed ${renames.length} ${renames.length === 1 ? 'code' : 'codes'} whose name can carry ` +
-    `licensed descriptor text, to the code system and number: ${renames.map((r) => r.code).join(', ')}`
+    `licensed descriptor text, to the code system and number, in the CQL` +
+    `${inMeasure ? ' and in the CQL text the Measure resource carries' : ''}: ` +
+    renames.map((r) => r.code).join(', ')
   )
 }
