@@ -242,4 +242,10 @@ describe('library packages', () => {
     expect(readme.indexOf('cms/a-measure')).toBeLessThan(readme.indexOf('cms/b-measure'))
     expect(readme).toContain("QICoreCommon version '4.0.000'")
   })
+
+  it('point a library README to the known issues instead of saying there are none', () => {
+    const readme = emitLibraryReadme(LIBRARY)
+    expect(readme).not.toContain('None recorded')
+    expect(readme).toContain('[`knowledge/`](../../../knowledge/) for entries that name this library or a measure')
+  })
 })
