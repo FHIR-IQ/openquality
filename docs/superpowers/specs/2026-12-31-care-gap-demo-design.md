@@ -1,7 +1,8 @@
 # Care gap demo: design
 
 Date: 2026-12-31
-Status: Draft, waiting for the maintainer's approval. Nothing here is built.
+Status: Approved by the maintainer on 2026-12-31. Nothing here is built. The measure list has a
+proposed change, below, that is not yet approved.
 
 ## Intent
 
@@ -55,9 +56,6 @@ repository's scorer.
 | RX Genie has code for Epic, Oracle Health, athenahealth, CMS Blue Button, CMS BCDA and Fasten test mode. | Reuse the registrations. Each needs its own live check in stage 2. |
 | The CMS measures chosen here have no SQL version. | On Databricks they need the CQL route, which we have not yet proven. |
 | Of the 52 CMS measures on `main`, only antidepressant medication management reads pharmacy fills. | The pharmacy part needs one prepared synthetic person who has fills. |
-
-"CareGenie" was mentioned by the maintainer. No project of that name was found, so this
-design assumes it means CareAgents.
 
 ## Approaches
 
@@ -175,6 +173,26 @@ else. It has no connection to Medplum or HealthClaw.
 | Breast cancer screening | Shows why a gap is a question and not a finding | Prepared people: one with the result the measure counts, one with the mammogram recorded only as a procedure |
 | Antidepressant medication management | The pharmacy story, through fills | A prepared person with fills |
 
+### Proposed change (2026-12-31, after approval)
+
+All five measures above are owned by NCQA. Their notice allows "internal, noncommercial
+purposes" without approval. It names vendors that embed the measures in a product or service as
+a use NCQA must approve. CareAgents is a product, so showing these measures in it needs that
+question answered first.
+
+Proposed for stage 1 instead, from the same CMS release:
+
+| Measure | Owner named in the notice |
+|---|---|
+| HIV screening | CDC |
+| Screening for high blood pressure and follow-up | CMS |
+| Screening for depression and follow-up plan | CMS |
+
+Their notices contain no noncommercial limit that we found. They still carry third-party code
+set terms, including CPT. This is a reading of the notices, not legal advice. Both sets were run
+over ten prepared people on 2026-12-31, and every answer was the intended one. HIV and
+depression are sensitive topics, so their wording needs the clinician's review most.
+
 ## Stages
 
 ### Stage 1: one synthetic person, end to end
@@ -253,8 +271,8 @@ a `ready` label, the council, and local checks.
 
 ## Decisions for the maintainer
 
-1. Approve this design.
-2. Confirm that "CareGenie" means CareAgents.
+1. Approve this design. Done on 2026-12-31.
+2. Choose the measures: see "Proposed change" under Measures.
 
 Calls made by the author, open to correction:
 
