@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { emptyDeck, emptyPreparation, type PackageResult, type PopulationScore } from '@openquality/runner'
-import { allScored, describeScore } from '../src/commands/score.js'
+import { allScored, describeFiles, describeScore } from '../src/commands/score.js'
 import { summarise } from '../src/commands/test.js'
 import { runTestSql } from '../src/commands/test-sql.js'
 
@@ -73,15 +73,15 @@ describe('test-sql', () => {
 describe('a score', () => {
   it('succeeds only when every measure ran and every patient was evaluated', () => {
     const score = (extra: Partial<PopulationScore> = {}): PopulationScore => ({
-      ...emptyPreparation(), id: 'a', title: 'A', directionCorrected: false, sexNotStated: 0, skipped: [], patients: 1, failed: [], groups: [], ...extra,
+      ...emptyPreparation(), id: 'a', title: 'A', directionCorrected: false, sexNotStated: 0, skipped: [], unreadable: [], patients: 1, failed: [], groups: [], ...extra,
     })
     expect(allScored([score()])).toBe(true)
-    for (const bad of [{ blocked: 'why' }, { patients: 0 }, { failed: [{ patient: 'p', reason: 'why' }] }]) expect(allScored([score(), score(bad)])).toBe(false)
+    for (const bad of [{ blocked: 'why' }, { patients: 0 }, { unreadable: ['a.json'] }, { failed: [{ patient: 'p', reason: 'why' }] }]) expect(allScored([score(), score(bad)])).toBe(false)
   })
 
   it('says which library versions were changed, and why there is no rate', () => {
     const score: PopulationScore = {
-      ...emptyPreparation(), id: 'a', title: 'A', directionCorrected: false, sexNotStated: 0, skipped: [], patients: 1, failed: [],
+      ...emptyPreparation(), id: 'a', title: 'A', directionCorrected: false, sexNotStated: 0, skipped: [], unreadable: [], patients: 1, failed: [],
       rebound: [{ library: 'A', include: 'Shared', declared: '1.0.0', used: '2.0.0' }],
       groups: [{ counts: { denominator: 1 }, gaps: [], notCalculated: 'ratio scoring' }],
     }
@@ -89,5 +89,29 @@ describe('a score', () => {
     describeScore(score, (line) => lines.push(line))
     expect(lines.join('\n')).toContain('Shared 1.0.0 as 2.0.0')
     expect(lines.join('\n')).toContain('rate not calculated (ratio scoring); denominator 1')
+  })
+
+  const scored = (...counts: Record<string, number>[]): PopulationScore => ({
+    ...emptyPreparation(), id: 'a', title: 'A', directionCorrected: false, sexNotStated: 0, skipped: ['two.json'], unreadable: ['bad.json'], patients: 2, failed: [],
+    groups: counts.map((c) => ({ counts: c, gaps: [] })),
+  })
+  const printed = (print: (write: (line: string) => void) => void) => {
+    const lines: string[] = []
+    print((line) => lines.push(line))
+    return lines.join('\n')
+  }
+
+  it('warns when nobody is in any initial population, and not when one group has somebody', () => {
+    expect(printed((write) => describeScore(scored({ 'initial-population': 0 }, { 'initial-population': 0 }), write))).toContain('no patient is in the initial population')
+    expect(printed((write) => describeScore(scored({ 'initial-population': 0 }, { 'initial-population': 1 }), write))).not.toContain('WARNING')
+  })
+
+  it('names each file it did not read once, and why', () => {
+    const text = printed((write) => describeFiles([scored(), scored()], ['.DS_Store', 'bad.json', 'more.ndjson', 'ok.json', 'two.json'], write))
+    expect(text.split('\n')).toEqual([
+      'Files without exactly one patient, not read: two.json',
+      'WARNING: files that are not valid JSON, not read: bad.json',
+      'Files whose names do not end in .json, not read: more.ndjson',
+    ])
   })
 })

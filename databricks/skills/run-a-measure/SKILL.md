@@ -41,8 +41,8 @@ pnpm oq score <package folder> --patients <folder> --period 2026 --json <file ou
 ```
 
 Ask the user which period to use, and whether the patients are real. The folder holds one FHIR R4
-Bundle per patient, each in its own `.json` file. Other files are ignored without a message, and
-one broken file stops the run.
+Bundle per patient, each in its own `.json` file. The command names every other file and every
+broken one, and does not count them.
 
 The command prints counts, and rates for proportion measures. The rate leaves out exclusions and
 exceptions, but the denominator count includes them. A gap is a patient to look at, not a finding.
@@ -54,8 +54,8 @@ Read the warnings before the counts:
   `us-core-sex` extension. If the patients lack it, the command still prints counts, with a
   warning, and leaves those patients out. Treat that result as invalid. `--sex-from-birthsex`
   uses birth sex instead, where the patient has that extension. That is the user's decision, not yours.
-- **Nobody in the initial population.** Check the period and the data before you report it. A wrong
-  period gives zeros without a warning.
+- **Nobody in the initial population.** The command warns about this. Check the period and the data
+  before you report the zeros.
 - Report patients that were not scored, files that were not read, and any population the command
   says is always 0.
 

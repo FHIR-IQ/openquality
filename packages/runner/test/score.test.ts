@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs'
-import { mkdtemp, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { MODELINFO, closureOf, compile, fetchExpansions, rebindIncludes, resolveValueSets, scoreDeck, terminologyServer, type LibrarySources, type MeasureResource, type TestBundle } from '../src/index.js'
+import { MODELINFO, closureOf, compile, fetchExpansions, rebindIncludes, resolveValueSets, scoreDeck, scorePopulation, terminologyServer, type LibrarySources, type MeasureResource, type TestBundle } from '../src/index.js'
 
 // The smallest model the translator accepts. The real model files are fetched
 // at run time, and these tests must not need the network.
@@ -263,6 +263,19 @@ describe('library versions', () => {
   it('translates a library whose include it rebound', () => {
     expect(compile('Root', sources, MODELS).errors).toEqual([])
   })
+})
+
+it('scores the other patients when one file is not valid JSON, and names that file', async () => {
+  const [dir, patients] = [await mkdtemp(join(tmpdir(), 'oq-package-')), await mkdtemp(join(tmpdir(), 'oq-patients-'))]
+  await writeFile(join(dir, 'openquality.yaml'), 'id: example/a\nversion: 1.0.0\nlicense: MIT\nartifacts:\n  - path: cql/a.cql\n    type: cql\n  - path: a.json\n    type: fhir/Measure\n')
+  await mkdir(join(dir, 'cql'))
+  await writeFile(join(dir, 'cql', 'a.cql'), CQL('true'))
+  await writeFile(join(dir, 'a.json'), JSON.stringify(MEASURE))
+  await writeFile(join(patients, 'bad.json'), '{"resourceType": "Bundle", ')
+  await writeFile(join(patients, 'null.json'), 'null')
+  await writeFile(join(patients, 'ok.json'), JSON.stringify({ resourceType: 'Bundle', entry: [{ resource: { resourceType: 'Patient', id: 'p' } }] }))
+  const score = await scorePopulation(dir, new Map(), MODELS, [], patients, ['2026-01-01', '2026-12-31'])
+  expect(score).toMatchObject({ patients: 1, unreadable: ['bad.json'], skipped: ['null.json'], groups: [{ counts: { 'initial-population': 1, numerator: 1 } }] })
 })
 
 it('pins the model files to a commit', () => {

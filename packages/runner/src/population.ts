@@ -33,6 +33,8 @@ export interface PopulationScore extends Preparation {
   sexNotStated: number
   /** Files that do not hold exactly one patient. */
   skipped: string[]
+  /** Files that are not valid JSON. Someone is missing from the counts. */
+  unreadable: string[]
   patients: number
   groups: GroupScore[]
   /** Patients the CQL could not evaluate, each with why. They are in no count. */
@@ -46,8 +48,8 @@ type Json = Record<string, any>
  * entries by `urn:uuid:`, which logic that follows `Encounter/123` cannot
  * resolve, and QI-Core logic selects resources by profile (see profiles.ts).
  */
-export function readPatient(bundle: Json, types: ReadonlySet<string>): { patient: string; bundle: TestBundle } | undefined {
-  const entries = (bundle.entry ?? []) as { fullUrl?: string; resource: Json }[]
+export function readPatient(bundle: Json | null, types: ReadonlySet<string>): { patient: string; bundle: TestBundle } | undefined {
+  const entries = (bundle?.entry ?? []) as { fullUrl?: string; resource: Json }[]
   const patients = entries.filter((e) => e.resource?.resourceType === 'Patient')
   if (patients.length !== 1 || !patients[0].resource.id) return undefined
   const local = new Map(entries.filter((e) => e.fullUrl?.startsWith('urn:')).map((e) => [e.fullUrl!, `${e.resource.resourceType}/${e.resource.id}`]))
@@ -132,7 +134,7 @@ export async function scorePopulation(
   const sources = await sourcesFor(dir, manifest, corpus)
   const { state, bundle } = await prepareMeasure(measure, root, sources, models, valueSetDirs)
   const { direction, corrected } = directionOf(manifest.id, measure)
-  const score: PopulationScore = { id: manifest.id, title: manifest.measure?.title ?? manifest.id, ...(direction ? { direction } : {}), directionCorrected: corrected, patients: 0, groups: [], failed: [], skipped: [], sexNotStated: 0, ...state }
+  const score: PopulationScore = { id: manifest.id, title: manifest.measure?.title ?? manifest.id, ...(direction ? { direction } : {}), directionCorrected: corrected, patients: 0, groups: [], failed: [], skipped: [], unreadable: [], sexNotStated: 0, ...state }
   if (!bundle) return score
 
   const types = retrievedTypes(bundle)
@@ -147,7 +149,15 @@ export async function scorePopulation(
   for (let i = 0; i < files.length; i += 10) {
     const batch = []
     for (const file of files.slice(i, i + 10)) {
-      const raw = JSON.parse(await readFile(join(patientsDir, file), 'utf8')) as Json
+      const text = await readFile(join(patientsDir, file), 'utf8')
+      let raw: Json | null
+      try {
+        raw = JSON.parse(text)
+      } catch {
+        // The parser's message quotes the file, which may be patient data.
+        score.unreadable.push(file)
+        continue
+      }
       const read = readPatient(raw, types)
       if (!read) {
         score.skipped.push(file)

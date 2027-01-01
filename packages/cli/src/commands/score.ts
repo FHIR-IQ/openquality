@@ -1,4 +1,4 @@
-import { writeFile } from 'node:fs/promises'
+import { readdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { VALUESET_DIR, emptyPreparation, loadModelInfo, type PopulationScore } from '@openquality/runner'
 import { defaultJobs, runWorkers } from '../workers.js'
@@ -32,6 +32,9 @@ export function describeScore(score: PopulationScore, write: Writer): void {
   })
   if (score.directionCorrected) write("  direction taken from CMS's published measure, because the Measure resource codes the opposite")
   for (const c of score.unresolvedCriteria) write(`  WARNING: group ${c.group + 1} ${c.population} is always 0, because the CQL defines no "${c.expression}"`)
+  if (score.patients > 0 && score.groups.every((g) => g.counts['initial-population'] === 0)) {
+    write('  WARNING: no patient is in the initial population. Check that --period matches the dates in the data')
+  }
   if (score.sexNotStated > 0) {
     write(`  WARNING: this logic reads the us-core-sex extension, and ${score.sexNotStated} of ${score.patients + score.failed.length} patients do not carry it, so its tests of sex fail for them`)
   }
@@ -39,9 +42,20 @@ export function describeScore(score: PopulationScore, write: Writer): void {
   describePreparation(score, write)
 }
 
-export const allScored = (scores: PopulationScore[]): boolean => scores.every((s) => !s.blocked && s.patients > 0 && s.failed.length === 0)
+export const allScored = (scores: PopulationScore[]): boolean => scores.every((s) => !s.blocked && s.patients > 0 && s.failed.length === 0 && s.unreadable.length === 0)
 
-/** Exit code 0 only when every measure ran and every patient was evaluated in it. */
+/** Names every file in the patients folder that is in no count. */
+export function describeFiles(scores: PopulationScore[], files: string[], write: Writer): void {
+  const list = (label: string, names: Iterable<string>) => {
+    const sorted = [...new Set(names)].sort()
+    if (sorted.length > 0) write(`${label}, not read: ${sorted.join(', ')}`)
+  }
+  list('Files without exactly one patient', scores.flatMap((s) => s.skipped))
+  list('WARNING: files that are not valid JSON', scores.flatMap((s) => s.unreadable))
+  list('Files whose names do not end in .json', files.filter((f) => !f.endsWith('.json') && !f.startsWith('.')))
+}
+
+/** Exit code 0 only when every measure ran, every file was valid JSON, and every patient was evaluated. */
 export async function runScore(
   dirs: string[],
   options: { corpus: string[]; valuesets?: string[]; patients: string; period: string; jobs?: number; json?: string; sexFromBirthsex?: boolean },
@@ -58,11 +72,10 @@ export async function runScore(
     sexFromBirthSex: options.sexFromBirthsex,
   }))
   const scores = await runWorkers<ScoreTask, PopulationScore>(WORKER, tasks, options.jobs ?? defaultJobs(), ({ dir }, blocked) => ({
-    ...emptyPreparation(), id: dir, title: dir, directionCorrected: false, skipped: [], sexNotStated: 0, patients: 0, groups: [], failed: [], blocked,
+    ...emptyPreparation(), id: dir, title: dir, directionCorrected: false, skipped: [], unreadable: [], sexNotStated: 0, patients: 0, groups: [], failed: [], blocked,
   }))
   for (const score of scores) describeScore(score, write)
-  const skipped = new Set(scores.flatMap((s) => s.skipped))
-  if (skipped.size > 0) write(`Files without exactly one patient, not read: ${[...skipped].sort().join(', ')}`)
+  describeFiles(scores, await readdir(options.patients), write)
   if (options.json) await writeFile(options.json, `${JSON.stringify(scores, null, 1)}\n`)
   return allScored(scores) ? 0 : 1
 }
