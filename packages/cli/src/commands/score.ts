@@ -44,7 +44,7 @@ export function describeScore(score: PopulationScore, write: Writer): void {
 
 export const allScored = (scores: PopulationScore[]): boolean => scores.every((s) => !s.blocked && s.patients > 0 && s.failed.length === 0 && s.unreadable.length === 0)
 
-/** Names every file in the patients folder that is in no count. */
+/** Names the files that were not read, by reason. */
 export function describeFiles(scores: PopulationScore[], files: string[], write: Writer): void {
   const list = (label: string, names: Iterable<string>) => {
     const sorted = [...new Set(names)].sort()
@@ -66,6 +66,11 @@ export async function runScore(
     write(`--period must be a year or start/end dates such as 2026-01-01/2026-12-31, not ${options.period}`)
     return 1
   }
+  const files = await readdir(options.patients).catch((e: Error) => e)
+  if (files instanceof Error) {
+    write(`--patients folder cannot be read: ${files.message}`)
+    return 1
+  }
   await loadModelInfo()
   const tasks: ScoreTask[] = dirs.map((dir) => ({
     dir, corpus: options.corpus, valuesets: options.valuesets ?? [VALUESET_DIR], patients: options.patients, period: dates as [string, string],
@@ -75,7 +80,7 @@ export async function runScore(
     ...emptyPreparation(), id: dir, title: dir, directionCorrected: false, skipped: [], unreadable: [], sexNotStated: 0, patients: 0, groups: [], failed: [], blocked,
   }))
   for (const score of scores) describeScore(score, write)
-  describeFiles(scores, await readdir(options.patients), write)
+  describeFiles(scores, files, write)
   if (options.json) await writeFile(options.json, `${JSON.stringify(scores, null, 1)}\n`)
   return allScored(scores) ? 0 : 1
 }

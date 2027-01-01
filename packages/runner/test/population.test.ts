@@ -53,7 +53,7 @@ describe('reading a patient', () => {
   })
   it('passes over an entry without a resource', () => {
     const types = new Set(['Patient', 'Encounter'])
-    expect(readPatient({ entry: [...entry, { fullUrl: 'urn:uuid:9' }, null] }, types)).toEqual(readPatient({ entry }, types))
+    expect(readPatient({ entry: [...entry, { fullUrl: 'urn:uuid:9', request: { method: 'GET', url: 'Patient/p1' } }, null] }, types)).toEqual(readPatient({ entry }, types))
   })
   it('refuses a bundle with no patient or with two', () => {
     expect(readPatient({ entry: entry.slice(1) }, new Set())).toBeUndefined()

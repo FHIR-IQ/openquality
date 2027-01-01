@@ -49,7 +49,7 @@ type Json = Record<string, any>
  * resolve, and QI-Core logic selects resources by profile (see profiles.ts).
  */
 export function readPatient(bundle: Json | null, types: ReadonlySet<string>): { patient: string; bundle: TestBundle } | undefined {
-  // FHIR allows an entry without a resource, and the file may be no Bundle at all.
+  // FHIR allows an entry with only a request or response, and the file may be no Bundle at all.
   const all: Json[] = Array.isArray(bundle?.entry) ? bundle.entry : []
   const entries = all.filter((e) => e?.resource) as { fullUrl?: string; resource: Json }[]
   const patients = entries.filter((e) => e.resource.resourceType === 'Patient')

@@ -1,11 +1,16 @@
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { emptyDeck, emptyPreparation, type PackageResult, type PopulationScore } from '@openquality/runner'
-import { allScored, describeFiles, describeScore } from '../src/commands/score.js'
+import { allScored, describeFiles, describeScore, runScore } from '../src/commands/score.js'
 import { summarise } from '../src/commands/test.js'
 import { runTestSql } from '../src/commands/test-sql.js'
+import { runWorkers } from '../src/workers.js'
+
+// No download and no engine: the score below is what a worker would send back.
+vi.mock('@openquality/runner', async (original) => ({ ...(await original<object>()), loadModelInfo: vi.fn() }))
+vi.mock('../src/workers.js', async (original) => ({ ...(await original<object>()), runWorkers: vi.fn() }))
 
 const result = (id: string, extra: Partial<PackageResult> = {}): PackageResult => ({ ...emptyDeck(), dir: id, id, ...extra })
 const run = (...results: PackageResult[]) => {
@@ -113,5 +118,23 @@ describe('a score', () => {
       'WARNING: files that are not valid JSON, not read: bad.json',
       'Files whose names do not end in .json, not read: more.ndjson',
     ])
+  })
+
+  it('prints those files in a run, writes the scores and fails', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'oq-score-'))
+    await writeFile(join(dir, 'more.ndjson'), '')
+    const json = join(await mkdtemp(join(tmpdir(), 'oq-score-')), 'scores.json')
+    const scores = [scored({ 'initial-population': 1 })]
+    vi.mocked(runWorkers).mockResolvedValue(scores)
+    const lines: string[] = []
+    expect(await runScore(['a'], { corpus: [], patients: dir, period: '2026', json }, (line) => lines.push(line))).toBe(1)
+    expect(lines.slice(-3)).toEqual([expect.stringContaining('two.json'), expect.stringContaining('bad.json'), expect.stringContaining('more.ndjson')])
+    expect(JSON.parse(await readFile(json, 'utf8'))).toEqual(JSON.parse(JSON.stringify(scores)))
+  })
+
+  it('says that the patients folder cannot be read', async () => {
+    const lines: string[] = []
+    expect(await runScore(['a'], { corpus: [], patients: '/no/such/folder', period: '2026' }, (line) => lines.push(line))).toBe(1)
+    expect(lines).toEqual([expect.stringContaining('--patients folder cannot be read')])
   })
 })
