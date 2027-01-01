@@ -26,7 +26,7 @@ pnpm oq test measures/cms-fhir-2026/breast-cancer-screening
 | matches | Every compared population count equals the expected one. Observation values, which ratio and continuous variable scores use, are not compared |
 | differs | A count is different, or a case could not be scored. The reason is printed |
 | invalid | No case differs, but the translator reports an error or a population names no definition |
-| no cases | There is nothing to compare, so this is not a pass. Any CQL translates. A package with only a view definition has nothing that `oq` can test |
+| no cases | There is nothing to compare, so this is not a pass. A package with only a view definition has nothing that `oq` can test |
 | blocked | Nothing ran: a value set is missing or the CQL did not translate. This is not a pass |
 
 Read the measure's known issues in `knowledge/<cms number>/`, such as `knowledge/cms125/`, even

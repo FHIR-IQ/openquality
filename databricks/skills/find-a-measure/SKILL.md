@@ -46,7 +46,7 @@ WHERE type IN ('cql', 'sql-on-fhir/ViewDefinition') AND package_id IN (SELECT id
 
 -- Its own issues, those that mention it, and those about CQL or the whole corpus.
 SELECT id, measure_id, title, status, summary, text, page FROM known_issues
-WHERE measure_id = '<id>' OR measure_id IS NULL OR text LIKE '%<id>%' OR text LIKE '%CMS122%';
+WHERE measure_id = '<id>' OR measure_id IS NULL OR text LIKE '%<id>%' OR text LIKE '%<CMS number, such as CMS122>%';
 ```
 
 More than one package can carry the same CMS id, each with its own terms. Name every match, and
@@ -70,7 +70,7 @@ Read the `text` of an issue, not only its summary: it may say which measures it 
 - Say a measure is verified or certified, even when its test cases match. `level` 1 means the package is described, and no
   package can reach level 2 today.
 - Give a real performance rate. The tables hold synthetic patients only.
-- Give the codes in a value set. Codes written in the logic are fine. Use the `load-value-sets` skill.
+- Give the codes in a value set. Use the `load-value-sets` skill. Codes written in the logic are fine.
 - Read real patient data into a chat, or send it to the MCP server.
 - Supply HEDIS logic. Open Quality does not carry it.
 - Guess. If the tables and tools do not hold the answer, say so.
