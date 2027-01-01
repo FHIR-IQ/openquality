@@ -196,6 +196,23 @@ set terms, including CPT. This is a reading of the notices, not legal advice. Bo
 over ten prepared people on 2026-12-31, and every answer was the intended one. HIV and
 depression are sensitive topics, so their wording needs the clinician's review most.
 
+### What ran on Databricks (2026-12-31)
+
+Our packages were run through `cql-on-databricks` v0.4.3 in the sandbox, and each test case was
+compared with its expected counts.
+
+| Measure | Result |
+|---|---|
+| HIV screening | 36 of 36 cases match |
+| Screening for depression and follow-up plan | Refused by the compiler: a list it does not plan yet, in `Most Recent Adolescent Depression Screening Positive and Follow Up Provided` |
+| Screening for high blood pressure and follow-up | Refused by the compiler: a property of a value of type Any, in `Laboratory Test or ECG for Hypertension Not Ordered` |
+| Five community measures over claims | Refused by the compiler: it does not model `ExplanationOfBenefit` |
+
+So the Databricks part of the demo can show HIV screening through CQL today. By the rule above,
+the other two are left out of it until they run there. The claims measures have SQL, which
+matched every expected count on a Databricks warehouse. The compiler stopped with an error each
+time and returned no wrong count.
+
 ## Stages
 
 ### Stage 1: one synthetic person, end to end
