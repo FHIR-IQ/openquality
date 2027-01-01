@@ -4,6 +4,15 @@
 
 Percentage of patients aged 18 years and older with a BMI documented during the current encounter or during the measurement period AND who had a follow-up plan documented if BMI was outside of normal parameters
 
+## Test Cases
+
+`tests/` holds the 62 synthetic test cases upstream publishes for this measure. Each file
+is a FHIR Bundle with one patient and the result upstream expects, as a MeasureReport.
+They are as published.
+
+Run them with `pnpm oq test <this directory>`. Value set expansions are not in this
+repository; [`docs/running-measures.md`](../../../docs/running-measures.md) says how to get them.
+
 ## Known Limitations
 
 None recorded yet. This section is deliberately empty rather than filled in

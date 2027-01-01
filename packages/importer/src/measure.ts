@@ -1,4 +1,4 @@
-import { noticesIn, policyFor, type RightsNotice } from '@openquality/core'
+import { noticesIn, policyFor, type CodeSystemPolicy, type RightsNotice } from '@openquality/core'
 
 export interface UpstreamMeasure {
   name: string
@@ -117,6 +117,8 @@ export interface MeasureStripResult {
   json: string
   /** One entry per removed display, as "<system name> <code>", sorted and deduplicated. */
   removed: string[]
+  /** The wording that was removed, mapped to its entry in `removed`. */
+  wording: Map<string, string>
 }
 
 /**
@@ -134,8 +136,10 @@ export interface MeasureStripResult {
  * reserialised. That is what keeps `relationship: unmodified` a true statement
  * about bytes: a package that claims to carry the upstream resource untouched
  * carries it untouched, whitespace and key order included.
+ *
+ * `also` names systems to strip beyond the terminology policy.
  */
-export function stripMeasureDisplays(raw: string): MeasureStripResult {
+export function stripMeasureDisplays(raw: string, also: CodeSystemPolicy[] = []): MeasureStripResult {
   let doc: unknown
   try {
     doc = JSON.parse(raw)
@@ -143,10 +147,11 @@ export function stripMeasureDisplays(raw: string): MeasureStripResult {
     // Not parseable, so not modifiable. The caller has already rejected a
     // measure this shape via readMeasure; returning the input unchanged keeps
     // this function total rather than throwing on a path that cannot happen.
-    return { json: raw, removed: [] }
+    return { json: raw, removed: [], wording: new Map() }
   }
 
   const removed = new Set<string>()
+  const wording = new Map<string, string>()
   const stack: unknown[] = [doc]
   const seen = new Set<object>()
   while (stack.length) {
@@ -158,9 +163,12 @@ export function stripMeasureDisplays(raw: string): MeasureStripResult {
       seen.add(node)
       const obj = node as Record<string, unknown>
       if (typeof obj.system === 'string' && typeof obj.display === 'string') {
-        const policy = policyFor(obj.system)
+        const { system } = obj
+        const policy = policyFor(system) ?? also.find((p) => p.match.test(system))
         if (policy && !policy.displayAllowed) {
-          removed.add(`${policy.name} ${typeof obj.code === 'string' ? obj.code : '?'}`)
+          const label = `${policy.name} ${typeof obj.code === 'string' ? obj.code : '?'}`
+          removed.add(label)
+          wording.set(obj.display, label)
           delete obj.display
         }
       }
@@ -168,6 +176,6 @@ export function stripMeasureDisplays(raw: string): MeasureStripResult {
     }
   }
 
-  if (removed.size === 0) return { json: raw, removed: [] }
-  return { json: `${JSON.stringify(doc, null, 2)}\n`, removed: [...removed].sort() }
+  if (removed.size === 0) return { json: raw, removed: [], wording }
+  return { json: `${JSON.stringify(doc, null, 2)}\n`, removed: [...removed].sort(), wording }
 }

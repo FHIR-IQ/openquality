@@ -4,6 +4,15 @@
 
 Proportion of inpatient hospitalizations for patients 18 years of age and older prescribed, or continued on, two or more opioids or an opioid and benzodiazepine concurrently at discharge
 
+## Test Cases
+
+`tests/` holds the 38 synthetic test cases upstream publishes for this measure. Each file
+is a FHIR Bundle with one patient and the result upstream expects, as a MeasureReport.
+They are as published.
+
+Run them with `pnpm oq test <this directory>`. Value set expansions are not in this
+repository; [`docs/running-measures.md`](../../../docs/running-measures.md) says how to get them.
+
 ## Known Limitations
 
 None recorded yet. This section is deliberately empty rather than filled in

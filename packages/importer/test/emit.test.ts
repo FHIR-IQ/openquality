@@ -179,6 +179,14 @@ describe('emitReadme', () => {
     expect(emitReadme(PLAN)).toContain('d4e0edd01b7da2a3b43d5360156b43761438190a')
   })
 
+  it('says how many test cases there are and what was removed from them', () => {
+    expect(emitReadme(PLAN)).not.toContain('## Test Cases')
+    expect(emitReadme({ ...PLAN, tests: { cases: 3, removed: [] } })).toContain('They are as published.')
+    const readme = emitReadme({ ...PLAN, tests: { cases: 3, removed: ['CPT 99386'] } })
+    expect(readme).toContain('holds the 3 synthetic test cases')
+    expect(readme).toContain('for: CPT 99386.')
+  })
+
   it('says the steward is not CMS where that is the case', () => {
     expect(emitReadme(PLAN)).toContain('National Committee for Quality Assurance')
   })

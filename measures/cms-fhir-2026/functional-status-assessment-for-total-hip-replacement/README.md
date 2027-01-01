@@ -4,6 +4,16 @@
 
 Percentage of patients 19 years of age and older who received an elective primary total hip arthroplasty (THA) and completed a functional status assessment within 90 days prior to the surgery and in the 300 - 425 days after the surgery
 
+## Test Cases
+
+`tests/` holds the 58 synthetic test cases upstream publishes for this measure. Each file
+is a FHIR Bundle with one patient and the result upstream expects, as a MeasureReport.
+Licensed display text was removed, or replaced by the code, for: CPT 98968, CPT 98972, CPT 99024. The files that held it
+were rewritten, so a number such as `1.0` reads `1` in them. The others are as published.
+
+Run them with `pnpm oq test <this directory>`. Value set expansions are not in this
+repository; [`docs/running-measures.md`](../../../docs/running-measures.md) says how to get them.
+
 ## Known Limitations
 
 None recorded yet. This section is deliberately empty rather than filled in
@@ -23,6 +33,8 @@ Modified from the upstream content:
 
 - removed licensed display text from 1 code declaration in the CQL: CPT 99024
 - removed licensed display text from 1 coding in the Measure resource: CPT 99024
+- removed licensed display text from the test cases, or put the code in its place: CPT 98968, CPT 98972, CPT 99024
+- rewrote each test case that held such text, so a number such as 1.0 is written 1
 
 Measure steward: Centers for Medicare & Medicaid Services (CMS). The steward is not the publisher of this
 package, and Open Quality is not a measure steward. See

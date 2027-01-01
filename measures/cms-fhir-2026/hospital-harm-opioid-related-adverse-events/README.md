@@ -4,6 +4,15 @@
 
 This measure assesses the number of inpatient hospitalizations for patients age 18 and older who have been administered an opioid medication and are subsequently administered an opioid antagonist within 12 hours, an indication of an opioid-related adverse event
 
+## Test Cases
+
+`tests/` holds the 18 synthetic test cases upstream publishes for this measure. Each file
+is a FHIR Bundle with one patient and the result upstream expects, as a MeasureReport.
+They are as published.
+
+Run them with `pnpm oq test <this directory>`. Value set expansions are not in this
+repository; [`docs/running-measures.md`](../../../docs/running-measures.md) says how to get them.
+
 ## Known Limitations
 
 None recorded yet. This section is deliberately empty rather than filled in

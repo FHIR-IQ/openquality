@@ -1,8 +1,11 @@
 # Running measures
 
 Measure packages in this repository carry CQL, and a package can carry synthetic test cases in `tests/`. This page says how to run
-them, here or in another engine. No package has test cases yet, so today `oq test` checks only that
-the CQL translates and that its value sets are at hand.
+them, here or in another engine. The 52 imported CMS measures have the test cases their upstream repository publishes.
+The packages in `measures/community` have none yet, so for those `oq test` checks only that the CQL translates and
+that its value sets are at hand.
+
+To see one measure run first, use [`pnpm run-cms125`](run-cms125.md). It needs no setup beyond the install.
 
 ## With the tools in this repository
 
@@ -28,6 +31,17 @@ values of a measure observation. It prints one of five outcomes:
 
 A blocked package is not a pass. An engine that lacks a value set answers "not a member", which would
 look like a clinical result, so the runner stops instead.
+
+On 2026-12-31, 2,625 of the 2,653 imported test cases matched. Of the 52 measures, 41 matched fully. Seven had
+a case that differs or could not be scored, three matched but have a translator error, and one is blocked because its
+CQL does not translate. The cases are kept as published, so these show up in your run too. Those counts used
+value sets from more than one source. With only the expansions `cqframework/dqm-content-qicore-2025` publishes,
+11 of the 52 are blocked. The reasons we have
+worked out are in [CMS157](../knowledge/cms157/2026-001-test-deck-dated-one-year-early.md),
+[CMS1017](../knowledge/cms1017/2026-001-test-cases-that-contradict-the-measure.md) and
+[CMS1028](../knowledge/cms1028/2026-001-exclusion-criterion-names-no-definition.md). Four other CMS1028 cases
+and one case in each of four other measures also differ or cannot be scored; those have no entry yet. The value sets you load can change
+the result: see [corpus-2026-013](../knowledge/corpus/2026-013-value-sets-published-with-one-page-of-codes.md).
 
 A matching test case shows that the logic gives the expected answer for that synthetic patient. It does
 not show that the measure is clinically valid or fit for reporting.

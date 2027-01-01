@@ -193,8 +193,9 @@ same checks for one package.
 - **No repository service.** Artifacts only.
 - **17 measures include library versions the corpus does not carry.** Inherited from
   upstream and reported as a warning, not fixed. See Scenario 2.
-- **Licensed content is stripped.** Six measures are `derived` because AMA-licensed CPT
-  descriptors were removed from twelve codes, in both the CQL and the `Measure` resource.
+- **Licensed content is stripped.** 22 measures are `derived` because licensed CPT or CDT
+  descriptors were removed: in 6 of them from the CQL and the `Measure` resource (twelve CPT
+  codes), and in the other 16 only from test cases.
   The code and code system are kept; only the display text is gone. See
   [TERMINOLOGY.md](../TERMINOLOGY.md).
 - **No HEDIS logic, ever.** NCQA licensing excludes it permanently.
