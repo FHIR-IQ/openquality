@@ -125,6 +125,9 @@ This repository references value sets and does not hold their expansions; see
   A key is free with a [UMLS account](https://uts.nlm.nih.gov/uts/signup-login).
 - With `--server https://tx.fhir.org/r4`, from HL7's public terminology server, which holds many VSAC sets
   and needs no key. It is a shared test server: use it to develop, and use VSAC for anything you report.
+  `oq` asks for the US edition of SNOMED CT. Without that the server uses the International edition and leaves
+  out US-only codes, and nothing in the result says so. Value sets you downloaded from it before this change
+  may lack codes, and `oq` does not replace them: delete `.cache/valuesets/` and download again.
 - With `--upstream <dir>`, from a local checkout of
   [`cqframework/ecqm-content-qicore-2025`](https://github.com/cqframework/ecqm-content-qicore-2025), which
   carries expansions for many of the sets its measures use.

@@ -224,6 +224,17 @@ describe('fetchExpansions', () => {
     expect((await fetchAll()).codes).toEqual(all)
   })
 
+  it('asks a terminology server for the US edition of SNOMED CT, a page at a time', () => {
+    const asked = new URL(terminologyServer('http://example.org/r4/').request('http://example.org/a', 1000).url)
+    expect(asked.pathname).toBe('/r4/ValueSet/$expand')
+    expect(Object.fromEntries(asked.searchParams)).toEqual({
+      url: 'http://example.org/a',
+      offset: '1000',
+      count: '1000',
+      'system-version': 'http://snomed.info/sct|http://snomed.info/sct/731000124108',
+    })
+  })
+
   it('stops when a server ignores the offset', async () => {
     serve(() => ({ contains: all }))
     expect((await fetchAll()).codes).toEqual(all)

@@ -168,8 +168,17 @@ export const vsac = (apiKey: string): ExpansionSource => ({
   }),
 })
 
+/**
+ * The US edition of SNOMED CT. Asked for no edition, tx.fhir.org expands against the
+ * International one and leaves out every code that only the US edition has.
+ */
+const US_SNOMED = 'http://snomed.info/sct|http://snomed.info/sct/731000124108'
+
+/** Asks in pages, because tx.fhir.org refuses to return a set of over 10,000 codes at once. */
 export const terminologyServer = (base: string): ExpansionSource => ({
-  request: (url, offset) => ({ url: `${base.replace(/\/$/, '')}/ValueSet/$expand?${new URLSearchParams({ url, offset: String(offset) })}` }),
+  request: (url, offset) => ({
+    url: `${base.replace(/\/$/, '')}/ValueSet/$expand?${new URLSearchParams({ url, offset: String(offset), count: '1000', 'system-version': US_SNOMED })}`,
+  }),
 })
 
 /** Downloads expansions into `dir`, page by page. A set that cannot be read whole is reported and not written. */

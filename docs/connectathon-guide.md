@@ -75,6 +75,9 @@ The last lines should be:
 290 cases: 290 match, 0 differ, 0 not scored, 0 in blocked packages
 ```
 
+Step 3 asks the public server for the US edition of SNOMED CT. If you use that server with your own engine, ask for
+it too ([why](running-measures.md#value-sets)).
+
 We checked these steps in a new clone on 2027-01-01. `BLOCKED` means that a value set is missing, so nothing was
 run. Run step 3 again. A match shows that the logic gives the expected answer for these patients. It does not show
 that a result is right for reporting.
