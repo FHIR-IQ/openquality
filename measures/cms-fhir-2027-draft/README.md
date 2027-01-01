@@ -25,25 +25,24 @@ These five were chosen because the 2026 versions are the ones in the
 |---|---|---|
 | CMS2 | `preventive-care-and-screening-screening-for-depression-and-follow-up-plan` | 37 of 37 |
 | CMS122 | `diabetes-glycemic-status-assessment-greater-than-9` | 60 of 60 |
-| CMS125 | `breast-cancer-screening` | 66 of 67 |
+| CMS125 | `breast-cancer-screening` | 67 of 67 |
 | CMS130 | `colorectal-cancer-screening` | 63 of 63 |
 | CMS165 | `controlling-high-blood-pressure` | 68 of 68 |
 
-The CMS125 case that differs is `IPPass-VirtualEnc`. Its visit uses CPT 98016, which our copy of the Virtual Encounter
-value set lacks. Another copy with the same version label has the code. With that copy, one CMS165 case differs
-instead ([#77](https://github.com/FHIR-IQ/openquality/issues/77)).
-
-These counts used value sets from more than one source. Upstream tests against the latest drafts in VSAC, so your
-counts can differ. To run four of the five without a VSAC key, do step 1 of
+To get these counts you need no VSAC key. Do step 1 of
 [the guide's five-measure section](../../docs/connectathon-guide.md), then:
 
 ```bash
-pnpm oq valuesets measures/cms-fhir-2027-draft --upstream .cache/expansions --server https://tx.fhir.org/r4
-pnpm oq test-all measures/cms-fhir-2027-draft
+pnpm oq valuesets measures/cms-fhir-2027-draft --server https://tx.fhir.org/r4 --out .cache/valuesets-2027
+pnpm oq valuesets measures/cms-fhir-2027-draft --upstream .cache/expansions --out .cache/valuesets-2027
+pnpm oq test-all measures/cms-fhir-2027-draft --valuesets .cache/valuesets-2027
 ```
 
-CMS2 is then blocked, because HL7's public server returns no codes for one of its value sets
-(`2.16.840.1.113762.1.4.1111.143`).
+The first command reports one failure, the payer value set, which HL7's public server cannot expand. The second adds it.
+Keep that order. The two sources hold different copies of the Virtual Encounter and Telephone Visits value sets, and
+if you start with the other source, one CMS125 case differs
+([#77](https://github.com/FHIR-IQ/openquality/issues/77)). We ran this on 2027-01-01. Upstream tests against the latest
+drafts in VSAC, so your counts can differ.
 
 A match shows that the logic gives the expected answer for a synthetic patient. It does not show that the measure is
 clinically valid.
