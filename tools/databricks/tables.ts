@@ -9,10 +9,10 @@
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { listPackageFiles, parseManifest, type Manifest } from '@openquality/core'
+import { listPackageFiles, parseManifest, scanContent, type Manifest } from '@openquality/core'
 import { isCompared, readCase, type TestBundle } from '../../packages/runner/src/score.js'
 
-export const TABLES = ['packages', 'files', 'test_cases', 'value_set_references', 'dependencies'] as const
+export const TABLES = ['packages', 'files', 'test_cases', 'value_set_references', 'dependencies', 'known_issues'] as const
 export type TableName = (typeof TABLES)[number]
 /** A value is text, a number, a list of texts, or null when there is nothing to state. */
 export type Row = Record<string, string | number | string[] | null>
@@ -23,6 +23,22 @@ interface IndexedPackage {
   path: string
   collection: string
   level: number
+}
+
+/** A knowledge entry as site/index.json lists it. */
+interface IndexedEntry {
+  id: string
+  title: string
+  type: string
+  status: string
+  measure?: string
+  scope?: string
+  measureVersion?: string
+  categories: string[]
+  summary: string
+  reporter?: string
+  page: string
+  source: string
 }
 
 const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
@@ -72,13 +88,15 @@ function expectation(name: string, text: string): Row {
 
 /** Builds every table from the repository at `root`, stating `commit` as the source of each row. */
 export async function buildTables(root: string, commit: string): Promise<Record<TableName, Row[]>> {
-  const index = JSON.parse(await readFile(join(root, 'site/index.json'), 'utf8')) as { packages: IndexedPackage[] }
-  const tables: Record<TableName, Row[]> = { packages: [], files: [], test_cases: [], value_set_references: [], dependencies: [] }
+  const index = JSON.parse(await readFile(join(root, 'site/index.json'), 'utf8')) as { packages: IndexedPackage[]; knowledge: IndexedEntry[] }
+  const tables: Record<TableName, Row[]> = { packages: [], files: [], test_cases: [], value_set_references: [], dependencies: [], known_issues: [] }
+  const termsOf = new Map<string, Row>()
 
   for (const { path: dir, collection, level } of index.packages) {
     const manifest = await readManifest(root, dir)
     const { id, version, measure, library, provenance } = manifest
     const end = terms(manifest, commit)
+    termsOf.set(id, end)
     const pkg = { package_id: id, package_version: version }
 
     tables.packages.push({
@@ -119,11 +137,37 @@ export async function buildTables(root: string, commit: string): Promise<Record<
     }
   }
 
+  for (const entry of index.knowledge) {
+    const end = entry.scope ? { license: null, rights_statement: null, notices: null, source_commit: commit } : termsOf.get(entry.measure ?? '')
+    // Without this, content about a measure could leave here without its notice.
+    if (!end) throw new Error(`${entry.source} names neither a scope nor a measure in site/index.json`)
+    // Knowledge entries are not packages, so validation never scanned them.
+    const text = utf8.decode(await readFile(join(root, entry.source)))
+    const rejected = scanContent(entry.source, text).find((f) => f.severity === 'error')
+    tables.known_issues.push({
+      id: entry.id,
+      title: entry.title,
+      type: entry.type,
+      status: entry.status,
+      measure_id: entry.measure || null,
+      measure_version: entry.measureVersion ?? null,
+      scope: entry.scope ?? null,
+      categories: entry.categories,
+      summary: entry.summary,
+      text: rejected ? null : text,
+      text_withheld_reason: rejected?.message ?? null,
+      reporter: entry.reporter ?? null,
+      page: entry.page,
+      ...end,
+    })
+  }
+
   return {
     packages: sortRows(tables.packages, 'id', 'version'),
     files: sortRows(tables.files, 'package_id', 'package_version', 'path'),
     test_cases: sortRows(tables.test_cases, 'package_id', 'package_version', 'case_name'),
     value_set_references: sortRows(tables.value_set_references, 'package_id', 'package_version', 'oid', 'url'),
     dependencies: sortRows(tables.dependencies, 'package_id', 'package_version', 'library_id', 'library_version'),
+    known_issues: sortRows(tables.known_issues, 'id'),
   }
 }

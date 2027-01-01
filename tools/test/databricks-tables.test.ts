@@ -122,11 +122,40 @@ describe('databricks tables', async () => {
     ])
   })
 
+  it('hold every knowledge entry the index lists, with the terms of the measure it is about', async () => {
+    const facts = tables.known_issues.map((r) => ({
+      id: r.id, title: r.title, type: r.type, status: r.status, scope: r.scope ?? undefined,
+      measure: r.measure_id ?? undefined, measureVersion: r.measure_version ?? undefined,
+      categories: r.categories, summary: r.summary, reporter: r.reporter ?? undefined, page: r.page,
+    }))
+    const expected = index.knowledge.map((k: any) =>
+      Object.fromEntries(Object.keys(facts[0]!).map((key) => [key, k[key]])))
+    expect(facts).toEqual(expected.sort((a: any, b: any) => (a.id < b.id ? -1 : 1)))
+
+    const sources = new Map<string, string>(index.knowledge.map((k: any) => [k.id, k.source]))
+    for (const row of tables.known_issues) {
+      const text = await read(sources.get(row.id as string)!)
+      const rejected = scanContent(row.id as string, text).find((f) => f.severity === 'error')
+      expect([row.text, row.text_withheld_reason]).toEqual(rejected ? [null, rejected.message] : [text, null])
+      const end = row.measure_id === null
+        ? [['license', null], ['rights_statement', null], ['notices', null], ['source_commit', COMMIT]]
+        : rightsOf(row.measure_id as string)
+      expect(Object.entries(row).slice(-4), row.id as string).toEqual(end)
+    }
+    // This entry quotes part of a CPT descriptor as its example.
+    expect(tables.known_issues.filter((r) => r.text === null).map((r) => r.id)).toEqual(['corpus-2026-007'])
+    expect(JSON.stringify(tables.known_issues)).not.toContain('initial assessment and intervention')
+    // Both kinds are present, so neither branch above passes by being empty.
+    expect(tables.known_issues.some((r) => r.measure_id === null)).toBe(true)
+    expect(tables.known_issues.some((r) => (r.notices as string | null)?.includes('NCQA holds a copyright'))).toBe(true)
+  })
+
   it('hold nothing the content scanner rejects', () => {
     const errors = [
       ...tables.files.map((r) => [`${r.package_id} ${r.path}`, r.text] as const),
       ...tables.test_cases.map((r) => [`${r.package_id} ${r.case_name}`, r.bundle] as const),
-    ].flatMap(([name, text]) => scanContent(name, text as string).filter((f) => f.severity === 'error'))
+      ...tables.known_issues.map((r) => [r.id, r.text ?? ''] as const),
+    ].flatMap(([name, text]) => scanContent(name as string, text as string).filter((f) => f.severity === 'error'))
     expect(errors).toEqual([])
   }, 300_000)
 
