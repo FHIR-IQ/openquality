@@ -80,13 +80,19 @@ the same commit always gives the same bytes. Output is not committed.
 | `known_issues` | knowledge entry | id, title, type, status, measure, version, summary, text, page |
 | `test_cases` | synthetic patient | package, case, description, FHIR Bundle as text, expected counts |
 
-Every table except `known_issues` carries `license`, `rights_statement`, `notices` and
-`source_commit` on each row, copied from the manifest without changes. `known_issues`
-carries `source_commit`. Each table and column has a comment.
+Every row carries `license`, `rights_statement`, `notices` and `source_commit`, copied from
+the manifest without changes. A known issue takes them from the measure it is about. An
+entry about the whole corpus has no single package, so those three fields are empty and its
+comment says why. Each table and column has a comment.
 
-Tests hold the row counts equal to `site/index.json`, the file text equal to the
-repository, and the notices equal to the manifests. A test runs the repository's own
-content scanner over the output.
+Tests hold `packages`, `dependencies` and `known_issues` equal to `site/index.json`. The
+index does not list READMEs or test cases, so `files` and `test_cases` are held equal to a
+walk of the package directories. Notices must equal the manifests. A test runs the
+repository's own content scanner over the output.
+
+The tables hold one commit: the latest one published. A reload replaces everything, and
+`source_commit` says which commit it was. Older versions stay in git. Reloads are done by
+hand after a merge that changes `measures/` or `knowledge/`.
 
 ### Publishing
 
@@ -99,12 +105,19 @@ result back, because AINPI found that Databricks can accept a field and silently
 - Skills: schema `ainpi_skills.quality_measures`. Share: `openquality-agent-skills`.
 - No secrets in the repository, and nothing runs from CI. Publishing is done by hand from
   a commit on `main`.
-- A takedown removes the rows and reloads the share the same day. The listing can stay.
+- A takedown must make the content unreadable, including in older table versions. AINPI
+  found that deleted rows stay readable through a share's history until the old files are
+  purged. So tables are shared without history where Databricks allows it, and the takedown
+  step removes the rows, purges old files, and reads back as a recipient to confirm. Copies
+  a customer already made are outside our reach, and the listing terms say so.
 
 ### Listings
 
 The wording lives in `docs/databricks-listings.md` and is reviewed like code. Each listing
-is free, instantly available and by FHIR IQ.
+is free, instantly available and by FHIR IQ. AINPI created its MCP and skills listings by
+hand in the provider console, because the MCP type is not in the create API, so these are
+too. The provider profile describes only directory data today. The maintainer updates it
+before the first listing.
 
 1. **Open Quality measures.** The six tables and one notebook: find a measure, read its
    notice, CQL, value set references, known issues and test cases.
@@ -119,7 +132,7 @@ repository as well.
 | Skill | Teaches an agent to |
 |---|---|
 | `find-a-measure` | Search the tables or the MCP server, and always give version, notice and known issues |
-| `run-a-measure` | Run a package with the repository's runner and read the differences correctly |
+| `run-a-measure` | Run a package with the repository's runner and read the differences correctly. Needs a local clone and Node, so in stage 1 it works in Claude Code, not inside Databricks. The skill says so |
 | `load-value-sets` | Get value sets with the user's own VSAC account, and not redistribute them |
 
 ### Ontology, first part
@@ -131,23 +144,27 @@ column comments and a Turtle file. A test fails if a table column has no definit
 ### Done when
 
 Each listing installs in a workspace, the notebook runs top to bottom, the MCP server
-answers from inside Databricks, and each skill completes one real question.
+answers from inside Databricks, and each skill completes one real question:
+`find-a-measure` and `load-value-sets` inside Databricks, `run-a-measure` in Claude Code.
 
 ## Stage 2: running measures
 
 Starts when the five packages are on `main`. Proposed set, all written by this project:
 `pqi-01-diabetes-short-term-complications`, `follow-up-after-psychiatric-hospitalization`,
 `pharmacotherapy-for-opioid-use-disorder`, `contraceptive-care-postpartum`,
-`screening-for-metabolic-disorders-ipf`.
+`abdomen-ct-contrast`. The first four name their codes directly. The last is the only one of
+the 59 SQL packages that uses value sets, so it proves that step.
 
 1. **Same query, new engine.** The repository's view evaluator makes the input tables from
-   the synthetic patients. They are loaded with the value set tables into a private schema,
-   and each measure's SQL runs unchanged on the warehouse. Every count must equal the
-   expected one. If a query needs changing, the changed text must still pass in DuckDB and
+   the synthetic patients, and they are loaded into a private schema. The value set tables
+   hold only codes the synthetic patients already carry, worked out on the laptop, so no
+   VSAC expansion is uploaded. Each query runs on the warehouse and every count must equal
+   the expected one. Small edits are likely: some queries use `CAST(... AS VARCHAR)` with no
+   length, which Databricks may reject. An edited query must still pass in DuckDB and
    PostgreSQL.
 2. **Results.** Two tables join the share: `synthetic_results` (case, population, expected,
-   actual) and `engine_runs` (package, commit, engine, date, matched, compared). Value set
-   contents stay in the private schema.
+   actual) and `engine_runs` (package, commit, engine, date, matched, compared). The value
+   set tables are never shared.
 3. **Customer data.** A notebook uses Pathling, an open-source Spark library, to turn a
    customer's FHIR files into the same input tables. It is accepted when it reproduces
    step 1. Pathling's documentation names Databricks Runtime 17.3 LTS and a cluster; it does
@@ -185,7 +202,8 @@ the maintainer labels `ready`.
    needed to share a product. For 52 packages the repository says the governing terms are
    unresolved. Recommended: list them with notices on every row, as the public site does,
    and say so at the top of the listing. The alternative is to list only the 19 packages
-   with a stated licence, most of which are shared libraries.
+   with a stated licence: 17 shared libraries and only 2 measures. The table builder is the
+   same either way, so work on it can start before this is settled.
 2. **Terms and privacy pages.** Listings take public links to both, and openquality.us has
    neither. The loop can draft them; the maintainer approves them.
 3. **Each public listing** is created only after the maintainer approves that listing.
