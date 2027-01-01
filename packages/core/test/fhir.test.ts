@@ -59,6 +59,12 @@ describe('buildLibrary', () => {
     expect(lib.version).toBe('0.5.0')
   })
 
+  it('gives no canonical of ours to a library included by package name', () => {
+    const source = `library M version '1.0.0'\ninclude hl7.fhir.uv.cql.FHIRHelpers version '4.0.1'\ninclude Status version '1.0.0'`
+    const related = buildLibrary({ path: 'cql/M.cql', source }, MANIFEST).relatedArtifact as Array<{ resource: string }>
+    expect(related.map((r) => r.resource)).toEqual([`${CANONICAL_BASE}/Library/Status`])
+  })
+
   it('states its includes as depends-on, sorted', () => {
     const related = buildLibrary(MAIN, MANIFEST).relatedArtifact as Array<{ type: string; resource: string }>
     expect(related).toHaveLength(2)

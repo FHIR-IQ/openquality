@@ -55,6 +55,13 @@ describe('parseIncludes', () => {
   it('returns an empty list when there are none', () => {
     expect(parseIncludes('define "X": true')).toEqual([])
   })
+
+  it('reads a package name before the library, with or without quotes', () => {
+    expect(parseIncludes(`include hl7.fhir.uv.cql.FHIRHelpers version '4.0.1' called FHIRHelpers\ninclude fhir.onc."us-quality-core".USQualityCoreCommon version '0.5.0'`)).toEqual([
+      { package: 'hl7.fhir.uv.cql', library: 'FHIRHelpers', version: '4.0.1', alias: 'FHIRHelpers' },
+      { package: 'fhir.onc.us-quality-core', library: 'USQualityCoreCommon', version: '0.5.0', alias: undefined },
+    ])
+  })
 })
 
 describe('parseValueSets', () => {

@@ -136,6 +136,21 @@ translator rejects that, so the runner changes the version in memory to the publ
 change. The files are not touched. See
 [`knowledge/corpus/2026-008`](../knowledge/corpus/).
 
+### Measures written for US Quality Core
+
+Some newer CMS drafts include libraries by package name, such as `hl7.fhir.uv.cql.FHIRHelpers`, and use the US Quality
+Core 0.5.0 model. For those, the runner downloads three published packages to `.cache/`, about 3 MB in all, and
+refuses a file whose SHA-256 is not the one recorded in [`shared.ts`](../packages/runner/src/shared.ts). No package
+in this repository needs them yet.
+
+The translator gets each library by its bare name, so a measure that reaches two libraries with one name is blocked.
+Include a package's library by its package name and version, and your own libraries by bare name and version, as usual.
+Start each include on its own line with no indent; the runner refuses one it cannot read.
+`oq fhir-bundle` and `oq fhir-package` do not include those libraries, and do not list them as dependencies of the
+Library resources, so another engine needs the packages too.
+`oq score` is blocked for these measures: it does not know the US Quality Core profiles yet, and would miss records
+with no sign that it had.
+
 ## In another CQL engine
 
 `pnpm oq fhir-bundle <package>` writes a FHIR Bundle with the Measure, its Library and every library it

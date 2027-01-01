@@ -141,6 +141,8 @@ export async function unsatisfiedIncludes(pkg: CorpusPackage, resolved: CorpusPa
   const out: UnsatisfiedInclude[] = []
   for (const { path, source } of own) {
     for (const include of parseIncludes(source)) {
+      // A library named with its package comes from that FHIR package, not from the corpus.
+      if (include.package) continue
       const versions = provided.get(include.library)
       if (versions?.has(include.version)) continue
       out.push({ path, library: include.library, version: include.version, available: [...(versions ?? [])].sort() })

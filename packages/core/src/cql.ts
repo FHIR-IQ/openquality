@@ -21,13 +21,17 @@ export interface CqlHeader {
 
 export interface CqlInclude {
   library: string
+  /** The package named before the library, as in `hl7.fhir.uv.cql.FHIRHelpers`. */
+  package?: string
   version: string
   alias?: string
 }
 
 const LIBRARY = /^library\s+([A-Za-z0-9_]+)\s+version\s+'([^']+)'/m
 const USING = /^using\s+([A-Za-z0-9_]+)(?:\s+version\s+'([^']+)')?/m
-const INCLUDE = /^include\s+([A-Za-z0-9_]+)\s+version\s+'([^']+)'(?:\s+called\s+([A-Za-z0-9_]+))?/gm
+// A package name may come first, with quotes around a part that needs them:
+// `fhir.onc."us-quality-core".USQualityCoreCommon`.
+const INCLUDE = /^include\s+((?:(?:[A-Za-z0-9_]+|"[^"\n]*")\.)*)([A-Za-z0-9_]+)\s+version\s+'([^']+)'(?:\s+called\s+([A-Za-z0-9_]+))?/gm
 
 export function parseHeader(cql: string): CqlHeader | undefined {
   const library = cql.match(LIBRARY)
@@ -37,7 +41,12 @@ export function parseHeader(cql: string): CqlHeader | undefined {
 }
 
 export function parseIncludes(cql: string): CqlInclude[] {
-  return [...cql.matchAll(INCLUDE)].map((m) => ({ library: m[1], version: m[2], alias: m[3] }))
+  return [...cql.matchAll(INCLUDE)].map((m) => ({
+    library: m[2],
+    ...(m[1] ? { package: m[1].slice(0, -1).replaceAll('"', '') } : {}),
+    version: m[3],
+    alias: m[4],
+  }))
 }
 
 /**
