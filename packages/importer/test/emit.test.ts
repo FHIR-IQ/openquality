@@ -168,11 +168,13 @@ describe('emitReadme', () => {
     expect(emitReadme(PLAN)).toContain('Percentage of patients 18-75 years of age with diabetes.')
   })
 
-  it('leaves known limitations empty and asks for contributions', () => {
+  it('points to the known issues instead of saying there are none', () => {
     const readme = emitReadme(PLAN)
     expect(readme).toContain('## Known Limitations')
-    expect(readme).toContain('None recorded yet')
-    expect(readme).toContain('knowledge/')
+    expect(readme).not.toContain('None recorded')
+    expect(readme).toContain(`https://openquality.us/library#${PLAN.id}`)
+    expect(readme).toContain('the entries under `corpus/` and `cql/` in [`knowledge/`](../../../knowledge/)')
+    expect(readme).toContain('It does not mean that there are no problems.')
   })
 
   it('states the upstream commit in provenance', () => {
@@ -239,5 +241,11 @@ describe('library packages', () => {
     expect(checkReadmeSections(readme)).toEqual([])
     expect(readme.indexOf('cms/a-measure')).toBeLessThan(readme.indexOf('cms/b-measure'))
     expect(readme).toContain("QICoreCommon version '4.0.000'")
+  })
+
+  it('point a library README to the known issues instead of saying there are none', () => {
+    const readme = emitLibraryReadme(LIBRARY)
+    expect(readme).not.toContain('None recorded')
+    expect(readme).toContain('[`knowledge/`](../../../knowledge/) for entries that name this library or a measure')
   })
 })

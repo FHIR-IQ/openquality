@@ -61,8 +61,9 @@ packages in this collection, directly or through another library:
 
 ## Known Limitations
 
-None recorded yet. If you have found something a future implementer of a measure
-that uses this library should know, file it in [`knowledge/`](../../../knowledge/).
+This file is generated, and known issues are not copied into it. Look in
+[`knowledge/`](../../../knowledge/) for entries that name this library or a measure
+that uses it. If you have found something a future implementer should know, file it there.
 
 ## Provenance
 

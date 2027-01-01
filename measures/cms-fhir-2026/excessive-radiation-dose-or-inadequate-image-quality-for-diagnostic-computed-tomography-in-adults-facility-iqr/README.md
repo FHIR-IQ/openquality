@@ -15,9 +15,11 @@ repository; [`docs/running-measures.md`](../../../docs/running-measures.md) says
 
 ## Known Limitations
 
-None recorded yet. This section is deliberately empty rather than filled in
-automatically: known limitations are exactly the knowledge that is not written
-down anywhere, and inventing them would be worse than leaving the gap visible.
+This file is generated, and known issues are not copied into it. See
+[what implementers recorded about this measure](https://openquality.us/library#cms/excessive-radiation-dose-or-inadequate-image-quality-for-diagnostic-computed-tomography-in-adults-facility-iqr),
+and the entries under `corpus/` and `cql/` in [`knowledge/`](../../../knowledge/), which cover
+more than one measure. Some of those name the measures they affect. If you find nothing,
+nothing has been recorded here. It does not mean that there are no problems.
 
 If you have implemented this measure and hit something a future implementer
 should know, that is the most useful contribution you can make here. File it
