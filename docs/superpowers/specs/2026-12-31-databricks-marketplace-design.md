@@ -1,0 +1,196 @@
+# Open Quality on Databricks: design
+
+Date: 2026-12-31
+Status: Draft, waiting for the maintainer's approval. Nothing here is built.
+
+## Intent
+
+Data teams that run on Databricks should be able to find Open Quality's measures in
+Databricks Marketplace, read them, ask an agent about them, and later run them on their
+own data. The maintainer asked for the measures, the MCP server and agent skills to be
+offered there the way AINPI, a sister project, offers provider directory data, followed by
+a Genie agent and an ontology for quality measures.
+
+The maintainer chose the order on 2026-12-31: the catalog first, then running measures,
+then the full engine.
+
+## Goals
+
+1. **Catalog.** Three free public listings: measure tables, the MCP server, agent skills.
+2. **Running measures.** Five measures run on a Databricks SQL warehouse over their
+   synthetic patients, with every population count equal to the expected one. A Genie
+   agent answers questions about the measures and those results.
+3. **Full engine.** A customer maps their own data to the measures. Starts when a real
+   customer asks for it.
+
+## Non-goals
+
+- Changing what the corpus holds, or its licence and terminology rules.
+- Shipping value set contents. Customers load their own from VSAC.
+- Running CQL inside Databricks. The repository's runner already does that elsewhere.
+- Paid listings. "Full scope services" is read as paid help on a customer's own data. It
+  could be a request-access listing after a first engagement has been delivered.
+
+## Anti-goals: failure even if it works
+
+- A row of measure content that reaches a customer without its rights statement and notice.
+- A listing that says something the code does not enforce or nobody has checked.
+- Synthetic results that can be mistaken for real performance.
+- Wording that suggests CMS, a measure steward or Databricks endorses this.
+
+## What is known
+
+Checked on 2026-12-31 in the FHIR IQ Databricks workspace, in this repository, and in the
+Databricks documentation.
+
+| Fact | Consequence |
+|---|---|
+| FHIR IQ has an approved provider profile and three public AINPI listings. | No new application. |
+| `main` has 71 packages: 54 measures and 17 shared libraries. Another 160 are on `site/explorer-and-guides`. | The first load is 71. Later loads follow what merges to `main`. |
+| 52 of the 71 have `license: NOASSERTION` and carry notices from the measure's authors. | See "Decisions for the maintainer". |
+| `measures/` on `main` is about 41 MB. | Storage and transfer are small. AINPI's move to other storage is not needed. |
+| Marketplace lists four sign-in types for an MCP server and no "none". `https://openquality.us/mcp` has no sign-in and returned the same tool list with a made-up bearer token. | List it as bearer token and tell people any text works. Installing it from Marketplace is untested. |
+| 59 packages have a SQL version, all on the website branch. Their tests pass in DuckDB and PostgreSQL. None has been run on Databricks. | Stage 2 waits for its five measures to reach `main`. |
+| Skill files could not be uploaded to Databricks default storage (AINPI, December 2026). | Use the S3-backed catalog AINPI already has. |
+| Sharing a Genie agent is in beta. It is a fixed snapshot and cannot include metric views. | The stage 2 agent uses tables, not metric views. |
+| No documented way was found to share an ontology, or for a third party to publish a Genie for Industries engine. | Customers get definitions as table comments and a file. |
+
+## Approaches
+
+| Approach | Trade-off |
+|---|---|
+| **Catalog, then running, then engine (chosen)** | Something public soon, on features AINPI has already used. At first people can look measures up but not run them. |
+| Running measures first | The strongest demo, but nothing is listed until SQL measures merge and pass on Databricks. |
+| Everything at once | The largest build, and it depends most on beta features. |
+
+## Stage 1: the catalog
+
+### Tables
+
+`tools/databricks/build-tables.ts` reads the repository and writes one newline-delimited
+JSON file per table to an ignored `dist/databricks/`. It uses no network and no clock, so
+the same commit always gives the same bytes. Output is not committed.
+
+| Table | One row per | Main columns |
+|---|---|---|
+| `packages` | package version | id, version, kind, title, steward, identifiers, data model, collection, level, relationship, modifications |
+| `files` | file in a package, except test cases | package, path, type, text, SHA-256 |
+| `value_set_references` | package and value set | package, OID, canonical URL, version. Never the codes inside |
+| `dependencies` | package and library it uses | package, library, version |
+| `known_issues` | knowledge entry | id, title, type, status, measure, version, summary, text, page |
+| `test_cases` | synthetic patient | package, case, description, FHIR Bundle as text, expected counts |
+
+Every table except `known_issues` carries `license`, `rights_statement`, `notices` and
+`source_commit` on each row, copied from the manifest without changes. `known_issues`
+carries `source_commit`. Each table and column has a comment.
+
+Tests hold the row counts equal to `site/index.json`, the file text equal to the
+repository, and the notices equal to the manifests. A test runs the repository's own
+content scanner over the output.
+
+### Publishing
+
+`tools/databricks/publish.ts` calls the `databricks` command line tool with the
+maintainer's existing sign-in. It has separate steps: upload, load, comments, share,
+check. It prints what it would do unless given `--apply`. After each step it reads the
+result back, because AINPI found that Databricks can accept a field and silently drop it.
+
+- Tables: schema `workspace.openquality`. Share: `openquality-measures`.
+- Skills: schema `ainpi_skills.quality_measures`. Share: `openquality-agent-skills`.
+- No secrets in the repository, and nothing runs from CI. Publishing is done by hand from
+  a commit on `main`.
+- A takedown removes the rows and reloads the share the same day. The listing can stay.
+
+### Listings
+
+The wording lives in `docs/databricks-listings.md` and is reviewed like code. Each listing
+is free, instantly available and by FHIR IQ.
+
+1. **Open Quality measures.** The six tables and one notebook: find a measure, read its
+   notice, CQL, value set references, known issues and test cases.
+2. **Open Quality MCP server.** The five existing tools at `https://openquality.us/mcp`.
+3. **Open Quality skills.** See below.
+
+### Skills
+
+Kept in `databricks/skills/`, one folder each. They install in Claude Code from this
+repository as well.
+
+| Skill | Teaches an agent to |
+|---|---|
+| `find-a-measure` | Search the tables or the MCP server, and always give version, notice and known issues |
+| `run-a-measure` | Run a package with the repository's runner and read the differences correctly |
+| `load-value-sets` | Get value sets with the user's own VSAC account, and not redistribute them |
+
+### Ontology, first part
+
+`databricks/ontology.yaml` defines the concepts: measure, library, population, value set
+reference, test case, steward, known issue, and how they relate. It generates the table and
+column comments and a Turtle file. A test fails if a table column has no definition.
+
+### Done when
+
+Each listing installs in a workspace, the notebook runs top to bottom, the MCP server
+answers from inside Databricks, and each skill completes one real question.
+
+## Stage 2: running measures
+
+Starts when the five packages are on `main`. Proposed set, all written by this project:
+`pqi-01-diabetes-short-term-complications`, `follow-up-after-psychiatric-hospitalization`,
+`pharmacotherapy-for-opioid-use-disorder`, `contraceptive-care-postpartum`,
+`screening-for-metabolic-disorders-ipf`.
+
+1. **Same query, new engine.** The repository's view evaluator makes the input tables from
+   the synthetic patients. They are loaded with the value set tables into a private schema,
+   and each measure's SQL runs unchanged on the warehouse. Every count must equal the
+   expected one. If a query needs changing, the changed text must still pass in DuckDB and
+   PostgreSQL.
+2. **Results.** Two tables join the share: `synthetic_results` (case, population, expected,
+   actual) and `engine_runs` (package, commit, engine, date, matched, compared). Value set
+   contents stay in the private schema.
+3. **Customer data.** A notebook uses Pathling, an open-source Spark library, to turn a
+   customer's FHIR files into the same input tables. It is accepted when it reproduces
+   step 1. Pathling's documentation names Databricks Runtime 17.3 LTS and a cluster; it does
+   not say whether serverless works.
+4. **Genie agent.** Built over the shared tables with written instructions and example SQL.
+   At least 30 benchmark questions have answers taken from the repository, and at least 8
+   must be refused, such as HEDIS logic, real performance rates, or a value set's codes.
+   Sharing it with customers waits until the beta is tested.
+5. **Ontology in the workspace.** A "Quality Measures" domain with pages generated from
+   `ontology.yaml`, created as drafts for the maintainer to publish.
+
+## Stage 3: the full engine
+
+Not designed in detail. It adds a skill that maps a customer's tables to the measure
+inputs, metric views for rates, and an approval step by a clinician or quality lead. It
+starts with a named customer and gets its own design.
+
+## Cost
+
+Loading and testing use the existing small warehouse, which stops itself when idle. A full
+copy of the stage 1 data is about 41 MB, so AINPI's transfer bill ($29.91 in 30 days, for a
+much larger archive) is an upper guide, not an estimate. The publish check prints the
+warehouse time used.
+
+## How the work is split
+
+One pull request at a time, each passing the council: (1) table builder and ontology file,
+(2) publisher and listing wording, (3) skills. Then stage 2: (4) running on Databricks,
+(5) the customer notebook, (6) the Genie agent and workspace ontology. Each needs an issue
+the maintainer labels `ready`.
+
+## Decisions for the maintainer
+
+1. **Measures with unresolved rights.** Databricks' provider policy asks for all rights
+   needed to share a product. For 52 packages the repository says the governing terms are
+   unresolved. Recommended: list them with notices on every row, as the public site does,
+   and say so at the top of the listing. The alternative is to list only the 19 packages
+   with a stated licence, most of which are shared libraries.
+2. **Terms and privacy pages.** Listings take public links to both, and openquality.us has
+   neither. The loop can draft them; the maintainer approves them.
+3. **Each public listing** is created only after the maintainer approves that listing.
+
+## Left to the builder
+
+File names inside `tools/databricks/`, exact column types, how the notebook is exported,
+and the wording of comments.
