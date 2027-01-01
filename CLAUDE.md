@@ -112,7 +112,7 @@ everything else is a pure function over strings, which is what makes it testable
 without a fixture repo.
 
 Flow: `upstream.ts` (fetch/extract, cached in `.cache/`) → `measure.ts` (read
-FHIR `Measure`) → `cql.ts` (parse headers, strip licensed display text) →
+FHIR `Measure`) → `cql.ts` (parse headers, strip licensed display text, rename CPT codes) →
 `naming.ts` (slug, semver) → `plan.ts` (decide import vs. skip; resolve included
 libraries transitively; plan each shared library as its own package) → `emit.ts`
 (manifest + README text, for measures and for libraries) → `tests.ts` (read the upstream test cases into
@@ -215,8 +215,10 @@ ever — NCQA licensing excludes it permanently. `TERMINOLOGY.md` is the
 user-facing statement of these rules and must stay in sync with the code.
 
 Twelve CPT declarations across six upstream CQL files are stripped of their
-`display` clauses at import; the affected packages are marked `derived` with the
-exact codes named in `modifications`.
+`display` clauses at import, and the code is renamed to its system and number
+(`"CPT 99211"`), because upstream often names a code after its descriptor. The
+affected packages are marked `derived` with the exact codes named in
+`modifications`. Other packages get a warning for such a name, never an error.
 
 ## Development loop
 

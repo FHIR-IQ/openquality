@@ -546,7 +546,7 @@
             },
             {
               "url": "statement",
-              "valueString": "define \"Has Qualifying Encounter\":\n  exists ( ( ( [Encounter: type in \"Outpatient Consultation\"]\n        union [Encounter: type in \"Office Visit\"]\n        union ( [Encounter] E\n            where exists ( ( E.type ) T\n                where T ~ \"Postoperative follow-up visit, normally included in the surgical package, to indicate that an evaluation and management service was performed during a postoperative period for a reason(s) related to the original procedure\"\n            )\n        )\n        union [Encounter: type in \"Telephone Visits\"]\n        union [Encounter: type in \"Virtual Encounter\"]\n    ).isEncounterPerformed ( ) ) ValidEncounters\n      where ValidEncounters.period.toInterval ( ) during day of Interval[\"August 1 Year Prior to the Measurement Period\", end of \"Measurement Period\"]\n  )"
+              "valueString": "define \"Has Qualifying Encounter\":\n  exists ( ( ( [Encounter: type in \"Outpatient Consultation\"]\n        union [Encounter: type in \"Office Visit\"]\n        union ( [Encounter] E\n            where exists ( ( E.type ) T\n                where T ~ \"CPT 99024\"\n            )\n        )\n        union [Encounter: type in \"Telephone Visits\"]\n        union [Encounter: type in \"Virtual Encounter\"]\n    ).isEncounterPerformed ( ) ) ValidEncounters\n      where ValidEncounters.period.toInterval ( ) during day of Interval[\"August 1 Year Prior to the Measurement Period\", end of \"Measurement Period\"]\n  )"
             },
             {
               "url": "displaySequence",

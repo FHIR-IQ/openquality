@@ -25,6 +25,39 @@ import {
 const ROOT = join(import.meta.dirname, '../..')
 const BASELINE = join(import.meta.dirname, 'fixtures/library-sets-2026-10-12.json')
 
+/**
+ * Six measures whose own library changed after the fixture was recorded: the
+ * importer renamed CPT codes to their system and number, and nothing else in
+ * the file. Only the hash of that one library is replaced. Its identity and
+ * edges, and every other library, are still held to the fixture.
+ */
+const RENAMED_CODES: Record<string, { name: string; cqlSha256: string }> = {
+  'cms/appropriate-testing-for-pharyngitis': {
+    name: 'CMS146FHIRAppropriateTestingforPharyngitis',
+    cqlSha256: 'ada36ffdf9ba01f19d85a22fddab94f5792274a687a61cebc121f878bf97ee50',
+  },
+  'cms/childhood-immunization-status': {
+    name: 'CMS117FHIRChildhoodImmunizationStatus',
+    cqlSha256: '638eceab0883cdeac82aa737e7501a2b014c4cdba9012997bc4bc6b53483eacb',
+  },
+  'cms/closing-the-referral-loop-receipt-of-specialist-report': {
+    name: 'CMS50FHIRCRLReceiptofSpecialistReport',
+    cqlSha256: '62383f234cf9de3e72e644f1e75a1cbaff24ad57d737c877f2cc16665aba4cba',
+  },
+  'cms/diabetes-glycemic-status-assessment-greater-than-9': {
+    name: 'CMS122FHIRDiabetesAssessGreaterThan9Percent',
+    cqlSha256: '4bc8395ab74d98a123a4faf496b2636457348fb5a2e12a886a43bf37b87c24bb',
+  },
+  'cms/functional-status-assessment-for-total-hip-replacement': {
+    name: 'CMS56FHIRFunctionalStatusAssessmentforTotalHipReplacement',
+    cqlSha256: '1d6e5e4a207b10aa8829cfa867afc20fc39400df7565f15905c9cab6ac8f00fa',
+  },
+  'cms/oncology-medical-and-radiation-pain-intensity-quantified': {
+    name: 'OncologyPainIntensityQuantifiedFHIR',
+    cqlSha256: '7a1373ae5cf55ac6962d5532d611bbc9efedee116cb089de8c093b752c180b70',
+  },
+}
+
 async function readPackage(pkg: CorpusPackage): Promise<{ cql: CqlFile[]; resources: FhirResourceFile[] }> {
   const cql: CqlFile[] = []
   const resources: FhirResourceFile[] = []
@@ -72,7 +105,11 @@ describe('shared library packages', () => {
         }))
         .sort((a, b) => (a.id < b.id ? -1 : 1))
 
-      expect(actual, id).toEqual(expected)
+      const renamed = RENAMED_CODES[id]
+      const wanted = (expected as { name: string }[]).map((library) =>
+        library.name === renamed?.name ? { ...library, cqlSha256: renamed.cqlSha256 } : library,
+      )
+      expect(actual, id).toEqual(wanted)
     }
   })
 })

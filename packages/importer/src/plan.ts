@@ -1,4 +1,14 @@
-import { parseHeader, parseIncludes, parseValueSets, stripRestrictedDisplays } from './cql.js'
+import {
+  parseHeader,
+  parseIncludes,
+  parseValueSets,
+  renameCodes,
+  renameCodesInJson,
+  renameConflict,
+  restrictedCodeRenames,
+  stripRestrictedDisplays,
+} from './cql.js'
+import type { CodeRename } from './cql.js'
 import { librarySlug, normalizeVersion, packageId, slugFor } from './naming.js'
 import { readNotices, stripMeasureDisplays, type UpstreamMeasure } from './measure.js'
 import type { LibraryPlan, PackagePlan, PackageRef } from './emit.js'
@@ -93,8 +103,16 @@ export function planPackage(
     return skip(`the CQL declares an unmapped data model, "${header.model ?? 'none'}"`)
   }
 
-  const { cql, removed } = stripRestrictedDisplays(cqlSource)
-  const measureResource = stripMeasureDisplays(measureJson)
+  const { cql: strippedCql, removed } = stripRestrictedDisplays(cqlSource)
+  const renames = restrictedCodeRenames(strippedCql)
+  const conflict = renameConflict(strippedCql, renames)
+  if (conflict) return skip(`a code cannot be renamed to ${conflict}, because that name is already taken`)
+  const cql = renameCodes(strippedCql, renames)
+  const strippedMeasure = stripMeasureDisplays(measureJson)
+  const measureResource = {
+    json: renameCodesInJson(strippedMeasure.json, renames),
+    removed: strippedMeasure.removed,
+  }
 
   const slug = slugFor(measure.title)
 
@@ -111,6 +129,9 @@ export function planPackage(
       `removed licensed display text from ${n} ${n === 1 ? 'coding' : 'codings'} in the ` +
         `Measure resource: ${measureResource.removed.join(', ')}`,
     )
+  }
+  if (renames.length > 0) {
+    modifications.push(renameNote(renames, measureResource.json !== strippedMeasure.json))
   }
 
   const measureFileName = `Measure-${measure.name}.json`
@@ -193,6 +214,11 @@ export function planLibrary(
   if (!dataModel) return skip(`the CQL declares an unmapped data model, "${header.model ?? 'none'}"`)
 
   const { cql, removed } = stripRestrictedDisplays(source)
+  // Another package could refer to a renamed code in a shared library, and this
+  // plan cannot see that package. No shared library upstream declares one today.
+  if (restrictedCodeRenames(cql).length > 0) {
+    return skip('the library names a code from a system whose descriptors are licensed')
+  }
   const slug = librarySlug(name)
   const modifications =
     removed.length > 0
@@ -224,4 +250,14 @@ export function planLibrary(
       },
     },
   }
+}
+
+/** Names the Measure resource only when renaming changed it, since it is a separate file. */
+function renameNote(renames: CodeRename[], inMeasure: boolean): string {
+  return (
+    `renamed ${renames.length} ${renames.length === 1 ? 'code' : 'codes'} whose name can carry ` +
+    `licensed descriptor text, to the code system and number, in the CQL` +
+    `${inMeasure ? ' and in the CQL text the Measure resource carries' : ''}: ` +
+    renames.map((r) => r.code).join(', ')
+  )
 }

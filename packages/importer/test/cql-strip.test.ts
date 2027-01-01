@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { checkTerminology } from '@openquality/core'
-import { stripRestrictedDisplays } from '../src/cql.js'
+import { checkCodeNames, checkTerminology } from '@openquality/core'
+import {
+  renameCodes,
+  renameCodesInJson,
+  restrictedCodeRenames,
+  stripRestrictedDisplays,
+} from '../src/cql.js'
 
 const CQL = [
   `library Example version '1.0.000'`,
@@ -42,5 +47,33 @@ describe('stripRestrictedDisplays', () => {
   it('is a no-op on CQL with no restricted system', () => {
     const clean = [`library A version '1.0.000'`, `define "X": true`].join('\n')
     expect(stripRestrictedDisplays(clean)).toEqual({ cql: clean, removed: [] })
+  })
+})
+
+describe('renaming codes from restricted systems', () => {
+  const source = `${stripRestrictedDisplays(CQL).cql}define "Visit": [Encounter: "Office visit"]\n`
+  const renames = restrictedCodeRenames(source)
+
+  it('names each code by system and number, and leaves other systems alone', () => {
+    expect(renames.map((r) => r.to)).toEqual(['"CPT 97804"', '"CPT 99211"'])
+  })
+
+  it('renames the declaration and every reference', () => {
+    const cql = renameCodes(source, renames)
+    expect(cql).toContain(`code "CPT 99211": '99211' from "CPT"`)
+    expect(cql).toContain('define "Visit": [Encounter: "CPT 99211"]')
+    expect(cql).not.toContain('Office visit')
+    expect(checkCodeNames('cql/Example.cql', cql)).toEqual([])
+  })
+
+  it('renames inside CQL held in a JSON string, and keeps the JSON valid', () => {
+    const json = JSON.stringify({ statement: source, other: 'Office visit' })
+    const out = JSON.parse(renameCodesInJson(json, renames))
+    expect(out.statement).toBe(renameCodes(source, renames))
+    expect(out.other).toBe('Office visit')
+  })
+
+  it('changes nothing when there is nothing to rename', () => {
+    expect(restrictedCodeRenames(renameCodes(source, renames))).toEqual([])
   })
 })

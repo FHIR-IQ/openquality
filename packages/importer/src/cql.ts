@@ -1,4 +1,4 @@
-import { codeSystemAliases, parseHeader, parseIncludes, policyFor } from '@openquality/core'
+import { codeSystemAliases, parseHeader, parseIncludes, policyFor, restrictedCodeNames } from '@openquality/core'
 
 // parseHeader and parseIncludes moved to @openquality/core so the CLI can reach
 // them without depending on the importer. Re-exported here because this
@@ -82,4 +82,51 @@ export function stripRestrictedDisplays(cql: string): StripResult {
   })
 
   return { cql: rewritten, removed }
+}
+
+export interface CodeRename {
+  /** The quoted name upstream declares, quotes included. */
+  from: string
+  /** The quoted name to use instead, such as `"CPT 99211"`. */
+  to: string
+  /** "<system name> <code>". */
+  code: string
+}
+
+/**
+ * Upstream often names a code after its descriptor, so stripping the display
+ * clause leaves the same licensed words in the name. This gives each code from
+ * a restricted system its system and number as a name.
+ */
+export function restrictedCodeRenames(cql: string): CodeRename[] {
+  return restrictedCodeNames(cql).map(({ name, label }) => ({
+    from: `"${name}"`,
+    to: `"${label}"`,
+    code: label,
+  }))
+}
+
+/**
+ * The first code whose new name is not free, or undefined. The new name must
+ * not appear anywhere in the CQL, in any role, and no two codes may share one.
+ * The old name needs no check: CQL allows one declaration per name in a library.
+ */
+export function renameConflict(cql: string, renames: CodeRename[]): string | undefined {
+  return renames.find(
+    (r) => cql.includes(r.to) || renames.filter((other) => other.to === r.to).length > 1,
+  )?.code
+}
+
+/** Applies renames to CQL text: the declaration and every reference to it. */
+export function renameCodes(cql: string, renames: CodeRename[]): string {
+  return renames.reduce((text, r) => text.replaceAll(r.from, r.to), cql)
+}
+
+/**
+ * Applies renames to the CQL text a FHIR resource carries inside JSON strings.
+ * Works on the raw text, so a resource with no such text keeps its bytes.
+ */
+export function renameCodesInJson(json: string, renames: CodeRename[]): string {
+  const escaped = (quoted: string) => JSON.stringify(quoted).slice(1, -1)
+  return renames.reduce((text, r) => text.replaceAll(escaped(r.from), escaped(r.to)), json)
 }

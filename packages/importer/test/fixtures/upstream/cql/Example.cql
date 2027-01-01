@@ -14,3 +14,6 @@ code "Glucose management indicator": '97506-0' from "LOINC" display 'Glucose man
 
 define "Initial Population":
   AgeInYearsAt(start of "Measurement Period") between 18 and 75
+
+define "Example Procedure":
+  exists [Procedure: "Medical nutrition therapy"]

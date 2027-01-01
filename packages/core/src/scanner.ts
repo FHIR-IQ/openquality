@@ -1,6 +1,6 @@
 import { parse as parseYaml } from 'yaml'
 import type { Finding } from './report.js'
-import { CPT_SYSTEM, checkTerminology } from './terminology.js'
+import { CPT_SYSTEM, checkCodeNames, checkTerminology } from './terminology.js'
 
 /** Phrases that assert ownership, as opposed to merely naming a program. */
 const COPYRIGHT_CLAIMS = [
@@ -143,7 +143,7 @@ export function scanContent(path: string, content: string): Finding[] {
     }
   }
 
-  findings.push(...checkTerminology(path, content))
+  findings.push(...checkTerminology(path, content), ...checkCodeNames(path, content))
 
   return findings
 }

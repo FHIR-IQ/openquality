@@ -49,6 +49,34 @@ describe('planPackage', () => {
     expect(result.cql).not.toContain('display')
   })
 
+  const CPT = `codesystem "CPT": 'http://www.ama-assn.org/go/cpt'`
+
+  it('renames a CPT code in the CQL and in the CQL the Measure resource carries', () => {
+    const define = 'define "Visit": exists [Encounter: "Example name"]'
+    const cql = [CQL, CPT, `code "Example name": '99211' from "CPT"`, define].join('\n')
+    const renamed = 'define "Visit": exists [Encounter: "CPT 99211"]'
+    const result = planPackage(MEASURE, cql, CONTEXT, JSON.stringify({ statement: define }))
+    expect(result.cql).toContain(`code "CPT 99211": '99211' from "CPT"`)
+    expect(result.cql).toContain(renamed)
+    expect(result.cql).not.toContain('Example name')
+    expect(JSON.parse(result.measureJson ?? '').statement).toBe(renamed)
+    expect(result.plan?.provenance.modifications?.[0]).toContain('in the CQL and in the CQL text the Measure')
+
+    const cqlOnly = planPackage(MEASURE, cql, CONTEXT, '{}')
+    expect(cqlOnly.plan?.provenance.modifications?.[0]).toContain('in the CQL: CPT 99211')
+  })
+
+  it.each([
+    ['the new name is already a definition', 'define private "CPT 99211": true'],
+    ['the new name is already an include alias', `include Other version '1' called "CPT 99211"`],
+    ['two names would become one', `code "Second name": '99211' from "CPT"`],
+  ])('skips the measure when %s', (_, other) => {
+    const cql = [CQL, CPT, `code "Example name": '99211' from "CPT"`, other].join('\n')
+    const result = planPackage(MEASURE, cql, CONTEXT)
+    expect(result.plan).toBeUndefined()
+    expect(result.skipped?.reason).toContain('CPT 99211')
+  })
+
   it('marks the package unmodified when nothing was stripped', () => {
     expect(planPackage(MEASURE, CQL, CONTEXT).plan?.provenance.relationship).toBe('unmodified')
   })
@@ -157,6 +185,18 @@ describe('planLibrary', () => {
 
   it('maps FHIR to fhir-r4', () => {
     expect(planLibrary('FHIRHelpers', available, CONTEXT, ['cms/m']).plan?.dataModel).toBe('fhir-r4')
+  })
+
+  it('skips a library that names a CPT code, since other packages may refer to the name', () => {
+    const source = [
+      `library Shared version '1.0.000'`,
+      `using QICore version '6.0.0'`,
+      `codesystem "CPT": 'http://www.ama-assn.org/go/cpt'`,
+      `code "Example name": '99211' from "CPT"`,
+    ].join('\n')
+    const result = planLibrary('Shared', new Map([['Shared', source]]), CONTEXT, ['cms/m'])
+    expect(result.plan).toBeUndefined()
+    expect(result.skipped?.reason).toContain('descriptors are licensed')
   })
 
   it('skips a library with no header rather than guessing its identity', () => {

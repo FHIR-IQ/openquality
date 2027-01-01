@@ -20,11 +20,11 @@ valueset "Preventive Care, Established Office Visit, 0 to 17": 'http://cts.nlm.n
 valueset "Psych Visit Diagnostic Evaluation": 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.526.3.1492'
 valueset "Referral": 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.101.12.1046'
 
-code "Developmental test administration (including assessment of fine and/or gross motor, language, cognitive level, social, memory and/or executive functions by standardized developmental instruments when performed), by physician or other qualified health care professional, with interpretation and report; first hour": '96112' from "CPT"
-code "Health behavior assessment, or re-assessment (ie, health-focused clinical interview, behavioral observations, clinical decision making)": '96156' from "CPT"
-code "Psychological or neuropsychological test administration and scoring by physician or other qualified health care professional, two or more tests, any method; first 30 minutes": '96136' from "CPT"
-code "Psychological or neuropsychological test administration and scoring by technician, two or more tests, any method; first 30 minutes": '96138' from "CPT"
-code "Psychotherapy for crisis; first 60 minutes": '90839' from "CPT"
+code "CPT 96112": '96112' from "CPT"
+code "CPT 96156": '96156' from "CPT"
+code "CPT 96136": '96136' from "CPT"
+code "CPT 96138": '96138' from "CPT"
+code "CPT 90839": '90839' from "CPT"
 
 parameter "Measurement Period" Interval<DateTime>
 
@@ -67,19 +67,19 @@ define "Has Encounter from Valuesets during Measurement Period":
 define "Has Encounter from DRCs during Measurement Period":
   exists ( ( [Encounter] EncDRC
       where exists ( ( EncDRC.type ) T
-          where T ~ "Psychological or neuropsychological test administration and scoring by physician or other qualified health care professional, two or more tests, any method; first 30 minutes"
+          where T ~ "CPT 96136"
       )
         or exists ( ( EncDRC.type ) T
-            where T ~ "Psychological or neuropsychological test administration and scoring by technician, two or more tests, any method; first 30 minutes"
+            where T ~ "CPT 96138"
         )
         or exists ( ( EncDRC.type ) T
-            where T ~ "Psychotherapy for crisis; first 60 minutes"
+            where T ~ "CPT 90839"
         )
         or exists ( ( EncDRC.type ) T
-            where T ~ "Developmental test administration (including assessment of fine and/or gross motor, language, cognitive level, social, memory and/or executive functions by standardized developmental instruments when performed), by physician or other qualified health care professional, with interpretation and report; first hour"
+            where T ~ "CPT 96112"
         )
         or exists ( ( EncDRC.type ) T
-            where T ~ "Health behavior assessment, or re-assessment (ie, health-focused clinical interview, behavioral observations, clinical decision making)"
+            where T ~ "CPT 96156"
         ) ) Encounter
       where Encounter.status = 'finished'
         and Encounter.period during day of "Measurement Period"
@@ -98,12 +98,12 @@ define "Has Encounter during Measurement Period":
 
 define "Has Intervention during Measurement Period":
   exists ( ( ( ["Procedure": "Behavioral/Neuropsych Assessment"]
-        union ["Procedure": "Health behavior assessment, or re-assessment (ie, health-focused clinical interview, behavioral observations, clinical decision making)"]
-        union ["Procedure": "Psychological or neuropsychological test administration and scoring by physician or other qualified health care professional, two or more tests, any method; first 30 minutes"]
-        union ["Procedure": "Psychological or neuropsychological test administration and scoring by technician, two or more tests, any method; first 30 minutes"]
-        union ["Procedure": "Psychotherapy for crisis; first 60 minutes"]
+        union ["Procedure": "CPT 96156"]
+        union ["Procedure": "CPT 96136"]
+        union ["Procedure": "CPT 96138"]
+        union ["Procedure": "CPT 90839"]
         union ["Procedure": "Psych Visit Diagnostic Evaluation"]
-        union ["Procedure": "Developmental test administration (including assessment of fine and/or gross motor, language, cognitive level, social, memory and/or executive functions by standardized developmental instruments when performed), by physician or other qualified health care professional, with interpretation and report; first hour"]
+        union ["Procedure": "CPT 96112"]
     ).isProcedurePerformed ( ) ) ValidIntervention
       where ValidIntervention.performed.toInterval ( ) during day of "Measurement Period"
   )

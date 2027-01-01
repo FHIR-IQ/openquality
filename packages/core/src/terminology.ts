@@ -160,6 +160,53 @@ function checkCqlDisplays(path: string, content: string): Finding[] {
   return findings
 }
 
+/** A code declaration's name, code and code system alias, with or without display text. */
+const CODE_NAME =
+  /^[ \t]*code\s+"((?:[^"\\]|\\.)*)"\s*:\s*'((?:[^'\\]|\\.)*)'\s+from\s+"((?:[^"\\]|\\.)*)"/gim
+
+export interface RestrictedCodeName {
+  /** The name as written between the quotes. */
+  name: string
+  code: string
+  alias: string
+  /** "<system name> <code>", the name that carries no descriptor. */
+  label: string
+}
+
+/**
+ * Codes from a restricted system that are named anything but their system and
+ * number. The importer renames what this returns, and the check below reports
+ * it, so the two cannot disagree about which codes they mean.
+ */
+export function restrictedCodeNames(content: string): RestrictedCodeName[] {
+  const aliases = codeSystemAliases(content)
+  const names: RestrictedCodeName[] = []
+  for (const [, name, code, alias] of matchesIn(CODE_NAME, content)) {
+    const policy = policyFor(aliases.get(alias) ?? '')
+    if (!policy || policy.displayAllowed) continue
+    const label = `${policy.name} ${code}`
+    if (name !== label) names.push({ name, code, alias, label })
+  }
+  return names
+}
+
+/**
+ * An author can also carry a descriptor as the name of the code. This check
+ * cannot tell a descriptor from the author's own words, so it warns and never
+ * blocks a level. The message leaves the name out, because findings are posted
+ * in public pull request comments and the name could be the descriptor.
+ */
+export function checkCodeNames(path: string, content: string): Finding[] {
+  return restrictedCodeNames(content).map(({ code, alias, label }) => ({
+    check: 'content.forbidden',
+    severity: 'warning',
+    message:
+      `code '${code}' from "${alias}" is not named by its system and number. If its name is the ` +
+      `descriptor, that is licensed text. Name the code "${label}" instead.`,
+    path,
+  }))
+}
+
 /** A FHIR Coding carrying display text, wherever it sits in a resource. */
 interface FoundCoding {
   system: string
