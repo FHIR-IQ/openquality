@@ -9,12 +9,13 @@
 # MAGIC of the 71 packages. Some notices limit commercial use. Nothing here is a real performance result,
 # MAGIC and nothing here is claimed to be valid or accurate. Use it at your own risk.
 # MAGIC
-# MAGIC Set `catalog` to the name you gave this listing when you installed it. Run it on serverless
-# MAGIC compute or Databricks Runtime 17.0 or later. It is Python, so it does not run on a SQL warehouse.
+# MAGIC `catalog` starts as the name Databricks suggests when you install this listing. Change it if you
+# MAGIC chose another. Run it on serverless compute or Databricks Runtime 17.0 or later. It is Python, so
+# MAGIC it does not run on a SQL warehouse.
 
 # COMMAND ----------
 
-dbutils.widgets.text("catalog", "open_quality_measures")
+dbutils.widgets.text("catalog", "fhir_iq_open_quality_measures")
 dbutils.widgets.text("measure", "CMS122FHIR")
 dbutils.widgets.text("package_id", "cms/diabetes-glycemic-status-assessment-greater-than-9")
 spark.sql(f"USE CATALOG `{dbutils.widgets.get('catalog')}`")

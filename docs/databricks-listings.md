@@ -74,7 +74,7 @@ To take it down, unpublish it in the console. The server itself keeps running at
 >
 > LOINC and SNOMED CT codes and names appear in the files. Their attributions and terms are at https://openquality.us/terms.
 >
-> **Related listing:** Open Quality MCP server.
+> **Related listings:** Open Quality MCP server and Open Quality skills.
 >
 > **Tell us what you need:** https://github.com/FHIR-IQ/openquality/issues/new?template=tell-us-what-you-need.yml. That form is public, so do not include patient data.
 >
@@ -88,6 +88,7 @@ that a customer already made are out of reach.
 ## Open Quality skills
 
 - **Type:** Agent skills. **Product category:** AI. **Share:** `openquality-agent-skills`
+- **Live since:** 2027-01-01. **Listing id:** `b43305dd-e047-4a60-9baf-1ba448378c7f`
 - **Subtitle:** Three agent skills to find quality measures, load their value sets and run them on test patients.
 - **Documentation:** https://github.com/FHIR-IQ/openquality/tree/main/databricks/skills. **License link:** https://github.com/FHIR-IQ/openquality/blob/main/LICENSE
 
