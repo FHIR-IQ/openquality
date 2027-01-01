@@ -35,3 +35,13 @@ Checked with fqm-execution 1.8 on 2026-12-31.
 
 Open. The cases are kept as upstream published them, so `oq test` reports them as
 different.
+
+A later upstream draft, version 1.0.000 in
+[dqm-content-qicore-2025](https://github.com/cqframework/dqm-content-qicore-2025/tree/c0d733412bcc868feaba91d0f87b2e6e607e57a7), rebuilds all
+seven cases. We compared the files on 2027-01-01 and did not run them. Three still
+look wrong:
+
+- `DENEXFail-MajorInjuryPOAandNPOA`: the claims list an injury and no fall.
+- `DENEXPass-Enc1FallPOAEnc2FallNPOA…`: one condition has a misspelled profile,
+  `qicore-condition-enounter-diagnosis`.
+- `NUMEXPass-1stEncExcluded2ndEncNumHit`: it still expects a numerator exclusion.
