@@ -5,6 +5,8 @@ import {
   VALUESET_DIR,
   emptyDeck,
   loadModelInfo,
+  needSharedPackages,
+  readSharedPackages,
   testPackage,
   type PackageResult,
   type Preparation,
@@ -76,7 +78,9 @@ export async function runTestAll(
 ): Promise<number> {
   const queue: string[] = []
   for (const root of roots) queue.push(...(await findPackages(root)))
+  // Downloaded once here, so that the workers do not each ask for the same files.
   await loadModelInfo()
+  if (await needSharedPackages(queue)) await readSharedPackages()
   const tasks = queue.map((dir) => ({ dir, options: { corpus: options.corpus, valuesets: options.valuesets } }))
   const results = await runWorkers<(typeof tasks)[number], PackageResult>(WORKER, tasks, options.jobs ?? defaultJobs(), ({ dir }, blocked) => ({
     ...emptyDeck(), dir, id: dir, blocked,

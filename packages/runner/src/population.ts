@@ -4,7 +4,8 @@ import { parseHeader, parseManifest, type CorpusPackage } from '@openquality/cor
 import { directionOf, type Direction } from './direction.js'
 import { sourcesFor } from './package.js'
 import { sexFromBirthSex, statesSex, withProfiles } from './profiles.js'
-import { countOf, evaluatePatients, isCompared, prepareMeasure, type MeasureResource, type Preparation, type TestBundle } from './score.js'
+import { usesPackageNames } from './shared.js'
+import { countOf, emptyPreparation, evaluatePatients, isCompared, prepareMeasure, type MeasureResource, type Preparation, type TestBundle } from './score.js'
 
 /**
  * Runs measures over a population: one FHIR Bundle per patient, with no
@@ -134,7 +135,10 @@ export async function scorePopulation(
   if (!root) throw new Error(`${cqlPath} declares no library name and version`)
   const measure = JSON.parse(await readFile(join(dir, measurePath), 'utf8')) as MeasureResource & Json
   const sources = await sourcesFor(dir, manifest, corpus)
-  const { state, bundle } = await prepareMeasure(measure, root, sources, models, valueSetDirs)
+  // profiles.ts has no US Quality Core profiles, so those retrieves could find nothing and the counts would look like results.
+  const { state, bundle }: Awaited<ReturnType<typeof prepareMeasure>> = usesPackageNames(sources)
+    ? { state: { ...emptyPreparation(), blocked: 'oq score cannot run measures written for US Quality Core yet' } }
+    : await prepareMeasure(measure, root, sources, models, valueSetDirs)
   const { direction, corrected } = directionOf(manifest.id, measure)
   const score: PopulationScore = { id: manifest.id, title: manifest.measure?.title ?? manifest.id, ...(direction ? { direction } : {}), directionCorrected: corrected, patients: 0, groups: [], failed: [], skipped: [], unreadable: [], sexNotStated: 0, ...state }
   if (!bundle) return score

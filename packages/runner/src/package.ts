@@ -2,6 +2,7 @@ import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parseHeader, parseManifest, resolveDependencies, type CorpusPackage, type Manifest } from '@openquality/core'
 import { ELM_CACHE_DIR, compile, type LibrarySources } from './compile.js'
+import { usesPackageNames, withShared } from './shared.js'
 import { emptyDeck, scoreDeck, type DeckResult, type MeasureResource, type TestBundle } from './score.js'
 
 /** Directory inside a package that holds its test cases, one Bundle per file. */
@@ -18,6 +19,16 @@ export async function sourcesFor(dir: string, manifest: Manifest, corpus: Map<st
   for (const dependency of resolved) await addSources(dependency.dir, sources)
   await addSources(dir, sources)
   return sources
+}
+
+/** Whether any of these packages has CQL that includes a library by package name. */
+export async function needSharedPackages(dirs: string[]): Promise<boolean> {
+  const sources: LibrarySources = new Map()
+  for (const dir of dirs) {
+    await addSources(dir, sources)
+    if (usesPackageNames(sources)) return true
+  }
+  return false
 }
 
 async function addSources(dir: string, sources: LibrarySources): Promise<void> {
@@ -45,17 +56,18 @@ export async function testPackage(
   const parsed = parseManifest(await readFile(join(dir, 'openquality.yaml'), 'utf8'))
   if (!parsed.ok) return { ...empty, dir, id: dir, blocked: 'openquality.yaml does not parse' }
   const { manifest } = parsed
-  const own = await sourcesFor(dir, manifest, corpus)
 
   const cqlPath = manifest.artifacts.find((a) => a.type === 'cql')?.path
   // A package of SQL views, for example. There is nothing here for a CQL engine to run.
   if (!cqlPath) return { ...empty, dir, id: manifest.id }
   const root = parseHeader(await readFile(join(dir, cqlPath), 'utf8'))?.name
   if (!root) return { ...empty, dir, id: manifest.id, blocked: `${cqlPath} declares no library name and version` }
+  const { sources, models: known, blocked } = await withShared(await sourcesFor(dir, manifest, corpus), models)
+  if (blocked) return { ...empty, dir, id: manifest.id, blocked }
 
   const measurePath = manifest.artifacts.find((a) => a.type === 'fhir/Measure')?.path
   if (!measurePath) {
-    const { errors, rebound } = compile(root, own, models, { cacheDir: ELM_CACHE_DIR })
+    const { errors, rebound } = compile(root, sources, known, { cacheDir: ELM_CACHE_DIR })
     return { ...empty, dir, id: manifest.id, compileErrors: errors, rebound }
   }
   const measure = JSON.parse(await readFile(join(dir, measurePath), 'utf8')) as MeasureResource
@@ -66,5 +78,5 @@ export async function testPackage(
       bundle: JSON.parse(await readFile(join(dir, TESTS_DIR, file), 'utf8')) as TestBundle,
     })),
   )
-  return { ...(await scoreDeck(measure, root, own, models, valueSetDirs, cases)), dir, id: manifest.id }
+  return { ...(await scoreDeck(measure, root, sources, known, valueSetDirs, cases)), dir, id: manifest.id }
 }

@@ -56,6 +56,8 @@ export function buildLibrary(file: CqlFile, manifest: Manifest, opts: FhirPackag
   const id = fhirId(name)
 
   const dependsOn = parseIncludes(file.source)
+    // A library named with its package is not ours, so this canonical would be wrong for it.
+    .filter((inc) => !inc.package)
     .map((inc) => ({
       type: 'depends-on',
       display: `${inc.library} version ${inc.version}`,

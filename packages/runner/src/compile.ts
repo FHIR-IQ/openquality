@@ -68,6 +68,12 @@ export function rebindIncludes(name: string, cql: string, sources: LibrarySource
   return { cql: rewritten, rebound }
 }
 
+/**
+ * Takes the package name off each include. This build of the translator has no
+ * way to register package names, so it is given bare ones.
+ */
+export const withoutPackageNames = (cql: string): string => cql.replace(/^([ \t]*include\s+)(?:(?:\w+|"[^"\n]*")\.)+/gm, '$1')
+
 /** The root library and every library it reaches, sorted, plus any that are absent. */
 export function closureOf(root: string, sources: LibrarySources): { names: string[]; missing: string[] } {
   const names = new Set<string>()
@@ -147,7 +153,7 @@ export function compile(
   for (const name of names) {
     const source = sources.get(name) as string
     const result = rebindIncludes(name, source, sources)
-    prepared.set(name, result.cql)
+    prepared.set(name, withoutPackageNames(result.cql))
     rebound.push(...result.rebound)
   }
 

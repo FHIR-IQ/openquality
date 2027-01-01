@@ -1,5 +1,6 @@
 export * from './compile.js'
 export * from './modelinfo.js'
+export * from './shared.js'
 export * from './package.js'
 export * from './score.js'
 export * from './valuesets.js'
