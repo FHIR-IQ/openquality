@@ -37,7 +37,8 @@ Open. The package keeps the upstream text, because it is a copy. `oq test` repor
 the criterion and does not compare that population. Correct the name in your own
 copy before you report this measure.
 
-A later upstream draft, version 1.0.000 in
-[dqm-content-qicore-2025](https://github.com/cqframework/dqm-content-qicore-2025/tree/c0d733412bcc868feaba91d0f87b2e6e607e57a7), names the
-definition correctly. We compared the names on 2027-01-01 and did not run that
-version. This library does not carry it yet.
+Version 1.0.000, a draft in another upstream repository
+([dqm-content-qicore-2025](https://github.com/cqframework/dqm-content-qicore-2025/tree/c0d733412bcc868feaba91d0f87b2e6e607e57a7)),
+points the criterion to a definition that exists, `Numerator Exclusions 1`. We
+compared the names on 2027-01-01 and did not run that version. This library does
+not carry it.

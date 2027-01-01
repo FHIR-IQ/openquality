@@ -36,12 +36,18 @@ Checked with fqm-execution 1.8 on 2026-12-31.
 Open. The cases are kept as upstream published them, so `oq test` reports them as
 different.
 
-A later upstream draft, version 1.0.000 in
-[dqm-content-qicore-2025](https://github.com/cqframework/dqm-content-qicore-2025/tree/c0d733412bcc868feaba91d0f87b2e6e607e57a7), rebuilds all
-seven cases. We compared the files on 2027-01-01 and did not run them. Three still
-look wrong:
+Version 1.0.000, a draft in another upstream repository
+([dqm-content-qicore-2025](https://github.com/cqframework/dqm-content-qicore-2025/tree/c0d733412bcc868feaba91d0f87b2e6e607e57a7)),
+changes the CQL and all seven cases. This library does not carry it. We ran it on
+2027-01-01, using the Measure resource and shared libraries from this library, and
+compared population counts only. Six of the seven match.
+`NUMEXPass-1stEncExcluded2ndEncNumHit` still expects a numerator exclusion of 1 and
+gets 0.
 
-- `DENEXFail-MajorInjuryPOAandNPOA`: the claims list an injury and no fall.
-- `DENEXPass-Enc1FallPOAEnc2FallNPOA…`: one condition has a misspelled profile,
-  `qicore-condition-enounter-diagnosis`.
-- `NUMEXPass-1stEncExcluded2ndEncNumHit`: it still expects a numerator exclusion.
+Those matches do not show that the cases are right. In 1.0.000,
+`hasDiagnosisNotPresentOnAdmissionOrNull` applies `exists` to a list of lists, so any
+active claim for the encounter passes the check, with or without a fall on it. The
+claims in `DENEXFail-MajorInjuryPOAandNPOA` still list no fall, and the case matches
+only for that reason. Version 1.0.006 in
+[dqm-content-cms-2027](https://github.com/cqframework/dqm-content-cms-2027/blob/1467b811717bc6e9ec38e10d6d4b8d7eb9093998/input/cql/CMS1017FHIRHHFI.cql)
+no longer has that function. We have not run it.
