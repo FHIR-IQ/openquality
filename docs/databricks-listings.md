@@ -46,6 +46,7 @@ To take it down, unpublish it in the console. The server itself keeps running at
 
 ## Open Quality measures
 
+- **Live since:** 2026-12-31. **Listing id:** `f0faad10-a777-4fb4-b1f8-f8872bb2f6b1`
 - **Share:** `openquality-measures`. **Notebook:** `databricks/notebooks/find-a-measure.py`
 - **Subtitle:** 54 quality measures as code, with terms, known issues and synthetic test cases. Not endorsed by CMS.
 - **Documentation:** https://openquality.us/library. **License link:** https://openquality.us/terms
