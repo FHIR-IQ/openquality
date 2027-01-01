@@ -42,8 +42,8 @@ pnpm oq valuesets measures/cms-fhir-2027-draft --upstream .cache/expansions --se
 pnpm oq test-all measures/cms-fhir-2027-draft
 ```
 
-CMS2 is then blocked. HL7's public server returns no codes for one of its value sets, and `oq valuesets` does not fetch
-another (`2.16.840.1.113762.1.4.1186.8`), because only a library from a published package names it.
+CMS2 is then blocked, because HL7's public server returns no codes for one of its value sets
+(`2.16.840.1.113762.1.4.1111.143`).
 
 A match shows that the logic gives the expected answer for a synthetic patient. It does not show that the measure is
 clinically valid.

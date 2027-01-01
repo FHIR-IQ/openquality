@@ -2,7 +2,7 @@ import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parseHeader, parseManifest, resolveDependencies, type CorpusPackage, type Manifest } from '@openquality/core'
 import { ELM_CACHE_DIR, compile, type LibrarySources } from './compile.js'
-import { usesPackageNames, withShared } from './shared.js'
+import { readSharedPackages, usesPackageNames, withShared } from './shared.js'
 import { emptyDeck, scoreDeck, type DeckResult, type MeasureResource, type TestBundle } from './score.js'
 
 /** Directory inside a package that holds its test cases, one Bundle per file. */
@@ -19,6 +19,19 @@ export async function sourcesFor(dir: string, manifest: Manifest, corpus: Map<st
   for (const dependency of resolved) await addSources(dependency.dir, sources)
   await addSources(dir, sources)
   return sources
+}
+
+const VALUESET = /^\s*valueset\s+"[^"]+"\s*:\s*'(https?:[^']+)'/gm
+
+/**
+ * The value sets a package needs to run: those its manifest lists, and those
+ * declared in any CQL it runs with, which includes its dependencies and the
+ * libraries of published packages.
+ */
+export async function valueSetsFor(dir: string, manifest: Manifest, corpus: Map<string, CorpusPackage>, read = readSharedPackages): Promise<string[]> {
+  const { sources } = await withShared(await sourcesFor(dir, manifest, corpus), new Map(), read)
+  const declared = [...sources.values()].flatMap((cql) => [...cql.matchAll(VALUESET)].map((m) => m[1]))
+  return [...new Set([...(manifest.valueSets ?? []).flatMap((v) => v.url ?? []), ...declared])].sort()
 }
 
 /** Whether any of these packages has CQL that includes a library by package name. */

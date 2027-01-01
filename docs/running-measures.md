@@ -119,7 +119,8 @@ reported score. No package calculates a CMS star rating.
 ### Value sets
 
 This repository references value sets and does not hold their expansions; see
-[TERMINOLOGY](../TERMINOLOGY.md). `oq valuesets` writes them to `.cache/`, which git ignores:
+[TERMINOLOGY](../TERMINOLOGY.md). `oq valuesets` takes packages, or directories of packages. It looks for every value
+set their CQL needs, with the libraries they depend on, and writes them to `.cache/`, which git ignores:
 
 - With `UMLS_API_KEY` set, from the National Library of Medicine's Value Set Authority Center (VSAC).
   A key is free with a [UMLS account](https://uts.nlm.nih.gov/uts/signup-login).
