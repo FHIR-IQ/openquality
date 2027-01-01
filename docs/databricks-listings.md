@@ -46,6 +46,7 @@ To take it down, unpublish it in the console. The server itself keeps running at
 
 ## Open Quality measures
 
+- **Live since:** 2026-12-31. **Listing id:** `f0faad10-a777-4fb4-b1f8-f8872bb2f6b1`
 - **Share:** `openquality-measures`. **Notebook:** `databricks/notebooks/find-a-measure.py`
 - **Subtitle:** 54 quality measures as code, with terms, known issues and synthetic test cases. Not endorsed by CMS.
 - **Documentation:** https://openquality.us/library. **License link:** https://openquality.us/terms
@@ -83,6 +84,31 @@ To take it down, unpublish it in the console and remove the tables from the shar
 tables in `openquality.measures` and `openquality.staging`, and the files in the staging volume.
 Query the share from a workspace that installed it, to confirm that nothing can be read. Copies
 that a customer already made are out of reach.
+
+## Open Quality skills
+
+- **Type:** Agent skills. **Product category:** AI. **Share:** `openquality-agent-skills`
+- **Subtitle:** Three agent skills to find quality measures, load their value sets and run them on test patients.
+- **Documentation:** https://github.com/FHIR-IQ/openquality/tree/main/databricks/skills. **License link:** https://github.com/FHIR-IQ/openquality/blob/main/LICENSE
+
+> Three agent skills for working with healthcare quality measures. They go with the Open Quality measures and Open Quality MCP server listings. Shared free, for the benefit of the community.
+>
+> - `find-a-measure` finds a measure and explains it, and tells the agent to give its version, terms and known issues.
+> - `load-value-sets` lists the value sets a measure needs, and gets them with your own VSAC account.
+> - `run-a-measure` runs a measure on synthetic patients and explains the result. It needs a copy of the public repository and Node 22, so it works in a coding agent such as Claude Code, not inside Databricks.
+>
+> **Use them at your own risk.** An agent can still be wrong. We make no claim that its answers, or the measures, are valid, accurate or complete.
+>
+> **Requirements.** Databricks agent skills are in preview, and your workspace may need the preview turned on. The same skills are in the public repository.
+>
+> The skills hold instructions, not data. Each tells the agent not to read real patient data into a chat.
+>
+> **Tell us what you need:** https://github.com/FHIR-IQ/openquality/issues/new?template=tell-us-what-you-need.yml. That form is public, so do not include patient data.
+>
+> Open Quality is not a measure steward. It is not affiliated with or endorsed by CMS, NCQA, any steward it names, or Databricks.
+
+To take it down, unpublish it in the console, remove the skills from the share, and delete them
+from `openquality.agent_skills`.
 
 ## Provider profile
 

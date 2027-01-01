@@ -5,13 +5,14 @@
  *   pnpm databricks-publish --stage     # load and check in a private schema; any commit
  *   pnpm databricks-publish --publish   # then replace what customers read; only from main
  *
- * --publish also makes the share that the Marketplace listing uses. Nothing here
- * creates a listing. DATABRICKS_WAREHOUSE_ID names the SQL warehouse.
+ * --publish also uploads the agent skills, and makes the shares that the Marketplace
+ * listings use. Nothing here creates a listing. DATABRICKS_WAREHOUSE_ID names the SQL warehouse.
  */
 import { execFileSync } from 'node:child_process'
-import { readFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { LIVE, SHARE, STAGING, VOLUME, publish, publishProblem, stage, type Comments, type SharedObject, type Table } from './load.js'
+import { SKILLS_SHARE, publishSkills } from './skills.js'
 import { TABLES } from './tables.js'
 
 const ROOT = join(import.meta.dirname, '../..')
@@ -54,14 +55,13 @@ async function sql(statement: string): Promise<(string | null)[][]> {
   return reply.result?.data_array ?? []
 }
 
+const shared = (share: string): SharedObject[] =>
+  (JSON.parse(run('databricks', 'shares', 'get', share, '--include-shared-data', '-o', 'json')) as { objects?: SharedObject[] }).objects ?? []
+
 const workspace = {
   sql,
   upload: async (table: string) => void run('databricks', 'fs', 'cp', join(DIST, `${table}.jsonl`), `dbfs:${VOLUME}/${table}.jsonl`, '--overwrite'),
-  shared: async () => {
-    const exists = (await sql('SHOW SHARES')).some(([name]) => name === SHARE)
-    if (!exists) return []
-    return (JSON.parse(run('databricks', 'shares', 'get', SHARE, '--include-shared-data', '-o', 'json')) as { objects?: SharedObject[] }).objects ?? []
-  },
+  shared: async () => ((await sql('SHOW SHARES')).some(([name]) => name === SHARE) ? shared(SHARE) : []),
 }
 
 // Built here, so the rows are always those of the checked-out commit. The build
@@ -74,5 +74,19 @@ const tables: Table[] = await Promise.all(TABLES.map(async (name) => {
   return { name, rows, columns: Object.keys(rows[0]!), comments: comments[name]! }
 }))
 
-await (mode === '--publish' ? publish : stage)(tables, workspace)
-console.log(mode === '--publish' ? `Published and checked ${LIVE} and the share ${SHARE}.` : `Loaded and checked ${STAGING}. Nothing is shared.`)
+if (mode === '--stage') {
+  await stage(tables, workspace)
+  console.log(`Loaded and checked ${STAGING}. Nothing is shared.`)
+} else {
+  await publish(tables, workspace)
+  console.log(`Published and checked ${LIVE} and the share ${SHARE}.`)
+  const folder = join(ROOT, 'databricks/skills')
+  const names = (await readdir(folder, { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name).sort()
+  const skills = await Promise.all(names.map(async (name) => {
+    const file = join(folder, name, 'SKILL.md')
+    return { name, file, text: await readFile(file, 'utf8') }
+  }))
+  await sql(`CREATE SHARE IF NOT EXISTS \`${SKILLS_SHARE}\``)
+  publishSkills(skills, { databricks: (...args) => run('databricks', ...args), shared: () => shared(SKILLS_SHARE) })
+  console.log(`Published and checked ${skills.length} skills and the share ${SKILLS_SHARE}.`)
+}

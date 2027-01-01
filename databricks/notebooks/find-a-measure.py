@@ -88,13 +88,13 @@ display(spark.sql(
 # MAGIC %md
 # MAGIC ## Its logic
 # MAGIC
-# MAGIC The measure's own CQL comes first, then the shared libraries it uses. Exclusions are often
-# MAGIC defined in a library.
+# MAGIC The measure's own code comes first, then the shared libraries it uses. Exclusions are often
+# MAGIC defined in a library. Most measures are CQL. The SQL on FHIR example has a view definition instead.
 
 # COMMAND ----------
 
 for file in spark.sql(
-    "SELECT package_id, path, text FROM files WHERE array_contains(:needed, package_id) AND type = 'cql' ORDER BY package_id <> :id, package_id, path",
+    "SELECT package_id, path, text FROM files WHERE array_contains(:needed, package_id) AND type IN ('cql', 'sql-on-fhir/ViewDefinition') ORDER BY package_id <> :id, package_id, path",
     args={"id": package.id, "needed": needed},
 ).collect():
     print(f"=== {file.package_id}: {file.path}", file.text, sep="\n\n")
