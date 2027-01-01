@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
@@ -26,6 +27,25 @@ describe('protocol', () => {
     expect(result.isError).toBeFalsy()
     await client.close()
   })
+
+  it('accepts the id of every package in the catalogue, in each tool that takes one', async () => {
+    const server = createServer(new FsSource(ROOT))
+    const [a, b] = InMemoryTransport.createLinkedPair()
+    await server.connect(a)
+    const client = new Client({ name: 'test', version: '0' })
+    await client.connect(b)
+    const { packages } = JSON.parse(await readFile(join(ROOT, 'site/index.json'), 'utf8')) as { packages: { id: string }[] }
+    const refused: string[] = []
+    for (const { id } of packages) {
+      for (const [name, args] of [['get_measure', { id }], ['get_bundle', { id }], ['known_issues', { measure: id }]] as const) {
+        const result = await client.callTool({ name, arguments: args })
+        if (result.isError) refused.push(`${name} ${id}`)
+      }
+    }
+    expect(packages.length).toBeGreaterThan(0)
+    expect(refused).toEqual([])
+    await client.close()
+  }, 30_000)
 
   it('rejects an oversized query through the schema', async () => {
     const server = createServer(new FsSource(ROOT))
@@ -146,7 +166,6 @@ describe('stdio', () => {
 
 describe('release metadata', () => {
   it('keeps the server, npm and registry versions and names in step', async () => {
-    const { readFile } = await import('node:fs/promises')
     const { SERVER_VERSION } = await import('../src/server.js')
     const pkg = JSON.parse(await readFile(join(import.meta.dirname, '../package.json'), 'utf8'))
     const registry = JSON.parse(await readFile(join(import.meta.dirname, '../server.json'), 'utf8'))

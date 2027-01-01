@@ -7,7 +7,8 @@ export const SERVER_NAME = 'openquality'
 export const SERVER_VERSION = '0.2.0'
 
 const READ_ONLY = { readOnlyHint: true, openWorldHint: false } as const
-const id = z.string().min(1).max(200).describe('Package id, for example cms/diabetes-glycemic-status-assessment-greater-than-9')
+// Ids carry the measure's full title; the longest in the catalogue has 205 characters.
+const id = z.string().min(1).max(300).describe('Package id, for example cms/diabetes-glycemic-status-assessment-greater-than-9')
 const limit = z.number().int().min(1).max(50).optional().describe('Maximum results, default 20')
 
 // No tool takes more than five arguments. The SDK sets no limit unless told to.
