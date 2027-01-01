@@ -5,7 +5,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { FsSource, HttpSource } from '../src/source.js'
 import { createServer } from '../src/server.js'
-import { createHandler } from '../src/http.js'
+import { createHandler, MAX_REQUEST_BYTES } from '../src/http.js'
 
 const ROOT = join(import.meta.dirname, '../../..')
 const TOOLS = ['get_artifact', 'get_bundle', 'get_measure', 'known_issues', 'search_measures']
@@ -63,6 +63,23 @@ describe('http handler', () => {
     })
     const text = (await call.json()).result.content[0].text
     expect(JSON.parse(text).provenance.relationship).toBe('derived')
+  })
+
+  it('refuses a body over the size limit, for any method', async () => {
+    const message = (pad: number) => ({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: { _meta: { pad: 'x'.repeat(pad) } } })
+    expect((await post(message(MAX_REQUEST_BYTES))).status).toBe(413)
+    expect((await post(message(MAX_REQUEST_BYTES - 200))).status).toBe(200)
+  })
+
+  it('refuses a call with too many arguments', async () => {
+    const args = Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`a${i}`, 1]))
+    const res = await post({
+      jsonrpc: '2.0', id: 1, method: 'tools/call',
+      params: { name: 'search_measures', arguments: { query: 'CMS122', ...args } },
+    })
+    const { result } = await res.json()
+    expect(result.isError).toBe(true)
+    expect(result.content[0].text).toContain('more than the maximum of 100')
   })
 
   it('answers GET with 405 instead of opening a stream that never closes', async () => {
