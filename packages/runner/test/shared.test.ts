@@ -106,6 +106,23 @@ describe('withShared', () => {
     expect(compile('Root', sources, MODELS).errors.join()).toContain('Could not resolve namespace name x.y')
   })
 
+  it.each([
+    'include Helpers called H',
+    'include "Helpers" version \'1.0.0\' called H',
+    "  include Helpers version '1.0.0' called H",
+    "include /* x */ Helpers version '1.0.0' called H",
+    "/*\ninclude a.b.Helpers version '1.0.0' called H\n*/ include Helpers called H",
+  ])('refuses a bare name it cannot read when a package provides that name: %s', async (include) => {
+    const { sources, blocked } = await withShared(root("include a.b.Common version '2.0.0' called C", include), MODELS, packages)
+    expect(blocked).toBeUndefined()
+    expect(compile('Root', sources, MODELS).errors).toEqual([expect.stringContaining('Root: cannot read its include of Helpers')])
+  })
+
+  it('refuses a second include on one line', async () => {
+    const { sources } = await withShared(root("include a.b.Common version '2.0.0' called C include Helpers version '1.0.0' called H"), MODELS, packages)
+    expect(compile('Root', sources, MODELS).errors).toEqual([expect.stringContaining('Root: cannot read its include of Helpers')])
+  })
+
   it('is blocked when two libraries share a name', async () => {
     const own = root("include a.b.Common version '2.0.0' called C", "include Helpers version '9.0.0' called H").set('Helpers', "library Helpers version '9.0.0'")
     expect((await withShared(own, MODELS, packages)).blocked).toContain('two different libraries named Helpers')

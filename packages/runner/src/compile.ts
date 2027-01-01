@@ -12,7 +12,7 @@ import {
   createUcumService,
   stringAsSource,
 } from '@cqframework/cql/cql-to-elm'
-import { parseHeader, parseIncludes } from '@openquality/core'
+import { parseHeader, parseIncludes, stripComments } from '@openquality/core'
 import ucum from '@lhncbc/ucum-lhc'
 
 /** CQL source by library name. A corpus publishes one version of each library. */
@@ -76,6 +76,19 @@ export function rebindIncludes(name: string, cql: string, sources: LibrarySource
  */
 export const withoutPackageNames = (cql: string): string =>
   cql.replace(/^(include\s+)(?:(?:[A-Za-z0-9_]+|"[^"\n]*")\.)+([A-Za-z0-9_]+\s+version\s+')/gm, '$1$2')
+
+/**
+ * Libraries the translator included that `parseIncludes` does not read, such as
+ * an indented or unversioned include. No check saw those, so the library behind
+ * the name could be the wrong one. Comments are blanked as well, so that an
+ * include inside one cannot stand in for a real one.
+ */
+function unreadIncludes(cql: string, elm: ElmDocument): string[] {
+  const read = [cql, stripComments(cql)].map((text) => parseIncludes(text).map((i) => i.library))
+  const count = (names: string[], name: string) => names.filter((n) => n === name).length
+  const included = (elm.library.includes?.def ?? []).map((d) => d.path)
+  return [...new Set(included)].filter((name) => read.some((names) => count(names, name) < count(included, name)))
+}
 
 /** The root library and every library it reaches, sorted, plus any that are absent. */
 export function closureOf(root: string, sources: LibrarySources): { names: string[]; missing: string[] } {
@@ -189,6 +202,9 @@ export function compile(
     }
     elm.set(name, translation.elm)
     errors.push(...translation.errors.map((message) => `${name}: ${message}`))
+    for (const include of unreadIncludes(sources.get(name) as string, translation.elm)) {
+      errors.push(`${name}: cannot read its include of ${include}; write it on its own line, with no indent, as: include ${include} version '...'`)
+    }
   }
   return { elm, errors, rebound }
 }
