@@ -4,7 +4,7 @@ import { parseHeader, parseManifest, type CorpusPackage } from '@openquality/cor
 import { directionOf, type Direction } from './direction.js'
 import { sourcesFor } from './package.js'
 import { sexFromBirthSex, statesSex, withProfiles } from './profiles.js'
-import { countOf, evaluatePatients, isCompared, prepareMeasure, type MeasureResource, type Preparation, type TestBundle } from './score.js'
+import { countOf, evaluatePatients, isCompared, prepareMeasure, type EngineBundle, type MeasureResource, type Preparation, type TestBundle } from './score.js'
 
 /**
  * Runs measures over a population: one FHIR Bundle per patient, with no
@@ -110,15 +110,30 @@ export function scoreGroup(patients: { patient: string; counts: Record<string, n
   return { counts, gaps, ...(denominator > 0 ? { rate: numerator / denominator } : {}) }
 }
 
-export async function scorePopulation(
+/** A measure made ready to run, or why it cannot be. Holds nothing about any patient. */
+export interface Scorer {
+  id: string
+  version: string
+  title: string
+  direction?: Direction
+  directionCorrected: boolean
+  /** The populations counted in each group, and why a group gets no rate, if it does not. */
+  groups: { codes: string[]; notCalculated?: string }[]
+  /** Resource types the logic retrieves. Empty when blocked. */
+  types: ReadonlySet<string>
+  /** Whether the measure's own logic reads the patient's sex. */
+  readsSex: boolean
+  state: Preparation
+  /** Absent when `state.blocked` says why. */
+  engine?: EngineBundle
+}
+
+export async function prepareScorer(
   dir: string,
   corpus: Map<string, CorpusPackage>,
   models: Map<string, string>,
   valueSetDirs: string[],
-  patientsDir: string,
-  period: [string, string],
-  options: { sexFromBirthSex?: boolean } = {},
-): Promise<PopulationScore> {
+): Promise<Scorer> {
   const parsed = parseManifest(await readFile(join(dir, 'openquality.yaml'), 'utf8'))
   if (!parsed.ok) throw new Error(`${dir}: openquality.yaml does not parse`)
   const { manifest } = parsed
@@ -132,14 +147,63 @@ export async function scorePopulation(
   const sources = await sourcesFor(dir, manifest, corpus)
   const { state, bundle } = await prepareMeasure(measure, root, sources, models, valueSetDirs)
   const { direction, corrected } = directionOf(manifest.id, measure)
-  const score: PopulationScore = { id: manifest.id, title: manifest.measure?.title ?? manifest.id, ...(direction ? { direction } : {}), directionCorrected: corrected, patients: 0, groups: [], failed: [], skipped: [], sexNotStated: 0, ...state }
-  if (!bundle) return score
+  return {
+    id: manifest.id,
+    version: manifest.version,
+    title: manifest.measure?.title ?? manifest.id,
+    ...(direction ? { direction } : {}),
+    directionCorrected: corrected,
+    groups: (measure.group ?? []).map((g: Json) => {
+      const why = notCalculated(measure, g)
+      return { codes: (g.population ?? []).map((p: Json) => p.code?.coding?.[0]?.code).filter(isCompared), ...(why ? { notCalculated: why } : {}) }
+    }),
+    types: bundle ? retrievedTypes(bundle) : new Set(),
+    // The measure's own library only: supplemental data reads sex too, but in no population.
+    readsSex: /\bPatient\.sex\b/.test(sources.get(root) ?? ''),
+    state,
+    ...(bundle ? { engine: bundle } : {}),
+  }
+}
 
-  const types = retrievedTypes(bundle)
-  // The measure's own library only: supplemental data reads sex too, but in no population.
-  const readsSex = /\bPatient\.sex\b/.test(sources.get(root) ?? '')
-  const populations: string[][] = (measure.group ?? []).map((g: Json) => (g.population ?? []).map((p: Json) => p.code?.coding?.[0]?.code).filter(isCompared))
-  const perGroup: { patient: string; counts: Record<string, number> }[][] = populations.map(() => [])
+/**
+ * Counts for patients held in memory, one record per group. Their ids must be
+ * distinct, because the engine keys results by id. A patient is in `scores` or
+ * in `failed`, never in both.
+ */
+export async function scorePatients(
+  scorer: Scorer,
+  period: [string, string],
+  patients: { patient: string; bundle: TestBundle }[],
+): Promise<{ scores: Map<string, Record<string, number>[]>; failed: Map<string, string> }> {
+  if (!scorer.engine) throw new Error(`${scorer.id} is blocked: ${scorer.state.blocked}`)
+  const scores = new Map<string, Record<string, number>[]>()
+  const { results, failed } = await evaluatePatients(scorer.engine, period, patients)
+  for (const { patient } of patients) {
+    const result = results.get(patient)
+    if (!result) {
+      if (!failed.has(patient)) failed.set(patient, 'the engine returned no result')
+      continue
+    }
+    scores.set(patient, scorer.groups.map(({ codes }, g) => Object.fromEntries(codes.map((code) => [code, countOf(result.detailedResults?.[g], code)]))))
+  }
+  return { scores, failed }
+}
+
+export async function scorePopulation(
+  dir: string,
+  corpus: Map<string, CorpusPackage>,
+  models: Map<string, string>,
+  valueSetDirs: string[],
+  patientsDir: string,
+  period: [string, string],
+  options: { sexFromBirthSex?: boolean } = {},
+): Promise<PopulationScore> {
+  const scorer = await prepareScorer(dir, corpus, models, valueSetDirs)
+  const { id, title, direction, directionCorrected, state, types, readsSex } = scorer
+  const score: PopulationScore = { id, title, ...(direction ? { direction } : {}), directionCorrected, patients: 0, groups: [], failed: [], skipped: [], sexNotStated: 0, ...state }
+  if (!scorer.engine) return score
+
+  const perGroup: { patient: string; counts: Record<string, number> }[][] = scorer.groups.map(() => [])
 
   const seen = new Map<string, string>()
   const files = (await readdir(patientsDir)).filter((f) => f.endsWith('.json')).sort()
@@ -171,21 +235,19 @@ export async function scorePopulation(
       batch.push(read)
     }
     if (batch.length === 0) continue
-    const { results, failed } = await evaluatePatients(bundle, period, batch)
+    const { scores, failed } = await scorePatients(scorer, period, batch)
     for (const { patient } of batch) {
-      const result = results.get(patient)
-      if (!result) {
-        score.failed.push({ patient, reason: failed.get(patient) ?? 'the engine returned no result' })
+      const counts = scores.get(patient)
+      if (!counts) {
+        score.failed.push({ patient, reason: failed.get(patient) as string })
         continue
       }
       score.patients++
-      populations.forEach((codes, g) =>
-        perGroup[g].push({ patient, counts: Object.fromEntries(codes.map((code) => [code, countOf(result.detailedResults?.[g], code)])) }),
-      )
+      counts.forEach((own, g) => perGroup[g].push({ patient, counts: own }))
     }
   }
   score.groups = perGroup.map((patients, g) => {
-    const why = notCalculated(measure, (measure.group ?? [])[g] as Json)
+    const why = scorer.groups[g].notCalculated
     if (!why) return scoreGroup(patients, direction)
     return { counts: scoreGroup(patients, undefined).counts, gaps: [], notCalculated: why }
   })

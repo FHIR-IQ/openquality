@@ -3,7 +3,7 @@ import { ELM_CACHE_DIR, closureOf, compile, type CompileResult, type ElmDocument
 import { resolveValueSets } from './valuesets.js'
 
 /** The engine's own FHIR Bundle type, taken from its signature. */
-type EngineBundle = Parameters<typeof Calculator.calculate>[0]
+export type EngineBundle = Parameters<typeof Calculator.calculate>[0]
 
 interface Resource {
   resourceType: string

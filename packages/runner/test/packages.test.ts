@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { scorePopulation, testPackage, testSqlPackage } from '../src/index.js'
+import { prepareScorer, scorePatients, scorePopulation, testPackage, testSqlPackage, type TestBundle } from '../src/index.js'
 
 // Whole packages, written to a temporary directory and run from there.
 
@@ -123,6 +123,42 @@ describe('scorePopulation', () => {
   ])('gives counts and no rate for %s scoring that is more than two counts', async (scoring, extra, why) => {
     const [group] = (await score(MEASURE(scoring, extra), { 'a.json': bundle(patient('p1', true)), 'b.json': bundle(patient('p2', false)) })).groups
     expect(group).toEqual({ counts: { 'initial-population': 2, denominator: 2, numerator: 1 }, gaps: [], notCalculated: why })
+  })
+})
+
+describe('scoring records held in memory', () => {
+  const period: [string, string] = ['2026-01-01', '2026-12-31']
+
+  it('scores a patient without a directory', async () => {
+    const dir = await cqlPackage(MEASURE('proportion'))
+    const scorer = await prepareScorer(dir, new Map(), MODELS, [])
+    expect(scorer).toMatchObject({ id: 'example/cql', version: '1.0.0', title: 'Example', direction: 'increase', readsSex: false })
+    expect(scorer.groups).toEqual([{ codes: ['initial-population', 'denominator', 'numerator'] }])
+    for (const active of [true, false]) {
+      const one = bundle(patient('p1', active))
+      const { scores, failed } = await scorePatients(scorer, period, [{ patient: 'p1', bundle: one as unknown as TestBundle }])
+      const fromFolder = await scorePopulation(dir, new Map(), MODELS, [], await write({ 'a.json': one }), period)
+      expect(scores.get('p1')).toEqual([{ 'initial-population': 1, denominator: 1, numerator: active ? 1 : 0 }])
+      expect(scores.get('p1')).toEqual(fromFolder.groups.map((g) => g.counts))
+      expect(failed.size).toBe(0)
+    }
+  })
+
+  it('gives no score to a patient the engine could not evaluate', async () => {
+    const scorer = await prepareScorer(await cqlPackage(MEASURE('proportion')), new Map(), MODELS, [])
+    const broken = { patient: 'p1', bundle: bundle(patient('p1', true, { language: 'broken' })) as unknown as TestBundle }
+    const { scores, failed } = await scorePatients(scorer, period, [broken])
+    expect(scores.size).toBe(0)
+    expect([...failed.keys()]).toEqual(['p1'])
+  })
+
+  it('a blocked measure has no engine', async () => {
+    const dir = await cqlPackage(MEASURE('proportion'))
+    await writeFile(join(dir, 'cql/Example.cql'), CQL.replace('Patient.active.value', 'Undefined_Thing'))
+    const scorer = await prepareScorer(dir, new Map(), MODELS, [])
+    expect(scorer.state.blocked).toBe('the translator reports errors in the CQL')
+    expect(scorer.engine).toBeUndefined()
+    await expect(scorePatients(scorer, period, [])).rejects.toThrow('is blocked')
   })
 })
 
