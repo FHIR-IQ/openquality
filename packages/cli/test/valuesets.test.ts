@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { valueSetsFor } from '@openquality/runner'
 import { runValueSets } from '../src/commands/valuesets.js'
 
@@ -26,6 +26,8 @@ beforeEach(async () => {
   await pkg('m', "library M version '1.0.0'\ninclude L version '1.0.0'", `valueSets:\n  - url: ${url(1)}\n    source: vsac\ndependencies:\n  - id: x/l\n    version: 1.0.0\n`)
   await pkg('l', `library L version '1.0.0'\nvalueset "Two": '${url(2)}'`)
 })
+
+afterEach(() => vi.unstubAllGlobals())
 
 describe('runValueSets', () => {
   it('reads a package given directly, follows its dependencies, and names what is missing', async () => {
@@ -57,6 +59,26 @@ describe('runValueSets', () => {
       `${join(root, 'q')}: it includes Gone, which none of its dependencies provides, so some of its value sets are not known`,
       `1 of 1 needed value sets are in ${join(root, 'store')}`,
     ])
+  })
+
+  it('fails on a manifest that does not parse', async () => {
+    await pkg('bad', "library Bad version '1.0.0'")
+    await writeFile(join(root, 'bad', 'openquality.yaml'), 'id: [')
+    expect(await run(join(root, 'bad'))).toBe(1)
+    expect(lines).toEqual([`${join(root, 'bad')}: openquality.yaml does not parse, so its value sets are not known`])
+  })
+
+  it('names ten missing sets and counts the rest', async () => {
+    await pkg('many', `library Many version '1.0.0'\n${Array.from({ length: 12 }, (_, i) => `valueset "V${i}": '${url(10 + i)}'`).join('\n')}`)
+    expect(await run(join(root, 'many'))).toBe(1)
+    expect(lines.filter((l) => l.startsWith('  missing'))).toHaveLength(10)
+    expect(lines).toContain('  and 2 more')
+  })
+
+  it('names a set the server refused once, as failed', async () => {
+    vi.stubGlobal('fetch', async () => new Response('', { status: 422 }))
+    expect(await runValueSets([join(root, 'l')], { corpus: [root], server: 'http://x.org', out: join(root, 'store') }, write)).toBe(1)
+    expect(lines.filter((l) => l.includes(url(2)))).toEqual([`  failed: ${url(2)} (HTTP 422)`])
   })
 
   it('reads every form of declaration the CQL grammar allows, and none in a comment', async () => {

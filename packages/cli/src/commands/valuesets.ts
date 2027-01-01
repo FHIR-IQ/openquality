@@ -39,7 +39,7 @@ async function needed(roots: string[], corpusRoots: string[], write: Writer): Pr
     }
   }
   if (absent.size > 0) {
-    write(`These dependencies were not found, so their value sets are not known: ${[...absent].sort().join(', ')}`)
+    write(`These dependencies were not found, so their value sets are not known: ${[...absent].sort().join(', ')}. --corpus says where to look`)
     return undefined
   }
   return { wanted: [...urls].sort(), partial }
