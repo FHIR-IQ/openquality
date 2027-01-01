@@ -6,11 +6,13 @@
  * sorted by code unit, so one commit always gives the same rows. Every row ends
  * with the terms of the package it came from, copied from its manifest.
  */
+import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { parseManifest, type Manifest } from '@openquality/core'
+import { listPackageFiles, parseManifest, type Manifest } from '@openquality/core'
+import { isCompared, readCase, type TestBundle } from '../../packages/runner/src/score.js'
 
-export const TABLES = ['packages', 'value_set_references', 'dependencies'] as const
+export const TABLES = ['packages', 'files', 'test_cases', 'value_set_references', 'dependencies'] as const
 export type TableName = (typeof TABLES)[number]
 /** A value is text, a number, a list of texts, or null when there is nothing to state. */
 export type Row = Record<string, string | number | string[] | null>
@@ -45,10 +47,33 @@ async function readManifest(root: string, dir: string): Promise<Manifest> {
   return parsed.manifest
 }
 
+/** Strict, so that text which would not write back to the same bytes stops the build. */
+const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
+
+const DESCRIPTION = 'http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-testCaseDescription'
+
+/** What a test Bundle says should come out, read the way the runner reads it. */
+function expectation(name: string, text: string): Row {
+  const bundle = JSON.parse(text) as TestBundle
+  // The runner reads the first MeasureReport, and some cases hold two.
+  const report = bundle.entry.find((e) => e.resource.resourceType === 'MeasureReport')?.resource
+  const extensions = (report?.extension ?? []) as { url: string; valueMarkdown?: string }[]
+  const description = extensions.find((e) => e.url === DESCRIPTION)?.valueMarkdown ?? null
+  const read = readCase(name, bundle)
+  if ('reason' in read) return { description, expected_counts: null, not_compared_reason: read.reason }
+  const counts = (read.report.group ?? []).flatMap((group, i) =>
+    (group.population ?? []).flatMap(({ code, count }) => {
+      const population = code?.coding?.[0]?.code
+      // The runner compares a count that is left out as 0.
+      return isCompared(population) ? [{ group: i, population, count: count ?? 0 }] : []
+    }))
+  return { description, expected_counts: JSON.stringify(counts), not_compared_reason: null }
+}
+
 /** Builds every table from the repository at `root`, stating `commit` as the source of each row. */
 export async function buildTables(root: string, commit: string): Promise<Record<TableName, Row[]>> {
   const index = JSON.parse(await readFile(join(root, 'site/index.json'), 'utf8')) as { packages: IndexedPackage[] }
-  const tables: Record<TableName, Row[]> = { packages: [], value_set_references: [], dependencies: [] }
+  const tables: Record<TableName, Row[]> = { packages: [], files: [], test_cases: [], value_set_references: [], dependencies: [] }
 
   for (const { path: dir, collection, level } of index.packages) {
     const manifest = await readManifest(root, dir)
@@ -80,10 +105,24 @@ export async function buildTables(root: string, commit: string): Promise<Record<
     for (const dependency of manifest.dependencies ?? []) {
       tables.dependencies.push({ ...pkg, library_id: dependency.id, library_version: dependency.version, ...end })
     }
+    const types = new Map(manifest.artifacts.map((a) => [a.path, a.type]))
+    for (const path of await listPackageFiles(join(root, dir))) {
+      const bytes = await readFile(join(root, dir, path))
+      const text = utf8.decode(bytes)
+      const testCase = /^tests\/([^/]+)\.json$/.exec(path)?.[1]
+      if (testCase !== undefined) {
+        tables.test_cases.push({ ...pkg, case_name: testCase, ...expectation(testCase, text), bundle: text, ...end })
+      } else {
+        const sha256 = createHash('sha256').update(bytes).digest('hex')
+        tables.files.push({ ...pkg, path, type: types.get(path) ?? null, text, sha256, ...end })
+      }
+    }
   }
 
   return {
     packages: sortRows(tables.packages, 'id', 'version'),
+    files: sortRows(tables.files, 'package_id', 'package_version', 'path'),
+    test_cases: sortRows(tables.test_cases, 'package_id', 'package_version', 'case_name'),
     value_set_references: sortRows(tables.value_set_references, 'package_id', 'package_version', 'oid', 'url'),
     dependencies: sortRows(tables.dependencies, 'package_id', 'package_version', 'library_id', 'library_version'),
   }

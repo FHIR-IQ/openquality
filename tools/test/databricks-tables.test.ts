@@ -1,7 +1,9 @@
-import { readFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { parseManifest, type Manifest } from '@openquality/core'
+import { parseManifest, scanContent, type Manifest } from '@openquality/core'
+import { readCase } from '../../packages/runner/src/score.js'
 import { buildTables } from '../databricks/tables.js'
 
 /**
@@ -68,8 +70,68 @@ describe('databricks tables', async () => {
     }
   })
 
+  it('hold every file on disk once, byte for byte', async () => {
+    const onDisk = new Map<string, Buffer>()
+    for (const collection of ['measures/cms-fhir-2026', 'measures/community']) {
+      for (const entry of await readdir(join(ROOT, collection), { withFileTypes: true, recursive: true })) {
+        const path = join(entry.parentPath, entry.name).slice(ROOT.length + 1)
+        // The collection's own README belongs to no package.
+        if (!entry.isFile() || entry.name === '.DS_Store' || path.split('/').length < 4) continue
+        onDisk.set(path, await readFile(join(ROOT, path)))
+      }
+    }
+    const pathOf = new Map(tables.packages.map((r) => [r.id, r.path]))
+    const rows = [
+      ...tables.files.map((r) => ({ path: `${pathOf.get(r.package_id!)}/${r.path}`, text: r.text as string, sha256: r.sha256 })),
+      ...tables.test_cases.map((r) => ({ path: `${pathOf.get(r.package_id!)}/tests/${r.case_name}.json`, text: r.bundle as string, sha256: undefined })),
+    ]
+    expect(rows.map((r) => r.path).sort()).toEqual([...onDisk.keys()].sort())
+    for (const { path, text, sha256 } of rows) {
+      const bytes = onDisk.get(path)!
+      if (!Buffer.from(text, 'utf8').equals(bytes)) throw new Error(`${path} differs from the file on disk`)
+      if (sha256 !== undefined) expect(sha256, path).toBe(createHash('sha256').update(bytes).digest('hex'))
+    }
+  })
+
+  it('give each file the type its manifest declares', () => {
+    const declared = [...manifests].flatMap(([id, m]) => m.artifacts.map((a) => `${id} ${a.path} ${a.type}`))
+    const typed = tables.files.filter((r) => r.type !== null).map((r) => `${r.package_id} ${r.path} ${r.type}`)
+    expect(typed.sort()).toEqual(declared.sort())
+  })
+
+  it('state the counts the test runner would compare, or why there are none', () => {
+    for (const row of tables.test_cases) {
+      const read = readCase(row.case_name as string, JSON.parse(row.bundle as string))
+      const counts = JSON.parse(row.expected_counts as string)
+      if ('reason' in read) {
+        expect([counts, row.not_compared_reason]).toEqual([null, read.reason])
+        continue
+      }
+      const stated = read.report.group!.flatMap((g, group) =>
+        g.population!.map((p) => ({ group, population: p.code!.coding![0]!.code!, count: p.count })))
+      expect(counts, row.case_name as string).toEqual(stated.filter((p) => !p.population.endsWith('-observation')))
+      expect(row.not_compared_reason).toBeNull()
+    }
+    const hospice = tables.test_cases.find((r) => r.case_name === 'DENEXFail-65yoInNursingHomeOnDec31OfMP')!
+    expect(hospice.description).toMatch(/^Patient 65 years, 11 months & 30 days old/)
+    expect(JSON.parse(hospice.expected_counts as string)).toEqual([
+      { group: 0, population: 'initial-population', count: 1 },
+      { group: 0, population: 'denominator', count: 1 },
+      { group: 0, population: 'denominator-exclusion', count: 0 },
+      { group: 0, population: 'numerator', count: 0 },
+    ])
+  })
+
+  it('hold nothing the content scanner rejects', () => {
+    const errors = [
+      ...tables.files.map((r) => [`${r.package_id} ${r.path}`, r.text] as const),
+      ...tables.test_cases.map((r) => [`${r.package_id} ${r.case_name}`, r.bundle] as const),
+    ].flatMap(([name, text]) => scanContent(name, text as string).filter((f) => f.severity === 'error'))
+    expect(errors).toEqual([])
+  }, 300_000)
+
   it('end every row about a package with its license, statement and notices, verbatim', () => {
-    for (const rows of [tables.packages, tables.dependencies, tables.value_set_references]) {
+    for (const rows of [tables.packages, tables.dependencies, tables.value_set_references, tables.files, tables.test_cases]) {
       for (const row of rows) {
         expect(Object.entries(row).slice(-4)).toEqual(rightsOf((row.package_id ?? row.id) as string))
       }
