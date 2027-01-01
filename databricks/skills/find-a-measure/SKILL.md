@@ -51,10 +51,19 @@ WHERE measure_id = '<id>' OR measure_id IS NULL OR text LIKE '%<id>%' OR text LI
 
 More than one package can carry the same CMS id, each with its own terms. Name every match, and
 say which one the answer is about. The logic can be long, so select `path` first. Recursive
-queries need a SQL warehouse, serverless compute or Databricks Runtime 17.0 or later. With the
-MCP server, `get_bundle` returns a measure with its libraries.
+queries need a SQL warehouse, serverless compute or Databricks Runtime 17.0 or later.
 
-Read the `text` of an issue, not only its summary: it may say which measures it affects.
+With the MCP server:
+
+- `known_issues` with a `measure` leaves out entries that only mention it and those about the whole
+  corpus. Call it without `measure` and with `limit` 50, then look for the id and the CMS number.
+- It does not serve a package's README. Read that in the GitHub repository, because it states limits.
+- Use `get_measure`, then `get_artifact` for each file, and do the same for every library it depends
+  on. `get_bundle` returns everything at once, with the CQL in base64.
+- Give `served-from` in the result's footer as `source_commit`. `provenance` names the upstream one.
+
+Either way, read an issue's text, not only its summary. It may name a shared library or value set
+the measure uses, and not the measure. The FHIR Measure file describes the measure in plain words.
 
 ## Every answer must include
 
@@ -73,4 +82,5 @@ Read the `text` of an issue, not only its summary: it may say which measures it 
 - Give the codes in a value set. Use the `load-value-sets` skill. Codes written in the logic are fine.
 - Read real patient data into a chat, or send it to the MCP server.
 - Supply HEDIS logic. Open Quality does not carry it.
-- Guess. If the tables and tools do not hold the answer, say so.
+- Guess. If the tables and tools do not hold the answer, say so. Label what you worked out yourself
+  from the code as your reading, not a recorded issue.
