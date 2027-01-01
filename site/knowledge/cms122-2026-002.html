@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Value set versus enumerated LOINC — Open Quality</title>
-<meta name="description" content="The CQL implementation resolves HbA1c results through the &quot;HbA1c Laboratory Test&quot; value set. The SQL-on-FHIR implementation in the same corpus enumerates LOINC codes directly. The two agree today and will diverge the moment the value set changes.">
+<meta name="description" content="The CQL implementation resolves HbA1c results through the &quot;HbA1c Laboratory Test&quot; value set. The SQL-on-FHIR implementation in the same corpus enumerates LOINC codes directly. Version 0.1.0 of it listed 3 of the 5 codes in the value set. Version 0.2.0 lists all 5, and nothing updates the list when t">
 <link rel="canonical" href="https://openquality.us/knowledge/cms122-2026-002">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F8">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111">
@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="Open Quality">
 <meta property="og:url" content="https://openquality.us/knowledge/cms122-2026-002">
 <meta property="og:title" content="Value set versus enumerated LOINC — Open Quality">
-<meta property="og:description" content="The CQL implementation resolves HbA1c results through the &quot;HbA1c Laboratory Test&quot; value set. The SQL-on-FHIR implementation in the same corpus enumerates LOINC codes directly. The two agree today and will diverge the moment the value set changes.">
+<meta property="og:description" content="The CQL implementation resolves HbA1c results through the &quot;HbA1c Laboratory Test&quot; value set. The SQL-on-FHIR implementation in the same corpus enumerates LOINC codes directly. Version 0.1.0 of it listed 3 of the 5 codes in the value set. Version 0.2.0 lists all 5, and nothing updates the list when t">
 <meta property="og:image" content="https://openquality.us/og.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23222'/><text x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='17' font-weight='600' fill='%23fff' text-anchor='middle'>oq</text><circle cx='25' cy='23' r='2.4' fill='%23FF6B35'/></svg>">
 <link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -203,24 +203,27 @@
 <h2>Summary</h2>
 <p>The CQL implementation resolves HbA1c results through the &quot;HbA1c Laboratory
 Test&quot; value set. The SQL-on-FHIR implementation in the same corpus enumerates
-LOINC codes directly. The two agree today and will diverge the moment the
-value set changes.</p>
+LOINC codes directly. Version 0.1.0 of it listed 3 of the 5 codes in the value
+set. Version 0.2.0 lists all 5, and nothing updates the list when the value set
+changes.</p>
 <h2>Detail</h2>
 <p><code>cms/diabetes-glycemic-status-assessment-greater-than-9</code> declares
 <code>valueset &quot;HbA1c Laboratory Test&quot;: &#39;http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.198.12.1013&#39;</code>
 and matches observations against it, so the set of qualifying codes is
 whatever VSAC currently expands that OID to.</p>
 <p><code>community/glycemic-status-assessment-sql-on-fhir</code> filters on an inline list
-of LOINC codes (<code>4548-4</code>, <code>17856-6</code>, <code>4549-2</code>) in the ViewDefinition <code>where</code>
-clause. That list was correct when it was written and is not bound to the
-value set.</p>
-<p>This is not a defect in either implementation. It is the tradeoff a SQL
-implementation usually has to make, because expanding a value set at query
+of LOINC codes in the ViewDefinition <code>where</code> clause. That list is not bound to
+the value set. In version 0.1.0 it held <code>4548-4</code>, <code>17856-6</code> and <code>4549-2</code>, and
+missed <code>17855-8</code> and <code>96595-4</code>.</p>
+<p>An inline list is the tradeoff a SQL implementation usually has to make, because expanding a value set at query
 time needs terminology service access the warehouse often does not have. The
 point of recording it is that the tradeoff is usually invisible: a reader
 comparing the two would assume they compute the same thing.</p>
-<p>The input that exposes it is any HbA1c LOINC code added to the value set
-after the ViewDefinition was written. The CQL picks it up; the SQL does not.</p>
+<p>The input that exposes it is a result whose code is in the value set but not in
+the list: either missing code in version 0.1.0, or any code added to the value
+set later. The CQL picks it up; the SQL does not. A numerator built on the view
+would treat a patient whose only result has such a code as having no
+assessment, and count them even when the result is 9% or lower.</p>
 <h2>Resolution</h2>
 <p>Open. Two candidate answers worth discussing:</p>
 <ol>
@@ -234,6 +237,11 @@ expansion of value set X as of date Y&quot;, so the staleness is
 machine-readable rather than a comment.</li>
 </ol>
 <p>Neither is decided. Comments welcome.</p>
+<h2>Correction, 2027-01-01</h2>
+<p>This entry first said that the two agreed. They did not, and version 0.2.0 of the SQL
+package fixes the list. The 5 codes are those in version 20170504 of the value set, in the
+upstream commit this corpus is built from (expanded on 2025-01-10) and on the public server
+tx.fhir.org on 2026-12-31. We did not compare with VSAC, which needs a UMLS account.</p>
 
   </article>
 

@@ -22,9 +22,11 @@ denominator, the exclusions, and the numerator logic are not implemented here.
 
 It also enumerates HbA1c LOINC codes directly in the `where` clause, while the
 CQL implementation resolves the same concept through the HbA1c Laboratory Test
-value set. Those two will drift apart the moment the value set changes. That
-divergence is the point of publishing both: it is a real interpretation issue,
-and it is recorded in [`knowledge/`](../../../knowledge/).
+value set. The list holds the 5 codes in version 20170504 of that value set, and
+nothing updates it when the value set changes. Version 0.1.0 of this package
+listed only 3 of them (`17855-8` and `96595-4` were missing), so it dropped
+results sent under the other two. The difference between the two approaches is
+recorded in [`cms122-2026-002`](../../../knowledge/cms122/2026-002-value-set-versus-enumerated-loinc.md).
 
 Not clinically validated. Not suitable for reporting.
 

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { SQL_ENGINES, parseSqlQuery, prefixIds } from '../src/sql.js'
 import { runView, type ViewDefinition } from '../src/views.js'
@@ -40,6 +41,14 @@ describe('runView', () => {
   it('refuses a column with several values that is not marked as a collection', () => {
     expect(() => runView(view([{ column: [{ name: 'code', path: 'code.coding.code' }] }]), [observation])).toThrow('2 values')
   })
+})
+
+it('the HbA1c view keeps a result with any of the 5 codes in the value set, and no other', () => {
+  const path = '../../../measures/community/glycemic-status-assessment-sql-on-fhir/views/patient-hba1c.json'
+  const hba1c = JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8')) as ViewDefinition
+  const codes = ['4548-4', '4549-2', '17855-8', '17856-6', '96595-4']
+  const results = [...codes, '2345-7'].map((code) => ({ ...observation, id: code, code: { coding: [{ system: 'http://loinc.org', code }] } }))
+  expect(runView(hba1c, results).map((row) => row.observation_id)).toEqual(codes)
 })
 
 describe('parseSqlQuery', () => {
