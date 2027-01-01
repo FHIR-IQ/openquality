@@ -1,7 +1,8 @@
 # Open Quality as a service: offer design
 
 Date: 2026-12-31
-Status: Draft, not approved
+Status: Approved by the maintainer on 2026-12-31: open things free, help paid first, hosted
+usage later if people ask. The questions for rights owners, Databricks and a lawyer are open.
 
 Extends the approved [Open Quality on Databricks](2026-12-31-databricks-marketplace-design.md),
 whose stages, listings and decisions stand. Questions marked **[rights]** are for a

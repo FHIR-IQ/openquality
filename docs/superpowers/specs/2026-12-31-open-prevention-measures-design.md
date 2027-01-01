@@ -1,7 +1,9 @@
 # Open prevention measures: design
 
 Date: 2026-12-31
-Status: Draft, not approved
+Status: Approved by the maintainer on 2026-12-31: approach C, colorectal screening first. AHRQ's
+permission, the legal questions and the reviewing clinician are open. No check is shown to anyone
+before a clinician has reviewed it.
 
 Bracketed numbers point to Sources, all accessed 2026-12-31. This is not legal advice.
 
