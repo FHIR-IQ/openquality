@@ -125,7 +125,7 @@ export async function stage(tables: Table[], workspace: Workspace): Promise<void
 }
 
 /** Objects that should not be in the share as they are. */
-export function shareProblems(objects: SharedObject[], tables: Table[]): string[] {
+function shareProblems(objects: SharedObject[], tables: Table[]): string[] {
   const expected = new Set(tables.map(({ name }) => `${LIVE}.${name}`))
   return objects.flatMap((o) => {
     if (o.data_object_type !== 'TABLE' || !expected.has(o.name)) return [`${o.name} should not be in the share`]
@@ -135,8 +135,9 @@ export function shareProblems(objects: SharedObject[], tables: Table[]): string[
 }
 
 /**
- * Replaces the live tables with the staged ones and shares them. Each table
- * changes in one step, but the set does not: if this stops half way, run it again.
+ * Replaces the live tables with the staged ones and shares them. A table's rows
+ * change in one step and its comments follow, but the set does not change at once:
+ * if this stops half way, run it again.
  */
 export async function publish(tables: Table[], workspace: Workspace): Promise<void> {
   const stopOn = (problems: string[]) => {

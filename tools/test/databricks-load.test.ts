@@ -45,7 +45,7 @@ function fake(options: { share?: SharedObject[]; broken?: (statement: string) =>
   const ran: string[] = []
   const share = [...(options.share ?? [])]
   const workspace: Workspace = {
-    upload: async () => {},
+    upload: async (name) => void ran.push(`upload ${name}`),
     shared: async () => [...share],
     sql: async (statement) => {
       ran.push(statement)
@@ -67,7 +67,11 @@ describe('publishing to customers', () => {
   it('stages without touching anything customers read', async () => {
     const { ran, workspace } = fake()
     await stage(TABLES, workspace)
-    expect(ran.length).toBeGreaterThan(0)
+    for (const t of ['packages', 'files']) {
+      expect(ran.indexOf(`upload ${t}`)).toBeGreaterThan(-1)
+      expect(ran.indexOf(`upload ${t}`)).toBeLessThan(ran.findIndex((s) => s.includes(`${STAGING}.${t} TBLPROPERTIES`)))
+      expect(ran).toContain(`COMMENT ON TABLE ${STAGING}.${t} IS 'about ${t}'`)
+    }
     expect(ran.filter(touchesCustomers)).toEqual([])
   })
 
