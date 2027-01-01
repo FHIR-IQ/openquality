@@ -4,7 +4,7 @@ import { buildPackageBundle, type CqlFile, type FhirResourceFile, type PackageDe
 import { resolveDependencies } from '../../core/src/corpus.js'
 import { parseManifest, type Manifest } from '../../core/src/manifest.js'
 import { renderRights } from '../../core/src/rights.js'
-import { loadCatalogue, type Catalogue, type PackageEntry } from './catalogue.js'
+import { loadCatalogue, readmePath, type Catalogue, type KnowledgeEntry, type PackageEntry } from './catalogue.js'
 import type { CorpusSource } from './source.js'
 
 export interface ToolResult {
@@ -76,6 +76,11 @@ function findPackage(catalogue: Catalogue, id: string): PackageEntry | undefined
   return catalogue.packages.find((p) => p.id === id)
 }
 
+/** Entries not filed under this package that may still affect it: those that name it, and those about CQL or the whole corpus. */
+function relatedKnowledge(catalogue: Catalogue, pkg: PackageEntry): KnowledgeEntry[] {
+  return catalogue.knowledge.filter((k) => !k.measure || k.mentions?.includes(pkg.id))
+}
+
 async function readManifest(source: CorpusSource, pkg: PackageEntry): Promise<Manifest> {
   const parsed = parseManifest(await source.readText(pkg.manifest))
   if (parsed.ok) return parsed.manifest
@@ -133,8 +138,10 @@ export function getMeasure(source: CorpusSource, input: { id: string }): Promise
           .map(({ id, title, type, status, measureVersion, summary: text, page }) => ({
             id, title, type, status, measureVersion, summary: text, page,
           })),
+        relatedKnowledge: relatedKnowledge(catalogue, pkg).map(({ id }) => id),
+        readme: readmePath(pkg),
         files:
-          'Read any path in `artifacts` with get_artifact. `dependencies` are shared library ' +
+          'Read `readme` first: it states the limits of the package. Read it and any path in `artifacts` with get_artifact. `dependencies` are shared library ' +
           'packages: get_measure on one gives its files. get_bundle returns the package and ' +
           'every dependency as one CRMI Bundle.',
       },
@@ -150,7 +157,7 @@ export function getArtifact(source: CorpusSource, input: { path: string }): Prom
       return fail(
         source,
         `get_artifact: "${input.path}" is not a file the catalogue lists. ` +
-          'Use a path from get_measure `artifacts`, or a knowledge entry `source`.',
+          'Use `readme` or a path in `artifacts` from get_measure, or a knowledge entry `source`.',
       )
     }
     const owner = catalogue.packages.find((p) => input.path.startsWith(`${p.path}/`))
@@ -219,20 +226,26 @@ export function knownIssues(source: CorpusSource, input: KnownIssuesInput): Prom
   return guarded(source, 'known_issues', async () => {
     const catalogue = await loadCatalogue(source)
     // An empty list means "no known issues", so an id that matches no package must not return one.
-    if (input.measure && !findPackage(catalogue, input.measure)) {
+    const pkg = input.measure ? findPackage(catalogue, input.measure) : undefined
+    if (input.measure && !pkg) {
       return fail(source, `known_issues: no package with id "${input.measure}". Use search_measures to find one.`)
     }
-    const matches = catalogue.knowledge.filter(
-      (k) =>
-        (!input.measure || k.measure === input.measure) &&
-        (!input.type || k.type === input.type) &&
-        (!input.status || k.status === input.status),
-    )
+    const wanted = (k: KnowledgeEntry) => (!input.type || k.type === input.type) && (!input.status || k.status === input.status)
+    const matches = catalogue.knowledge.filter((k) => (!pkg || k.measure === pkg.id) && wanted(k))
     const limit = input.limit ?? 20
     const entries = []
     for (const entry of matches.slice(0, limit)) {
       entries.push({ ...entry, body: await source.readText(entry.source) })
     }
-    return ok(source, { total: matches.length, entries })
+    if (!pkg) return ok(source, { total: matches.length, entries })
+    const related = relatedKnowledge(catalogue, pkg).filter(wanted)
+    return ok(source, {
+      total: matches.length,
+      entries,
+      related: related.map(({ id, title, status, summary: text, source: path }) => ({ id, title, status, summary: text, source: path })),
+      note:
+        '`total` counts entries filed under this package. `related` entries are filed elsewhere but name this package, ' +
+        'or are about CQL or the whole corpus, and may affect it too. Read their `source` with get_artifact before saying there are no known issues.',
+    })
   })
 }

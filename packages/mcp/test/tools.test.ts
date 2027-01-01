@@ -14,6 +14,8 @@ const source = new FsSource(ROOT)
 
 const DERIVED = 'cms/appropriate-testing-for-pharyngitis'
 const CMS122 = 'cms/diabetes-glycemic-status-assessment-greater-than-9'
+const SQL122 = 'community/glycemic-status-assessment-sql-on-fhir'
+const CMS144 = 'cms/heart-failure-hf-beta-blocker-therapy-for-left-ventricular-systolic-dysfunction-lvsd'
 
 function body(result: ToolResult): string {
   return result.content[0]!.text
@@ -77,6 +79,12 @@ describe('get_measure', () => {
     expect(out.knowledge.map((k: any) => k.id)).toContain('cms122-2026-001')
   })
 
+  it('names issues filed elsewhere, so an empty list does not read as none', async () => {
+    const out = json(await getMeasure(source, { id: SQL122 }))
+    expect(out.knowledge).toEqual([])
+    expect(out.relatedKnowledge).toEqual(expect.arrayContaining(['cms122-2026-002', 'corpus-2026-010']))
+  })
+
   it('reports an unknown id as an error, not an exception', async () => {
     const result = await getMeasure(source, { id: 'cms/does-not-exist' })
     expect(result.isError).toBe(true)
@@ -89,6 +97,13 @@ describe('get_artifact', () => {
     const path = 'measures/cms-fhir-2026/lib-fhirhelpers/cql/FHIRHelpers.cql'
     const result = await getArtifact(source, { path })
     expect(body(result)).toBe(await readFile(join(ROOT, path), 'utf8'))
+  })
+
+  it('serves the README of every package, at the path get_measure gives', async () => {
+    for (const { id } of (await loadCatalogue(source)).packages) {
+      const { readme } = json(await getMeasure(source, { id }))
+      expect(body(await getArtifact(source, { path: readme })), id).toBe(await readFile(join(ROOT, readme), 'utf8'))
+    }
   })
 
   it('refuses a path the catalogue does not list', async () => {
@@ -165,6 +180,44 @@ describe('known_issues', () => {
     const out = json(await knownIssues(source, { type: 'interpretation-issue' }))
     expect(out.entries.length).toBeGreaterThan(0)
     expect(out.entries.every((e: any) => e.type === 'interpretation-issue')).toBe(true)
+  })
+
+  it('points to entries filed elsewhere that may affect the measure', async () => {
+    const out = json(await knownIssues(source, { measure: SQL122 }))
+    expect(out.total).toBe(0)
+    const ids = out.related.map((e: any) => e.id)
+    expect(ids).toEqual(expect.arrayContaining(['cms122-2026-002', 'corpus-2026-010', 'cql-2026-001']))
+    expect(ids.some((id: string) => id.startsWith('cms125'))).toBe(false)
+    expect(body(await getArtifact(source, { path: out.related[0].source }))).toContain(`id: ${ids[0]}`)
+  })
+
+  it('relates an entry about two measures to the one it is not filed under', async () => {
+    const out = json(await knownIssues(source, { measure: CMS144 }))
+    expect(out.total).toBe(0)
+    expect(out.related.map((e: any) => e.id)).toContain('cms135-2026-001')
+    expect(out.note).toMatch(/before saying there are no known issues/)
+    expect(json(await getMeasure(source, { id: CMS144 })).relatedKnowledge).toContain('cms135-2026-001')
+  })
+
+  it('relates every entry that names a package by id, directory or CMS number, and lists none twice', async () => {
+    const { packages, knowledge } = await loadCatalogue(source)
+    const texts = await Promise.all(knowledge.map((k) => source.readText(k.source)))
+    for (const pkg of packages) {
+      const numbers = pkg.identifiers.map((i) => new RegExp(`\\b${i.replace('FHIR', '')}(FHIR)?\\b`))
+      const naming = knowledge.filter((_, i) =>
+        new RegExp(`(${pkg.id}|${pkg.path})(?![\\w-])`).test(texts[i]!) || numbers.some((n) => n.test(texts[i]!)))
+      const out = json(await knownIssues(source, { measure: pkg.id, limit: 50 }))
+      const ids = [...out.entries, ...out.related].map((e: any) => e.id)
+      expect(ids, pkg.id).toEqual(expect.arrayContaining(naming.map((k) => k.id)))
+      expect(new Set(ids).size, pkg.id).toBe(ids.length)
+    }
+  })
+
+  it('applies the other filters to related entries, and gives none without a measure', async () => {
+    const out = json(await knownIssues(source, { measure: SQL122, status: 'open' }))
+    expect(out.related.length).toBeGreaterThan(0)
+    expect(out.related.every((e: any) => e.status === 'open')).toBe(true)
+    expect(json(await knownIssues(source, { status: 'open' })).related).toBeUndefined()
   })
 
   it('reports an unknown measure id instead of an empty list', async () => {
