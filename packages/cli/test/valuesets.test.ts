@@ -47,11 +47,44 @@ describe('runValueSets', () => {
     expect(await run(join(root, 'n'))).toBe(1)
     expect(lines.join()).toContain('x/gone 1.0.0')
   })
+
+  it('fails, but still handles the rest, when a package includes a library that no dependency provides', async () => {
+    await pkg('q', "library Q version '1.0.0'\ninclude Gone version '1.0.0'")
+    await mkdir(join(root, 'store'))
+    await writeFile(join(root, 'store', '1.2.2.json'), JSON.stringify({ resourceType: 'ValueSet', url: url(2), expansion: { contains: [{ code: 'a' }] } }))
+    expect(await run(join(root, 'q'), join(root, 'l'))).toBe(1)
+    expect(lines).toEqual([
+      `${join(root, 'q')}: it includes Gone, which none of its dependencies provides, so some of its value sets are not known`,
+      `1 of 1 needed value sets are in ${join(root, 'store')}`,
+    ])
+  })
+
+  it('reads every form of declaration the CQL grammar allows, and none in a comment', async () => {
+    await pkg('f', `library F version '1.0.0'
+public valueset "A": 'http://x.org/1'
+valueset B: 'http://x.org/2' version '2024'
+private valueset \`C\`: 'urn:oid:1.2.3'
+valueset "D": 'http://x.org/4' valueset "E": 'http://x.org/5'
+// valueset "F": 'http://x.org/6'
+/*
+valueset "G": 'http://x.org/7'
+*/`)
+    expect(await run(join(root, 'f'))).toBe(1)
+    expect(lines.filter((l) => l.startsWith('  missing'))).toEqual(['http://x.org/1', 'http://x.org/2', 'http://x.org/4', 'http://x.org/5', 'urn:oid:1.2.3'].map((u) => `  missing: ${u}`))
+  })
 })
 
-it('needs the value sets of a library from a published package', async () => {
-  await pkg('p', "library P version '1.0.0'\ninclude a.b.C version '1.0.0'")
-  const shared = new Map([['a.b', { libraries: new Map([['C', `library C version '1.0.0'\nvalueset "Three": '${url(3)}'`]]), models: new Map() }]])
+describe('valueSetsFor', () => {
   const manifest = { id: 'x/p', version: '1.0.0', license: 'MIT', artifacts: [] } as unknown as Parameters<typeof valueSetsFor>[1]
-  expect(await valueSetsFor(join(root, 'p'), manifest, new Map(), async () => shared)).toEqual([url(3)])
+
+  it('counts the value sets of a library from a published package', async () => {
+    await pkg('p', "library P version '1.0.0'\ninclude a.b.C version '1.0.0'")
+    const shared = new Map([['a.b', { libraries: new Map([['C', `library C version '1.0.0'\nvalueset "Three": '${url(3)}'`]]), models: new Map() }]])
+    expect(await valueSetsFor(join(root, 'p'), manifest, new Map(), async () => shared)).toEqual({ urls: [url(3)], blocked: undefined })
+  })
+
+  it('says so when the runner does not have the published library', async () => {
+    await pkg('p', "library P version '1.0.0'\ninclude a.b.C version '1.0.0'")
+    expect((await valueSetsFor(join(root, 'p'), manifest, new Map(), async () => new Map())).blocked).toContain('a.b.C')
+  })
 })

@@ -6,12 +6,14 @@ import type { Writer } from './validate.js'
 
 /**
  * Every value set URL the packages need to run, sorted. Each argument is a
- * package, or a directory of packages.
+ * package, or a directory of packages. `partial` when a package's list cannot be
+ * whole: the reason is printed, and the sets that are known are still returned.
  */
-async function needed(roots: string[], corpusRoots: string[], write: Writer): Promise<string[] | undefined> {
+async function needed(roots: string[], corpusRoots: string[], write: Writer): Promise<{ wanted: string[]; partial: boolean } | undefined> {
   const corpus = await readCorpus(corpusRoots)
   const urls = new Set<string>()
   const absent = new Set<string>()
+  let partial = false
   for (const root of roots) {
     const isPackage = await stat(join(root, 'openquality.yaml')).then(() => true, () => false)
     const dirs = isPackage ? [root] : await findPackages(root)
@@ -27,14 +29,20 @@ async function needed(roots: string[], corpusRoots: string[], write: Writer): Pr
       }
       const { missing } = resolveDependencies(parsed.manifest, (id, version) => corpus.get(`${id}@${version}`))
       for (const m of missing) absent.add(`${m.id} ${m.version}`)
-      for (const url of await valueSetsFor(dir, parsed.manifest, corpus)) urls.add(url)
+      if (missing.length > 0) continue
+      const { urls: found, blocked } = await valueSetsFor(dir, parsed.manifest, corpus)
+      if (blocked) {
+        write(`${dir}: ${blocked}, so some of its value sets are not known`)
+        partial = true
+      }
+      for (const url of found) urls.add(url)
     }
   }
   if (absent.size > 0) {
     write(`These dependencies were not found, so their value sets are not known: ${[...absent].sort().join(', ')}`)
     return undefined
   }
-  return [...urls].sort()
+  return { wanted: [...urls].sort(), partial }
 }
 
 /** Reads ValueSet files from an upstream checkout: its vocabulary folder and its measure bundles. */
@@ -58,8 +66,9 @@ async function* upstreamFiles(root: string): AsyncGenerator<string> {
  */
 export async function runValueSets(roots: string[], options: { corpus: string[]; upstream?: string; server?: string; out?: string }, write: Writer): Promise<number> {
   const out = options.out ?? VALUESET_DIR
-  const wanted = await needed(roots, options.corpus, write)
-  if (!wanted) return 1
+  const result = await needed(roots, options.corpus, write)
+  if (!result) return 1
+  const { wanted, partial } = result
   const store = await readValueSetDir(out)
   if (options.upstream) {
     const found = new Map()
@@ -83,5 +92,5 @@ export async function runValueSets(roots: string[], options: { corpus: string[];
   if (!source) for (const url of missing.slice(0, 10)) write(`  missing: ${url}`)
   if (!source && missing.length > 10) write(`  and ${missing.length - 10} more`)
   if (missing.length > 0 && !source) write('Set UMLS_API_KEY to download the rest from VSAC. A UMLS licence is free: https://uts.nlm.nih.gov/uts/signup-login')
-  return missing.length === 0 ? 0 : 1
+  return missing.length === 0 && !partial ? 0 : 1
 }
