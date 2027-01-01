@@ -18,6 +18,7 @@ pnpm oq valuesets <roots...>       # fetch value set expansions into .cache/ (ne
 pnpm oq test <package-dir>         # run its test cases through the CQL; test-all for roots, test-sql for SQL
 pnpm oq score <dirs...> --patients <dir> --period 2026   # counts and rates over patient Bundles
 pnpm run-cms125                    # connectathon demo: CMS125 against its cases and three mammogram patients
+pnpm check-service                 # one person's record to results; settings in docs/care-check.md
 pnpm oq-import 2026-08-01          # regenerate the seed corpus (see below)
 node --import tsx packages/mcp/src/stdio.ts --root .   # MCP server over stdio, this clone
 pnpm --filter @openquality/mcp build                   # one-file npm build in packages/mcp/dist

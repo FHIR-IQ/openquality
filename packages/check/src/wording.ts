@@ -26,6 +26,9 @@ const EVERY_MEASURE = {
   could_not_check: 'We could not check this.',
 }
 
+/** The measures the service offers. */
+export const MEASURES = Object.keys(WORDING)
+
 export const hasWording = (measure: string): boolean => Object.hasOwn(WORDING, measure)
 
 /** Throws when the measure has no wording, whatever the status, so that it cannot be half supported. */
