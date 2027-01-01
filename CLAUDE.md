@@ -10,7 +10,7 @@ pnpm test                          # vitest run, whole workspace
 pnpm test:watch
 pnpm typecheck                     # tsc -p tsconfig.json
 pnpm oq validate <package-dir>     # one package, prints findings and level
-pnpm oq validate-all measures/cms-fhir-2026 measures/community
+pnpm oq validate-all measures/cms-fhir-2026 measures/cms-fhir-2027-draft measures/community
 pnpm oq pack <package-dir>
 pnpm oq fhir-package <package-dir>   # emit a FHIR NPM .tgz for CQL Studio et al
 pnpm oq fhir-bundle <package-dir>    # emit the CRMI artifact Bundle ($package shape)
@@ -21,6 +21,7 @@ pnpm run-cms125                    # connectathon demo: CMS125 against its cases
 pnpm databricks-tables             # tables for the Databricks listing, into dist/databricks/ (never committed)
 pnpm databricks-publish --stage    # load and check them privately; --publish replaces what customers read (maintainer)
 pnpm oq-import 2026-08-01          # regenerate the seed corpus (see below)
+pnpm oq-import 2027-01-01 cms-fhir-2027-draft   # regenerate the five 2027 drafts
 node --import tsx packages/mcp/src/stdio.ts --root .   # MCP server over stdio, this clone
 pnpm --filter @openquality/mcp build                   # one-file npm build in packages/mcp/dist
 ```
@@ -119,6 +120,9 @@ libraries transitively; plan each shared library as its own package) → `emit.t
 (manifest + README text, for measures and for libraries) → `tests.ts` (read the upstream test cases into
 `tests/`, one Bundle per file, minus licensed display text) → `run.ts` (orchestrate,
 write files, generate `measures/import-report.md`).
+
+A second collection, `measures/cms-fhir-2027-draft/`, comes from its own pinned commit. What differs
+between the two is in `collections.ts`; each run writes one of them.
 
 Shared libraries are **not vendored**. Each one a measure reaches becomes
 `cms/lib-<name>` once, and measures list their direct includes under
@@ -232,7 +236,7 @@ as the loop. Labels: `ready` (maintainer demand), `loop`, `needs-maintainer`,
 
 ## Repository layout notes
 
-- `measures/cms-fhir-2026/` is **generated**. `measures/community/` is
+- `measures/cms-fhir-2026/` and `measures/cms-fhir-2027-draft/` are **generated**. `measures/community/` is
   hand-authored.
 - `knowledge/` holds typed interpretation issues, defects, and test cases keyed
   to a measure and version. Format is in `knowledge/README.md`. Nothing

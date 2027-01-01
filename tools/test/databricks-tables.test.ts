@@ -20,6 +20,8 @@ const read = (path: string) => readFile(join(ROOT, path), 'utf8')
 describe('databricks tables', async () => {
   const tables = await buildTables(ROOT, COMMIT)
   const index = JSON.parse(await read('site/index.json'))
+  const listed = index.packages.length
+  index.packages = index.packages.filter((p: any) => p.collection !== 'cms-fhir-2027-draft')
   const manifests = new Map<string, Manifest>()
   for (const { id, manifest } of index.packages) {
     const parsed = parseManifest(await read(manifest))
@@ -36,6 +38,11 @@ describe('databricks tables', async () => {
       ['source_commit', COMMIT],
     ]
   }
+
+  it('leave the drafts out', () => {
+    expect(listed - index.packages.length).toBe(13)
+    expect(tables.packages.some((r) => (r.id as string).startsWith('cms-2027-draft/'))).toBe(false)
+  })
 
   it('hold the packages the index lists, with the facts their manifests state', () => {
     const expected = index.packages.map(({ id, collection, path, level }: any) => {

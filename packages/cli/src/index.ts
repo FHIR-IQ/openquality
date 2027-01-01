@@ -66,7 +66,7 @@ function atLeastOne(value: string): number {
   return Number(value)
 }
 
-const COLLECTIONS = ['measures/cms-fhir-2026', 'measures/community']
+const COLLECTIONS = ['measures/cms-fhir-2026', 'measures/cms-fhir-2027-draft', 'measures/community']
 
 program
   .command('test')

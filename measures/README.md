@@ -14,6 +14,7 @@ the community finds the conventions that work.
 | Collection | Description | Status |
 |------------|-------------|--------|
 | [`cms-fhir-2026/`](cms-fhir-2026/) | CMS eCQMs for the 2026 reporting year, redistributed from the cqframework QI-Core content, with provenance and the Measure's own copyright and disclaimer text on each package. Seed content. | Draft |
+| [`cms-fhir-2027-draft/`](cms-fhir-2027-draft/) | Five draft CMS measures for the 2027 annual update, for testing only, written for US Quality Core. | Draft |
 | [`community/`](community/) | Contributed measures across clinical and functional areas, not tied to a single program. | Draft |
 
 More collections get added as content arrives — a `sql-on-fhir` collection for
@@ -21,7 +22,7 @@ ViewDefinition-based measures, additional program and year collections, and so o
 collections earn their place when there is content to fill them, not before.
 
 [`TEMPLATE/`](TEMPLATE/) is not a collection and not a measure. It is a package skeleton to
-copy, annotated field by field, and it reaches Level 1 as it stands. It sits outside both
+copy, annotated field by field, and it reaches Level 1 as it stands. It sits outside the
 collections on purpose, so it is never counted in the corpus and never appears in the
 library. CI validates it on every pull request so it cannot drift from the rules.
 
@@ -39,6 +40,7 @@ Every collection carries one of three statuses, with the same meanings cqframewo
 Collections are named `<program-or-source>-<data-model>-<year>`:
 
 - `cms-fhir-2026` — CMS-sourced, FHIR R4, 2026 measurement year.
+- `cms-fhir-2027-draft` — CMS-sourced, FHIR R4, drafts for the 2027 annual update. Their measurement period is 2028.
 - `community` — no single source or year; contributed measures live here until a more
   specific collection exists for them.
 

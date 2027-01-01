@@ -5,26 +5,18 @@ import { pipeline } from 'node:stream/promises'
 import { Readable } from 'node:stream'
 import { x as extract } from 'tar'
 
-/** The upstream content this corpus is seeded from. Pinned, never floating. */
-export const UPSTREAM = {
-  repo: 'cqframework/ecqm-content-qicore-2025',
-  url: 'https://github.com/cqframework/ecqm-content-qicore-2025',
-  ref: 'd4e0edd01b7da2a3b43d5360156b43761438190a',
-  license: 'CC0-1.0',
-} as const
-
 const CACHE_DIR = '.cache/upstream'
 
-function tarballUrl(ref: string): string {
-  return `https://codeload.github.com/${UPSTREAM.repo}/tar.gz/${ref}`
+function tarballUrl(repo: string, ref: string): string {
+  return `https://codeload.github.com/${repo}/tar.gz/${ref}`
 }
 
 /**
  * Downloads and extracts the pinned upstream tree, once, into .cache. Cached
- * because the archive is about 450 MB and the importer is re-run on every CI
+ * because the 2026 archive is about 450 MB and the importer is re-run on every CI
  * drift check. Returns the extracted root.
  */
-export async function fetchUpstream(ref: string = UPSTREAM.ref): Promise<string> {
+export async function fetchUpstream({ repo, ref }: { repo: string; ref: string }): Promise<string> {
   const root = join(CACHE_DIR, ref)
   if (await exists(join(root, 'input'))) return root
 
@@ -32,7 +24,7 @@ export async function fetchUpstream(ref: string = UPSTREAM.ref): Promise<string>
   const tarballPath = join(CACHE_DIR, `${ref}.tar.gz`)
 
   if (!(await exists(tarballPath))) {
-    await downloadTarball(ref, tarballPath)
+    await downloadTarball(repo, ref, tarballPath)
   }
 
   await extractCached(tarballPath, root)
@@ -46,8 +38,8 @@ export async function fetchUpstream(ref: string = UPSTREAM.ref): Promise<string>
  * as "fully downloaded" rather than a trap for a future run. The partial
  * file is removed on failure so a retry starts clean.
  */
-async function downloadTarball(ref: string, tarballPath: string): Promise<void> {
-  const url = tarballUrl(ref)
+async function downloadTarball(repo: string, ref: string, tarballPath: string): Promise<void> {
+  const url = tarballUrl(repo, ref)
   const partialPath = `${tarballPath}.partial`
   try {
     const response = await fetch(url)

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { parse } from 'yaml'
 import { checkReadmeSections, parseManifest } from '@openquality/core'
+import { CMS_2026, CMS_2027_DRAFT } from '../src/collections.js'
 import { emitLibraryManifest, emitLibraryReadme, emitManifest, emitReadme, type LibraryPlan, type PackagePlan } from '../src/emit.js'
 
 const PLAN: PackagePlan = {
+  collection: CMS_2026,
   id: 'cms/diabetes-glycemic-status-assessment-greater-than-9',
   version: '0.5.0',
   slug: 'diabetes-glycemic-status-assessment-greater-than-9',
@@ -183,10 +185,22 @@ describe('emitReadme', () => {
 
   it('says how many test cases there are and what was removed from them', () => {
     expect(emitReadme(PLAN)).not.toContain('## Test Cases')
-    expect(emitReadme({ ...PLAN, tests: { cases: 3, removed: [] } })).toContain('They are as published.')
-    const readme = emitReadme({ ...PLAN, tests: { cases: 3, removed: ['CPT 99386'] } })
+    expect(emitReadme({ ...PLAN, tests: { cases: 3, removed: [], assembled: false } })).toContain('They are as published.')
+    const readme = emitReadme({ ...PLAN, tests: { cases: 3, removed: ['CPT 99386'], assembled: false } })
     expect(readme).toContain('holds the 3 synthetic test cases')
     expect(readme).toContain('for: CPT 99386.')
+    const assembled = emitReadme({ ...PLAN, tests: { cases: 3, removed: ['CPT 99386'], assembled: true } })
+    expect(assembled).toContain('put those of each case into one Bundle')
+    expect(assembled).not.toContain('as published')
+  })
+
+  it('says on each page of a draft collection that it is a draft, and for which period', () => {
+    const readme = emitReadme({ ...PLAN, collection: CMS_2027_DRAFT, measurementPeriod: 2028 })
+    expect(readme).toContain('Draft for the 2027 annual update. For testing only.')
+    expect(readme).toContain('gives 2028 as its measurement period')
+    expect(readme).toContain('cms-fhir-2027-draft/README.md')
+    expect(emitLibraryReadme({ ...LIBRARY, collection: CMS_2027_DRAFT })).toContain('For testing only.')
+    expect(emitReadme(PLAN)).not.toContain('For testing only.')
   })
 
   it('says the steward is not CMS where that is the case', () => {
@@ -207,6 +221,7 @@ describe('emitReadme', () => {
 })
 
 const LIBRARY: LibraryPlan = {
+  collection: CMS_2026,
   id: 'cms/lib-qicorecommon',
   version: '4.0.0',
   slug: 'lib-qicorecommon',
