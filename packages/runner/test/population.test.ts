@@ -51,9 +51,14 @@ describe('reading a patient', () => {
     expect(resources.map((r: any) => r.resourceType)).toEqual(['Patient', 'Encounter'])
     expect(resources[1].subject.reference).toBe('Patient/p1')
   })
+  it('passes over an entry without a resource', () => {
+    const types = new Set(['Patient', 'Encounter'])
+    expect(readPatient({ entry: [...entry, { fullUrl: 'urn:uuid:9', request: { method: 'GET', url: 'Patient/p1' } }, null] }, types)).toEqual(readPatient({ entry }, types))
+  })
   it('refuses a bundle with no patient or with two', () => {
     expect(readPatient({ entry: entry.slice(1) }, new Set())).toBeUndefined()
     expect(readPatient({ entry: [entry[0], entry[0]] }, new Set())).toBeUndefined()
+    expect(readPatient({ entry: {} }, new Set())).toBeUndefined()
   })
   it('takes the types from the retrieves in the compiled logic', () => {
     const elm = { library: { statements: { def: [{ expression: { type: 'Query', source: [{ expression: { type: 'Retrieve', dataType: '{http://hl7.org/fhir}Encounter' } }] } }] } } }
