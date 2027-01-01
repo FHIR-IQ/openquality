@@ -48,7 +48,7 @@ describe('golden import', () => {
     // the CQL and the resource carry a licensed descriptor, and both are
     // reported, because a reader checking the claim needs to know which file.
     const { measureJson, plan } = await planFixture()
-    expect(measureJson).not.toContain('Medical nutrition therapy; group')
+    expect(measureJson).not.toContain('Example wording; group')
     expect(measureJson).toContain('"code": "97804"')
     expect(measureJson).toContain(String.raw`exists [Procedure: \"CPT 97804\"]`)
     expect(measureJson).toContain('Glucose management indicator')

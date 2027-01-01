@@ -9,11 +9,11 @@ codesystem "LOINC": 'http://loinc.org'
 
 valueset "Diabetes": 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.103.12.1001'
 
-code "Medical nutrition therapy": '97804' from "CPT" display 'Medical nutrition therapy; group'
+code "Example wording": '97804' from "CPT" display 'Example wording; group'
 code "Glucose management indicator": '97506-0' from "LOINC" display 'Glucose management indicator'
 
 define "Initial Population":
   AgeInYearsAt(start of "Measurement Period") between 18 and 75
 
 define "Example Procedure":
-  exists [Procedure: "Medical nutrition therapy"]
+  exists [Procedure: "Example wording"]

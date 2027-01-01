@@ -13,8 +13,8 @@ const CQL = [
   `codesystem "CPT": 'http://www.ama-assn.org/go/cpt'`,
   `codesystem "LOINC": 'http://loinc.org'`,
   ``,
-  `code "Medical nutrition therapy; group": '97804' from "CPT" display 'Medical nutrition therapy; group (2 or more individual(s)), each 30 minutes'`,
-  `code "Office visit": '99211' from "CPT" display 'Office or other outpatient visit'`,
+  `code "Example wording; group": '97804' from "CPT" display 'Example wording; group, long form'`,
+  `code "Example visit": '99211' from "CPT" display 'Example visit wording'`,
   `code "Glucose management indicator": '97506-0' from "LOINC" display 'Glucose management indicator'`,
   ``,
   `define "X": true`,
@@ -24,8 +24,8 @@ const CQL = [
 describe('stripRestrictedDisplays', () => {
   it('removes display text from restricted systems only', () => {
     const { cql } = stripRestrictedDisplays(CQL)
-    expect(cql).toContain(`code "Medical nutrition therapy; group": '97804' from "CPT"\n`)
-    expect(cql).toContain(`code "Office visit": '99211' from "CPT"\n`)
+    expect(cql).toContain(`code "Example wording; group": '97804' from "CPT"\n`)
+    expect(cql).toContain(`code "Example visit": '99211' from "CPT"\n`)
     expect(cql).toContain(`display 'Glucose management indicator'`)
   })
 
@@ -51,7 +51,7 @@ describe('stripRestrictedDisplays', () => {
 })
 
 describe('renaming codes from restricted systems', () => {
-  const source = `${stripRestrictedDisplays(CQL).cql}define "Visit": [Encounter: "Office visit"]\n`
+  const source = `${stripRestrictedDisplays(CQL).cql}define "Visit": [Encounter: "Example visit"]\n`
   const renames = restrictedCodeRenames(source)
 
   it('names each code by system and number, and leaves other systems alone', () => {
@@ -62,15 +62,15 @@ describe('renaming codes from restricted systems', () => {
     const cql = renameCodes(source, renames)
     expect(cql).toContain(`code "CPT 99211": '99211' from "CPT"`)
     expect(cql).toContain('define "Visit": [Encounter: "CPT 99211"]')
-    expect(cql).not.toContain('Office visit')
+    expect(cql).not.toContain('Example visit')
     expect(checkCodeNames('cql/Example.cql', cql)).toEqual([])
   })
 
   it('renames inside CQL held in a JSON string, and keeps the JSON valid', () => {
-    const json = JSON.stringify({ statement: source, other: 'Office visit' })
+    const json = JSON.stringify({ statement: source, other: 'Example visit' })
     const out = JSON.parse(renameCodesInJson(json, renames))
     expect(out.statement).toBe(renameCodes(source, renames))
-    expect(out.other).toBe('Office visit')
+    expect(out.other).toBe('Example visit')
   })
 
   it('changes nothing when there is nothing to rename', () => {

@@ -8,7 +8,7 @@ const CPT_CQL = [
   `codesystem "CPT": 'http://www.ama-assn.org/go/cpt'`,
   `codesystem "LOINC": 'http://loinc.org'`,
   ``,
-  `code "Medical nutrition therapy; group": '97804' from "CPT" display 'Medical nutrition therapy; group'`,
+  `code "Example wording; group": '97804' from "CPT" display 'Example wording; group'`,
   `code "Glucose management indicator": '97506-0' from "LOINC" display 'Glucose management indicator'`,
   ``,
 ].join('\n')
@@ -47,7 +47,7 @@ describe('checkTerminology', () => {
   })
 
   it('accepts a CPT code that carries no display text', () => {
-    const cql = CPT_CQL.replace(` display 'Medical nutrition therapy; group'`, '')
+    const cql = CPT_CQL.replace(` display 'Example wording; group'`, '')
     expect(checkTerminology('cql/Example.cql', cql)).toEqual([])
   })
 
@@ -99,7 +99,7 @@ describe('checkTerminology', () => {
     const cql = [
       `library Example version '1.0.000'`,
       `CodeSystem "CPT": 'http://www.ama-assn.org/go/cpt'`,
-      `Code "Medical nutrition therapy; group": '97804' From "CPT" Display 'Medical nutrition therapy; group'`,
+      `Code "Example wording; group": '97804' From "CPT" Display 'Example wording; group'`,
     ].join('\n')
     const findings = checkTerminology('cql/Example.cql', cql)
     expect(findings).toHaveLength(1)
@@ -115,7 +115,7 @@ describe('checkTerminology', () => {
       `library Example version '1.0.000'`,
       `codesystem "CPT": 'http://www.ama-assn.org/go/cpt'`,
       `/*`,
-      `code "Medical nutrition therapy; group": '97804' from "CPT" display 'Medical nutrition therapy; group'`,
+      `code "Example wording; group": '97804' from "CPT" display 'Example wording; group'`,
       `*/`,
     ].join('\n')
     const findings = checkTerminology('cql/Example.cql', cql)
@@ -126,9 +126,9 @@ describe('checkTerminology', () => {
     const cql = [
       `library Example version '1.0.000'`,
       `codesystem "CPT": 'http://www.ama-assn.org/go/cpt'`,
-      `code "Medical nutrition therapy; group":`,
+      `code "Example wording; group":`,
       `  '97804' from "CPT"`,
-      `  display 'Medical nutrition therapy; group'`,
+      `  display 'Example wording; group'`,
     ].join('\n')
     const findings = checkTerminology('cql/Example.cql', cql)
     expect(findings).toHaveLength(1)
@@ -155,7 +155,7 @@ describe('comments between the tokens of a declaration', () => {
       ``,
       `codesystem "CPT": 'http://www.ama-assn.org/go/cpt'`,
       ``,
-      `code "N": '97804' from "CPT" display ${gap}'Medical nutrition therapy'`,
+      `code "N": '97804' from "CPT" display ${gap}'Example wording'`,
     ].join('\n')
 
   it('still reports a descriptor split by a block comment', () => {
@@ -181,7 +181,7 @@ describe('comments between the tokens of a declaration', () => {
     // no code declaration in the file is examined at all.
     const cql = [
       `codesystem /* which one */ "CPT": 'http://www.ama-assn.org/go/cpt'`,
-      `code "N": '97804' from "CPT" display 'Medical nutrition therapy'`,
+      `code "N": '97804' from "CPT" display 'Example wording'`,
     ].join('\n')
     expect(checkTerminology('m.cql', cql)).toHaveLength(1)
   })
@@ -249,7 +249,7 @@ describe('licensed display text inside a FHIR resource', () => {
   it('reports a CPT descriptor in a plain coding', () => {
     const findings = checkTerminology(
       'Measure-X.json',
-      coding('http://www.ama-assn.org/go/cpt', '97804', 'Medical nutrition therapy; group'),
+      coding('http://www.ama-assn.org/go/cpt', '97804', 'Example wording; group'),
     )
     expect(findings).toHaveLength(1)
     expect(findings[0]).toMatchObject({ check: 'content.forbidden', severity: 'error' })
@@ -270,7 +270,7 @@ describe('licensed display text inside a FHIR resource', () => {
               valueCoding: {
                 system: 'http://www.ama-assn.org/go/cpt',
                 code: '97802',
-                display: 'Medical nutrition therapy; initial assessment',
+                display: 'Example wording; first visit',
               },
             },
           ],
