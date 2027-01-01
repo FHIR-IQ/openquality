@@ -4,6 +4,8 @@ A proposed scenario for the HL7 Clinical Reasoning track, written after Bryn Rho
 offered to add one. It is written to be useful rather than decorative: the point is to
 find out what breaks, not to demonstrate that something works.
 
+Taking part? Start with the [participant guide](connectathon-guide.md).
+
 ## What this tests
 
 **Can a measure published with no server be consumed by CRMI-aware tooling?**
