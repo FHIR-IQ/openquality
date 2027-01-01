@@ -174,10 +174,12 @@ export const vsac = (apiKey: string): ExpansionSource => ({
  */
 const US_SNOMED = 'http://snomed.info/sct|http://snomed.info/sct/731000124108'
 
+const PAGE = 1000
+
 /** Asks in pages, because tx.fhir.org refuses to return a set of over 10,000 codes at once. */
 export const terminologyServer = (base: string): ExpansionSource => ({
   request: (url, offset) => ({
-    url: `${base.replace(/\/$/, '')}/ValueSet/$expand?${new URLSearchParams({ url, offset: String(offset), count: '1000', 'system-version': US_SNOMED })}`,
+    url: `${base.replace(/\/$/, '')}/ValueSet/$expand?${new URLSearchParams({ url, offset: String(offset), count: String(PAGE), 'system-version': US_SNOMED })}`,
   }),
 })
 
@@ -202,9 +204,13 @@ export async function fetchExpansions(
         if (!response.ok) throw new Error(`HTTP ${response.status}`)
         const page = (await response.json()) as ExpandedValueSet
         const codes = page.expansion?.contains ?? []
-        // A server that ignores the offset sends the first page again. Without a
-        // total that page is the whole list; with one, the check below refuses it.
-        if (first && JSON.stringify(codes) === JSON.stringify(first.expansion?.contains)) break
+        // A server that ignores the offset sends the first page again. With a total,
+        // the check below decides. Without one, that page is the whole list, unless it
+        // is exactly as long as the page asked for: then it may have been cut there.
+        if (first && JSON.stringify(codes) === JSON.stringify(first.expansion?.contains)) {
+          if (total === undefined && codes.length === PAGE) throw new Error(`the server sent the same ${PAGE} codes twice and no total`)
+          break
+        }
         first ??= page
         contains.push(...codes)
         total = page.expansion?.total
@@ -212,7 +218,10 @@ export async function fetchExpansions(
       }
       if (contains.length === 0) throw new Error('expansion is empty')
       if (total !== undefined && contains.length < total) throw new Error(`only ${contains.length} of ${total} codes were returned`)
-      const whole = { ...first, url, expansion: { ...first?.expansion, contains } }
+      // The pages are joined, so the first page's offset and count no longer describe it.
+      const { offset: _, parameter, ...expansion } = (first?.expansion ?? {}) as { offset?: number; parameter?: { name: string }[] }
+      const kept = parameter?.filter(({ name }) => name !== 'offset' && name !== 'count')
+      const whole = { ...first, url, expansion: { ...expansion, ...(kept?.length ? { parameter: kept } : {}), contains } }
       const path = join(dir, `${oid}.json`)
       await writeFile(`${path}.partial`, JSON.stringify(whole))
       await rename(`${path}.partial`, path)

@@ -214,7 +214,8 @@ describe('fetchExpansions', () => {
     const dir = await mkdtemp(join(tmpdir(), 'oq-fetch-'))
     const result = await fetchExpansions(['http://example.org/a'], terminologyServer('http://example.org'), dir)
     const { store } = await resolveValueSets(['http://example.org/a'], [dir])
-    return { ...result, codes: store.get('http://example.org/a')?.expansion?.contains }
+    const expansion = store.get('http://example.org/a')?.expansion
+    return { ...result, expansion, codes: expansion?.contains }
   }
 
   it('reads every page, with or without a stated total', async () => {
@@ -240,6 +241,18 @@ describe('fetchExpansions', () => {
     expect((await fetchAll()).codes).toEqual(all)
   })
 
+  it('refuses a full page sent twice with no total, which may be cut short', async () => {
+    const page = Array.from({ length: 1000 }, (_, i) => ({ system: 's', code: String(i) }))
+    serve(() => ({ contains: page }))
+    expect((await fetchAll()).failed).toEqual([{ url: 'http://example.org/a', reason: 'the server sent the same 1000 codes twice and no total' }])
+  })
+
+  it('does not say that the joined pages are one page', async () => {
+    const edition = { name: 'system-version', valueUri: 'x' }
+    serve((offset) => ({ total: 4, offset, parameter: [{ name: 'offset', valueInteger: offset }, { name: 'count', valueInteger: 2 }, edition], contains: all.slice(offset, offset + 2) }))
+    expect((await fetchAll()).expansion).toEqual({ total: 4, parameter: [edition], contains: all })
+  })
+
   it('refuses a first page sent again and again, when the total says there is more', async () => {
     serve(() => ({ total: 4, contains: all.slice(0, 2) }))
     expect((await fetchAll()).failed).toEqual([{ url: 'http://example.org/a', reason: 'only 2 of 4 codes were returned' }])
@@ -247,7 +260,7 @@ describe('fetchExpansions', () => {
 
   it('reports a set that ends short of its total, and does not write it', async () => {
     serve((offset) => ({ total: 4, contains: all.slice(offset, 3) }))
-    expect(await fetchAll()).toEqual({ fetched: [], failed: [{ url: 'http://example.org/a', reason: 'only 3 of 4 codes were returned' }], codes: undefined })
+    expect(await fetchAll()).toMatchObject({ fetched: [], failed: [{ url: 'http://example.org/a', reason: 'only 3 of 4 codes were returned' }], codes: undefined })
   })
 })
 
