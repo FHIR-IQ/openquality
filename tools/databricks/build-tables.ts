@@ -14,13 +14,18 @@ import { TABLES, buildComments, buildTables, serialize } from './tables.js'
 const ROOT = join(import.meta.dirname, '../..')
 const OUT = 'dist/databricks'
 const INPUTS = ['measures', 'knowledge', 'site/index.json', 'databricks']
+const CODE = ['tools/databricks', 'packages/core', 'packages/runner']
 
 const git = (...args: string[]): string => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trimEnd()
 
 // Every row names the commit it came from. That is only true when the files read
-// are the committed ones. Ignored files count too, because the file walk sees them.
-const changed = git('status', '--porcelain', '--ignored', '--', ...INPUTS)
-  .split('\n')
+// and the code that shapes them are the committed ones. Ignored input files count
+// too, because the file walk sees them.
+const changed = [
+  git('status', '--porcelain', '--ignored', '--', ...INPUTS),
+  git('status', '--porcelain', '--', ...CODE),
+]
+  .flatMap((status) => status.split('\n'))
   .filter((line) => line !== '' && !line.endsWith('.DS_Store'))
 if (changed.length > 0) {
   console.error(`These files differ from the commit the rows would name. Commit or remove them first:\n${changed.join('\n')}`)

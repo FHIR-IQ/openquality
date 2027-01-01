@@ -78,8 +78,8 @@ tables:
       package_version: Version of that package.
       case_name: Name of the case, which is its file name without .json.
       description: What the case is meant to show, from its first MeasureReport. Null when the case states none.
-      expected_counts: The counts the case expects, from its first MeasureReport, as a JSON list of group, population and count. Groups are numbered from 0. Observations are left out because they are values and not counts. These are not results of a run.
-      not_compared_reason: Why Open Quality's runner compares no result with this case. Null when it can compare one.
+      expected_counts: The counts the case expects, from its first MeasureReport, as a JSON list of group, population and count. Groups are numbered from 0. Observations are left out because they are values and not counts. Counts for strata are left out because Open Quality's runner does not compare them. Both are in bundle. These are not results of a run.
+      not_compared_reason: Why the case itself cannot be compared with a result, such as having no expected MeasureReport. Null does not mean that Open Quality's runner has scored the case.
       bundle: The whole case as the text of one FHIR Bundle, with the synthetic patient and the expected MeasureReport.
   value_set_references:
     definition: One row per value set that a package's manifest names. The codes in a value set are not included. Get them from its publisher, under your own license.
@@ -88,7 +88,7 @@ tables:
       package_version: Version of that package.
       oid: Object identifier (OID) of the value set.
       url: Canonical URL of the value set.
-      value_set_version: Version of the value set, when its canonical URL names one. Null means that the package fixes no version.
+      value_set_version: Version of the value set, when its canonical URL in the manifest names one. Null means that the URL names no version.
   dependencies:
     definition: One row per shared library that a package depends on directly.
     columns:

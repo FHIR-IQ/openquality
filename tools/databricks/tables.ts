@@ -14,9 +14,9 @@ import { listPackageFiles, parseManifest, scanContent, type Manifest } from '@op
 import { isCompared, readCase, type TestBundle } from '../../packages/runner/src/score.js'
 
 export const TABLES = ['packages', 'files', 'test_cases', 'value_set_references', 'dependencies', 'known_issues'] as const
-export type TableName = (typeof TABLES)[number]
+type TableName = (typeof TABLES)[number]
 /** A value is text, a number, a list of texts, or null when there is nothing to state. */
-export type Row = Record<string, string | number | string[] | null>
+type Row = Record<string, string | number | string[] | null>
 
 /** What is read from site/index.json: where each package is, and its computed level. */
 interface IndexedPackage {
@@ -144,7 +144,11 @@ export async function buildTables(root: string, commit: string): Promise<Record<
     if (!end) throw new Error(`${entry.source} names neither a scope nor a measure in site/index.json`)
     // Knowledge entries are not packages, so validation never scanned them.
     const text = utf8.decode(await readFile(join(root, entry.source)))
-    const rejected = scanContent(entry.source, text).find((f) => f.severity === 'error')
+    const reject = (content: string) => scanContent(entry.source, content).find((f) => f.severity === 'error')
+    const rejected = reject(text)
+    // The title and summary are given even when the text is withheld.
+    const kept = reject(`${entry.title}\n${entry.summary}`)
+    if (kept) throw new Error(`${entry.source}: title or summary: ${kept.message}`)
     tables.known_issues.push({
       id: entry.id,
       title: entry.title,
@@ -176,7 +180,7 @@ export async function buildTables(root: string, commit: string): Promise<Record<
 /** Newline-delimited JSON, one row per line. */
 export const serialize = (rows: Row[]): string => rows.map((row) => `${JSON.stringify(row)}\n`).join('')
 
-export interface TableComment {
+interface TableComment {
   comment: string
   columns: Record<string, string>
 }
