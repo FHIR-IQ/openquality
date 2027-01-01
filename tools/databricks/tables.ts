@@ -1,0 +1,90 @@
+/**
+ * The corpus as tables for Databricks: one array of rows per table, in memory.
+ * Design: docs/superpowers/specs/2026-12-31-databricks-marketplace-design.md.
+ *
+ * Reads only files under `root`: no network and no clock, and everything is
+ * sorted by code unit, so one commit always gives the same rows. Every row ends
+ * with the terms of the package it came from, copied from its manifest.
+ */
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { parseManifest, type Manifest } from '@openquality/core'
+
+export const TABLES = ['packages', 'value_set_references', 'dependencies'] as const
+export type TableName = (typeof TABLES)[number]
+/** A value is text, a number, a list of texts, or null when there is nothing to state. */
+export type Row = Record<string, string | number | string[] | null>
+
+/** What is read from site/index.json: where each package is, and its computed level. */
+interface IndexedPackage {
+  id: string
+  path: string
+  collection: string
+  level: number
+}
+
+const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
+
+/** Orders rows by the given columns, so that output never depends on reading order. */
+function sortRows(rows: Row[], ...columns: string[]): Row[] {
+  const key = (row: Row) => JSON.stringify(columns.map((c) => row[c]))
+  return rows.map((row) => ({ row, key: key(row) })).sort((a, b) => byCodeUnit(a.key, b.key)).map(({ row }) => row)
+}
+
+/** The columns every row ends with. */
+const terms = ({ license, rights }: Manifest, commit: string): Row => ({
+  license,
+  rights_statement: rights?.statement ?? null,
+  notices: JSON.stringify(rights?.notices ?? []),
+  source_commit: commit,
+})
+
+async function readManifest(root: string, dir: string): Promise<Manifest> {
+  const parsed = parseManifest(await readFile(join(root, dir, 'openquality.yaml'), 'utf8'))
+  if (!parsed.ok) throw new Error(`${dir}: ${parsed.findings.map((f) => f.message).join('; ')}`)
+  return parsed.manifest
+}
+
+/** Builds every table from the repository at `root`, stating `commit` as the source of each row. */
+export async function buildTables(root: string, commit: string): Promise<Record<TableName, Row[]>> {
+  const index = JSON.parse(await readFile(join(root, 'site/index.json'), 'utf8')) as { packages: IndexedPackage[] }
+  const tables: Record<TableName, Row[]> = { packages: [], value_set_references: [], dependencies: [] }
+
+  for (const { path: dir, collection, level } of index.packages) {
+    const manifest = await readManifest(root, dir)
+    const { id, version, measure, library, provenance } = manifest
+    const end = terms(manifest, commit)
+    const pkg = { package_id: id, package_version: version }
+
+    tables.packages.push({
+      id,
+      version,
+      kind: library ? 'library' : 'measure',
+      title: library?.name ?? measure?.title ?? null,
+      steward: measure?.steward ?? null,
+      identifiers: measure?.identifiers ?? [],
+      data_model: manifest.dataModel ?? null,
+      collection,
+      path: dir,
+      level,
+      upstream: provenance?.upstream ?? null,
+      upstream_ref: provenance?.ref ?? null,
+      relationship: provenance?.relationship ?? null,
+      modifications: provenance?.modifications ?? [],
+      ...end,
+    })
+    for (const { oid, url } of manifest.valueSets ?? []) {
+      // A canonical URL names a version after "|".
+      tables.value_set_references.push({ ...pkg, oid: oid ?? null, url: url ?? null, value_set_version: url?.split('|')[1] ?? null, ...end })
+    }
+    for (const dependency of manifest.dependencies ?? []) {
+      tables.dependencies.push({ ...pkg, library_id: dependency.id, library_version: dependency.version, ...end })
+    }
+  }
+
+  return {
+    packages: sortRows(tables.packages, 'id', 'version'),
+    value_set_references: sortRows(tables.value_set_references, 'package_id', 'package_version', 'oid', 'url'),
+    dependencies: sortRows(tables.dependencies, 'package_id', 'package_version', 'library_id', 'library_version'),
+  }
+}
