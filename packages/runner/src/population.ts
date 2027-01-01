@@ -44,22 +44,15 @@ export interface PopulationScore extends Preparation {
 
 type Json = Record<string, any>
 
-/** Why a Bundle cannot be used as one patient's current record, or undefined when nothing is wrong. */
-function unreadableReason(bundle: Json | null): string | undefined {
-  // Its entries are past versions, and a deletion is an entry with no resource.
-  if (bundle?.type === 'history') return 'a history Bundle'
-  const entries: Json[] = Array.isArray(bundle?.entry) ? bundle.entry : []
-  return entries.some((e) => e?.fullUrl != null && typeof e.fullUrl !== 'string') ? 'an entry has a fullUrl that is not text' : undefined
-}
-
 /**
  * A patient Bundle as an engine needs it. Synthea and other exporters link
  * entries by `urn:uuid:`, which logic that follows `Encounter/123` cannot
  * resolve, and QI-Core logic selects resources by profile (see profiles.ts).
+ * It can throw on content that is not valid FHIR.
  */
 export function readPatient(bundle: Json | null, types: ReadonlySet<string>): { patient: string; bundle: TestBundle } | { unreadable: string } | undefined {
-  const why = unreadableReason(bundle)
-  if (why) return { unreadable: why }
+  // It can hold several versions of a record, and a deletion is an entry with no resource.
+  if (bundle?.type === 'history') return { unreadable: 'a history Bundle' }
   // FHIR allows an entry with only a request or response, and the file may be no Bundle at all.
   const all: Json[] = Array.isArray(bundle?.entry) ? bundle.entry : []
   const entries = all.filter((e) => e?.resource) as { fullUrl?: string; resource: Json }[]
@@ -179,7 +172,14 @@ export async function scorePopulation(
         score.unreadable.push(`${file} (not valid JSON)`)
         continue
       }
-      const read = readPatient(raw, types)
+      let read: ReturnType<typeof readPatient>
+      try {
+        read = readPatient(raw, types)
+      } catch {
+        // The error's message may quote the file too.
+        score.unreadable.push(`${file} (cannot be read as FHIR)`)
+        continue
+      }
       if (!read) {
         score.skipped.push(file)
         continue

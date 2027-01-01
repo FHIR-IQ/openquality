@@ -76,9 +76,11 @@ pnpm oq score measures/cms-fhir-2026/colorectal-cancer-screening measures/cms-fh
 The patients directory holds one FHIR R4 Bundle per patient, such as Synthea
 writes. When two files have the same patient id, only the first is read, and the
 command reports the other. When at least one measure runs, it also names any
-file it could not use and why, and then exits with code 1. Such a file is not valid
-JSON, has a Patient with no id, has an entry whose `fullUrl` is not text, or is a
-`history` Bundle, which holds past versions of a record. Files whose names do not end
+file it could not use and why, and then exits with code 1. Such a file cannot be opened
+(a folder, for example), is not valid JSON, cannot be read as FHIR, has a
+Patient with no id, or is a `history` Bundle, which can hold several versions of a
+record and its deletion. A file without exactly one patient is also named, but does not
+change the exit code. Files whose names do not end
 in `.json`, such as `.ndjson`, are not read, and the command lists them, except names
 that start with a dot. It warns when no patient is in the initial
 population, which often means that the period does not match the data.

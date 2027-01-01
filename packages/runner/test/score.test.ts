@@ -302,6 +302,7 @@ it('scores the other patients when some files cannot be used, and names each wit
   await writeFile(join(patients, 'history.json'), other({ type: 'history' }))
   await writeFile(join(patients, 'noid.json'), other({}, {}))
   await writeFile(join(patients, 'url.json'), other({}, { id: 'q' }, { fullUrl: 7 }))
+  await writeFile(join(patients, 'shape.json'), other({}, { id: 'q', category: { coding: 'private' } }))
   await writeFile(join(patients, 'ok.json'), JSON.stringify({ resourceType: 'Bundle', entry: [{ resource: { resourceType: 'Patient', id: 'p' } }] }))
   const score = await scorePopulation(dir, new Map(), MODELS, [], patients, ['2026-01-01', '2026-12-31'])
   const unreadable = [
@@ -309,7 +310,8 @@ it('scores the other patients when some files cannot be used, and names each wit
     'folder.json (cannot be opened as a file)',
     'history.json (a history Bundle)',
     'noid.json (its Patient has no id)',
-    'url.json (an entry has a fullUrl that is not text)',
+    'shape.json (cannot be read as FHIR)',
+    'url.json (cannot be read as FHIR)',
   ]
   expect(score).toMatchObject({ patients: 1, unreadable, skipped: ['null.json'], groups: [{ counts: { 'initial-population': 1, numerator: 1 } }] })
 })
