@@ -175,16 +175,19 @@ else. It has no connection to Medplum or HealthClaw.
 
 ### Changed measure list (2026-12-31, accepted with the plan)
 
-All five measures in the first list, above, are owned by NCQA. Their notice allows "internal, noncommercial
-purposes" without approval. It names vendors that embed the measures in a product or service as
-a use NCQA must approve. CareAgents is a product, so showing these measures in it needs that
+All five measures in the first list, above, are owned by NCQA. Four of the notices allow
+"internal, noncommercial purposes" without approval, and name vendors that embed the measures
+in a product or service as a use NCQA must approve. The notice for antidepressant medication
+management is different. It allows use "without modification, for noncommercial purposes", and
+counts putting the measure into a product that is sold, licensed or distributed for commercial
+gain as commercial use. CareAgents is a product, so showing any of the five in it needs that
 question answered first.
 
 Stage 1 uses these instead, from the same CMS release:
 
 | Measure | Owner named in the notice |
 |---|---|
-| HIV screening | CDC |
+| HIV screening | None named. The steward is CDC |
 | Screening for high blood pressure and follow-up | CMS |
 | Screening for depression and follow-up plan | CMS |
 
