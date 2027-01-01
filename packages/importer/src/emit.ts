@@ -180,9 +180,11 @@ export function emitReadme(plan: PackagePlan): string {
 
   lines.push('## Known Limitations', '')
   lines.push(
-    'None recorded yet. This section is deliberately empty rather than filled in',
-    'automatically: known limitations are exactly the knowledge that is not written',
-    'down anywhere, and inventing them would be worse than leaving the gap visible.',
+    'This file is generated, and known issues are not copied into it. See',
+    `[what implementers recorded about this measure](https://openquality.us/library#${plan.id}),`,
+    'and the entries in [`knowledge/`](../../../knowledge/) that apply to every measure.',
+    'If nothing is listed, nobody has written anything down. It does not mean that there',
+    'are no problems.',
     '',
     'If you have implemented this measure and hit something a future implementer',
     'should know, that is the most useful contribution you can make here. File it',
@@ -283,8 +285,9 @@ export function emitLibraryReadme(plan: LibraryPlan): string {
 
   lines.push('## Known Limitations', '')
   lines.push(
-    'None recorded yet. If you have found something a future implementer of a measure',
-    'that uses this library should know, file it in [`knowledge/`](../../../knowledge/).',
+    'This file is generated, and known issues are not copied into it. Look in',
+    '[`knowledge/`](../../../knowledge/) for entries that name this library or a measure',
+    'that uses it. If you have found something a future implementer should know, file it there.',
     '',
   )
 

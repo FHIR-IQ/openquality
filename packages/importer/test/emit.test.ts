@@ -168,10 +168,11 @@ describe('emitReadme', () => {
     expect(emitReadme(PLAN)).toContain('Percentage of patients 18-75 years of age with diabetes.')
   })
 
-  it('leaves known limitations empty and asks for contributions', () => {
+  it('points to the known issues instead of saying there are none', () => {
     const readme = emitReadme(PLAN)
     expect(readme).toContain('## Known Limitations')
-    expect(readme).toContain('None recorded yet')
+    expect(readme).not.toContain('None recorded')
+    expect(readme).toContain(`https://openquality.us/library#${PLAN.id}`)
     expect(readme).toContain('knowledge/')
   })
 

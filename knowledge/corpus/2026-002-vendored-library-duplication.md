@@ -10,10 +10,10 @@ reporter: aks129
 
 ## Summary
 
-Every package vendors the CQL libraries its measure includes, so the same
-library file is copied into many packages. The corpus has no way to say that
-two copies of `FHIRHelpers.cql` are the same artifact, and a fix to a shared
-library has to be applied everywhere it was copied.
+Until 2026-10-12, every package carried its own copy of the CQL libraries its
+measure includes, so a fix to a shared library had to be applied everywhere it
+was copied. Each shared library is now a package of its own, and measures
+depend on it. The detail below describes the corpus before that change.
 
 ## Detail
 
