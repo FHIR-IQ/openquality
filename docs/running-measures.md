@@ -135,6 +135,10 @@ set their CQL needs, with the libraries they depend on, and writes them to `.cac
   [`cqframework/ecqm-content-qicore-2025`](https://github.com/cqframework/ecqm-content-qicore-2025), which
   carries expansions for many of the sets its measures use.
 
+The command exits with an error if a set is missing, or if a package includes a library it does not list.
+`hospital-at-home-eligibility` in `measures/community` does the second, so a run over that directory gets the other sets
+and still ends with an error.
+
 An expansion changes from one VSAC release to the next, so record which release you used beside any result.
 
 ### Library versions
