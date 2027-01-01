@@ -99,19 +99,22 @@ hand after a merge that changes `measures/` or `knowledge/`.
 ### Publishing
 
 `tools/databricks/publish.ts` calls the `databricks` command line tool with the
-maintainer's existing sign-in. It has separate steps: upload, load, comments, share,
-check. It prints what it would do unless given `--apply`. After each step it reads the
-result back, because AINPI found that Databricks can accept a field and silently drop it.
+maintainer's existing sign-in. It builds the tables from the commit that is checked out.
 
-- Tables: schema `workspace.openquality`. Share: `openquality-measures`.
-- Skills: schema `ainpi_skills.quality_measures`. Share: `openquality-agent-skills`.
-- No secrets in the repository, and nothing runs from CI. Publishing is done by hand from
-  a commit on `main`.
+- `--stage` loads them into the private schema `openquality.staging`, from any commit, and
+  reads back every row and comment. AINPI found that Databricks can accept a field and
+  silently drop it.
+- `--publish` accepts only a commit on `main`. It stages, checks, and only then replaces the
+  tables in `openquality.measures`, which the share `openquality-measures` holds. It stops if
+  the share holds anything else.
+- Skills go into their own schema, `openquality.agent_skills`, and their own share,
+  `openquality-agent-skills`.
+- No secrets in the repository, and nothing runs from CI. Publishing is done by hand.
 - A takedown must make the content unreadable, including in older table versions. AINPI
   found that deleted rows stay readable through a share's history until the old files are
-  purged. So tables are shared without history where Databricks allows it, and the takedown
-  step removes the rows, purges old files, and reads back as a recipient to confirm. Copies
-  a customer already made are outside our reach, and the listing terms say so.
+  purged. So tables are shared without history. Each listing's steps go in
+  `docs/databricks-listings.md` and end with reading the share as a recipient. Copies a customer already made are outside
+  our reach, and the terms say so.
 
 ### Listings
 
