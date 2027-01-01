@@ -23,8 +23,6 @@ All patients here are synthetic. Do not bring or post real patient data.
 1. Install [Git](https://git-scm.com) and [Node.js 22](https://nodejs.org) or later.
 2. Follow [Run CMS125](run-cms125.md). If it prints `66 of 66 match`, your setup works.
 3. Run the five measures below. The first run downloads about 80 MB, so do it before the event.
-4. Optional: ask for a free [UMLS account](https://uts.nlm.nih.gov/uts/signup-login). You need one to get value
-   sets from the Value Set Authority Center. The steps below do not use it.
 
 ## The five measures
 
@@ -38,8 +36,11 @@ These are the 2026 versions, with the synthetic test cases published with them.
 | CMS130, colorectal cancer screening | `colorectal-cancer-screening` | 64 |
 | CMS165, controlling high blood pressure | `controlling-high-blood-pressure` | 68 |
 
-Each package carries its owner's copyright and disclaimer text in `openquality.yaml`, under `rights`. Four of the
-five limit commercial use. Read it before you put a measure in a product.
+Each package carries its copyright and disclaimer text in `openquality.yaml`, under `rights`. Four of the five
+(CMS122, CMS125, CMS130 and CMS165) carry an NCQA notice. It allows internal, noncommercial use without approval, and
+says all other uses, including commercial use, need NCQA's approval. The upstream repository is offered under
+CC0-1.0. Which of these governs is unresolved, and Open Quality takes no position on it. Read the notice before you
+reuse, change or share a measure.
 
 From the `openquality` directory you cloned for CMS125, in bash or zsh:
 
@@ -51,7 +52,8 @@ for m in CMS2FHIRPCSDepScreenAndFollowUp CMS122FHIRDiabetesAssessGT9Pct CMS125FH
     "https://raw.githubusercontent.com/cqframework/dqm-content-qicore-2025/c0d733412bcc868feaba91d0f87b2e6e607e57a7/bundles/measure/$m/$m-bundle.json"
 done
 
-# 2. A working copy of the five measures, and the one shared library that has its own value sets
+# 2. A working copy of the five measures, and the shared library whose Advanced Illness
+#    value set is incomplete in the download
 mkdir -p .cache/five
 for p in preventive-care-and-screening-screening-for-depression-and-follow-up-plan \
          diabetes-glycemic-status-assessment-greater-than-9 breast-cancer-screening \
@@ -80,27 +82,44 @@ that a result is right for reporting.
 ## Use your own engine
 
 ```bash
-npx pnpm@10.28.2 oq fhir-bundle measures/cms-fhir-2026/colorectal-cancer-screening
+npx pnpm@10.28.2 oq fhir-bundle measures/cms-fhir-2026/colorectal-cancer-screening -o .cache/cms130.bundle.json
 ```
 
-This writes one FHIR Bundle with the measure and its libraries. It holds CQL text, not ELM, and no value sets. The
-test patients are in the package's `tests/` directory, one Bundle each, with the expected counts in its
-`MeasureReport`. [Two settings](run-cms125.md#if-you-use-another-engine) gave us wrong answers with no error, so
-check them first.
+This writes one FHIR Bundle with the measure, its libraries and its test cases. It holds CQL text, not ELM, and no
+value sets. Its type is `collection`, so a FHIR server may refuse it as a POST. If so, load each `Library` and the
+`Measure` on its own.
+
+Loading that file does not load the test patients. Load those from the package's `tests/` directory: each file is a
+`transaction` Bundle, with the expected counts in its `MeasureReport`.
+[Two things](run-cms125.md#if-you-use-another-engine) can give wrong answers with no error, so check them first.
 
 Write down your engine and its version, where your value sets came from, and each case where a count differs.
 
 ## Change a measure and send it back
 
-1. **Look first.** Each measure's page in the [library](https://openquality.us/library) lists its known issues.
+A pull request is public. Read the package's `rights` text first, and decide whether you can share your change.
+
+1. **Look first.** Each measure's entry in the [library](https://openquality.us/library) lists its known issues.
    An AI assistant can read the same through our [MCP server](https://openquality.us/mcp-setup).
 2. **Copy the package** into `measures/community/`. Do not edit `measures/cms-fhir-2026/`: it is generated.
 3. **Edit `openquality.yaml`.** Give it your own `id` and `version`. Under `provenance`, set `relationship` to
-   `derived` and name each change under `modifications`. Keep everything under `rights`.
-4. **Change the CQL**, using the
-   [CMS authoring patterns](https://build.fhir.org/ig/cqframework/cms-qmd/patterns.html).
-5. **Add a test case** for each population you changed, then run `oq validate` and `oq test` on your package.
-6. **Open a pull request.** A check comments on it.
+   `derived`. Add each change to `modifications`, and keep the ones already there. Keep everything under `rights`.
+4. **Change the CQL, and its version.** Put the same new version in the `library` line of the CQL and in `version` in
+   the `Measure` file, with a label of your own, for example `0.5.000-yourname`. Otherwise your logic has the same
+   identity as the published measure.
+5. **Use the [CMS authoring patterns](https://build.fhir.org/ig/cqframework/cms-qmd/patterns.html)** where they fit.
+   They are written for US Quality Core and these packages use QI-Core 6.0.0, so some examples need changes.
+6. **Add a test case** for each population you changed. Copy a file in `tests/`, change the patient, and set the
+   expected counts in its `MeasureReport`.
+7. **Check it.** If `oq test` says `BLOCKED`, load the value sets as in step 3 of
+   [the five measures](#the-five-measures).
+
+   ```bash
+   npx pnpm@10.28.2 oq validate measures/community/<your-package>
+   npx pnpm@10.28.2 oq test measures/community/<your-package>
+   ```
+
+8. **Open a pull request** from your own fork. A check comments on it.
 
 Our test runner does not support US Quality Core yet
 ([#71](https://github.com/FHIR-IQ/openquality/issues/71)). If you move a measure to it, test in your authoring tool
@@ -108,7 +127,7 @@ and say so in the pull request.
 
 A good first problem is CMS125: it
 [misses a mammogram](../knowledge/cms125/2026-002-mammogram-sent-as-report-or-procedure.md) that an EHR sends as a
-`DiagnosticReport` or a `Procedure`.
+`DiagnosticReport` or a `Procedure`. We do not know whether the measure's developers intend this.
 
 ## Record what you find
 
@@ -120,7 +139,9 @@ and nothing else. Useful things to report:
 - an authoring pattern that two people applied differently
 - a step in this guide that did not work
 
-## Three days
+## Proposed plan for the three days
+
+HL7 has not published the session times yet.
 
 | Day | Goal |
 |---|---|
