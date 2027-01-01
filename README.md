@@ -130,7 +130,7 @@ This is a single repository, laid out so the intent is legible at a glance.
 | [`TERMINOLOGY.md`](TERMINOLOGY.md) | Which code systems may be redistributed, and with or without display text |
 | `packages/` | The tooling: `@openquality/core`, the `oq` CLI, the importer, and the MCP server (`@openquality/mcp`) |
 | `site/` | The openquality.us front end, and the hosted MCP endpoint (`site/api/mcp.ts`) |
-| `docs/` | Design specs, implementation plans, and the [connectathon scenario](docs/connectathon-clinical-reasoning.md) |
+| `docs/` | Design specs, implementation plans, the [connectathon scenario](docs/connectathon-clinical-reasoning.md), and its [participant guide](docs/connectathon-guide.md) |
 
 ## Try it
 
