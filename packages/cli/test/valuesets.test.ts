@@ -1,0 +1,112 @@
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { valueSetsFor } from '@openquality/runner'
+import { runValueSets } from '../src/commands/valuesets.js'
+
+const url = (n: number) => `http://cts.nlm.nih.gov/fhir/ValueSet/1.2.${n}`
+let root: string
+let lines: string[]
+const write = (line: string) => void lines.push(line)
+
+async function pkg(name: string, cql: string, extra = ''): Promise<void> {
+  const dir = join(root, name)
+  await mkdir(join(dir, 'cql'), { recursive: true })
+  await writeFile(join(dir, 'openquality.yaml'), `id: x/${name}\nversion: 1.0.0\nlicense: MIT\nartifacts:\n  - path: cql/a.cql\n    type: cql\n${extra}`)
+  await writeFile(join(dir, 'cql', 'a.cql'), cql)
+}
+
+const run = (...roots: string[]) => runValueSets(roots, { corpus: [root], out: join(root, 'store') }, write)
+
+beforeEach(async () => {
+  vi.stubEnv('UMLS_API_KEY', '')
+  root = await mkdtemp(join(tmpdir(), 'oq-vs-'))
+  lines = []
+  await pkg('m', "library M version '1.0.0'\ninclude L version '1.0.0'", `valueSets:\n  - url: ${url(1)}\n    source: vsac\ndependencies:\n  - id: x/l\n    version: 1.0.0\n`)
+  await pkg('l', `library L version '1.0.0'\nvalueset "Two": '${url(2)}'`)
+})
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe('runValueSets', () => {
+  it('reads a package given directly, follows its dependencies, and names what is missing', async () => {
+    expect(await run(join(root, 'm'))).toBe(1)
+    expect(lines.slice(0, 3)).toEqual([`0 of 2 needed value sets are in ${join(root, 'store')}`, `  missing: ${url(1)}`, `  missing: ${url(2)}`])
+  })
+
+  it('succeeds when every one is there', async () => {
+    await mkdir(join(root, 'store'))
+    for (const n of [1, 2]) await writeFile(join(root, 'store', `1.2.${n}.json`), JSON.stringify({ resourceType: 'ValueSet', url: url(n), expansion: { contains: [{ code: 'a' }] } }))
+    expect(await run(root)).toBe(0)
+    expect(lines).toEqual([`2 of 2 needed value sets are in ${join(root, 'store')}`])
+  })
+
+  it('fails when an argument holds no package, or a dependency is not found', async () => {
+    expect(await run(join(root, 'nowhere'))).toBe(1)
+    expect(lines.join()).toContain('is not a package and holds none')
+    await pkg('n', "library N version '1.0.0'", 'dependencies:\n  - id: x/gone\n    version: 1.0.0\n')
+    expect(await run(join(root, 'n'))).toBe(1)
+    expect(lines.join()).toContain('x/gone 1.0.0')
+  })
+
+  it('fails, but still handles the rest, when a package includes a library that no dependency provides', async () => {
+    await pkg('q', "library Q version '1.0.0'\ninclude Gone version '1.0.0'")
+    await mkdir(join(root, 'store'))
+    await writeFile(join(root, 'store', '1.2.2.json'), JSON.stringify({ resourceType: 'ValueSet', url: url(2), expansion: { contains: [{ code: 'a' }] } }))
+    expect(await run(join(root, 'q'), join(root, 'l'))).toBe(1)
+    expect(lines).toEqual([
+      `${join(root, 'q')}: it includes Gone, which none of its dependencies provides, so its list of value sets may not be complete`,
+      `1 of 1 needed value sets are in ${join(root, 'store')}`,
+    ])
+  })
+
+  it('fails on a manifest that does not parse', async () => {
+    await pkg('bad', "library Bad version '1.0.0'")
+    await writeFile(join(root, 'bad', 'openquality.yaml'), 'id: [')
+    expect(await run(join(root, 'bad'))).toBe(1)
+    expect(lines).toEqual([`${join(root, 'bad')}: openquality.yaml does not parse, so its value sets are not known`])
+  })
+
+  it('names ten missing sets and counts the rest', async () => {
+    await pkg('many', `library Many version '1.0.0'\n${Array.from({ length: 12 }, (_, i) => `valueset "V${i}": '${url(10 + i)}'`).join('\n')}`)
+    expect(await run(join(root, 'many'))).toBe(1)
+    expect(lines.filter((l) => l.startsWith('  missing'))).toHaveLength(10)
+    expect(lines).toContain('  and 2 more')
+  })
+
+  it('names a set the server refused once, as failed', async () => {
+    vi.stubGlobal('fetch', async () => new Response('', { status: 422 }))
+    expect(await runValueSets([join(root, 'l')], { corpus: [root], server: 'http://x.org', out: join(root, 'store') }, write)).toBe(1)
+    expect(lines.filter((l) => l.includes(url(2)))).toEqual([`  failed: ${url(2)} (HTTP 422)`])
+  })
+
+  it('reads every form of declaration the CQL grammar allows, and none in a comment', async () => {
+    await pkg('f', `library F version '1.0.0'
+public valueset "A": 'http://x.org/1'
+valueset B: 'http://x.org/2' version '2024'
+private valueset \`C\`: 'urn:oid:1.2.3'
+valueset"D":'http://x.org/4' valueset "E": 'http://x.org/5'
+// valueset "F": 'http://x.org/6'
+/*
+valueset "G": 'http://x.org/7'
+*/`)
+    expect(await run(join(root, 'f'))).toBe(1)
+    expect(lines.filter((l) => l.startsWith('  missing'))).toEqual(['http://x.org/1', 'http://x.org/2', 'http://x.org/4', 'http://x.org/5', 'urn:oid:1.2.3'].map((u) => `  missing: ${u}`))
+  })
+})
+
+describe('valueSetsFor', () => {
+  const manifest = { id: 'x/p', version: '1.0.0', license: 'MIT', artifacts: [] } as unknown as Parameters<typeof valueSetsFor>[1]
+
+  it('counts the value sets of a library from a published package', async () => {
+    await pkg('p', "library P version '1.0.0'\ninclude a.b.C version '1.0.0'")
+    const shared = new Map([['a.b', { libraries: new Map([['C', `library C version '1.0.0'\nvalueset "Three": '${url(3)}'`]]), models: new Map() }]])
+    expect(await valueSetsFor(join(root, 'p'), manifest, new Map(), async () => shared)).toEqual({ urls: [url(3)], blocked: undefined })
+  })
+
+  it('says so when the runner does not have the published library', async () => {
+    await pkg('p', "library P version '1.0.0'\ninclude a.b.C version '1.0.0'")
+    expect((await valueSetsFor(join(root, 'p'), manifest, new Map(), async () => new Map())).blocked).toContain('a.b.C')
+  })
+})

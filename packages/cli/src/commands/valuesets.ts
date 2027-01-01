@@ -1,19 +1,48 @@
 import { readdir, readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import { findPackages, parseManifest } from '@openquality/core'
-import { VALUESET_DIR, addValueSets, fetchExpansions, hasCodes, isWhole, readValueSetDir, terminologyServer, vsac, writeValueSets } from '@openquality/runner'
+import { findPackages, parseManifest, readCorpus, resolveDependencies } from '@openquality/core'
+import { VALUESET_DIR, addValueSets, fetchExpansions, hasCodes, isWhole, readValueSetDir, terminologyServer, valueSetsFor, vsac, writeValueSets } from '@openquality/runner'
 import type { Writer } from './validate.js'
 
-/** Every value set URL the packages under these roots reference, sorted. */
-async function referenced(roots: string[]): Promise<string[]> {
+/**
+ * Every value set URL the packages need to run, sorted. Each argument is a
+ * package, or a directory of packages. `partial` when a package's list may not be
+ * whole: the reason is printed, and the sets that are known are still returned.
+ */
+async function needed(roots: string[], corpusRoots: string[], write: Writer): Promise<{ wanted: string[]; partial: boolean } | undefined> {
+  const corpus = await readCorpus(corpusRoots)
   const urls = new Set<string>()
+  const absent = new Set<string>()
+  let partial = false
   for (const root of roots) {
-    for (const dir of await findPackages(root)) {
+    const isPackage = await stat(join(root, 'openquality.yaml')).then(() => true, () => false)
+    const dirs = isPackage ? [root] : await findPackages(root)
+    if (dirs.length === 0) {
+      write(`${root} is not a package and holds none`)
+      return undefined
+    }
+    for (const dir of dirs) {
       const parsed = parseManifest(await readFile(join(dir, 'openquality.yaml'), 'utf8'))
-      if (parsed.ok) for (const v of parsed.manifest.valueSets ?? []) if (v.url) urls.add(v.url)
+      if (!parsed.ok) {
+        write(`${dir}: openquality.yaml does not parse, so its value sets are not known`)
+        return undefined
+      }
+      const { missing } = resolveDependencies(parsed.manifest, (id, version) => corpus.get(`${id}@${version}`))
+      for (const m of missing) absent.add(`${m.id} ${m.version}`)
+      if (missing.length > 0) continue
+      const { urls: found, blocked } = await valueSetsFor(dir, parsed.manifest, corpus)
+      if (blocked) {
+        write(`${dir}: ${blocked}, so its list of value sets may not be complete`)
+        partial = true
+      }
+      for (const url of found) urls.add(url)
     }
   }
-  return [...urls].sort()
+  if (absent.size > 0) {
+    write(`These dependencies were not found, so their value sets are not known: ${[...absent].sort().join(', ')}. --corpus says where to look`)
+    return undefined
+  }
+  return { wanted: [...urls].sort(), partial }
 }
 
 /** Reads ValueSet files from an upstream checkout: its vocabulary folder and its measure bundles. */
@@ -35,10 +64,12 @@ async function* upstreamFiles(root: string): AsyncGenerator<string> {
  * still missing: from the given terminology server, or from VSAC when
  * UMLS_API_KEY is set.
  */
-export async function runValueSets(roots: string[], options: { upstream?: string; server?: string; out?: string }, write: Writer): Promise<number> {
+export async function runValueSets(roots: string[], options: { corpus: string[]; upstream?: string; server?: string; out?: string }, write: Writer): Promise<number> {
   const out = options.out ?? VALUESET_DIR
+  const result = await needed(roots, options.corpus, write)
+  if (!result) return 1
+  const { wanted, partial } = result
   const store = await readValueSetDir(out)
-  const wanted = await referenced(roots)
   if (options.upstream) {
     const found = new Map()
     for await (const file of upstreamFiles(options.upstream)) addValueSets(found, JSON.parse(await readFile(file, 'utf8')))
@@ -56,7 +87,10 @@ export async function runValueSets(roots: string[], options: { upstream?: string
     for (const f of failed) write(`  failed: ${f.url} (${f.reason})`)
     missing = failed.map((f) => f.url)
   }
-  write(`${wanted.length - missing.length} of ${wanted.length} referenced value sets are in ${out}`)
+  write(`${wanted.length - missing.length} of ${wanted.length} needed value sets are in ${out}`)
+  // With a source, each of these was already named as failed.
+  if (!source) for (const url of missing.slice(0, 10)) write(`  missing: ${url}`)
+  if (!source && missing.length > 10) write(`  and ${missing.length - 10} more`)
   if (missing.length > 0 && !source) write('Set UMLS_API_KEY to download the rest from VSAC. A UMLS licence is free: https://uts.nlm.nih.gov/uts/signup-login')
-  return missing.length === 0 ? 0 : 1
+  return missing.length === 0 && !partial ? 0 : 1
 }

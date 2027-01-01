@@ -1,8 +1,8 @@
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { parseHeader, parseManifest, resolveDependencies, type CorpusPackage, type Manifest } from '@openquality/core'
+import { parseHeader, parseIncludes, parseManifest, resolveDependencies, stripComments, type CorpusPackage, type Manifest } from '@openquality/core'
 import { ELM_CACHE_DIR, compile, type LibrarySources } from './compile.js'
-import { usesPackageNames, withShared } from './shared.js'
+import { readSharedPackages, usesPackageNames, withShared } from './shared.js'
 import { emptyDeck, scoreDeck, type DeckResult, type MeasureResource, type TestBundle } from './score.js'
 
 /** Directory inside a package that holds its test cases, one Bundle per file. */
@@ -19,6 +19,22 @@ export async function sourcesFor(dir: string, manifest: Manifest, corpus: Map<st
   for (const dependency of resolved) await addSources(dependency.dir, sources)
   await addSources(dir, sources)
   return sources
+}
+
+/** A value set declaration in CQL: the name is quoted, in backticks or bare, and the id is any string. */
+const VALUESET = /\bvalueset(?:\s*"(?:\\.|[^"\\])*"|\s*`(?:\\.|[^`\\])*`|\s+[A-Za-z_]\w*)\s*:\s*'((?:\\.|[^'\\])*)'/g
+
+/**
+ * The value sets a package needs to run: those its manifest lists, and those
+ * declared in any CQL it runs with, which includes its dependencies and the
+ * libraries of published packages. `blocked` says why the list may not be whole.
+ */
+export async function valueSetsFor(dir: string, manifest: Manifest, corpus: Map<string, CorpusPackage>, read = readSharedPackages): Promise<{ urls: string[]; blocked?: string }> {
+  const { sources, blocked } = await withShared(await sourcesFor(dir, manifest, corpus), new Map(), read)
+  const absent = [...sources.values()].flatMap((cql) => parseIncludes(cql)).find((i) => !sources.has(i.library))
+  const declared = [...sources.values()].flatMap((cql) => [...stripComments(cql).matchAll(VALUESET)].map((m) => m[1]))
+  const urls = [...new Set([...(manifest.valueSets ?? []).flatMap((v) => v.url ?? []), ...declared])].sort()
+  return { urls, blocked: blocked ?? (absent && `it includes ${absent.library}, which none of its dependencies provides`) }
 }
 
 /** Whether any of these packages has CQL that includes a library by package name. */

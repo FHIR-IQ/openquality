@@ -116,12 +116,13 @@ program
 
 program
   .command('valuesets')
-  .description('Fill the local value set store from an upstream checkout and from VSAC (needs UMLS_API_KEY)')
-  .argument('<roots...>', 'collection directories whose value sets are wanted')
+  .description('Fill the local value set store from an upstream checkout, a terminology server, or VSAC (needs UMLS_API_KEY)')
+  .argument('<roots...>', 'packages, or directories of packages, whose value sets are wanted')
+  .option('--corpus <roots...>', 'collection directories to resolve libraries from', COLLECTIONS)
   .option('--upstream <dir>', 'an extracted upstream checkout to read expansions from')
   .option('--server <url>', 'FHIR terminology server to ask instead of VSAC, for example https://tx.fhir.org/r4')
   .option('--out <dir>', 'where to keep them (default: .cache/valuesets)')
-  .action(async (roots: string[], opts: { upstream?: string; server?: string; out?: string }) => {
+  .action(async (roots: string[], opts: { corpus: string[]; upstream?: string; server?: string; out?: string }) => {
     process.exitCode = await runValueSets(roots, opts, write)
   })
 

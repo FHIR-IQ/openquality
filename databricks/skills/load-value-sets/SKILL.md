@@ -32,9 +32,10 @@ pnpm install
 UMLS_API_KEY=... pnpm oq valuesets measures/cms-fhir-2026 measures/community
 ```
 
-This fetches every value set the collection names, not only one measure's. Give it those two
-folders, not a package folder. If it prints `0 of 0`, it found no packages and fetched nothing,
-even though it exits without an error.
+This fetches every value set those collections need. For one measure, give it that package's folder
+instead. It also gets the sets of the shared libraries the measure uses. Read what it prints: it
+names each set it could not get. `hospital-at-home-eligibility` in `measures/community` includes a
+library it does not list, so a run over that folder says so and exits with an error each time.
 
 The user sets the key. Never ask for it in chat, print it, or write it to a notebook or file.
 Files go to `.cache/`, which git ignores.

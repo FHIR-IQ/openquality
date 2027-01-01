@@ -119,7 +119,8 @@ reported score. No package calculates a CMS star rating.
 ### Value sets
 
 This repository references value sets and does not hold their expansions; see
-[TERMINOLOGY](../TERMINOLOGY.md). `oq valuesets` writes them to `.cache/`, which git ignores:
+[TERMINOLOGY](../TERMINOLOGY.md). `oq valuesets` takes packages, or directories of packages. It looks for every value
+set their CQL needs, with the libraries they depend on, and writes them to `.cache/`, which git ignores:
 
 - With `UMLS_API_KEY` set, from the National Library of Medicine's Value Set Authority Center (VSAC).
   A key is free with a [UMLS account](https://uts.nlm.nih.gov/uts/signup-login).
@@ -133,6 +134,10 @@ This repository references value sets and does not hold their expansions; see
 - With `--upstream <dir>`, from a local checkout of
   [`cqframework/ecqm-content-qicore-2025`](https://github.com/cqframework/ecqm-content-qicore-2025), which
   carries expansions for many of the sets its measures use.
+
+The command exits with an error if a set is missing, or if a package includes a library it does not list.
+`hospital-at-home-eligibility` in `measures/community` does the second, so a run over that directory gets the other sets
+and still ends with an error.
 
 An expansion changes from one VSAC release to the next, so record which release you used beside any result.
 
