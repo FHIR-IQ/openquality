@@ -157,6 +157,7 @@ export function planPackage(
     provenance: {
       upstream: context.upstream,
       ref: context.ref,
+      version: measure.version,
       retrieved: context.retrieved,
       // Both the CQL and the Measure resource carry the same licensed
       // descriptors, and both are stripped, so either one makes the package

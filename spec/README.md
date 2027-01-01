@@ -49,6 +49,7 @@ valueSets:                                 # referenced, never embedded
 provenance:                                # required for redistributed content
   upstream: https://github.com/cqframework/ecqm-content-qicore-2025
   ref: d4e0edd01b7da2a3b43d5360156b43761438190a
+  version: 0.5.000                         # the upstream Measure's version; keep it if you change yours
   retrieved: 2026-08-01
   relationship: derived                    # unmodified | derived
   modifications:                           # required when derived; say exactly what changed

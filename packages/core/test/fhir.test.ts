@@ -243,12 +243,17 @@ describe('packagedMeasure', () => {
   })
 
   it('gives the copy its own canonical and records the original as derived-from', () => {
-    const copy = packagedMeasure(MEASURE, LIBRARIES)
+    const copy = packagedMeasure({ ...MEASURE, version: '0.5.000-demo' }, LIBRARIES, '0.5.000')
     expect(copy.url).toBe(`${CANONICAL_BASE}/Measure/CMS122`)
     const related = copy.relatedArtifact as Record<string, unknown>[]
     expect(related).toHaveLength(2)
     expect(related[0]).toEqual(MEASURE.relatedArtifact[0])
     expect(related[1]).toMatchObject({ type: 'derived-from', resource: `${STEWARD}/Measure/CMS122|0.5.000` })
+  })
+
+  it('names no version of the original when the manifest records none', () => {
+    const related = packagedMeasure(MEASURE, LIBRARIES).relatedArtifact as Record<string, unknown>[]
+    expect(related[1]!.resource).toBe(`${STEWARD}/Measure/CMS122`)
   })
 
   it('changes nothing else, and leaves its input alone', () => {
