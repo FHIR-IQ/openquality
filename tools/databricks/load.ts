@@ -21,6 +21,9 @@ const TYPES: Record<string, string> = {
 
 const quoted = (text: string): string => `'${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`
 
+/** Databricks shares a table without its history only when this is off. */
+const PROPERTIES = 'TBLPROPERTIES (delta.enableDeletionVectors = false)'
+
 /**
  * Types are declared: a column that is null in every row has none to infer. A row that
  * does not fit stops the load.
@@ -28,7 +31,7 @@ const quoted = (text: string): string => `'${text.replace(/\\/g, '\\\\').replace
 export function loadStatement(table: string, columns: string[]): string {
   const schema = columns.map((c) => `\`${c}\` ${TYPES[c] ?? 'STRING'}`).join(', ')
   return (
-    `CREATE OR REPLACE TABLE ${STAGING}.${table} AS SELECT ${columns.map((c) => `\`${c}\``).join(', ')} ` +
+    `CREATE OR REPLACE TABLE ${STAGING}.${table} ${PROPERTIES} AS SELECT ${columns.map((c) => `\`${c}\``).join(', ')} ` +
     `FROM read_files('${VOLUME}/${table}.jsonl', format => 'json', mode => 'FAILFAST', schema => ${quoted(schema)})`
   )
 }
@@ -38,11 +41,11 @@ export interface Comments {
   columns: Record<string, string>
 }
 
-export function commentStatements(table: string, { comment, columns }: Comments): string[] {
+export function commentStatements(schema: string, table: string, { comment, columns }: Comments): string[] {
   const changes = Object.entries(columns).map(([column, text]) => `\`${column}\` COMMENT ${quoted(text)}`)
   return [
-    `COMMENT ON TABLE ${STAGING}.${table} IS ${quoted(comment)}`,
-    `ALTER TABLE ${STAGING}.${table} ALTER COLUMN ${changes.join(', ')}`,
+    `COMMENT ON TABLE ${schema}.${table} IS ${quoted(comment)}`,
+    `ALTER TABLE ${schema}.${table} ALTER COLUMN ${changes.join(', ')}`,
   ]
 }
 
@@ -116,7 +119,7 @@ export async function stage(tables: Table[], workspace: Workspace): Promise<void
   for (const table of tables) {
     await workspace.upload(table.name)
     await workspace.sql(loadStatement(table.name, table.columns))
-    for (const statement of commentStatements(table.name, table.comments)) await workspace.sql(statement)
+    for (const statement of commentStatements(STAGING, table.name, table.comments)) await workspace.sql(statement)
     await check(STAGING, table, workspace)
   }
 }
@@ -144,7 +147,9 @@ export async function publish(tables: Table[], workspace: Workspace): Promise<vo
   await stage(tables, workspace)
   await workspace.sql(`CREATE SCHEMA IF NOT EXISTS ${LIVE}`)
   for (const table of tables) {
-    await workspace.sql(`CREATE OR REPLACE TABLE ${LIVE}.${table.name} DEEP CLONE ${STAGING}.${table.name}`)
+    await workspace.sql(`CREATE OR REPLACE TABLE ${LIVE}.${table.name} DEEP CLONE ${STAGING}.${table.name} ${PROPERTIES}`)
+    // A clone keeps the column comments and loses the table's own.
+    for (const statement of commentStatements(LIVE, table.name, table.comments)) await workspace.sql(statement)
     await check(LIVE, table, workspace)
   }
   await workspace.sql(`CREATE SHARE IF NOT EXISTS \`${SHARE}\``)

@@ -6,10 +6,11 @@ describe('loading the tables into Databricks', () => {
     const sql = loadStatement('packages', ['id', 'level', 'identifiers'])
     expect(sql).toContain("schema => '`id` STRING, `level` INT, `identifiers` ARRAY<STRING>'")
     expect(sql).toContain("mode => 'FAILFAST'")
+    expect(sql).toContain('delta.enableDeletionVectors = false')
   })
 
   it('keeps quotes and backslashes in a comment from ending the text', () => {
-    const [table, columns] = commentStatements('files', { comment: "a file's \\ path", columns: { path: "it's" } })
+    const [table, columns] = commentStatements(STAGING, 'files', { comment: "a file's \\ path", columns: { path: "it's" } })
     expect(table).toBe("COMMENT ON TABLE openquality.staging.files IS 'a file\\'s \\\\ path'")
     expect(columns).toContain("`path` COMMENT 'it\\'s'")
   })
@@ -81,8 +82,9 @@ describe('publishing to customers', () => {
     const { ran, workspace } = fake({ share: [shared('packages'), shared('files')] })
     await publish(TABLES, workspace)
     expect(ran.filter((s) => s.includes('DEEP CLONE'))).toEqual(
-      ['packages', 'files'].map((t) => `CREATE OR REPLACE TABLE ${LIVE}.${t} DEEP CLONE ${STAGING}.${t}`),
+      ['packages', 'files'].map((t) => `CREATE OR REPLACE TABLE ${LIVE}.${t} DEEP CLONE ${STAGING}.${t} TBLPROPERTIES (delta.enableDeletionVectors = false)`),
     )
+    for (const t of ['packages', 'files']) expect(ran).toContain(`COMMENT ON TABLE ${LIVE}.${t} IS 'about ${t}'`)
     expect(ran.filter((s) => s.startsWith('ALTER SHARE'))).toEqual([])
   })
 
