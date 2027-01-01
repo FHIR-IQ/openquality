@@ -104,9 +104,11 @@ describe('renderReport on a package that fails', () => {
   })
 
   it('escapes a pipe so one message cannot break the table', async () => {
-    await writeFile(`${scratch}/openquality.yaml`, 'id: a|b/c\nversion: 1.0.0\nlicense: MIT\nartifacts: []\n', 'utf8')
+    const manifest = await readFile(`${TEMPLATE}/openquality.yaml`, 'utf8')
+    await writeFile(`${scratch}/openquality.yaml`, manifest.replace('artifacts:\n', 'artifacts:\n  - path: cql/a|b.cql\n    type: cql\n'), 'utf8')
     const { markdown } = await renderReport([scratch])
-    expect(markdown).not.toMatch(/\| a\|b\/c/)
+    expect(markdown).toContain('cql/a\\|b.cql')
+    expect(markdown).not.toContain('a|b')
   })
 
   it('fails on a dependency that is not a package, which CI would otherwise be first to catch', async () => {
