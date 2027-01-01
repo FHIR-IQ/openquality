@@ -73,9 +73,10 @@ pnpm oq score measures/cms-fhir-2026/colorectal-cancer-screening measures/cms-fh
 
 The patients directory holds one FHIR R4 Bundle per patient, such as Synthea
 writes. When two files have the same patient id, only the first is read, and the
-command reports the other. It also names any file that is not valid JSON, and then
-exits with code 1. Files whose names do not end in `.json`, such as `.ndjson`, are
-not read, and the command lists them. It warns when no patient is in the initial
+command reports the other. When at least one measure runs, it also names any
+file that is not valid JSON, and then exits with code 1. Files whose names do not end
+in `.json`, such as `.ndjson`, are not read, and the command lists them, except names
+that start with a dot. It warns when no patient is in the initial
 population, which often means that the period does not match the data.
 
 For each measure it prints the counts, the rate, and

@@ -41,8 +41,10 @@ pnpm oq score <package folder> --patients <folder> --period 2026 --json <file ou
 ```
 
 Ask the user which period to use, and whether the patients are real. The folder holds one FHIR R4
-Bundle per patient, each in its own `.json` file. The command names every other file and every
-broken one, and does not count them.
+Bundle per patient, each in its own `.json` file. When at least one
+measure runs, the command names the files that it does not count: files that are not valid JSON,
+files without exactly one patient, and files whose names do not end in `.json` (except names that
+start with a dot).
 
 The command prints counts, and rates for proportion measures. The rate leaves out exclusions and
 exceptions, but the denominator count includes them. A gap is a patient to look at, not a finding.
