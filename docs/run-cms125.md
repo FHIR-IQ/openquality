@@ -43,9 +43,10 @@ We have not heard from the measure's developers whether they intend this.
 The expansions come from the public repository
 [`cqframework/dqm-content-qicore-2025`](https://github.com/cqframework/dqm-content-qicore-2025/tree/c0d733412bcc868feaba91d0f87b2e6e607e57a7),
 at a fixed commit. Its Advanced Illness list stops at 1,000 of 1,997 codes, so the command gets that list
-from HL7's public test server, `tx.fhir.org`, which returned 1,993 codes on 2026-12-31. For anything you
-report, use expansions from the [Value Set Authority Center](https://vsac.nlm.nih.gov), which needs a free
-UMLS account. The code systems in a value set have their own license terms.
+from HL7's public test server, `tx.fhir.org`. Asked for the US edition of SNOMED CT, the server returned 2,032
+codes on 2027-01-01. For anything you report, use expansions from the
+[Value Set Authority Center](https://vsac.nlm.nih.gov), which needs a free UMLS account. The code systems in a
+value set have their own license terms.
 
 ## If you use another engine
 
