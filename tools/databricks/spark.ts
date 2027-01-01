@@ -32,8 +32,8 @@ export function sparkTable({ name, columns, rows }: Table, kind: 'TABLE' | 'TEMP
 const bound = (query: string, values: string[]) => outsideStrings(query, (code) => code.replace(/\$(\d+)/g, (_, n) => `'${values[Number(n) - 1]}'`))
 
 /** One Spark process for the whole run, driven by one JSON line per query. */
-export function localSpark(python: string): SqlEngine & { close(): void } {
-  const child = spawn(python, [fileURLToPath(new URL('./spark-server.py', import.meta.url))], { stdio: ['pipe', 'pipe', 'inherit'] })
+export function sparkEngine(python: string, script = 'spark-server.py', args: string[] = []): SqlEngine & { close(): void } {
+  const child = spawn(python, [fileURLToPath(new URL(`./${script}`, import.meta.url)), ...args], { stdio: ['pipe', 'pipe', 'inherit'] })
   const waiting: ((line: string) => void)[] = []
   createInterface({ input: child.stdout }).on('line', (line) => waiting.shift()?.(line))
   child.on('exit', () => waiting.splice(0).forEach((done) => done('{"error":"Spark stopped"}')))
