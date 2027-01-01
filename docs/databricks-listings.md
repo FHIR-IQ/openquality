@@ -56,8 +56,8 @@ To take it down, unpublish it in the console. The server itself keeps running at
 >
 > **What is in it**
 > - `packages`: 54 measures and the 17 shared CQL libraries they use, with version, steward, origin and what was changed.
-> - `files`: the text of every file, including CQL and FHIR Measure resources.
-> - `test_cases`: 2,653 synthetic patients with the counts each should give. No real people.
+> - `files`: the text of every file except the test cases, including CQL and FHIR Measure resources.
+> - `test_cases`: 2,653 synthetic test cases, all but one with the counts it should give. No real people.
 > - `value_set_references`: the identifiers of the value sets each package names.
 > - `dependencies`: which shared libraries each package uses.
 > - `known_issues`: 28 entries on defects, interpretation questions and lessons from implementers.
@@ -69,7 +69,7 @@ To take it down, unpublish it in the console. The server itself keeps running at
 > - A way to run measures inside Databricks. The open-source runner works on your own machine.
 > - Real performance results, or HEDIS logic.
 >
-> The 52 CMS measures are for the 2026 performance period and were imported from a public repository on 2026-08-01. Of the other two, this project wrote a partial SQL on FHIR example for glycemic status, and an outside contributor wrote Hospital at Home eligibility. Each README names its author. Level 1 in `packages` means that a package is described. It does not mean that anyone verified its logic.
+> The 52 CMS measures are for the 2026 performance period and were imported from a public repository on 2026-08-01. Of the other two, this project wrote a partial SQL on FHIR example for glycemic status, and an outside contributor wrote Hospital at Home eligibility. Each README says who wrote it. Level 1 in `packages` means that a package is described. It does not mean that anyone verified its logic.
 >
 > LOINC and SNOMED CT codes and names appear in the files. Their attributions and terms are at https://openquality.us/terms.
 >

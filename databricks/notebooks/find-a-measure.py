@@ -9,8 +9,8 @@
 # MAGIC of the 71 packages. Some notices limit commercial use. Nothing here is a real performance result,
 # MAGIC and nothing here is claimed to be valid or accurate. Use it at your own risk.
 # MAGIC
-# MAGIC Set `catalog` to the name you gave this listing when you installed it. It needs serverless compute,
-# MAGIC a SQL warehouse or Databricks Runtime 17.0 or later.
+# MAGIC Set `catalog` to the name you gave this listing when you installed it. Run it on serverless
+# MAGIC compute or Databricks Runtime 17.0 or later. It is Python, so it does not run on a SQL warehouse.
 
 # COMMAND ----------
 
