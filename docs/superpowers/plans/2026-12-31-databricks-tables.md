@@ -19,8 +19,8 @@ Every row ends with `license`, `rights_statement`, `notices` (JSON text) and `so
 ## Task 1: packages, dependencies, value set references
 
 Read `site/index.json` and each `openquality.yaml` through `parseManifest`.
-Tests: ids and versions equal the index (71 rows today, compared with the index and not with
-the number); dependencies equal the index; no value set row has a code or display column;
+Tests: the packages are those the index lists (71 rows today, compared with the index and not
+with the number); their facts and dependencies equal the manifests; no value set row has a code or display column;
 `license`, statement and notices equal the manifest's exactly.
 
 ## Task 2: files and test cases
