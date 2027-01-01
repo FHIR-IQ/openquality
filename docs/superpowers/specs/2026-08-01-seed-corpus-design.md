@@ -130,8 +130,8 @@ The design therefore does not depend on it. Stripping descriptors makes the
 corpus clean on its own. A substitution table at `import/cpt-substitutions.yaml`
 is built as a seam: one entry per CPT code, carrying the target SNOMED CT
 concept, a rationale, and a confidence flag. It starts hand-authored and covers
-only codes with a defensible equivalent. `99429 "Unlisted preventive medicine
-service"` is expected to have none.
+only codes with a defensible equivalent. CPT 99429 is expected
+to have none.
 
 Substitution changes what a measure matches against real data. It is a semantic
 change, not a cosmetic one. Every substituted measure therefore gets a generated

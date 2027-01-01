@@ -42,7 +42,7 @@ describe('planPackage', () => {
     const withCpt = [
       CQL,
       `codesystem "CPT": 'http://www.ama-assn.org/go/cpt'`,
-      `code "MNT": '97804' from "CPT" display 'Medical nutrition therapy'`,
+      `code "MNT": '97804' from "CPT" display 'Example wording'`,
     ].join('\n')
     const result = planPackage(MEASURE, withCpt, CONTEXT)
     expect(result.plan?.provenance.relationship).toBe('derived')

@@ -83,14 +83,14 @@ Checked 53 packages, 0 below Level 1
 ## 3. Watch the licensing rule fire
 
 The terminology policy is code, not a paragraph in a README. Write a package
-that carries a CPT descriptor:
+that gives a CPT code display text. The wording here is made up:
 
 ```cql
 library Demo version '0.1.0'
 
 codesystem "CPT": 'http://www.ama-assn.org/go/cpt'
 
-code "Office visit": '99213' from "CPT" display 'Office or other outpatient visit'
+code "Example visit": '99213' from "CPT" display 'Example visit wording'
 ```
 
 ```bash
@@ -100,6 +100,7 @@ pnpm oq validate ./demo-pkg
 ```text
 error  cql/Demo.cql code '99213' from "CPT" carries display text. CPT descriptors are licensed and cannot be redistributed. Keep the code and the code system, remove the display string.
 warn   cql/Demo.cql file references the CPT code system, which is AMA licensed and cannot be redistributed
+warn   cql/Demo.cql code '99213' from "CPT" is not named by its system and number. If its name is the descriptor, that is licensed text. Name the code "CPT 99213" instead.
 Level 0 (Shared)
 To reach the next level:
   - content.forbidden reported an error

@@ -33,7 +33,7 @@ code as a `cqf-directReferenceCode` extension:
   "valueCoding": {
     "system": "http://www.ama-assn.org/go/cpt",
     "code": "97802",
-    "display": "Medical nutrition therapy; initial assessment and intervention, ..."
+    "display": "(licensed wording, removed here)"
   }
 }
 ```

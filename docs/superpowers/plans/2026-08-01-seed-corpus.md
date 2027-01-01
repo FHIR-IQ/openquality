@@ -417,7 +417,7 @@ const CPT_CQL = [
   `codesystem "CPT": 'http://www.ama-assn.org/go/cpt'`,
   `codesystem "LOINC": 'http://loinc.org'`,
   ``,
-  `code "Medical nutrition therapy; group": '97804' from "CPT" display 'Medical nutrition therapy; group'`,
+  `code "Example wording; group": '97804' from "CPT" display 'Example wording; group'`,
   `code "Glucose management indicator": '97506-0' from "LOINC" display 'Glucose management indicator'`,
   ``,
 ].join('\n')
@@ -456,7 +456,7 @@ describe('checkTerminology', () => {
   })
 
   it('accepts a CPT code that carries no display text', () => {
-    const cql = CPT_CQL.replace(` display 'Medical nutrition therapy; group'`, '')
+    const cql = CPT_CQL.replace(` display 'Example wording; group'`, '')
     expect(checkTerminology('cql/Example.cql', cql)).toEqual([])
   })
 
@@ -1120,8 +1120,8 @@ const CQL = [
   `codesystem "CPT": 'http://www.ama-assn.org/go/cpt'`,
   `codesystem "LOINC": 'http://loinc.org'`,
   ``,
-  `code "Medical nutrition therapy; group": '97804' from "CPT" display 'Medical nutrition therapy; group (2 or more individual(s)), each 30 minutes'`,
-  `code "Office visit": '99211' from "CPT" display 'Office or other outpatient visit'`,
+  `code "Example wording; group": '97804' from "CPT" display 'Example wording; group, long form'`,
+  `code "Example visit": '99211' from "CPT" display 'Example visit wording'`,
   `code "Glucose management indicator": '97506-0' from "LOINC" display 'Glucose management indicator'`,
   ``,
   `define "X": true`,
@@ -1131,8 +1131,8 @@ const CQL = [
 describe('stripRestrictedDisplays', () => {
   it('removes display text from restricted systems only', () => {
     const { cql } = stripRestrictedDisplays(CQL)
-    expect(cql).toContain(`code "Medical nutrition therapy; group": '97804' from "CPT"\n`)
-    expect(cql).toContain(`code "Office visit": '99211' from "CPT"\n`)
+    expect(cql).toContain(`code "Example wording; group": '97804' from "CPT"\n`)
+    expect(cql).toContain(`code "Example visit": '99211' from "CPT"\n`)
     expect(cql).toContain(`display 'Glucose management indicator'`)
   })
 
@@ -1916,7 +1916,7 @@ describe('planPackage', () => {
     const withCpt = [
       CQL,
       `codesystem "CPT": 'http://www.ama-assn.org/go/cpt'`,
-      `code "MNT": '97804' from "CPT" display 'Medical nutrition therapy'`,
+      `code "MNT": '97804' from "CPT" display 'Example wording'`,
     ].join('\n')
     const result = planPackage(MEASURE, withCpt, CONTEXT)
     expect(result.plan?.provenance.relationship).toBe('derived')
@@ -2526,7 +2526,7 @@ codesystem "LOINC": 'http://loinc.org'
 
 valueset "Diabetes": 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.103.12.1001'
 
-code "Medical nutrition therapy": '97804' from "CPT" display 'Medical nutrition therapy; group'
+code "Example wording": '97804' from "CPT" display 'Example wording; group'
 code "Glucose management indicator": '97506-0' from "LOINC" display 'Glucose management indicator'
 
 define "Initial Population":

@@ -164,9 +164,9 @@ describe('databricks tables', async () => {
         : rightsOf(row.measure_id as string)
       expect(Object.entries(row).slice(-4), row.id as string).toEqual(end)
     }
-    // This entry quotes part of a CPT descriptor as its example.
+    // This entry shows a CPT code with display text, which the scanner rejects even though the text is made up.
     expect(tables.known_issues.filter((r) => r.text === null).map((r) => r.id)).toEqual(['corpus-2026-007'])
-    expect(JSON.stringify(tables.known_issues)).not.toContain('initial assessment and intervention')
+    expect(JSON.stringify(tables.known_issues)).not.toContain('licensed wording, removed here')
     // Both kinds are present, so neither branch above passes by being empty.
     expect(tables.known_issues.some((r) => r.measure_id === null)).toBe(true)
     expect(tables.known_issues.some((r) => (r.notices as string | null)?.includes('NCQA holds a copyright'))).toBe(true)

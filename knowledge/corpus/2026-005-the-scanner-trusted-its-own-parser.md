@@ -40,7 +40,7 @@ keyword and the string is valid CQL and changes nothing about the bytes being
 redistributed, and the regex stopped matching:
 
 ```cql
-code "N": '97804' from "CPT" display /* x */ 'Medical nutrition therapy'
+code "N": '97804' from "CPT" display /* x */ 'Example wording'
 ```
 
 The file still drew the generic "references CPT" warning from the separate

@@ -8,7 +8,7 @@ const CPT_CQL = [
   `codesystem "CPT": 'http://www.ama-assn.org/go/cpt'`,
   `codesystem "LOINC": 'http://loinc.org'`,
   ``,
-  `code "Medical nutrition therapy; group": '97804' from "CPT" display 'Medical nutrition therapy; group'`,
+  `code "Example wording; group": '97804' from "CPT" display 'Example wording; group'`,
   `code "Glucose management indicator": '97506-0' from "LOINC" display 'Glucose management indicator'`,
   ``,
 ].join('\n')
@@ -47,7 +47,7 @@ describe('checkTerminology', () => {
   })
 
   it('accepts a CPT code that carries no display text', () => {
-    const cql = CPT_CQL.replace(` display 'Medical nutrition therapy; group'`, '')
+    const cql = CPT_CQL.replace(` display 'Example wording; group'`, '')
     expect(checkTerminology('cql/Example.cql', cql)).toEqual([])
   })
 
@@ -99,7 +99,7 @@ describe('checkTerminology', () => {
     const cql = [
       `library Example version '1.0.000'`,
       `CodeSystem "CPT": 'http://www.ama-assn.org/go/cpt'`,
-      `Code "Medical nutrition therapy; group": '97804' From "CPT" Display 'Medical nutrition therapy; group'`,
+      `Code "Example wording; group": '97804' From "CPT" Display 'Example wording; group'`,
     ].join('\n')
     const findings = checkTerminology('cql/Example.cql', cql)
     expect(findings).toHaveLength(1)
@@ -115,7 +115,7 @@ describe('checkTerminology', () => {
       `library Example version '1.0.000'`,
       `codesystem "CPT": 'http://www.ama-assn.org/go/cpt'`,
       `/*`,
-      `code "Medical nutrition therapy; group": '97804' from "CPT" display 'Medical nutrition therapy; group'`,
+      `code "Example wording; group": '97804' from "CPT" display 'Example wording; group'`,
       `*/`,
     ].join('\n')
     const findings = checkTerminology('cql/Example.cql', cql)
@@ -126,9 +126,9 @@ describe('checkTerminology', () => {
     const cql = [
       `library Example version '1.0.000'`,
       `codesystem "CPT": 'http://www.ama-assn.org/go/cpt'`,
-      `code "Medical nutrition therapy; group":`,
+      `code "Example wording; group":`,
       `  '97804' from "CPT"`,
-      `  display 'Medical nutrition therapy; group'`,
+      `  display 'Example wording; group'`,
     ].join('\n')
     const findings = checkTerminology('cql/Example.cql', cql)
     expect(findings).toHaveLength(1)
@@ -155,7 +155,7 @@ describe('comments between the tokens of a declaration', () => {
       ``,
       `codesystem "CPT": 'http://www.ama-assn.org/go/cpt'`,
       ``,
-      `code "N": '97804' from "CPT" display ${gap}'Medical nutrition therapy'`,
+      `code "N": '97804' from "CPT" display ${gap}'Example wording'`,
     ].join('\n')
 
   it('still reports a descriptor split by a block comment', () => {
@@ -181,7 +181,7 @@ describe('comments between the tokens of a declaration', () => {
     // no code declaration in the file is examined at all.
     const cql = [
       `codesystem /* which one */ "CPT": 'http://www.ama-assn.org/go/cpt'`,
-      `code "N": '97804' from "CPT" display 'Medical nutrition therapy'`,
+      `code "N": '97804' from "CPT" display 'Example wording'`,
     ].join('\n')
     expect(checkTerminology('m.cql', cql)).toHaveLength(1)
   })
@@ -249,7 +249,7 @@ describe('licensed display text inside a FHIR resource', () => {
   it('reports a CPT descriptor in a plain coding', () => {
     const findings = checkTerminology(
       'Measure-X.json',
-      coding('http://www.ama-assn.org/go/cpt', '97804', 'Medical nutrition therapy; group'),
+      coding('http://www.ama-assn.org/go/cpt', '97804', 'Example wording; group'),
     )
     expect(findings).toHaveLength(1)
     expect(findings[0]).toMatchObject({ check: 'content.forbidden', severity: 'error' })
@@ -270,7 +270,7 @@ describe('licensed display text inside a FHIR resource', () => {
               valueCoding: {
                 system: 'http://www.ama-assn.org/go/cpt',
                 code: '97802',
-                display: 'Medical nutrition therapy; initial assessment',
+                display: 'Example wording; first visit',
               },
             },
           ],
@@ -333,21 +333,21 @@ describe('names of codes from a restricted system', () => {
     `codesystem "CPT": 'http://www.ama-assn.org/go/cpt'\ncode "${name}": '99211' from "CPT"\n`
 
   it('warns, and does not raise an error, when the name could be a descriptor', () => {
-    const findings = checkCodeNames('cql/A.cql', cql('Office visit'))
+    const findings = checkCodeNames('cql/A.cql', cql('Example visit'))
     expect(findings.map((f) => f.severity)).toEqual(['warning'])
     expect(findings[0].message).toContain('"CPT 99211"')
     // Findings reach public pull request comments, so the name stays out.
-    expect(findings[0].message).not.toContain('Office visit')
+    expect(findings[0].message).not.toContain('Example visit')
   })
 
   it('is reported once when a file is scanned', () => {
     const named = (f: { message: string }) => f.message.includes('not named by its system and number')
-    expect(scanContent('cql/A.cql', cql('Office visit')).filter(named)).toHaveLength(1)
+    expect(scanContent('cql/A.cql', cql('Example visit')).filter(named)).toHaveLength(1)
     expect(scanContent('cql/A.cql', cql('CPT 99211')).filter(named)).toEqual([])
   })
 
   it('sees a declaration with a comment between its tokens', () => {
-    const commented = cql('Office visit').replace('from', '/* note */ from')
+    const commented = cql('Example visit').replace('from', '/* note */ from')
     expect(checkCodeNames('cql/A.cql', commented)).toHaveLength(1)
   })
 
