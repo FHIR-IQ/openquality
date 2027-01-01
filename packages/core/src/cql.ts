@@ -23,15 +23,15 @@ export interface CqlInclude {
   library: string
   /** The package named before the library, as in `hl7.fhir.uv.cql.FHIRHelpers`. */
   package?: string
-  version: string
+  /** Absent when the include names none, which CQL allows. */
+  version?: string
   alias?: string
 }
 
 const LIBRARY = /^library\s+([A-Za-z0-9_]+)\s+version\s+'([^']+)'/m
 const USING = /^using\s+([A-Za-z0-9_]+)(?:\s+version\s+'([^']+)')?/m
-// A package name may come first, with quotes around a part that needs them:
-// `fhir.onc."us-quality-core".USQualityCoreCommon`.
-const INCLUDE = /^include\s+((?:(?:[A-Za-z0-9_]+|"[^"\n]*")\.)*)([A-Za-z0-9_]+)\s+version\s+'([^']+)'(?:\s+called\s+([A-Za-z0-9_]+))?/gm
+// Quoted names and strings are one token each, so nothing inside them is read as CQL.
+const TOKEN = /"[^"\\]*(?:\\.[^"\\]*)*"|`[^`\\]*(?:\\.[^`\\]*)*`|'[^'\\]*(?:\\.[^'\\]*)*'|\w+|\S/gs
 
 export function parseHeader(cql: string): CqlHeader | undefined {
   const library = cql.match(LIBRARY)
@@ -40,14 +40,46 @@ export function parseHeader(cql: string): CqlHeader | undefined {
   return { name: library[1], version: library[2], model: using?.[1], modelVersion: using?.[2] }
 }
 
-export function parseIncludes(cql: string): CqlInclude[] {
-  return [...cql.matchAll(INCLUDE)].map((m) => ({
-    library: m[2],
-    ...(m[1] ? { package: m[1].slice(0, -1).replaceAll('"', '') } : {}),
-    version: m[3],
-    alias: m[4],
-  }))
+/** An include, and where in the source its package name (with the last dot) and its version string are. */
+export interface LocatedInclude extends CqlInclude {
+  packageAt?: [number, number]
+  versionAt?: [number, number]
 }
+
+/**
+ * Every include in the source, whatever its layout. CQL puts includes before
+ * the first definition, so reading stops there.
+ */
+export function locateIncludes(cql: string): LocatedInclude[] {
+  const tokens = [...stripComments(cql).matchAll(TOKEN)].map((m) => ({ text: m[0], start: m.index, end: m.index + m[0].length }))
+  const unquoted = (text: string) => (/^["`']/.test(text) ? text.slice(1, -1) : text)
+  const isName = (text?: string) => text !== undefined && /^["`\w]/.test(text)
+  const found: LocatedInclude[] = []
+  for (let i = 0; i < tokens.length && !['define', 'context'].includes(tokens[i].text); i++) {
+    if (tokens[i].text !== 'include' || !isName(tokens[i + 1]?.text)) continue
+    const first = ++i
+    while (tokens[i + 1]?.text === '.' && isName(tokens[i + 2]?.text)) i += 2
+    const include: LocatedInclude = { library: unquoted(tokens[i].text) }
+    if (i > first) {
+      include.package = tokens.slice(first, i - 1).map((t) => unquoted(t.text)).join('')
+      include.packageAt = [tokens[first].start, tokens[i].start]
+    }
+    if (tokens[i + 1]?.text === 'version' && tokens[i + 2]?.text.startsWith("'")) {
+      i += 2
+      include.version = unquoted(tokens[i].text)
+      include.versionAt = [tokens[i].start, tokens[i].end]
+    }
+    if (tokens[i + 1]?.text === 'called' && isName(tokens[i + 2]?.text)) {
+      i += 2
+      include.alias = unquoted(tokens[i].text)
+    }
+    found.push(include)
+  }
+  return found
+}
+
+export const parseIncludes = (cql: string): CqlInclude[] =>
+  locateIncludes(cql).map(({ packageAt: _package, versionAt: _version, ...include }) => include)
 
 /**
  * Replaces every comment with spaces, keeping the file the same length and the

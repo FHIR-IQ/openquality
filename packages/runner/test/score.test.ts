@@ -284,6 +284,14 @@ describe('library versions', () => {
     expect(sources.get('Root')).toContain(`include Shared version '1.0.0'`)
   })
 
+  it('changes only the version, whatever the layout, and leaves an include with none', () => {
+    const own = new Map([['A', "library A version '2'"], ['B', "library B version '10'"]])
+    const cql = `include "A" /* v '1' */ version '1' called X  include B\n version '9' include A`
+    const result = rebindIncludes('Root', cql, own)
+    expect(result.cql).toBe(`include "A" /* v '1' */ version '2' called X  include B\n version '10' include A`)
+    expect(result.rebound.map((r) => r.include)).toEqual(['A', 'B'])
+  })
+
   it('translates a library whose include it rebound', () => {
     expect(compile('Root', sources, MODELS).errors).toEqual([])
   })

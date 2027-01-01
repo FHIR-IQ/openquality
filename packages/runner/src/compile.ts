@@ -12,7 +12,7 @@ import {
   createUcumService,
   stringAsSource,
 } from '@cqframework/cql/cql-to-elm'
-import { parseHeader, parseIncludes, stripComments } from '@openquality/core'
+import { locateIncludes, parseHeader, parseIncludes } from '@openquality/core'
 import ucum from '@lhncbc/ucum-lhc'
 
 /** CQL source by library name. A corpus publishes one version of each library. */
@@ -45,8 +45,6 @@ export interface ElmDocument {
   }
 }
 
-const INCLUDE = /^([ \t]*include\s+(?:(?:\w+|"[^"\n]*")\.)*"?(\w+)"?\s+version\s+')([^']+)(')/gm
-
 /**
  * Rewrites include versions, in memory, to the version the corpus publishes.
  *
@@ -58,36 +56,35 @@ const INCLUDE = /^([ \t]*include\s+(?:(?:\w+|"[^"\n]*")\.)*"?(\w+)"?\s+version\s
  */
 export function rebindIncludes(name: string, cql: string, sources: LibrarySources): { cql: string; rebound: Rebinding[] } {
   const rebound: Rebinding[] = []
-  const rewritten = cql.replace(INCLUDE, (whole, before: string, include: string, declared: string, quote: string) => {
+  let rewritten = cql
+  // From the last to the first, so that each position still holds.
+  for (const { library: include, version: declared, versionAt } of locateIncludes(cql).reverse()) {
     const source = sources.get(include)
     const used = source && parseHeader(source)?.version
-    if (!used || used === declared) return whole
-    rebound.push({ library: name, include, declared, used })
-    return `${before}${used}${quote}`
-  })
+    if (!used || !declared || !versionAt || used === declared) continue
+    rebound.unshift({ library: name, include, declared, used })
+    rewritten = `${rewritten.slice(0, versionAt[0])}'${used}'${rewritten.slice(versionAt[1])}`
+  }
   return { cql: rewritten, rebound }
 }
 
 /**
  * Takes the package name off each include. This build of the translator has no
- * way to register package names, so it is given bare ones. Only an include that
- * `parseIncludes` reads is changed. Any other keeps its package name, and the
- * translator then refuses it instead of taking another library of that name.
+ * way to register package names, so it is given bare ones.
  */
 export const withoutPackageNames = (cql: string): string =>
-  cql.replace(/^(include\s+)(?:(?:[A-Za-z0-9_]+|"[^"\n]*")\.)+([A-Za-z0-9_]+\s+version\s+')/gm, '$1$2')
+  locateIncludes(cql).reduceRight((text, { packageAt }) => (packageAt ? text.slice(0, packageAt[0]) + text.slice(packageAt[1]) : text), cql)
 
 /**
- * Libraries the translator included that `parseIncludes` does not read, such as
- * an indented or unversioned include. No check saw those, so the library behind
- * the name could be the wrong one. Comments are blanked as well, so that an
- * include inside one cannot stand in for a real one.
+ * Libraries the translator included that `parseIncludes` does not read. None is
+ * known. No check would see one, so the library behind the name could be the
+ * wrong one.
  */
 function unreadIncludes(cql: string, elm: ElmDocument): string[] {
-  const read = [cql, stripComments(cql)].map((text) => parseIncludes(text).map((i) => i.library))
-  const count = (names: string[], name: string) => names.filter((n) => n === name).length
+  const read = parseIncludes(cql).map((i) => i.library)
   const included = (elm.library.includes?.def ?? []).map((d) => d.path)
-  return [...new Set(included)].filter((name) => read.some((names) => count(names, name) < count(included, name)))
+  const count = (names: string[], name: string) => names.filter((n) => n === name).length
+  return [...new Set(included)].filter((name) => count(read, name) < count(included, name))
 }
 
 /** The root library and every library it reaches, sorted, plus any that are absent. */
@@ -203,7 +200,7 @@ export function compile(
     elm.set(name, translation.elm)
     errors.push(...translation.errors.map((message) => `${name}: ${message}`))
     for (const include of unreadIncludes(sources.get(name) as string, translation.elm)) {
-      errors.push(`${name}: cannot read its include of ${include}; write it on its own line, with no indent, as: include ${include} version '...'`)
+      errors.push(`${name}: the translator includes ${include}, but the runner cannot find that include in the CQL`)
     }
   }
   return { elm, errors, rebound }

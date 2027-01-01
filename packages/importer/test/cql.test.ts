@@ -38,6 +38,24 @@ describe('parseHeader', () => {
 })
 
 describe('parseIncludes', () => {
+  it.each([
+    ['indented', "  include A version '1' called X"],
+    ['quoted', 'include "A" version \'1\' called "X"'],
+    ['second on its line', "using FHIR include A version '1' called X"],
+    ['over several lines, with comments', "include // one\n A /* two */ version\n'1' called X"],
+  ])('reads an include that is %s', (_layout, cql) => {
+    expect(parseIncludes(cql)).toEqual([{ library: 'A', version: '1', alias: 'X' }])
+  })
+
+  it('reads an include that names no version', () => {
+    expect(parseIncludes('include A called X')).toEqual([{ library: 'A', alias: 'X' }])
+  })
+
+  it('reads no include out of a comment, a string, a quoted name or the definitions', () => {
+    const cql = `// include A version '1'\n/*\ninclude B version '1'\n*/\ncodesystem "x\ninclude C version '1'": 'include D'\ndefine E: 1\ninclude F version '1'`
+    expect(parseIncludes(cql)).toEqual([])
+  })
+
   it('reads every include with its version and alias', () => {
     expect(parseIncludes(CMS122)).toEqual([
       { library: 'FHIRHelpers', version: '4.4.000', alias: 'FHIRHelpers' },
