@@ -106,7 +106,7 @@ export function planPackage(
   const { cql: strippedCql, removed } = stripRestrictedDisplays(cqlSource)
   const renames = restrictedCodeRenames(strippedCql)
   const conflict = renameConflict(strippedCql, renames)
-  if (conflict) return skip(`the name of ${conflict} cannot be replaced without changing another declaration`)
+  if (conflict) return skip(`a code cannot be renamed to ${conflict}, because that name is already taken`)
   const cql = renameCodes(strippedCql, renames)
   const strippedMeasure = stripMeasureDisplays(measureJson)
   const measureResource = {

@@ -67,9 +67,8 @@ describe('planPackage', () => {
   })
 
   it.each([
-    ['the old name is also a value set', `valueset "Example name": 'urn:oid:2.16.840.1'`],
-    ['the old name is also a definition', 'define "Example name": true'],
-    ['the new name is already taken', 'define "CPT 99211": true'],
+    ['the new name is already a definition', 'define private "CPT 99211": true'],
+    ['the new name is already an include alias', `include Other version '1' called "CPT 99211"`],
     ['two names would become one', `code "Second name": '99211' from "CPT"`],
   ])('skips the measure when %s', (_, other) => {
     const cql = [CQL, CPT, `code "Example name": '99211' from "CPT"`, other].join('\n')

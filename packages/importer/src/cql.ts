@@ -106,22 +106,14 @@ export function restrictedCodeRenames(cql: string): CodeRename[] {
   }))
 }
 
-/** The quoted name of anything a library declares. */
-const DECLARED_NAME =
-  /^\s*(?:(?:public|private)\s+)?(?:codesystem|valueset|code|concept|parameter|define(?:\s+(?:fluent\s+)?function)?)\s+("(?:[^"\\]|\\.)*")/gim
-
 /**
- * The first code that cannot be renamed safely, or undefined. Renaming replaces
- * a quoted name wherever it stands, so the old name must belong to that code
- * alone and the new name must not be taken.
+ * The first code whose new name is not free, or undefined. The new name must
+ * not appear anywhere in the CQL, in any role, and no two codes may share one.
+ * The old name needs no check: CQL allows one declaration per name in a library.
  */
 export function renameConflict(cql: string, renames: CodeRename[]): string | undefined {
-  const declared = [...cql.matchAll(DECLARED_NAME)].map((m) => m[1])
   return renames.find(
-    (r) =>
-      declared.filter((name) => name === r.from).length > 1 ||
-      declared.includes(r.to) ||
-      renames.filter((other) => other.to === r.to).length > 1,
+    (r) => cql.includes(r.to) || renames.filter((other) => other.to === r.to).length > 1,
   )?.code
 }
 
