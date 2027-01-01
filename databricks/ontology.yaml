@@ -1,0 +1,117 @@
+# What the Databricks tables mean: the concepts, then every table and column.
+# tools/databricks/tables.ts turns `tables` into comments.json. A test fails when a
+# column has no definition here, or a definition names a column that does not exist.
+# `shared_columns` end every table. A table may define one again in its own words.
+concepts:
+  measure:
+    label: Measure
+    definition: A healthcare quality measure, published as one package of CQL or view definitions with a manifest.
+    relations:
+      - { predicate: has steward, object: steward }
+      - { predicate: depends on, object: library }
+      - { predicate: counts, object: population }
+      - { predicate: names, object: value_set_reference }
+      - { predicate: is tested by, object: test_case }
+  library:
+    label: Shared library
+    definition: A CQL library published as its own package, so that measures can depend on it instead of each carrying a copy.
+    relations:
+      - { predicate: depends on, object: library }
+      - { predicate: names, object: value_set_reference }
+  population:
+    label: Population
+    definition: A group a measure counts patients or events into, such as initial-population, denominator or numerator.
+  value_set_reference:
+    label: Value set reference
+    definition: The identifier of a list of codes that a package uses. The codes in the list are not part of Open Quality.
+  test_case:
+    label: Test case
+    definition: A synthetic patient and the population counts expected for it.
+    relations:
+      - { predicate: expects counts for, object: population }
+  steward:
+    label: Steward
+    definition: The organization a package names as the steward of its measure. Open Quality is not a steward, and naming one does not mean that it endorses the package.
+  known_issue:
+    label: Known issue
+    definition: Something people learned about a measure, or about the corpus or CQL in general, recorded with a type and a status.
+    relations:
+      - { predicate: is about, object: measure }
+
+shared_columns:
+  license: The license field of the package's manifest. NOASSERTION means that Open Quality asserts no license, because files in the package carry their own copyright or disclaimer text. Read notices before reuse.
+  rights_statement: What the package's manifest says is and is not settled about its terms, verbatim. Null when the manifest states nothing.
+  notices: The copyright and disclaimer texts the package's manifest carries, verbatim, as a JSON list of path, field and text. An empty list means that the manifest carries none.
+  source_commit: The commit of the Open Quality repository that this row was built from.
+
+tables:
+  packages:
+    definition: One row per package, which is a measure or a shared CQL library.
+    columns:
+      id: Package identifier, as namespace/name.
+      version: Package version.
+      kind: Either measure or library.
+      title: Title of the measure, or name of the shared library.
+      steward: Steward of the measure, as the manifest names it. Null when the manifest names none, as for shared libraries.
+      identifiers: Other identifiers of the measure, such as CMS125FHIR.
+      data_model: Data model the package is written for, such as qi-core.
+      collection: Collection in the repository that holds the package.
+      path: Directory of the package in the repository.
+      level: Conformance level that Open Quality's validator computed. Level 1 means that the package is described. It does not mean that its logic was verified. No package can reach level 2 today.
+      upstream: Address of the repository the content was redistributed from. Null when the manifest names none.
+      upstream_ref: Upstream commit the content was taken from. Null when the manifest names none.
+      relationship: How the content relates to upstream, either unmodified or derived. Null when the manifest does not state it.
+      modifications: What was changed from the upstream content, as the manifest lists it.
+  files:
+    definition: One row per file in a package, including its manifest and README. Test cases are in test_cases.
+    columns:
+      package_id: Package that holds the file.
+      package_version: Version of that package.
+      path: Path of the file inside the package.
+      type: Artifact type the manifest declares, such as cql or fhir/Measure. Null for files it does not list as artifacts, such as the README.
+      text: The whole text of the file, unchanged from the repository.
+      sha256: SHA-256 of the file's bytes, in lowercase hexadecimal.
+  test_cases:
+    definition: One row per test case. Every patient is synthetic. Nothing here is a real person or a real performance result.
+    columns:
+      package_id: Measure that the case tests.
+      package_version: Version of that package.
+      case_name: Name of the case, which is its file name without .json.
+      description: What the case is meant to show, from its first MeasureReport. Null when the case states none.
+      expected_counts: The counts the case expects, from its first MeasureReport, as a JSON list of group, population and count. Groups are numbered from 0. Observations are left out because they are values and not counts. These are not results of a run.
+      not_compared_reason: Why Open Quality's runner compares no result with this case. Null when it can compare one.
+      bundle: The whole case as the text of one FHIR Bundle, with the synthetic patient and the expected MeasureReport.
+  value_set_references:
+    definition: One row per value set that a package's manifest names. The codes in a value set are not included. Get them from its publisher, under your own license.
+    columns:
+      package_id: Package that names the value set.
+      package_version: Version of that package.
+      oid: Object identifier (OID) of the value set.
+      url: Canonical URL of the value set.
+      value_set_version: Version of the value set, when its canonical URL names one. Null means that the package fixes no version.
+  dependencies:
+    definition: One row per shared library that a package depends on directly.
+    columns:
+      package_id: Package that has the dependency.
+      package_version: Version of that package.
+      library_id: Package identifier of the library.
+      library_version: Library version the manifest asks for.
+  known_issues:
+    definition: One row per entry in Open Quality's knowledge corpus. An entry about CQL or the corpus as a whole belongs to no single package, so its license, rights_statement and notices are null.
+    columns:
+      id: Identifier of the entry.
+      title: Title of the entry.
+      type: Kind of entry, such as defect, interpretation-issue, implementation-note or test-case.
+      status: Where the entry stands, such as open or resolved.
+      measure_id: Package identifier of the measure the entry is about. Null when it is not about one measure.
+      measure_version: Measure version the entry was written against.
+      scope: What the entry is about when it is not about one measure, such as cql or corpus.
+      categories: Topics of the entry.
+      summary: First paragraph of the entry's summary.
+      text: The whole entry as Markdown, including its front matter. Null when withheld.
+      text_withheld_reason: Why text is null, in the words of Open Quality's content scanner. Null when text is given.
+      reporter: Who reported it.
+      page: Public page of the entry.
+      license: The license field of the measure the entry is about, not of the entry. Null when the entry is not about one measure.
+      rights_statement: What the manifest of the measure the entry is about says is and is not settled about its terms, verbatim. Null when it states nothing, or when the entry is not about one measure.
+      notices: The copyright and disclaimer texts of the measure the entry is about, verbatim, as a JSON list of path, field and text. Null when the entry is not about one measure.

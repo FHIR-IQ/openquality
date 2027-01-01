@@ -2,9 +2,10 @@ import { createHash } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { parse } from 'yaml'
 import { parseManifest, scanContent, type Manifest } from '@openquality/core'
 import { readCase } from '../../packages/runner/src/score.js'
-import { buildTables } from '../databricks/tables.js'
+import { TABLES, buildComments, buildTables, serialize } from '../databricks/tables.js'
 
 /**
  * The tables are what reaches a Databricks customer, so they are checked
@@ -164,6 +165,35 @@ describe('databricks tables', async () => {
       for (const row of rows) {
         expect(Object.entries(row).slice(-4)).toEqual(rightsOf((row.package_id ?? row.id) as string))
       }
+    }
+  })
+
+  it('have a definition for every table and column, and none for a column that does not exist', async () => {
+    const comments = await buildComments(ROOT)
+    expect(Object.keys(comments).sort()).toEqual([...TABLES].sort())
+    for (const name of TABLES) {
+      const { comment, columns } = comments[name]
+      expect(comment).toMatch(/\.$/)
+      for (const definition of Object.values(columns)) expect(definition).toMatch(/\.$/)
+      for (const row of tables[name]) expect(Object.keys(row).sort(), name).toEqual(Object.keys(columns).sort())
+    }
+  })
+
+  it('rest on concepts that only relate to other defined concepts', async () => {
+    const { concepts } = parse(await read('databricks/ontology.yaml'))
+    for (const { definition, relations = [] } of Object.values<any>(concepts)) {
+      expect(definition).toMatch(/\.$/)
+      for (const { object } of relations) expect(Object.keys(concepts)).toContain(object)
+    }
+  })
+
+  it('give the same bytes for the same commit, one JSON object per line', async () => {
+    const again = await buildTables(ROOT, COMMIT)
+    for (const name of TABLES) {
+      const text = serialize(tables[name])
+      expect(serialize(again[name]) === text, name).toBe(true)
+      expect(text.endsWith('\n')).toBe(true)
+      expect(text.trimEnd().split('\n').map((line) => JSON.parse(line))).toEqual(tables[name])
     }
   })
 })

@@ -9,6 +9,7 @@
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { parse } from 'yaml'
 import { listPackageFiles, parseManifest, scanContent, type Manifest } from '@openquality/core'
 import { isCompared, readCase, type TestBundle } from '../../packages/runner/src/score.js'
 
@@ -170,4 +171,22 @@ export async function buildTables(root: string, commit: string): Promise<Record<
     dependencies: sortRows(tables.dependencies, 'package_id', 'package_version', 'library_id', 'library_version'),
     known_issues: sortRows(tables.known_issues, 'id'),
   }
+}
+
+/** Newline-delimited JSON, one row per line. */
+export const serialize = (rows: Row[]): string => rows.map((row) => `${JSON.stringify(row)}\n`).join('')
+
+export interface TableComment {
+  comment: string
+  columns: Record<string, string>
+}
+
+/** The comment for each table and column, from databricks/ontology.yaml. */
+export async function buildComments(root: string): Promise<Record<string, TableComment>> {
+  const ontology = parse(await readFile(join(root, 'databricks/ontology.yaml'), 'utf8')) as {
+    shared_columns: Record<string, string>
+    tables: Record<string, { definition: string; columns: Record<string, string> }>
+  }
+  return Object.fromEntries(Object.entries(ontology.tables).map(([name, { definition, columns }]) =>
+    [name, { comment: definition, columns: { ...ontology.shared_columns, ...columns } }]))
 }
