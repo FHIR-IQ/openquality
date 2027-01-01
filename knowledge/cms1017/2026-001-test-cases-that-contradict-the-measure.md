@@ -39,17 +39,18 @@ different.
 Version 1.0.000, a draft in another upstream repository
 ([dqm-content-qicore-2025](https://github.com/cqframework/dqm-content-qicore-2025/tree/c0d733412bcc868feaba91d0f87b2e6e607e57a7)),
 changes the CQL and all seven cases. This library does not carry it. On 2027-01-01 we
-ran its
+ran the measure in its
 [published bundle](https://github.com/cqframework/dqm-content-qicore-2025/blob/c0d733412bcc868feaba91d0f87b2e6e607e57a7/bundles/measure/CMS1017FHIRHHFI/CMS1017FHIRHHFI-bundle.json),
-unedited, against its cases, and compared population counts only. Six of the seven
-match. `NUMEXPass-1stEncExcluded2ndEncNumHit`, which the draft's test list calls
-`NUMERPass-1stEncExcluded2ndEncNumHit`, still expects a numerator exclusion of 1 and
-gets 0.
+unedited, and compared population counts only. All seven match the cases inside that
+bundle. The draft also keeps its cases under `input/tests`, and there one differs:
+`NUMEXPass-1stEncExcluded2ndEncNumHit`, which the draft's test list calls
+`NUMERPass-1stEncExcluded2ndEncNumHit`, expects a numerator exclusion of 1 and gets 0.
+The bundle's copy expects 0.
 
 Those matches do not show that the cases are right. In 1.0.000,
 `hasDiagnosisNotPresentOnAdmissionOrNull` applies `exists` to a list of lists. A claim
 that passes its other filters passes the check whether or not it lists a fall. When we
-flattened that list and changed nothing else, three of the six stopped matching:
+flattened that list and changed nothing else, three of the seven stopped matching:
 `DENEXFail-MajorInjuryPOAandNPOA`, `NUMERPass-MajorInjuryPOAandModInjNPOA` and
 `NUMERPass-TwoInjuriesOnePOAOneNPOAOneFallNPOA`. Version 1.0.006 in
 [dqm-content-cms-2027](https://github.com/cqframework/dqm-content-cms-2027/blob/1467b811717bc6e9ec38e10d6d4b8d7eb9093998/input/cql/CMS1017FHIRHHFI.cql)
