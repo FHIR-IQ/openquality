@@ -126,7 +126,8 @@ This repository references value sets and does not hold their expansions; see
 - With `--server https://tx.fhir.org/r4`, from HL7's public terminology server, which holds many VSAC sets
   and needs no key. It is a shared test server: use it to develop, and use VSAC for anything you report.
   `oq` asks for the US edition of SNOMED CT. Without that the server uses the International edition and leaves
-  out US-only codes. `oq` does not check which edition a server used. Older versions of `oq` did not ask for
+  out US-only codes. Its response carries a warning that names them, but `oq` does not show such warnings, and
+  does not check which edition a server used. Older versions of `oq` did not ask for
   the US edition, and `oq` keeps what they downloaded. If you used one with this server, delete
   `.cache/valuesets/` and `.cache/cms125/`, and download again.
 - With `--upstream <dir>`, from a local checkout of
