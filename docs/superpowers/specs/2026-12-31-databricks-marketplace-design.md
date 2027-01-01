@@ -86,9 +86,10 @@ the manifest without changes. A known issue takes them from the measure it is ab
 entry about the whole corpus has no single package, so those three fields are empty and its
 comment says why. Each table and column has a comment.
 
-Tests hold `packages`, `dependencies` and `known_issues` equal to `site/index.json`. The
-index does not list READMEs or test cases, so `files` and `test_cases` are held equal to a
-walk of the package directories. Notices must equal the manifests. A test runs the
+`site/index.json` decides which packages and known issues are listed. Tests hold each
+package's facts and `dependencies` equal to its manifest, its collection, path and level equal
+to the index, and `known_issues` equal to the index. The index does not list READMEs or test
+cases, so `files` and `test_cases` are held equal to a walk of each listed package. Notices must equal the manifests. A test runs the
 repository's own content scanner over the output.
 
 The tables hold one commit: the latest one published. A reload replaces everything, and

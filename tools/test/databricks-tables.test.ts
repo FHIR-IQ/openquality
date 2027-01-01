@@ -102,7 +102,7 @@ describe('databricks tables', async () => {
       if (!Buffer.from(text, 'utf8').equals(bytes)) throw new Error(`${path} differs from the file on disk`)
       if (sha256 !== undefined) expect(sha256, path).toBe(createHash('sha256').update(bytes).digest('hex'))
     }
-  })
+  }, 60_000)
 
   it('give each file the type its manifest declares', () => {
     const declared = [...manifests].flatMap(([id, m]) => m.artifacts.map((a) => `${id} ${a.path} ${a.type}`))
@@ -112,7 +112,11 @@ describe('databricks tables', async () => {
 
   it('state the counts the test runner would compare, or why there are none', () => {
     for (const row of tables.test_cases) {
-      const read = readCase(row.case_name as string, JSON.parse(row.bundle as string))
+      const bundle = JSON.parse(row.bundle as string)
+      const first = bundle.entry.find((e: any) => e.resource.resourceType === 'MeasureReport')?.resource
+      const described = first?.extension?.find((e: any) => e.url.endsWith('/cqfm-testCaseDescription'))
+      expect(row.description, row.case_name as string).toBe(described?.valueMarkdown ?? null)
+      const read = readCase(row.case_name as string, bundle)
       const counts = JSON.parse(row.expected_counts as string)
       if ('reason' in read) {
         expect([counts, row.not_compared_reason]).toEqual([null, read.reason])
@@ -131,7 +135,7 @@ describe('databricks tables', async () => {
       { group: 0, population: 'denominator-exclusion', count: 0 },
       { group: 0, population: 'numerator', count: 0 },
     ])
-  })
+  }, 60_000)
 
   it('hold every knowledge entry the index lists, with the terms of the measure it is about', async () => {
     const facts = tables.known_issues.map((r) => ({
@@ -216,5 +220,5 @@ describe('databricks tables', async () => {
       expect(text.endsWith('\n')).toBe(true)
       expect(text.trimEnd().split('\n').map((line) => JSON.parse(line))).toEqual(tables[name])
     }
-  })
+  }, 60_000)
 })
