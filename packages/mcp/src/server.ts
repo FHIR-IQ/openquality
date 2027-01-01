@@ -58,8 +58,8 @@ export function createServer(source: CorpusSource): McpServer {
     'get_artifact',
     {
       title: 'Get artifact',
-      description: 'The raw text of one file a package lists: CQL, SQL, a ViewDefinition, or a FHIR Measure.',
-      inputSchema: { path: z.string().min(1).max(500).describe('A path from get_measure `artifacts`') },
+      description: 'The raw text of one file a package lists: CQL, SQL, a ViewDefinition, a FHIR Measure, or its README.',
+      inputSchema: { path: z.string().min(1).max(500).describe('A path from get_measure: `readme`, or one in `artifacts`') },
       annotations: READ_ONLY,
     },
     (input) => getArtifact(source, input),
@@ -82,7 +82,7 @@ export function createServer(source: CorpusSource): McpServer {
     {
       title: 'Known issues',
       description:
-        'Interpretation issues, defects, test cases and implementation notes, with their full text. Read these before writing or reviewing measure logic.',
+        'Interpretation issues, defects, test cases and implementation notes, with their full text. For one measure, it also lists related entries filed elsewhere. Read these before writing or reviewing measure logic.',
       inputSchema: {
         measure: id.optional(),
         type: z.string().max(50).optional().describe('interpretation-issue, defect, test-case or implementation-note'),

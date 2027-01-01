@@ -50,6 +50,9 @@ export interface Catalogue {
   readable: Set<string>
 }
 
+/** Every package has one: validation requires it. It states the package's limits. */
+export const readmePath = (pkg: PackageEntry): string => `${pkg.path}/README.md`
+
 export const CATALOGUE_PATH = 'site/index.json'
 
 const loaded = new WeakMap<CorpusSource, Promise<Catalogue>>()
@@ -76,6 +79,7 @@ async function read(source: CorpusSource): Promise<Catalogue> {
   const readable = new Set<string>()
   for (const pkg of index.packages) {
     readable.add(pkg.manifest)
+    readable.add(readmePath(pkg))
     for (const artifact of pkg.artifacts) readable.add(artifact)
   }
   for (const entry of index.knowledge) readable.add(entry.source)

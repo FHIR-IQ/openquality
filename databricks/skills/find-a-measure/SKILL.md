@@ -55,9 +55,9 @@ queries need a SQL warehouse, serverless compute or Databricks Runtime 17.0 or l
 
 With the MCP server:
 
-- `known_issues` with a `measure` leaves out entries that only mention it and those about the whole
-  corpus. Call it without `measure` and with `limit` 50, then look for the id and the CMS number.
-- It does not serve a package's README. Read that in the GitHub repository, because it states limits.
+- `known_issues` with a `measure` gives the entries filed under it, and lists others that may affect
+  it under `related`. Read each of those at its `source` with `get_artifact`.
+- `get_measure` gives the path of the `readme`, which states the package's limits. Read it first.
 - Use `get_measure`, then `get_artifact` for each file, and do the same for every library it depends
   on. `get_bundle` returns everything at once, with the CQL in base64.
 - Give `served-from` in the result's footer as `source_commit`. `provenance` names the upstream one.
