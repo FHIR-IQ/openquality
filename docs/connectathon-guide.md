@@ -121,9 +121,8 @@ A pull request is public. Read the package's `rights` text first, and decide whe
 
 8. **Open a pull request** from your own fork. A check comments on it.
 
-Our test runner does not support US Quality Core yet
-([#71](https://github.com/FHIR-IQ/openquality/issues/71)). If you move a measure to it, test in your authoring tool
-and say so in the pull request.
+`oq test` can also run a measure that you move to US Quality Core 0.5.0. It downloads the published models and
+libraries the first time. `oq score` cannot run one yet.
 
 A good first problem is CMS125: it
 [misses a mammogram](../knowledge/cms125/2026-002-mammogram-sent-as-report-or-procedure.md) that an EHR sends as a
