@@ -155,6 +155,20 @@ export function emitManifest(plan: PackagePlan): string {
   return stringify(manifest, { lineWidth: 0 })
 }
 
+/** What was done to the upstream test cases, in a reader's words. */
+function changesToTests({ removed, assembled }: NonNullable<PackagePlan['tests']>): string[] {
+  const wording = `Licensed display text was removed, or replaced by the code, for: ${removed.join(', ')}.`
+  if (assembled) {
+    return [
+      'Upstream publishes each resource as its own file. The importer put those of each case into one Bundle,',
+      'where a number such as `1.0` reads `1`.',
+      ...(removed.length > 0 ? [wording] : []),
+    ]
+  }
+  if (removed.length === 0) return ['They are as published.']
+  return [`${wording} The files that held it`, 'were rewritten, so a number such as `1.0` reads `1` in them. The others are as published.']
+}
+
 export function emitReadme(plan: PackagePlan): string {
   const lines: string[] = [`# ${plan.title}`, '']
   if (plan.collection.notice) {
@@ -169,17 +183,7 @@ export function emitReadme(plan: PackagePlan): string {
     lines.push(
       `\`tests/\` holds the ${plan.tests.cases} synthetic test cases upstream publishes for this measure. Each file`,
       'is a FHIR Bundle with one patient and the result upstream expects, as a MeasureReport.',
-      ...(plan.tests.removed.length > 0
-        ? [
-            `Licensed display text was removed, or replaced by the code, for: ${plan.tests.removed.join(', ')}.${plan.tests.assembled ? '' : ' The files that held it'}`,
-            ...(plan.tests.assembled ? [] : ['were rewritten, so a number such as `1.0` reads `1` in them. The others are as published.']),
-          ]
-        : plan.tests.assembled
-          ? []
-          : ['They are as published.']),
-      ...(plan.tests.assembled
-        ? ['Upstream publishes each resource as its own file. The importer put those of each case into one Bundle,', 'where a number such as `1.0` reads `1`.']
-        : []),
+      ...changesToTests(plan.tests),
       '',
       'Run them with `pnpm oq test <this directory>`. Value set expansions are not in this',
       'repository; [`docs/running-measures.md`](../../../docs/running-measures.md) says how to get them.',

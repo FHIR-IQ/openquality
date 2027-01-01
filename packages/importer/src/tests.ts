@@ -41,21 +41,25 @@ export function scenarioName(fileName: string): string {
     .replace(/[^A-Za-z0-9._-]+/g, '_')
 }
 
-/** The case name MADiE gives each patient folder, from the deck's `.madie` file. Empty when there is none. */
-async function madieNames(dir: string): Promise<Map<string, string>> {
+/** The name and id MADiE gives the case in each patient folder, from the deck's `.madie` file. Empty when there is none. */
+async function madieCases(dir: string): Promise<Map<string, { name: string; id: string }>> {
   const text = await readFile(join(dir, '.madie'), 'utf8').catch(() => '[]')
-  const cases = JSON.parse(text) as { patientId: string; series?: string; title: string }[]
-  return new Map(cases.map((c) => [c.patientId, scenarioName([c.series, c.title].filter(Boolean).join('-'))]))
+  const cases = JSON.parse(text) as { patientId: string; testCaseId: string; series?: string; title: string }[]
+  return new Map(cases.map((c) => [c.patientId, { name: scenarioName([c.series, c.title].filter(Boolean).join('-')), id: c.testCaseId }]))
 }
 
+/** The base upstream's own Bundles use. Without a fullUrl, a relative reference has no defined meaning in a Bundle. */
+const BASE = 'https://madie.cms.gov'
+
 /** One transaction Bundle from a case's separate resource files, in file name order. */
-async function assemble(dir: string, files: string[]): Promise<string> {
+async function assemble(dir: string, files: string[], id: string): Promise<string> {
   const entry = []
   for (const file of files) {
     const resource = JSON.parse(await readFile(join(dir, file), 'utf8'))
-    entry.push({ resource, request: { method: 'PUT', url: `${resource.resourceType}/${resource.id}` } })
+    const url = `${resource.resourceType}/${resource.id}`
+    entry.push({ fullUrl: `${BASE}/${url}`, resource, request: { method: 'PUT', url } })
   }
-  return `${JSON.stringify({ resourceType: 'Bundle', type: 'transaction', entry }, null, 2)}\n`
+  return `${JSON.stringify({ resourceType: 'Bundle', id, type: 'transaction', entry }, null, 2)}\n`
 }
 
 /**
@@ -73,7 +77,7 @@ export async function readTestDeck(root: string, measureName: string): Promise<T
   const entries = await readdir(dir, { withFileTypes: true }).catch(() => [])
   const cases: TestCase[] = []
   const removed = new Set<string>()
-  const names = await madieNames(dir)
+  const madie = await madieCases(dir)
   let assembled = false
   for (const entry of entries) {
     if (!entry.isDirectory()) continue
@@ -90,9 +94,9 @@ export async function readTestDeck(root: string, measureName: string): Promise<T
       if (JSON.parse(raw).resourceType !== 'Bundle') continue
       add(scenarioName(file), raw)
     }
-    const name = names.get(entry.name)
-    if (!found && name) {
-      add(name, await assemble(join(dir, entry.name), files))
+    const named = madie.get(entry.name)
+    if (!found && named) {
+      add(named.name, await assemble(join(dir, entry.name), files, named.id))
       assembled = true
     }
     if (!found) throw new Error(`${measureName}: no Bundle in test case ${entry.name}`)

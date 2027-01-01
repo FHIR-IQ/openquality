@@ -22,7 +22,7 @@ ViewDefinition-based measures, additional program and year collections, and so o
 collections earn their place when there is content to fill them, not before.
 
 [`TEMPLATE/`](TEMPLATE/) is not a collection and not a measure. It is a package skeleton to
-copy, annotated field by field, and it reaches Level 1 as it stands. It sits outside both
+copy, annotated field by field, and it reaches Level 1 as it stands. It sits outside the
 collections on purpose, so it is never counted in the corpus and never appears in the
 library. CI validates it on every pull request so it cannot drift from the rules.
 

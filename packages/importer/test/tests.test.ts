@@ -68,7 +68,7 @@ describe('readTestDeck', () => {
   it('puts separate resource files into one Bundle, named from .madie, without licensed wording', async () => {
     const coding = [{ system: 'http://www.ama-assn.org/go/cpt', code: '99386', display: 'licensed wording' }]
     const root = await deck({
-      '.madie': [{ patientId: 'p', series: 'IPPass', title: 'One Visit' }],
+      '.madie': [{ patientId: 'p', testCaseId: 'c1', series: 'IPPass', title: 'One Visit' }],
       'p/Patient-p.json': patient('p'),
       'p/Encounter-e.json': { resourceType: 'Encounter', id: 'e', type: [{ coding }] },
     })
@@ -76,10 +76,11 @@ describe('readTestDeck', () => {
     expect({ removed, assembled, name: cases[0]!.name }).toEqual({ removed: ['CPT 99386'], assembled: true, name: 'IPPass-One_Visit' })
     expect(JSON.parse(cases[0]!.json)).toEqual({
       resourceType: 'Bundle',
+      id: 'c1',
       type: 'transaction',
       entry: [
-        { resource: { resourceType: 'Encounter', id: 'e', type: [{ coding: [{ system: coding[0]!.system, code: '99386' }] }] }, request: { method: 'PUT', url: 'Encounter/e' } },
-        { resource: patient('p'), request: { method: 'PUT', url: 'Patient/p' } },
+        { fullUrl: 'https://madie.cms.gov/Encounter/e', resource: { resourceType: 'Encounter', id: 'e', type: [{ coding: [{ system: coding[0]!.system, code: '99386' }] }] }, request: { method: 'PUT', url: 'Encounter/e' } },
+        { fullUrl: 'https://madie.cms.gov/Patient/p', resource: patient('p'), request: { method: 'PUT', url: 'Patient/p' } },
       ],
     })
   })

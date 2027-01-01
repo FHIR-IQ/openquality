@@ -156,7 +156,8 @@ with no sign that it had.
 ## In another CQL engine
 
 `pnpm oq fhir-bundle <package>` writes a FHIR Bundle with the Measure, its Library and every library it
-depends on, and `pnpm oq fhir-package <package>` writes the same content as a FHIR NPM package. Load
+depends on, and `pnpm oq fhir-package <package>` writes the same content as a FHIR NPM package. Libraries
+included by package name are the exception: see the section above. Load
 either one, load the value sets from VSAC, then post the test Bundles and evaluate the measure for the
 period in each `MeasureReport`.
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CMS_2027_DRAFT } from '../src/collections.js'
+import { CMS_2026, CMS_2027_DRAFT } from '../src/collections.js'
 import { directDependencies, planLibrary, planPackage, resolveLibraries } from '../src/plan.js'
 import type { UpstreamMeasure } from '../src/measure.js'
 
@@ -22,7 +22,7 @@ const CQL = [
   `valueset "Diabetes": 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.103.12.1001'`,
 ].join('\n')
 
-const CONTEXT = { ref: 'abc123', retrieved: '2026-08-01', upstream: 'https://example.org/upstream' }
+const CONTEXT = { ref: 'abc123', retrieved: '2026-08-01', upstream: 'https://example.org/upstream', collection: CMS_2026 }
 
 describe('planPackage', () => {
   it('plans a complete measure', () => {
@@ -152,7 +152,7 @@ describe('resolveLibraries', () => {
 
 describe('a US Quality Core library', () => {
   const cql = `library M version '1.0.000'\nusing USQualityCore version '0.5.0'\ninclude hl7.fhir.uv.cql.FHIRHelpers version '4.0.1' called FHIRHelpers\ninclude Status version '2.1.000' called Status`
-  const available = new Map([['M', cql], ['Status', `library Status version '2.1.000'\nusing USQualityCore version '0.5.0'`]])
+  const available = new Map([['M', cql], ['Status', `library Status version '2.1.000'\nusing USQualityCore version '0.5.0'`], ['FHIRHelpers', `library FHIRHelpers version '4.0.1'`]])
 
   it('depends on its own libraries only, under the id of its collection', () => {
     expect(resolveLibraries(cql, available)).toEqual({ resolved: ['Status'], missing: [] })
@@ -169,7 +169,7 @@ describe('directDependencies', () => {
       ['QICoreCommon', [`library QICoreCommon version '4.0.000'`, `include FHIRHelpers version '4.4.000'`].join('\n')],
     ])
     const cql = [`include QICoreCommon version '4.0.000' called Q`, `include FHIRHelpers version '4.4.000' called FHIRHelpers`].join('\n')
-    expect(directDependencies(cql, available)).toEqual([
+    expect(directDependencies(cql, available, 'cms')).toEqual([
       { id: 'cms/lib-fhirhelpers', version: '4.4.0' },
       { id: 'cms/lib-qicorecommon', version: '4.0.0' },
     ])

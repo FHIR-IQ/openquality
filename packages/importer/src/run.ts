@@ -104,7 +104,7 @@ async function writeLibraryPackage(dir: string, plan: LibraryPlan, cql: string):
 /**
  * Removes every generated package subdirectory under the collection's directory, so a
  * measure that disappears upstream disappears here too and the drift check
- * stays meaningful. Only directories are removed: It also holds a
+ * stays meaningful. Only directories are removed: the directory also holds a
  * hand-authored README.md, which is not the importer's output and must
  * survive a re-import untouched, or every re-run (including CI's drift
  * check) would wipe it.

@@ -532,12 +532,13 @@ function render(all: Pkg[], entries: Entry[]): string {
       CQL libraries that measures include, published once as packages of their own.
       A measure names the ones it includes as dependencies, and every bundle or FHIR
       package built from it carries them, so a measure still loads on its own.
+      The 2027 drafts also include libraries from published FHIR packages, which are not carried.
     </p>
     <div class="people">
       ${libraries
         .map((l) => {
           const n = usedBy(l.id)
-          return `<a class="person" href="${REPO}/tree/main/${esc(l.dir)}"><b>${esc(l.title)}</b> <span>${esc(l.version)}, used directly by ${n} ${n === 1 ? 'measure' : 'measures'}</span></a>`
+          return `<a class="person" href="${REPO}/tree/main/${esc(l.dir)}"><b>${esc(l.title)}</b> <span>${esc(l.version)}${l.collection.endsWith('-draft') ? ', 2027 draft' : ''}, used directly by ${n} ${n === 1 ? 'measure' : 'measures'}</span></a>`
         })
         .join('\n      ')}
     </div>

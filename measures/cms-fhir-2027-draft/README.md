@@ -48,6 +48,14 @@ another (`2.16.840.1.113762.1.4.1186.8`), because only a library from a publishe
 A match shows that the logic gives the expected answer for a synthetic patient. It does not show that the measure is
 clinically valid.
 
+## Before you load the cases into a server
+
+- 287 of the 295 patients have the same id as a patient in the 2026 cases, with different content. Load the two sets into
+  separate servers, or one overwrites the other.
+- 15 references, in CMS2 and CMS130, name a Practitioner or Organization that upstream does not include in the case. A
+  server that checks references can refuse those cases.
+- Upstream also has a Group file for each measure that lists its patients. Those are not here.
+
 ## Rights
 
 The upstream repository has a CC0-1.0 `LICENSE` file. Its ImplementationGuide file also says CC0-1.0, beside the comment
@@ -65,8 +73,8 @@ carries a copyright or license notice.
 
 All five measure packages are marked `relationship: derived`, because of their test cases. Upstream publishes each
 resource of a case as its own file, and the importer puts them in one Bundle. Licensed wording for CPT codes was removed
-from the cases. In CMS122 it was also removed from the CQL and the Measure resource, and three codes were renamed to their
-system and number. The other CQL files and Measure resources are as published, apart from line endings. Each package's
+from the cases of every measure but CMS2. In CMS122 it was also removed from the CQL and the Measure resource, and three codes were renamed to their
+system and number. The other CQL files and Measure resources are as published. Each package's
 `modifications` list names every code affected.
 
 ## About the steward line

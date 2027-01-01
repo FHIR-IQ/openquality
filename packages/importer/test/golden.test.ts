@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { CMS_2026 } from '../src/collections.js'
 import { emitManifest, emitReadme } from '../src/emit.js'
 import { readMeasure } from '../src/measure.js'
 import { planPackage } from '../src/plan.js'
@@ -8,6 +9,7 @@ import { planPackage } from '../src/plan.js'
 const FIXTURES = join(import.meta.dirname, 'fixtures')
 
 const CONTEXT = {
+  collection: CMS_2026,
   upstream: 'https://github.com/cqframework/ecqm-content-qicore-2025',
   ref: 'd4e0edd01b7da2a3b43d5360156b43761438190a',
   retrieved: '2026-08-01',

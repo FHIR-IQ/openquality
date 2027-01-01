@@ -12,9 +12,9 @@ Percentage of patients 18-75 years of age with diabetes who had a glycemic statu
 
 `tests/` holds the 60 synthetic test cases upstream publishes for this measure. Each file
 is a FHIR Bundle with one patient and the result upstream expects, as a MeasureReport.
-Licensed display text was removed, or replaced by the code, for: CPT 97802, CPT 97803, CPT 97804, CPT 99386, CPT 99395, CPT 99509.
 Upstream publishes each resource as its own file. The importer put those of each case into one Bundle,
 where a number such as `1.0` reads `1`.
+Licensed display text was removed, or replaced by the code, for: CPT 97802, CPT 97803, CPT 97804, CPT 99386, CPT 99395, CPT 99509.
 
 Run them with `pnpm oq test <this directory>`. Value set expansions are not in this
 repository; [`docs/running-measures.md`](../../../docs/running-measures.md) says how to get them.

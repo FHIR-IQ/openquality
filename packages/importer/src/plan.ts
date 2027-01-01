@@ -11,15 +11,14 @@ import {
 import type { CodeRename } from './cql.js'
 import { librarySlug, normalizeVersion, packageId, slugFor } from './naming.js'
 import { readNotices, stripMeasureDisplays, type UpstreamMeasure } from './measure.js'
-import { CMS_2026, type Collection } from './collections.js'
+import type { Collection } from './collections.js'
 import type { LibraryPlan, PackagePlan, PackageRef } from './emit.js'
 
 export interface ImportContext {
   upstream: string
   ref: string
   retrieved: string
-  /** The collection being written. The 2026 one when absent. */
-  collection?: Collection
+  collection: Collection
 }
 
 export interface Skip {
@@ -138,7 +137,7 @@ export function planPackage(
   }
 
   const measureFileName = `Measure-${measure.name}.json`
-  const collection = context.collection ?? CMS_2026
+  const { collection } = context
   const plan: PackagePlan = {
     collection,
     id: packageId(collection.namespace, slug),
@@ -177,7 +176,7 @@ export function planPackage(
  * normalized the way package versions are. An include missing from `available`
  * is left out; the caller has already turned that into a skip.
  */
-export function directDependencies(cqlSource: string, available: Map<string, string>, namespace = CMS_2026.namespace): PackageRef[] {
+export function directDependencies(cqlSource: string, available: Map<string, string>, namespace: string): PackageRef[] {
   const refs = new Map<string, PackageRef>()
   for (const include of parseIncludes(cqlSource)) {
     if (include.package) continue
@@ -234,7 +233,7 @@ export function planLibrary(
         ]
       : undefined
 
-  const collection = context.collection ?? CMS_2026
+  const { collection } = context
   return {
     cql,
     plan: {
