@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { CMS_2027_DRAFT } from '../src/collections.js'
 import { directDependencies, planLibrary, planPackage, resolveLibraries } from '../src/plan.js'
 import type { UpstreamMeasure } from '../src/measure.js'
 
@@ -146,6 +147,18 @@ describe('resolveLibraries', () => {
     ])
     const { resolved } = resolveLibraries(`include A version '1.0.000'`, cyclic)
     expect(resolved).toEqual(['A', 'B'])
+  })
+})
+
+describe('a US Quality Core library', () => {
+  const cql = `library M version '1.0.000'\nusing USQualityCore version '0.5.0'\ninclude hl7.fhir.uv.cql.FHIRHelpers version '4.0.1' called FHIRHelpers\ninclude Status version '2.1.000' called Status`
+  const available = new Map([['M', cql], ['Status', `library Status version '2.1.000'\nusing USQualityCore version '0.5.0'`]])
+
+  it('depends on its own libraries only, under the id of its collection', () => {
+    expect(resolveLibraries(cql, available)).toEqual({ resolved: ['Status'], missing: [] })
+    const plan = planLibrary('M', available, { ...CONTEXT, collection: CMS_2027_DRAFT }, []).plan
+    expect(plan).toMatchObject({ id: 'cms-2027-draft/lib-m', dataModel: 'us-quality-core' })
+    expect(plan?.dependencies).toEqual([{ id: 'cms-2027-draft/lib-status', version: '2.1.0' }])
   })
 })
 

@@ -29,7 +29,7 @@ function expectLibrariesToResolve(resources: Resource[], where: string): number 
 
 describe('every packaged Measure', () => {
   it('finds its library in its own package', async () => {
-    const corpus = await readCorpus([join(MEASURES, 'cms-fhir-2026'), join(MEASURES, 'community')])
+    const corpus = await readCorpus([join(MEASURES, 'cms-fhir-2026'), join(MEASURES, 'cms-fhir-2027-draft'), join(MEASURES, 'community')])
     let checked = 0
     for (const { dir, manifest } of corpus.values()) {
       const { cql, resources } = await collectPackageResources(dir)

@@ -65,7 +65,31 @@ describe('readTestDeck', () => {
     expect(lines.slice(cpt, cpt + 4).join()).not.toContain('"display"')
   })
 
+  it('puts separate resource files into one Bundle, named from .madie, without licensed wording', async () => {
+    const coding = [{ system: 'http://www.ama-assn.org/go/cpt', code: '99386', display: 'licensed wording' }]
+    const root = await deck({
+      '.madie': [{ patientId: 'p', series: 'IPPass', title: 'One Visit' }],
+      'p/Patient-p.json': patient('p'),
+      'p/Encounter-e.json': { resourceType: 'Encounter', id: 'e', type: [{ coding }] },
+    })
+    const { cases, removed, assembled } = await readTestDeck(root, 'M')
+    expect({ removed, assembled, name: cases[0]!.name }).toEqual({ removed: ['CPT 99386'], assembled: true, name: 'IPPass-One_Visit' })
+    expect(JSON.parse(cases[0]!.json)).toEqual({
+      resourceType: 'Bundle',
+      type: 'transaction',
+      entry: [
+        { resource: { resourceType: 'Encounter', id: 'e', type: [{ coding: [{ system: coding[0]!.system, code: '99386' }] }] }, request: { method: 'PUT', url: 'Encounter/e' } },
+        { resource: patient('p'), request: { method: 'PUT', url: 'Patient/p' } },
+      ],
+    })
+  })
+
+  it('refuses a folder that .madie does not name', async () => {
+    const root = await deck({ '.madie': [{ patientId: 'other', title: 'One' }], 'p/Patient-p.json': patient('p') })
+    await expect(readTestDeck(root, 'M')).rejects.toThrow('no Bundle in test case p')
+  })
+
   it('returns no cases for a measure without a deck', async () => {
-    expect(await readTestDeck(await deck({}), 'M')).toEqual({ cases: [], removed: [] })
+    expect(await readTestDeck(await deck({}), 'M')).toEqual({ cases: [], removed: [], assembled: false })
   })
 })

@@ -98,6 +98,8 @@ export async function buildTables(root: string, commit: string): Promise<Record<
     const { id, version, measure, library, provenance } = manifest
     const end = terms(manifest, commit)
     termsOf.set(id, end)
+    // The Marketplace listing does not describe the draft measures, so they are left out.
+    if (collection.endsWith('-draft')) continue
     const pkg = { package_id: id, package_version: version }
 
     tables.packages.push({

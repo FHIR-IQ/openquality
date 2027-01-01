@@ -1,0 +1,398 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "id": "2582894a-9d63-48be-9ff7-674618483d4d",
+        "meta": {
+          "profile": [
+            "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-condition-encounter-diagnosis"
+          ]
+        },
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+              "code": "confirmed",
+              "display": "Confirmed"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "encounter-diagnosis",
+                "display": "Encounter Diagnosis"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "102781000119107",
+              "display": "Sensory neuropathy due to type 1 diabetes mellitus (disorder)"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/0e32c7f8-7231-4f4c-9d0b-4731a50b816f"
+        },
+        "encounter": {
+          "reference": "Encounter/a77aba52-9c6d-4e63-92e7-4b90e4c91986"
+        },
+        "onsetDateTime": "2028-01-01T00:00:00.000Z"
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Condition/2582894a-9d63-48be-9ff7-674618483d4d"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "a77aba52-9c6d-4e63-92e7-4b90e4c91986",
+        "meta": {
+          "profile": [
+            "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-encounter"
+          ]
+        },
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "AMB",
+          "display": "ambulatory"
+        },
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "11816003",
+                "display": "Diet education (procedure)"
+              }
+            ]
+          }
+        ],
+        "subject": {
+          "reference": "Patient/0e32c7f8-7231-4f4c-9d0b-4731a50b816f"
+        },
+        "period": {
+          "start": "2028-01-01T00:00:00.000Z",
+          "end": "2028-01-01T00:15:00.000Z"
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Encounter/a77aba52-9c6d-4e63-92e7-4b90e4c91986"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MeasureReport",
+        "id": "784e1860-efc1-429b-8f77-1b9e408a2c14",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/test-case-cqfm"
+          ]
+        },
+        "contained": [
+          {
+            "resourceType": "Parameters",
+            "id": "a91832dd-75d5-4602-aae4-0f6300f4c65d-parameters",
+            "parameter": [
+              {
+                "name": "subject",
+                "valueString": "0e32c7f8-7231-4f4c-9d0b-4731a50b816f"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/cqf-inputParameters",
+            "valueReference": {
+              "reference": "#a91832dd-75d5-4602-aae4-0f6300f4c65d-parameters"
+            }
+          },
+          {
+            "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-testCaseDescription",
+            "valueMarkdown": "Selects the most recent HbA1c assessment when its result is absent"
+          }
+        ],
+        "modifierExtension": [
+          {
+            "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-isTestCase",
+            "valueBoolean": true
+          }
+        ],
+        "status": "complete",
+        "type": "individual",
+        "measure": "https://madie.cms.gov/Measure/CMS0122FHIRDiabetesAssessGT9Pct",
+        "period": {
+          "start": "2028-01-01",
+          "end": "2028-12-31"
+        },
+        "group": [
+          {
+            "id": "Group_1",
+            "population": [
+              {
+                "id": "InitialPopulation_1",
+                "code": {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                      "code": "initial-population",
+                      "display": "Initial Population"
+                    }
+                  ]
+                },
+                "count": 1
+              },
+              {
+                "id": "Denominator_1",
+                "code": {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                      "code": "denominator",
+                      "display": "Denominator"
+                    }
+                  ]
+                },
+                "count": 1
+              },
+              {
+                "id": "DenominatorExclusion_1",
+                "code": {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                      "code": "denominator-exclusion",
+                      "display": "Denominator Exclusion"
+                    }
+                  ]
+                },
+                "count": 0
+              },
+              {
+                "id": "Numerator_1",
+                "code": {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                      "code": "numerator",
+                      "display": "Numerator"
+                    }
+                  ]
+                },
+                "count": 1
+              }
+            ],
+            "measureScore": {
+              "value": 1
+            }
+          }
+        ],
+        "evaluatedResource": [
+          {
+            "reference": "Patient/0e32c7f8-7231-4f4c-9d0b-4731a50b816f"
+          },
+          {
+            "reference": "Encounter/a77aba52-9c6d-4e63-92e7-4b90e4c91986"
+          },
+          {
+            "reference": "Condition/2582894a-9d63-48be-9ff7-674618483d4d"
+          },
+          {
+            "reference": "Observation/494bd56a-ea85-4f19-a028-4fd32153fc81"
+          },
+          {
+            "reference": "Observation/95725055-2208-4273-b538-ad15db9c5429"
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MeasureReport/784e1860-efc1-429b-8f77-1b9e408a2c14"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "494bd56a-ea85-4f19-a028-4fd32153fc81",
+        "meta": {
+          "profile": [
+            "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-observation-lab"
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "4548-4",
+              "display": "Hemoglobin A1c/Hemoglobin.total in Blood"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/0e32c7f8-7231-4f4c-9d0b-4731a50b816f"
+        },
+        "effectiveDateTime": "2028-11-01T09:00:00.000Z",
+        "valueQuantity": {
+          "value": 10.1,
+          "unit": "%",
+          "system": "http://unitsofmeasure.org",
+          "code": "%"
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/494bd56a-ea85-4f19-a028-4fd32153fc81"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "95725055-2208-4273-b538-ad15db9c5429",
+        "meta": {
+          "profile": [
+            "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-observation-lab"
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "4548-4",
+              "display": "Hemoglobin A1c/Hemoglobin.total in Blood"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/0e32c7f8-7231-4f4c-9d0b-4731a50b816f"
+        },
+        "effectiveDateTime": "2028-12-15T09:00:00.000Z",
+        "dataAbsentReason": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/data-absent-reason",
+              "code": "unknown",
+              "display": "Unknown"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/95725055-2208-4273-b538-ad15db9c5429"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "0e32c7f8-7231-4f4c-9d0b-4731a50b816f",
+        "meta": {
+          "profile": [
+            "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-patient"
+          ]
+        },
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-race",
+            "extension": [
+              {
+                "url": "ombCategory",
+                "valueCoding": {
+                  "system": "urn:oid:2.16.840.1.113883.6.238",
+                  "code": "2028-9",
+                  "display": "Asian"
+                }
+              },
+              {
+                "url": "text",
+                "valueString": "Asian"
+              }
+            ]
+          },
+          {
+            "url": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-ethnicity",
+            "extension": [
+              {
+                "url": "ombCategory",
+                "valueCoding": {
+                  "system": "urn:oid:2.16.840.1.113883.6.238",
+                  "code": "2135-2",
+                  "display": "Hispanic or Latino"
+                }
+              },
+              {
+                "url": "text",
+                "valueString": "Hispanic or Latino"
+              }
+            ]
+          }
+        ],
+        "identifier": [
+          {
+            "system": "http://hospital.smarthealthit.org",
+            "value": "999999997"
+          }
+        ],
+        "name": [
+          {
+            "family": "Bertha",
+            "given": [
+              "Betty"
+            ]
+          }
+        ],
+        "gender": "female",
+        "birthDate": "2010-01-01"
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Patient/0e32c7f8-7231-4f4c-9d0b-4731a50b816f"
+      }
+    }
+  ]
+}

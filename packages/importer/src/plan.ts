@@ -11,12 +11,15 @@ import {
 import type { CodeRename } from './cql.js'
 import { librarySlug, normalizeVersion, packageId, slugFor } from './naming.js'
 import { readNotices, stripMeasureDisplays, type UpstreamMeasure } from './measure.js'
+import { CMS_2026, type Collection } from './collections.js'
 import type { LibraryPlan, PackagePlan, PackageRef } from './emit.js'
 
 export interface ImportContext {
   upstream: string
   ref: string
   retrieved: string
+  /** The collection being written. The 2026 one when absent. */
+  collection?: Collection
 }
 
 export interface Skip {
@@ -33,12 +36,10 @@ export interface PlanResult {
   skipped?: Skip
 }
 
-/** The namespace seeded CMS-programme measures are published under. */
-export const MEASURE_NAMESPACE = 'cms'
-
 /** Maps a CQL `using` declaration to an Open Quality dataModel value. */
 function dataModelFor(model: string | undefined): string | undefined {
   if (model === 'QICore') return 'qi-core'
+  if (model === 'USQualityCore') return 'us-quality-core'
   if (model === 'FHIR') return 'fhir-r4'
   return undefined
 }
@@ -62,7 +63,9 @@ export function resolveLibraries(
 ): { resolved: string[]; missing: string[] } {
   const resolved = new Set<string>()
   const missing = new Set<string>()
-  const queue = parseIncludes(cqlSource).map((i) => i.library)
+  // One included by package name comes from a published FHIR package, not from this tree.
+  const own = (cql: string) => parseIncludes(cql).filter((i) => !i.package).map((i) => i.library)
+  const queue = own(cqlSource)
 
   while (queue.length > 0) {
     const name = queue.shift() as string
@@ -73,7 +76,7 @@ export function resolveLibraries(
       continue
     }
     resolved.add(name)
-    for (const include of parseIncludes(source)) queue.push(include.library)
+    queue.push(...own(source))
   }
 
   return { resolved: [...resolved].sort(), missing: [...missing].sort() }
@@ -135,8 +138,10 @@ export function planPackage(
   }
 
   const measureFileName = `Measure-${measure.name}.json`
+  const collection = context.collection ?? CMS_2026
   const plan: PackagePlan = {
-    id: packageId(MEASURE_NAMESPACE, slug),
+    collection,
+    id: packageId(collection.namespace, slug),
     version,
     slug,
     title: measure.title,
@@ -172,13 +177,14 @@ export function planPackage(
  * normalized the way package versions are. An include missing from `available`
  * is left out; the caller has already turned that into a skip.
  */
-export function directDependencies(cqlSource: string, available: Map<string, string>): PackageRef[] {
+export function directDependencies(cqlSource: string, available: Map<string, string>, namespace = CMS_2026.namespace): PackageRef[] {
   const refs = new Map<string, PackageRef>()
   for (const include of parseIncludes(cqlSource)) {
+    if (include.package) continue
     const source = available.get(include.library)
     const version = normalizeVersion(source ? parseHeader(source)?.version : undefined)
     if (!version) continue
-    const id = packageId(MEASURE_NAMESPACE, librarySlug(include.library))
+    const id = packageId(namespace, librarySlug(include.library))
     refs.set(id, { id, version })
   }
   return [...refs.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
@@ -228,10 +234,12 @@ export function planLibrary(
         ]
       : undefined
 
+  const collection = context.collection ?? CMS_2026
   return {
     cql,
     plan: {
-      id: packageId(MEASURE_NAMESPACE, slug),
+      collection,
+      id: packageId(collection.namespace, slug),
       version,
       slug,
       name,
@@ -239,7 +247,7 @@ export function planLibrary(
       dataModel,
       cqlFileName: `${name}.cql`,
       valueSets: parseValueSets(source),
-      dependencies: directDependencies(source, available),
+      dependencies: directDependencies(source, available, collection.namespace),
       includedBy: [...includedBy].sort(),
       provenance: {
         upstream: context.upstream,

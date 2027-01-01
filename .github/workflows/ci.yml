@@ -30,7 +30,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Every package reaches Level 1
-        run: pnpm oq validate-all measures/cms-fhir-2026 measures/community
+        run: pnpm oq validate-all measures/cms-fhir-2026 measures/cms-fhir-2027-draft measures/community
       - name: The contributor template still reaches Level 1
         # measures/TEMPLATE is the skeleton CONTRIBUTING tells people to copy,
         # and its README claims it validates as-is. It sits directly under
@@ -78,7 +78,9 @@ jobs:
       - name: Re-run the importer
         # The date must match what is recorded in the committed packages, or
         # every provenance block differs and the diff is noise.
-        run: pnpm oq-import 2026-08-01
+        run: |
+          pnpm oq-import 2026-08-01
+          pnpm oq-import 2027-01-01 cms-fhir-2027-draft
       # git status rather than git diff, throughout this job. `git diff` only
       # compares tracked files, so a generated file the commit does not contain
       # is invisible to it and the check passes while the tree is wrong. That is
@@ -90,7 +92,7 @@ jobs:
           if [ -n "$(git status --porcelain -- measures/)" ]; then
             echo "The committed corpus differs from what the importer produces."
             echo "Generated packages must not be edited by hand: change the importer"
-            echo "in packages/importer and re-run 'pnpm oq-import 2026-08-01'."
+            echo "in packages/importer and re-run the two 'pnpm oq-import' commands above."
             echo ""
             git status --short -- measures/
             git diff -- measures/

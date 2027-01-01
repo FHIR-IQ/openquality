@@ -20,7 +20,7 @@ useful result.
 
 ## Preconditions
 
-54 measure packages are published, 52 of them eCQMs imported from
+59 measure packages are published. Five are [2027 drafts](../measures/cms-fhir-2027-draft/), not used here. 52 are eCQMs imported from
 [cqframework/ecqm-content-qicore-2025](https://github.com/cqframework/ecqm-content-qicore-2025)
 at a pinned commit, plus 17 shared library packages those measures depend on. Every
 measure package carries:

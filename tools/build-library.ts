@@ -19,7 +19,7 @@ import { parse } from 'yaml'
 import { Marked, Renderer } from 'marked'
 import { validatePackage, type Rights } from '@openquality/core'
 
-const MEASURE_ROOTS = ['measures/cms-fhir-2026', 'measures/community']
+const MEASURE_ROOTS = ['measures/cms-fhir-2026', 'measures/cms-fhir-2027-draft', 'measures/community']
 const KNOWLEDGE_ROOT = 'knowledge'
 const OUT = 'site/library.html'
 /**
@@ -833,6 +833,7 @@ function render(){
         '<span class="ids mono">' + esc(p.identifiers.join(', ') || p.slug) + '</span>' +
         '<span class="tags">' +
           (entries.length ? '<span class="tag k">' + entries.length + ' known ' + (entries.length === 1 ? 'entry' : 'entries') + '</span>' : '') +
+          (p.collection.endsWith('-draft') ? '<span class="tag k">draft, for testing only</span>' : '') +
           '<span class="tag">' + esc(p.dataModel || 'n/a') + '</span>' +
           (p.relationship ? '<span class="tag d">' + esc(p.relationship) + '</span>' : '') +
         '</span>' +

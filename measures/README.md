@@ -14,6 +14,7 @@ the community finds the conventions that work.
 | Collection | Description | Status |
 |------------|-------------|--------|
 | [`cms-fhir-2026/`](cms-fhir-2026/) | CMS eCQMs for the 2026 reporting year, redistributed from the cqframework QI-Core content, with provenance and the Measure's own copyright and disclaimer text on each package. Seed content. | Draft |
+| [`cms-fhir-2027-draft/`](cms-fhir-2027-draft/) | Five draft CMS measures for the 2027 annual update, for testing only, written for US Quality Core. | Draft |
 | [`community/`](community/) | Contributed measures across clinical and functional areas, not tied to a single program. | Draft |
 
 More collections get added as content arrives — a `sql-on-fhir` collection for
@@ -39,6 +40,7 @@ Every collection carries one of three statuses, with the same meanings cqframewo
 Collections are named `<program-or-source>-<data-model>-<year>`:
 
 - `cms-fhir-2026` — CMS-sourced, FHIR R4, 2026 measurement year.
+- `cms-fhir-2027-draft` — CMS-sourced, FHIR R4, drafts for the 2027 annual update. Their measurement period is 2028.
 - `community` — no single source or year; contributed measures live here until a more
   specific collection exists for them.
 

@@ -109,6 +109,7 @@ Pre-launch.
 | Validation core | shipped | Validates a package directory and computes its level |
 | `oq` CLI | shipped | `oq validate`, `oq validate-all`, `oq pack`, `oq fhir-package`, `oq fhir-bundle` |
 | Seed corpus | shipped | 52 eCQM packages imported from cqframework, each with the copyright and disclaimer text its Measure carries, plus the 17 shared CQL libraries they depend on as packages of their own, with a CI drift check. Each measure has the synthetic test cases upstream publishes for it; see [Running measures](docs/running-measures.md) |
+| 2027 drafts | shipped, for testing only | Five draft CMS measures for the 2027 annual update, in [`measures/cms-fhir-2027-draft/`](measures/cms-fhir-2027-draft/), generated and checked for drift the same way |
 | MCP server | shipped | Read-only, five tools, at `https://openquality.us/mcp`; see [below](#connecting-an-agent-or-ide-mcp) |
 | Deep validators | next | CQL to ELM, FHIR profile validation, SQL parsing, VSAC resolution |
 | Registry | planned | Publish, search, install |

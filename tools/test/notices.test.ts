@@ -12,14 +12,13 @@ import { getArtifact, getBundle, getMeasure } from '../../packages/mcp/src/tools
  * to those exact strings, over the real corpus.
  */
 const ROOT = join(import.meta.dirname, '../..')
-const COLLECTION = 'measures/cms-fhir-2026'
 const source = new FsSource(ROOT)
 const read = (path: string) => readFile(join(ROOT, path), 'utf8')
 
-async function measures() {
+async function measures(collection: string) {
   const out = []
-  for (const slug of (await readdir(join(ROOT, COLLECTION))).sort()) {
-    const dir = `${COLLECTION}/${slug}`
+  for (const slug of (await readdir(join(ROOT, collection))).sort()) {
+    const dir = `${collection}/${slug}`
     const files = await readdir(join(ROOT, dir, 'fhir')).catch(() => [] as string[])
     for (const file of files) {
       const resource = JSON.parse(await read(`${dir}/fhir/${file}`))
@@ -30,12 +29,17 @@ async function measures() {
 }
 
 describe('steward notices', async () => {
-  const all = await measures()
+  const all = await measures('measures/cms-fhir-2026')
+  const drafts = await measures('measures/cms-fhir-2027-draft')
   const index = JSON.parse(await read('site/index.json'))
 
   it('exist on all 52 imported measures, in both fields', () => {
     expect(all).toHaveLength(52)
     expect(all.filter((m) => m.copyright && m.disclaimer)).toHaveLength(52)
+  })
+
+  it('exist on all five 2027 drafts, in both fields', () => {
+    expect(drafts.filter((m) => m.copyright && m.disclaimer)).toHaveLength(5)
   })
 
   it('match the counts by wording that knowledge entry corpus-2026-010 states', () => {
@@ -48,7 +52,7 @@ describe('steward notices', async () => {
     expect(count((m) => m.copyright.includes('All uses of the CDT codes require a license from the ADA'))).toBe(2)
   })
 
-  it.each(all)('are carried verbatim on every surface for $dir', async ({ dir, path, copyright, disclaimer }) => {
+  it.each([...all, ...drafts])('are carried verbatim on every surface for $dir', async ({ dir, path, copyright, disclaimer }) => {
     const parsed = parseManifest(await read(`${dir}/openquality.yaml`))
     if (!parsed.ok) throw new Error(parsed.findings[0]!.message)
     const { manifest } = parsed

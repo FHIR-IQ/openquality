@@ -1,0 +1,466 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Coverage",
+        "id": "2aa13baf-31b9-474f-aa3a-55284f8b918f",
+        "meta": {
+          "profile": [
+            "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-coverage"
+          ]
+        },
+        "status": "active",
+        "type": {
+          "coding": [
+            {
+              "system": "https://nahdo.org/sopt",
+              "code": "211",
+              "display": "Medicaid HMO",
+              "userSelected": true
+            }
+          ]
+        },
+        "subscriberId": "123456789",
+        "beneficiary": {
+          "reference": "Patient/3ce2c72d-d347-4fde-82cf-dc9992c73aad"
+        },
+        "relationship": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/subscriber-relationship",
+              "code": "self",
+              "display": "Self",
+              "userSelected": true
+            }
+          ]
+        },
+        "period": {
+          "start": "2023-06-21T08:00:00.000+00:00",
+          "end": "2028-06-21T08:15:00.000+00:00"
+        },
+        "payor": [
+          {
+            "reference": "Organization/b587fa78-b04a-4bdc-8232-316bf0e096a5"
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Coverage/2aa13baf-31b9-474f-aa3a-55284f8b918f"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "2d04e85f-53a4-4398-9af8-16d73f48be54",
+        "meta": {
+          "profile": [
+            "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-encounter"
+          ]
+        },
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "AMB",
+          "display": "ambulatory"
+        },
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "10197000",
+                "display": "Psychiatric interview and evaluation (procedure)",
+                "userSelected": true
+              }
+            ]
+          }
+        ],
+        "subject": {
+          "reference": "Patient/3ce2c72d-d347-4fde-82cf-dc9992c73aad"
+        },
+        "period": {
+          "start": "2028-06-21T08:00:00.000+00:00",
+          "end": "2028-06-21T08:15:00.000+00:00"
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Encounter/2d04e85f-53a4-4398-9af8-16d73f48be54"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MeasureReport",
+        "id": "8a57bc6a-3734-46b1-88fe-7b0dfc143abf",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/test-case-cqfm"
+          ]
+        },
+        "contained": [
+          {
+            "resourceType": "Parameters",
+            "id": "a4ba84f3-3e35-4a54-bd8e-4726b2b57c8f-parameters",
+            "parameter": [
+              {
+                "name": "subject",
+                "valueString": "3ce2c72d-d347-4fde-82cf-dc9992c73aad"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/cqf-inputParameters",
+            "valueReference": {
+              "reference": "#a4ba84f3-3e35-4a54-bd8e-4726b2b57c8f-parameters"
+            }
+          },
+          {
+            "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-testCaseDescription",
+            "valueMarkdown": "17yo male with previous negative adolescent depression screening"
+          }
+        ],
+        "modifierExtension": [
+          {
+            "url": "http://hl7.org/fhir/us/cqfmeasures/StructureDefinition/cqfm-isTestCase",
+            "valueBoolean": true
+          }
+        ],
+        "status": "complete",
+        "type": "individual",
+        "measure": "https://madie.cms.gov/Measure/CMS0002FHIRPCSDepScreenAndFollowUp",
+        "period": {
+          "start": "2028-01-01",
+          "end": "2028-12-31"
+        },
+        "group": [
+          {
+            "id": "Group_1",
+            "population": [
+              {
+                "id": "InitialPopulation_1",
+                "code": {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                      "code": "initial-population",
+                      "display": "Initial Population"
+                    }
+                  ]
+                },
+                "count": 1
+              },
+              {
+                "id": "Denominator_1",
+                "code": {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                      "code": "denominator",
+                      "display": "Denominator"
+                    }
+                  ]
+                },
+                "count": 1
+              },
+              {
+                "id": "DenominatorExclusion_1",
+                "code": {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                      "code": "denominator-exclusion",
+                      "display": "Denominator Exclusion"
+                    }
+                  ]
+                },
+                "count": 0
+              },
+              {
+                "id": "Numerator_1",
+                "code": {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                      "code": "numerator",
+                      "display": "Numerator"
+                    }
+                  ]
+                },
+                "count": 1
+              },
+              {
+                "id": "DenominatorException_1",
+                "code": {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                      "code": "denominator-exception",
+                      "display": "Denominator Exception"
+                    }
+                  ]
+                },
+                "count": 0
+              }
+            ],
+            "measureScore": {
+              "value": 1
+            }
+          }
+        ],
+        "evaluatedResource": [
+          {
+            "reference": "Patient/3ce2c72d-d347-4fde-82cf-dc9992c73aad"
+          },
+          {
+            "reference": "Encounter/2d04e85f-53a4-4398-9af8-16d73f48be54"
+          },
+          {
+            "reference": "Observation/cb6dd1d2-c784-4e23-810c-6c41b59769b5"
+          },
+          {
+            "reference": "Coverage/2aa13baf-31b9-474f-aa3a-55284f8b918f"
+          },
+          {
+            "reference": "Organization/b587fa78-b04a-4bdc-8232-316bf0e096a5"
+          },
+          {
+            "reference": "Practitioner/96b45a63-3a5b-417e-a2f8-f51275e4bf0d"
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MeasureReport/8a57bc6a-3734-46b1-88fe-7b0dfc143abf"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "cb6dd1d2-c784-4e23-810c-6c41b59769b5",
+        "meta": {
+          "profile": [
+            "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-observation-screening-assessment"
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "procedure",
+                "display": "Procedure"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "survey",
+                "display": "Survey"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "73831-0",
+              "display": "Adolescent depression screening assessment",
+              "userSelected": true
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/3ce2c72d-d347-4fde-82cf-dc9992c73aad"
+        },
+        "effectiveDateTime": "2028-06-15T08:00:00.000+00:00",
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "428171000124102",
+              "display": "Depression screening negative (finding)",
+              "userSelected": true
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Observation/cb6dd1d2-c784-4e23-810c-6c41b59769b5"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Organization",
+        "id": "b587fa78-b04a-4bdc-8232-316bf0e096a5",
+        "meta": {
+          "profile": [
+            "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-organization"
+          ]
+        },
+        "identifier": [
+          {
+            "use": "temp",
+            "system": "urn:oid:2.16.840.1.113883.4.4",
+            "value": "21-3259825"
+          }
+        ],
+        "active": true,
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                "code": "pay",
+                "display": "Payer"
+              }
+            ]
+          }
+        ],
+        "name": "Blue Cross Blue Shield of Texas",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "(+1) 972-766-6900"
+          }
+        ],
+        "address": [
+          {
+            "use": "billing",
+            "type": "postal",
+            "line": [
+              "P.O. Box 660044"
+            ],
+            "city": "Dallas",
+            "state": "TX",
+            "postalCode": "75266-0044",
+            "country": "USA"
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Organization/b587fa78-b04a-4bdc-8232-316bf0e096a5"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "3ce2c72d-d347-4fde-82cf-dc9992c73aad",
+        "meta": {
+          "profile": [
+            "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-patient"
+          ]
+        },
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-race",
+            "extension": [
+              {
+                "url": "ombCategory",
+                "valueCoding": {
+                  "system": "urn:oid:2.16.840.1.113883.6.238",
+                  "code": "1002-5",
+                  "display": "American Indian or Alaska Native",
+                  "userSelected": true
+                }
+              },
+              {
+                "url": "text",
+                "valueString": "American Indian or Alaska Native"
+              }
+            ]
+          },
+          {
+            "url": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-ethnicity",
+            "extension": [
+              {
+                "url": "ombCategory",
+                "valueCoding": {
+                  "system": "urn:oid:2.16.840.1.113883.6.238",
+                  "code": "2135-2",
+                  "display": "Hispanic or Latino",
+                  "userSelected": true
+                }
+              },
+              {
+                "url": "text",
+                "valueString": "Hispanic or Latino"
+              }
+            ]
+          },
+          {
+            "url": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-sex",
+            "valueCode": "248153007"
+          }
+        ],
+        "identifier": [
+          {
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "MR"
+                }
+              ]
+            },
+            "system": "https://bonnie-fhir.healthit.gov/",
+            "value": "62b1df283968556e5150cf33"
+          }
+        ],
+        "name": [
+          {
+            "family": "NUMERPass",
+            "given": [
+              "17yoNegativeAdolescentDepressionScreening"
+            ]
+          }
+        ],
+        "gender": "male",
+        "birthDate": "2011-01-01"
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Patient/3ce2c72d-d347-4fde-82cf-dc9992c73aad"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Practitioner",
+        "id": "96b45a63-3a5b-417e-a2f8-f51275e4bf0d",
+        "meta": {
+          "profile": [
+            "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-practitioner"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "http://hl7.org/fhir/sid/us-npi",
+            "value": "1234567893"
+          }
+        ],
+        "name": [
+          {
+            "family": "Evil",
+            "prefix": [
+              "Dr"
+            ]
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Practitioner/96b45a63-3a5b-417e-a2f8-f51275e4bf0d"
+      }
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import { NOASSERTION, type RightsNotice } from '@openquality/core'
 import { stringify } from 'yaml'
 import type { CqlValueSet } from './cql.js'
-import { UPSTREAM } from './upstream.js'
+import type { Collection } from './collections.js'
 
 export interface PlanProvenance {
   upstream: string
@@ -17,6 +17,7 @@ export interface PackageRef {
 }
 
 export interface PackagePlan {
+  collection: Collection
   id: string
   version: string
   slug: string
@@ -45,12 +46,12 @@ export interface PackagePlan {
   /** The Measure resource's own copyright and disclaimer text, verbatim. */
   notices: RightsNotice[]
   /** The upstream test cases written to `tests/`, and the licensed displays removed from them. */
-  tests?: { cases: number; removed: string[] }
+  tests?: { cases: number; removed: string[]; assembled: boolean }
   provenance: PlanProvenance
 }
 
-/** The licence the upstream repository is offered under. */
-const UPSTREAM_LICENSE = UPSTREAM.license
+/** The licence each upstream repository is offered under. */
+const UPSTREAM_LICENSE = 'CC0-1.0'
 
 /**
  * Says what is known and what is not, and takes no position. The upstream
@@ -156,6 +157,9 @@ export function emitManifest(plan: PackagePlan): string {
 
 export function emitReadme(plan: PackagePlan): string {
   const lines: string[] = [`# ${plan.title}`, '']
+  if (plan.collection.notice) {
+    lines.push(...plan.collection.notice, `The Measure resource gives ${plan.measurementPeriod ?? 'no year'} as its measurement period.`, '')
+  }
 
   lines.push('## Intent', '')
   lines.push(plan.description ?? plan.title, '')
@@ -167,10 +171,15 @@ export function emitReadme(plan: PackagePlan): string {
       'is a FHIR Bundle with one patient and the result upstream expects, as a MeasureReport.',
       ...(plan.tests.removed.length > 0
         ? [
-            `Licensed display text was removed, or replaced by the code, for: ${plan.tests.removed.join(', ')}. The files that held it`,
-            'were rewritten, so a number such as `1.0` reads `1` in them. The others are as published.',
+            `Licensed display text was removed, or replaced by the code, for: ${plan.tests.removed.join(', ')}.${plan.tests.assembled ? '' : ' The files that held it'}`,
+            ...(plan.tests.assembled ? [] : ['were rewritten, so a number such as `1.0` reads `1` in them. The others are as published.']),
           ]
-        : ['They are as published.']),
+        : plan.tests.assembled
+          ? []
+          : ['They are as published.']),
+      ...(plan.tests.assembled
+        ? ['Upstream publishes each resource as its own file. The importer put those of each case into one Bundle,', 'where a number such as `1.0` reads `1`.']
+        : []),
       '',
       'Run them with `pnpm oq test <this directory>`. Value set expansions are not in this',
       'repository; [`docs/running-measures.md`](../../../docs/running-measures.md) says how to get them.',
@@ -211,17 +220,13 @@ export function emitReadme(plan: PackagePlan): string {
     lines.push(
       `Measure steward: ${plan.steward}. The steward is not the publisher of this`,
       'package, and Open Quality is not a measure steward. See',
-      '[`measures/cms-fhir-2026/README.md`](../README.md) for what the steward line means',
+      `[\`${plan.collection.dir}/README.md\`](../README.md) for what the steward line means`,
       'on this collection.',
       '',
     )
   }
 
-  lines.push(
-    'Upstream describes this content as draft, translated from the QDM eCQMs as they',
-    'existed in MADiE. The package version is the upstream version and reflects that.',
-    '',
-  )
+  lines.push(...plan.collection.status, '')
 
   lines.push('## Rights', '')
   if (plan.notices.length > 0) {
@@ -238,6 +243,7 @@ export function emitReadme(plan: PackagePlan): string {
 
 /** One shared CQL library, published as its own package for measures to depend on. */
 export interface LibraryPlan {
+  collection: Collection
   id: string
   version: string
   slug: string
@@ -272,6 +278,7 @@ export function emitLibraryManifest(plan: LibraryPlan): string {
 
 export function emitLibraryReadme(plan: LibraryPlan): string {
   const lines: string[] = [`# ${plan.name}`, '']
+  if (plan.collection.notice) lines.push(...plan.collection.notice, '')
 
   lines.push('## Intent', '')
   lines.push(

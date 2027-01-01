@@ -1,7 +1,7 @@
 # Running measures
 
 Measure packages in this repository carry CQL, and a package can carry synthetic test cases in `tests/`. This page says how to run
-them, here or in another engine. The 52 imported CMS measures have the test cases their upstream repository publishes.
+them, here or in another engine. The imported CMS measures have the test cases their upstream repository publishes.
 The packages in `measures/community` have none yet, so for those `oq test` checks only that the CQL translates and
 that its value sets are at hand.
 
@@ -32,7 +32,7 @@ values of a measure observation. It prints one of five outcomes:
 A blocked package is not a pass. An engine that lacks a value set answers "not a member", which would
 look like a clinical result, so the runner stops instead.
 
-On 2026-12-31, 2,625 of the 2,653 imported test cases matched. Of the 52 measures, 41 matched fully. Seven had
+On 2026-12-31, 2,625 of the 2,653 test cases of the 2026 measures matched. Of the 52 measures, 41 matched fully. Seven had
 a case that differs or could not be scored, three matched but have a translator error, and one is blocked because its
 CQL does not translate. The cases are kept as published, so these show up in your run too. Those counts used
 value sets from more than one source. With only the expansions `cqframework/dqm-content-qicore-2025` publishes,
@@ -42,6 +42,8 @@ worked out are in [CMS157](../knowledge/cms157/2026-001-test-deck-dated-one-year
 [CMS1028](../knowledge/cms1028/2026-001-exclusion-criterion-names-no-definition.md). Four other CMS1028 cases
 and one case in each of four other measures also differ or cannot be scored; those have no entry yet. The value sets you load can change
 the result: see [corpus-2026-013](../knowledge/corpus/2026-013-value-sets-published-with-one-page-of-codes.md).
+
+The results for the five 2027 drafts are in [their collection](../measures/cms-fhir-2027-draft/README.md#results).
 
 A matching test case shows that the logic gives the expected answer for that synthetic patient. It does
 not show that the measure is clinically valid or fit for reporting.
@@ -140,8 +142,8 @@ change. The files are not touched. See
 
 Some newer CMS drafts include libraries by package name, such as `hl7.fhir.uv.cql.FHIRHelpers`, and use the US Quality
 Core 0.5.0 model. For those, the runner downloads three published packages to `.cache/`, about 3 MB in all, and
-refuses a file whose SHA-256 is not the one recorded in [`shared.ts`](../packages/runner/src/shared.ts). No package
-in this repository needs them yet.
+refuses a file whose SHA-256 is not the one recorded in [`shared.ts`](../packages/runner/src/shared.ts). The
+[2027 drafts](../measures/cms-fhir-2027-draft/) need them.
 
 The translator gets each library by its bare name, so a measure that reaches two libraries with one name is blocked.
 Include a package's library by its package name and version, and your own libraries by bare name and version, as usual.
