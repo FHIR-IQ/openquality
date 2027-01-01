@@ -144,6 +144,8 @@ refuses a file whose SHA-256 is not the one recorded in [`shared.ts`](../package
 in this repository needs them yet.
 
 The translator gets each library by its bare name, so a measure that reaches two libraries with one name is blocked.
+Write each include with its package name and version at the start of a line; any other form is refused.
+`oq fhir-bundle` and `oq fhir-package` do not include or name those libraries, so another engine needs the packages too.
 `oq score` is blocked for these measures: it does not know the US Quality Core profiles yet, and would miss records
 with no sign that it had.
 

@@ -32,7 +32,9 @@ export async function readSharedPackage(name: string, { version, sha256 }: { ver
   const cached = await readFile(path).catch(() => undefined)
   let bytes = cached
   if (!bytes) {
-    const response = await fetch(url)
+    const response = await fetch(url).catch((err: Error) => {
+      throw new Error(`cannot download ${url}: ${err.message}`)
+    })
     if (!response.ok) throw new Error(`cannot download ${url}: HTTP ${response.status}`)
     bytes = Buffer.from(await response.arrayBuffer())
   }
@@ -107,6 +109,10 @@ export async function withShared(own: LibrarySources, models: Map<string, string
     from.set(include.library, include.package)
     // Inside a package, a bare name means a library of the same package.
     for (const inner of parseIncludes(cql)) queue.push({ library: inner.library, package: inner.package ?? include.package })
+  }
+  // The measure's own bare name does not mean a package's library, even when one was loaded for another reason.
+  for (const { library, package: named } of [...own.values()].flatMap((cql) => parseIncludes(cql))) {
+    if (!named && from.has(library)) return { ...result, blocked: `it includes ${library} with no package name, and only ${from.get(library)}.${library} is available` }
   }
   return result
 }

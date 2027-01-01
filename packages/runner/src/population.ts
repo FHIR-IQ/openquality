@@ -137,7 +137,7 @@ export async function scorePopulation(
   const sources = await sourcesFor(dir, manifest, corpus)
   // profiles.ts has no US Quality Core profiles, so those retrieves could find nothing and the counts would look like results.
   const { state, bundle }: Awaited<ReturnType<typeof prepareMeasure>> = usesPackageNames(sources)
-    ? { state: { ...emptyPreparation(), blocked: 'oq score cannot run measures written for US Quality Core yet' } }
+    ? { state: { ...emptyPreparation(), blocked: 'oq score cannot run measures that include libraries by package name yet, such as those written for US Quality Core' } }
     : await prepareMeasure(measure, root, sources, models, valueSetDirs)
   const { direction, corrected } = directionOf(manifest.id, measure)
   const score: PopulationScore = { id: manifest.id, title: manifest.measure?.title ?? manifest.id, ...(direction ? { direction } : {}), directionCorrected: corrected, patients: 0, groups: [], failed: [], skipped: [], unreadable: [], sexNotStated: 0, ...state }

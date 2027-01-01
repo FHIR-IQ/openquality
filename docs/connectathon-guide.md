@@ -121,8 +121,10 @@ A pull request is public. Read the package's `rights` text first, and decide whe
 
 8. **Open a pull request** from your own fork. A check comments on it.
 
-`oq test` can also run a measure that you move to US Quality Core 0.5.0. It downloads the published models and
-libraries the first time. `oq score` cannot run one yet.
+`oq test` can also run a measure written for US Quality Core 0.5.0, if it includes the published libraries by package
+name. It downloads them the first time. To move one of these packages, also move each shared library it uses into your
+package's `cql/`, remove those libraries from `dependencies`, and change `meta.profile` in the test cases to the US
+Quality Core profiles. If you do not, `oq test` is blocked or cannot score the cases. `oq score` cannot run one yet.
 
 A good first problem is CMS125: it
 [misses a mammogram](../knowledge/cms125/2026-002-mammogram-sent-as-report-or-procedure.md) that an EHR sends as a

@@ -97,6 +97,11 @@ describe('unsatisfiedIncludes', () => {
     ])
   })
 
+  it('does not expect the corpus to provide a library included by package name', async () => {
+    const m = await onDisk('community/m', "library M version '1.0.000'\ninclude hl7.fhir.uv.cql.FHIRHelpers version '4.0.1'\n")
+    expect(await unsatisfiedIncludes(m, [])).toEqual([])
+  })
+
   it('is satisfied by a CQL file inside the package itself', async () => {
     const m = await onDisk('cms/m', "library M version '1.0.000'\ninclude Helpers version '1.0.000'\n")
     await writeFile(join(m.dir, 'cql', 'Helpers.cql'), "library Helpers version '1.0.000'\n")

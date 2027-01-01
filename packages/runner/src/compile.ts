@@ -45,7 +45,7 @@ export interface ElmDocument {
   }
 }
 
-const INCLUDE = /^([ \t]*include\s+(?:[\w"]+\.)*"?(\w+)"?\s+version\s+')([^']+)(')/gm
+const INCLUDE = /^([ \t]*include\s+(?:(?:\w+|"[^"\n]*")\.)*"?(\w+)"?\s+version\s+')([^']+)(')/gm
 
 /**
  * Rewrites include versions, in memory, to the version the corpus publishes.
@@ -70,9 +70,12 @@ export function rebindIncludes(name: string, cql: string, sources: LibrarySource
 
 /**
  * Takes the package name off each include. This build of the translator has no
- * way to register package names, so it is given bare ones.
+ * way to register package names, so it is given bare ones. Only an include that
+ * `parseIncludes` reads is changed. Any other keeps its package name, and the
+ * translator then refuses it instead of taking another library of that name.
  */
-export const withoutPackageNames = (cql: string): string => cql.replace(/^([ \t]*include\s+)(?:(?:\w+|"[^"\n]*")\.)+/gm, '$1')
+export const withoutPackageNames = (cql: string): string =>
+  cql.replace(/^(include\s+)(?:(?:[A-Za-z0-9_]+|"[^"\n]*")\.)+([A-Za-z0-9_]+\s+version\s+')/gm, '$1$2')
 
 /** The root library and every library it reaches, sorted, plus any that are absent. */
 export function closureOf(root: string, sources: LibrarySources): { names: string[]; missing: string[] } {

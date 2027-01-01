@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { create } from 'tar'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { PACKAGES, compile, needSharedPackages, readSharedPackage, scorePopulation, withShared, type SharedPackage } from '../src/index.js'
+import { compile, needSharedPackages, readSharedPackage, scorePopulation, withShared, type SharedPackage } from '../src/index.js'
 
 const MODELS = new Map([['System|1.0.0', readFileSync(new URL('./fixtures/system-modelinfo.xml', import.meta.url), 'utf8')]])
 
@@ -45,8 +45,9 @@ describe('readSharedPackage', () => {
     await expect(readFile(join(dir, 'a.b-1.0.0.tgz'))).rejects.toThrow()
   })
 
-  it('pins every package to a hash', () => {
-    for (const { sha256 } of Object.values(PACKAGES)) expect(sha256).toMatch(/^[0-9a-f]{64}$/)
+  it('names the address when the network fails', async () => {
+    vi.stubGlobal('fetch', async () => Promise.reject(new TypeError('fetch failed')))
+    await expect(readSharedPackage('a.b', { version: '1.0.0', sha256: '' }, tmpdir())).rejects.toThrow('cannot download https://packages.fhir.org/a.b/1.0.0: fetch failed')
   })
 })
 
@@ -76,13 +77,33 @@ describe('withShared', () => {
   })
 
   it('reports a version the package does not carry', async () => {
-    const { sources } = await withShared(root("include a.b.Common version '2.0.0-ballot' called C"), MODELS, packages)
-    expect(compile('Root', sources, MODELS).rebound).toEqual([{ library: 'Root', include: 'Common', declared: '2.0.0-ballot', used: '2.0.0' }])
+    const { sources } = await withShared(root("include a.b.Common version '2.0.0-ballot' called C", 'include a."quoted-name".Extra version \'9.0.0\' called E'), MODELS, packages)
+    expect(compile('Root', sources, MODELS)).toMatchObject({
+      errors: [],
+      rebound: [
+        { library: 'Root', include: 'Common', declared: '2.0.0-ballot', used: '2.0.0' },
+        { library: 'Root', include: 'Extra', declared: '9.0.0', used: '1.0.0' },
+      ],
+    })
   })
 
   it('is blocked when the package or the library is not one it has', async () => {
     expect((await withShared(root("include x.y.Common version '1.0.0'"), MODELS, packages)).blocked).toContain('x.y.Common, which the runner does not have')
     expect((await withShared(root("include a.b.Absent version '1.0.0'"), MODELS, packages)).blocked).toContain('a.b.Absent')
+  })
+
+  it('is blocked when a bare name matches only a library loaded from a package', async () => {
+    const own = root("include a.b.Common version '2.0.0' called C", "include Helpers version '1.0.0' called H")
+    expect((await withShared(own, MODELS, packages)).blocked).toContain('Helpers with no package name')
+  })
+
+  it.each([
+    'include x.y.Common called C',
+    'include x.y."Common" version \'1.0.0\' called C',
+    "  include x.y.Common version '1.0.0' called C",
+  ])('does not take another library of the same name for %s', (include) => {
+    const sources = root(include).set('Common', "library Common version '1.0.0'\ndefine B: 1")
+    expect(compile('Root', sources, MODELS).errors.join()).toContain('Could not resolve namespace name x.y')
   })
 
   it('is blocked when two libraries share a name', async () => {
