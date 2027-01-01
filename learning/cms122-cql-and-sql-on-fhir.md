@@ -52,7 +52,7 @@ supposed to follow up.
 ## Exercise 2: the same concept, resolved two ways
 
 Open the ViewDefinition and find its `where` clause. It selects HbA1c
-observations by three LOINC codes, written out.
+observations by five LOINC codes, written out.
 
 Now find how the CQL identifies the same concept. It does not enumerate codes.
 It references a value set, and the value set is resolved at execution time

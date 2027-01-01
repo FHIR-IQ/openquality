@@ -19,6 +19,8 @@ This package is a partial implementation and says so rather than pretending
 otherwise. It ships the observation projection only: `views/patient-hba1c.json`
 selects qualifying HbA1c observations and their patient references. The
 denominator, the exclusions, and the numerator logic are not implemented here.
+The CQL also accepts a glucose management indicator result (LOINC `97506-0`),
+which this view does not select.
 
 It also enumerates HbA1c LOINC codes directly in the `where` clause, while the
 CQL implementation resolves the same concept through the HbA1c Laboratory Test

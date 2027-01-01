@@ -29,10 +29,11 @@ of LOINC codes in the ViewDefinition `where` clause. That list is not bound to
 the value set. In version 0.1.0 it held `4548-4`, `17856-6` and `4549-2`, and
 missed `17855-8` and `96595-4`.
 
-An inline list is the tradeoff a SQL implementation usually has to make, because expanding a value set at query
-time needs terminology service access the warehouse often does not have. The
-point of recording it is that the tradeoff is usually invisible: a reader
-comparing the two would assume they compute the same thing.
+An inline list is the tradeoff a SQL implementation usually has to make,
+because expanding a value set at query time needs terminology service access
+the warehouse often does not have. The point of recording it is that the
+tradeoff is usually invisible: a reader comparing the two would assume they
+compute the same thing.
 
 The input that exposes it is a result whose code is in the value set but not in
 the list: either missing code in version 0.1.0, or any code added to the value
