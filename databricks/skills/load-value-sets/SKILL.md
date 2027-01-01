@@ -40,7 +40,8 @@ The user sets the key. Never ask for it in chat, print it, or write it to a note
 Files go to `.cache/`, which git ignores.
 
 For development only, `--server https://tx.fhir.org/r4` uses HL7's public test server and needs
-no key. Use VSAC for anything reported.
+no key. Use VSAC for anything reported. Both save to `.cache/valuesets` and whole sets are kept,
+so empty that folder before you switch to VSAC.
 
 ## Check them
 
@@ -50,12 +51,13 @@ no key. Use VSAC for anything reported.
 - A server may state no total. Then nothing proves the set is whole, so say so beside the result.
 - Record the download date, and the `version` and `expansion.timestamp` in each saved file. `oq`
   does not ask for a particular VSAC release, and it does not refresh a set it already has.
-- If one your measure needs cannot be fetched, stop. `oq test` names any that are missing. An engine reads a missing set as "not a member".
+- If one your measure needs cannot be fetched, stop. `oq test` names any that are missing. CQL says an engine
+  should raise an error for a missing set, but some may read it as "not a member".
 
 ## Keep to the terms
 
 - Do not read real patient data into a chat.
 - Do not publish or share the codes, commit them, or put them in a table other organizations
-  can read. The user's UMLS licence covers their own use.
+  can read. Each code system has its own terms: see `TERMINOLOGY.md` in the repository.
 - CPT has extra limits set by the AMA. Do not show its descriptions.
 - Questions about what a licence permits go to NLM, the AMA or a lawyer.
