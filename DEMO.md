@@ -90,7 +90,7 @@ library Demo version '0.1.0'
 
 codesystem "CPT": 'http://www.ama-assn.org/go/cpt'
 
-code "Office visit": '99213' from "CPT" display 'Example visit wording'
+code "Example visit": '99213' from "CPT" display 'Example visit wording'
 ```
 
 ```bash

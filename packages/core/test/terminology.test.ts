@@ -333,21 +333,21 @@ describe('names of codes from a restricted system', () => {
     `codesystem "CPT": 'http://www.ama-assn.org/go/cpt'\ncode "${name}": '99211' from "CPT"\n`
 
   it('warns, and does not raise an error, when the name could be a descriptor', () => {
-    const findings = checkCodeNames('cql/A.cql', cql('Office visit'))
+    const findings = checkCodeNames('cql/A.cql', cql('Example visit'))
     expect(findings.map((f) => f.severity)).toEqual(['warning'])
     expect(findings[0].message).toContain('"CPT 99211"')
     // Findings reach public pull request comments, so the name stays out.
-    expect(findings[0].message).not.toContain('Office visit')
+    expect(findings[0].message).not.toContain('Example visit')
   })
 
   it('is reported once when a file is scanned', () => {
     const named = (f: { message: string }) => f.message.includes('not named by its system and number')
-    expect(scanContent('cql/A.cql', cql('Office visit')).filter(named)).toHaveLength(1)
+    expect(scanContent('cql/A.cql', cql('Example visit')).filter(named)).toHaveLength(1)
     expect(scanContent('cql/A.cql', cql('CPT 99211')).filter(named)).toEqual([])
   })
 
   it('sees a declaration with a comment between its tokens', () => {
-    const commented = cql('Office visit').replace('from', '/* note */ from')
+    const commented = cql('Example visit').replace('from', '/* note */ from')
     expect(checkCodeNames('cql/A.cql', commented)).toHaveLength(1)
   })
 
