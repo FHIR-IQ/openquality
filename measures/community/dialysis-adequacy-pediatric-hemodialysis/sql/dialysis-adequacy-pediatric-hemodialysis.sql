@@ -175,24 +175,19 @@ on_esrd_treatment_fewer_than_91_days AS (
   JOIN first_date_of_esrd_treatment t ON t.patient_id = i.patient_id
   WHERE i.first_day - t.first_date < 91
 ),
-facilities_in_month AS (
-  SELECT DISTINCT o.patient_id, p.facility
-  FROM dialysis_orders_in_month o
-  JOIN order_performer p ON p.order_id = o.order_id
-  WHERE p.facility IS NOT NULL
-),
 -- Facilities named on every dialysis prescription in the month.
 facilities_on_every_order AS (
   SELECT f.patient_id, f.facility
-  FROM facilities_in_month f
-  WHERE NOT EXISTS (
-    SELECT 1 FROM dialysis_orders_in_month o
-    WHERE o.patient_id = f.patient_id
-      AND NOT EXISTS (
-        SELECT 1 FROM order_performer p
-        WHERE p.order_id = o.order_id AND p.facility = f.facility
-      )
-  )
+  FROM (
+    SELECT o.patient_id, p.facility, COUNT(DISTINCT o.order_id) AS order_count
+    FROM dialysis_orders_in_month o
+    JOIN order_performer p ON p.order_id = o.order_id
+    WHERE p.facility IS NOT NULL
+    GROUP BY o.patient_id, p.facility
+  ) f
+  JOIN (
+    SELECT patient_id, COUNT(DISTINCT order_id) AS order_count FROM dialysis_orders_in_month GROUP BY patient_id
+  ) every_order ON every_order.patient_id = f.patient_id AND every_order.order_count = f.order_count
 ),
 -- The CQL also asks here that no day is uncovered. A month with an uncovered day is
 -- already in not_on_in_center_hemodialysis_for_the_entire_month.

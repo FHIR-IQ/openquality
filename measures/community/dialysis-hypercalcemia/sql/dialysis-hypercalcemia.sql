@@ -130,28 +130,15 @@ on_esrd_treatment_fewer_than_91_days AS (
   JOIN first_date_of_esrd_treatment t ON t.patient_id = i.patient_id
   WHERE i.first_day - t.first_date < 91
 ),
-facilities_in_month AS (
-  SELECT DISTINCT o.patient_id, p.facility
-  FROM dialysis_orders_in_month o
-  JOIN order_performer p ON p.order_id = o.order_id
-  WHERE p.facility IS NOT NULL
-),
 -- Facilities whose own prescriptions leave no day of the month uncovered.
 facilities_for_the_entire_month AS (
-  SELECT f.patient_id, f.facility
-  FROM facilities_in_month f
-  WHERE NOT EXISTS (
-    SELECT 1 FROM days_of_the_month d
-    WHERE NOT EXISTS (
-      SELECT 1
-      FROM dialysis_orders_in_month o
-      JOIN order_performer p ON p.order_id = o.order_id
-      WHERE o.patient_id = f.patient_id
-        AND p.facility = f.facility
-        AND o.start_date <= d.calendar_day
-        AND (o.end_date IS NULL OR o.end_date >= d.calendar_day)
-    )
-  )
+  SELECT o.patient_id, p.facility
+  FROM dialysis_orders_in_month o
+  JOIN order_performer p ON p.order_id = o.order_id
+  JOIN days_of_the_month d ON o.start_date <= d.calendar_day AND (o.end_date IS NULL OR o.end_date >= d.calendar_day)
+  WHERE p.facility IS NOT NULL
+  GROUP BY o.patient_id, p.facility
+  HAVING COUNT(DISTINCT d.calendar_day) = (SELECT COUNT(*) FROM days_of_the_month)
 ),
 -- Death on the last day of the month does not exclude.
 not_assigned_to_the_same_facility_for_the_entire_month AS (

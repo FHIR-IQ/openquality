@@ -71,7 +71,7 @@ describe('prefixIds', () => {
 describe.each(SQL_ENGINES)('$name', (engine) => {
   it('loads text safely and reads times in UTC', async () => {
     const rows = await engine.run(
-      ['CREATE TABLE t (a VARCHAR, b VARCHAR)', "INSERT INTO t VALUES ('it''s', '2026-12-31T22:00:00-05:00')"],
+      [{ name: 't', columns: [{ name: 'a', type: 'VARCHAR' }, { name: 'b', type: 'VARCHAR' }], rows: [{ a: "it's", b: '2026-12-31T22:00:00-05:00' }] }],
       "SELECT a, EXTRACT(YEAR FROM CAST(b AS TIMESTAMPTZ)) AS y FROM t",
     )
     expect(rows.map((r) => [r.a, Number(r.y)])).toEqual([["it's", 2027]])

@@ -46,7 +46,7 @@ export function parseSqlQuery(source: string): SqlQuery {
 }
 
 /** One table to load: every value is written as text and cast by the engine to the column's type. */
-interface Table { name: string; columns: { name: string; type: string }[]; rows: Row[] }
+export interface Table { name: string; columns: { name: string; type: string }[]; rows: Row[] }
 
 /** Dates stay text, as FHIR allows partial ones. The query says how it reads them. */
 const SQL_TYPES: Record<string, string> = {
@@ -108,13 +108,14 @@ function bind({ text, parameters }: SqlQuery, values: Record<string, string>): {
 
 export interface SqlEngine {
   name: string
-  /** Loads the statements into a new empty database in UTC, then returns the rows of the query. */
-  run(statements: string[], query: string, values?: string[]): Promise<Row[]>
+  /** Loads the tables into a new empty database in UTC, then returns the rows of the query. */
+  run(tables: Table[], query: string, values?: string[]): Promise<Row[]>
 }
 
 export const duckdb: SqlEngine = {
   name: 'DuckDB',
-  async run(statements, query, values = []) {
+  async run(tables, query, values = []) {
+    const statements = tables.flatMap((t) => [...loadStatements(t)])
     const instance = await DuckDBInstance.create(':memory:')
     const connection = await instance.connect()
     try {
@@ -130,7 +131,8 @@ export const duckdb: SqlEngine = {
 
 export const postgres: SqlEngine = {
   name: 'PostgreSQL',
-  async run(statements, query, values = []) {
+  async run(tables, query, values = []) {
+    const statements = tables.flatMap((t) => [...loadStatements(t)])
     const database = new PGlite()
     try {
       await database.exec("SET TIME ZONE 'UTC'")
@@ -205,7 +207,7 @@ async function runDeck(engine: SqlEngine, query: SqlQuery, views: Map<string, Vi
     }
     const [start, end] = batch[0].period
     const { sql, values } = bind(query, { measurement_period_start: `${start}T00:00:00`, measurement_period_end: `${end}T23:59:59.999` })
-    const rows = await engine.run(tables.flatMap((t) => [...loadStatements(t)]), sql, values)
+    const rows = await engine.run(tables, sql, values)
     const byPatient = new Map<string, Row[]>()
     for (const row of rows) byPatient.set(String(row.patient_id), [...(byPatient.get(String(row.patient_id)) ?? []), row])
     batch.forEach((testCase, i) => found.push({ name: testCase.name, differences: compare(testCase, byPatient.get(`c${i}-${testCase.patient}`) ?? []) }))
@@ -218,6 +220,7 @@ export async function testSqlPackage(
   dir: string,
   valueSetDirs: string[],
   testsFrom: string = dir,
+  engines: readonly SqlEngine[] = SQL_ENGINES,
 ): Promise<SqlDeckResult[]> {
   const parsed = parseManifest(await readFile(join(dir, 'openquality.yaml'), 'utf8'))
   if (!parsed.ok) throw new Error('openquality.yaml does not parse')
@@ -249,7 +252,7 @@ export async function testSqlPackage(
   }
   const valueSets = query.dependencies.filter((d) => store.has(d.url)).map((d) => valueSetTable(store.get(d.url)!, d.label))
   return Promise.all(
-    SQL_ENGINES.map(async (engine) => {
+    engines.map(async (engine) => {
       if (base.missingValueSets.length > 0) {
         return { ...base, engine: engine.name, blocked: `${base.missingValueSets.length} of ${urls.length} value sets have no complete expansion available` }
       }
