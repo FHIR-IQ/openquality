@@ -16,6 +16,7 @@ error, so read each listing back after saving it. Name another listing only once
 ## Open Quality MCP server
 
 - **Type:** MCP server. **Product category:** AI
+- **Live since:** 2026-12-31. **Listing id:** `b7fbce8f-8d61-4180-9cac-cf835c62e75f`
 - **Host:** `https://openquality.us`. **Port:** 443. **Base path:** `/mcp`. **Sign-in:** bearer token
 - **Subtitle:** Five read-only tools to find quality measures and read their code, terms and known issues. No account needed.
 - **Documentation:** https://openquality.us/mcp-setup. **License link:** https://github.com/FHIR-IQ/openquality/blob/main/LICENSE
@@ -43,8 +44,49 @@ error, so read each listing back after saving it. Name another listing only once
 
 To take it down, unpublish it in the console. The server itself keeps running at openquality.us/mcp.
 
+## Open Quality measures
+
+- **Share:** `openquality-measures`. **Notebook:** `databricks/notebooks/find-a-measure.py`
+- **Subtitle:** 54 quality measures as code, with terms, known issues and synthetic test cases. Not endorsed by CMS.
+- **Documentation:** https://openquality.us/library. **License link:** https://openquality.us/terms
+
+> **Read the terms before you use a measure.** The governing terms of 52 of the 54 measures are unresolved. Their files carry copyright and disclaimer text from their owners, and Open Quality asserts no license for them. Some notices limit commercial use, including those on the nine CMS measures whose notices come from NCQA. Every row about a package carries its notices, word for word.
+>
+> **Use it at your own risk.** The tables are shared free, for the benefit of the community. We make no claim that any measure, code or test case is valid, accurate or complete.
+>
+> **What is in it**
+> - `packages`: 54 measures and the 17 shared CQL libraries they use, with version, steward, origin and what was changed.
+> - `files`: the text of every file, including CQL and FHIR Measure resources.
+> - `test_cases`: 2,653 synthetic patients with the counts each should give. No real people.
+> - `value_set_references`: the identifiers of the value sets each package names.
+> - `dependencies`: which shared libraries each package uses.
+> - `known_issues`: 28 entries on defects, interpretation questions and lessons from implementers.
+>
+> Every table and column has a description. `source_commit` names the exact version in the public repository. The notebook finds a measure and shows its terms, logic, value sets, known issues and test cases.
+>
+> **What is not in it**
+> - The codes in value sets. Get those from VSAC with your own free UMLS account.
+> - A way to run measures inside Databricks. The open-source runner works on your own machine.
+> - Real performance results, or HEDIS logic.
+>
+> The 52 CMS measures are for the 2026 performance period and were imported from a public repository on 2026-08-01. Of the other two, this project wrote a partial SQL on FHIR example for glycemic status, and an outside contributor wrote Hospital at Home eligibility. Each README names its author. Level 1 in `packages` means that a package is described. It does not mean that anyone verified its logic.
+>
+> LOINC and SNOMED CT codes and names appear in the files. Their attributions and terms are at https://openquality.us/terms.
+>
+> **Related listing:** Open Quality MCP server.
+>
+> **Tell us what you need:** https://github.com/FHIR-IQ/openquality/issues/new?template=tell-us-what-you-need.yml. That form is public, so do not include patient data.
+>
+> Open Quality is not a measure steward. It is not affiliated with or endorsed by CMS, NCQA, any steward it names, or Databricks.
+
+To take it down, unpublish it in the console and remove the tables from the share. Then drop the
+tables in `openquality.measures` and `openquality.staging`, and the files in the staging volume.
+Query the share from a workspace that installed it, to confirm that nothing can be read. Copies
+that a customer already made are out of reach.
+
 ## Provider profile
 
-The FHIR IQ profile describes directory data only. Add this paragraph before the first listing:
+The FHIR IQ profile describes directory data. Databricks limits it to 1,000 characters, so only
+this line was added, on 2026-12-31:
 
-> It also maintains Open Quality (openquality.us), an open collection of healthcare quality measures as code, with their owners' notices, known issues and synthetic test cases. Terms for Open Quality listings are at openquality.us/terms.
+> Open Quality (openquality.us) is a separate project with its own terms.
