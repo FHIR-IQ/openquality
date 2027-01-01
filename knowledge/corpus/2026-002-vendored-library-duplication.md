@@ -10,12 +10,13 @@ reporter: aks129
 
 ## Summary
 
-Until 2026-10-12, every package carried its own copy of the CQL libraries its
-measure includes, so a fix to a shared library had to be applied everywhere it
-was copied. Each shared library is now a package of its own, and measures
-depend on it. The detail below describes the corpus before that change.
+Until 2026-10-12, each package in `measures/cms-fhir-2026/` carried its own copy
+of the CQL libraries it includes, so a fix to one had to be made in every copy.
+Each shared library is now its own package, and the measures depend on it.
 
 ## Detail
+
+This section describes the corpus before that change.
 
 Across the 52 packages in `measures/cms-fhir-2026/`, there are 301 `.cql`
 files but only 69 distinct filenames. `FHIRHelpers.cql` alone appears in all

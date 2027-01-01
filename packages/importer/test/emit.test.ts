@@ -173,7 +173,8 @@ describe('emitReadme', () => {
     expect(readme).toContain('## Known Limitations')
     expect(readme).not.toContain('None recorded')
     expect(readme).toContain(`https://openquality.us/library#${PLAN.id}`)
-    expect(readme).toContain('knowledge/')
+    expect(readme).toContain('the entries under `corpus/` and `cql/` in [`knowledge/`](../../../knowledge/)')
+    expect(readme).toContain('It does not mean that there are no problems.')
   })
 
   it('states the upstream commit in provenance', () => {
