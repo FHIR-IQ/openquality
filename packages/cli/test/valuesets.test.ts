@@ -56,7 +56,7 @@ describe('runValueSets', () => {
     await writeFile(join(root, 'store', '1.2.2.json'), JSON.stringify({ resourceType: 'ValueSet', url: url(2), expansion: { contains: [{ code: 'a' }] } }))
     expect(await run(join(root, 'q'), join(root, 'l'))).toBe(1)
     expect(lines).toEqual([
-      `${join(root, 'q')}: it includes Gone, which none of its dependencies provides, so some of its value sets are not known`,
+      `${join(root, 'q')}: it includes Gone, which none of its dependencies provides, so its list of value sets may not be complete`,
       `1 of 1 needed value sets are in ${join(root, 'store')}`,
     ])
   })
@@ -86,7 +86,7 @@ describe('runValueSets', () => {
 public valueset "A": 'http://x.org/1'
 valueset B: 'http://x.org/2' version '2024'
 private valueset \`C\`: 'urn:oid:1.2.3'
-valueset "D": 'http://x.org/4' valueset "E": 'http://x.org/5'
+valueset"D":'http://x.org/4' valueset "E": 'http://x.org/5'
 // valueset "F": 'http://x.org/6'
 /*
 valueset "G": 'http://x.org/7'

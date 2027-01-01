@@ -6,7 +6,7 @@ import type { Writer } from './validate.js'
 
 /**
  * Every value set URL the packages need to run, sorted. Each argument is a
- * package, or a directory of packages. `partial` when a package's list cannot be
+ * package, or a directory of packages. `partial` when a package's list may not be
  * whole: the reason is printed, and the sets that are known are still returned.
  */
 async function needed(roots: string[], corpusRoots: string[], write: Writer): Promise<{ wanted: string[]; partial: boolean } | undefined> {
@@ -32,7 +32,7 @@ async function needed(roots: string[], corpusRoots: string[], write: Writer): Pr
       if (missing.length > 0) continue
       const { urls: found, blocked } = await valueSetsFor(dir, parsed.manifest, corpus)
       if (blocked) {
-        write(`${dir}: ${blocked}, so some of its value sets are not known`)
+        write(`${dir}: ${blocked}, so its list of value sets may not be complete`)
         partial = true
       }
       for (const url of found) urls.add(url)

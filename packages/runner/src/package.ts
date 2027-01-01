@@ -22,12 +22,12 @@ export async function sourcesFor(dir: string, manifest: Manifest, corpus: Map<st
 }
 
 /** A value set declaration in CQL: the name is quoted, in backticks or bare, and the id is any string. */
-const VALUESET = /\bvalueset\s+(?:"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`|[A-Za-z_]\w*)\s*:\s*'((?:\\.|[^'\\])*)'/g
+const VALUESET = /\bvalueset(?:\s*"(?:\\.|[^"\\])*"|\s*`(?:\\.|[^`\\])*`|\s+[A-Za-z_]\w*)\s*:\s*'((?:\\.|[^'\\])*)'/g
 
 /**
  * The value sets a package needs to run: those its manifest lists, and those
  * declared in any CQL it runs with, which includes its dependencies and the
- * libraries of published packages. `blocked` says why the list cannot be whole.
+ * libraries of published packages. `blocked` says why the list may not be whole.
  */
 export async function valueSetsFor(dir: string, manifest: Manifest, corpus: Map<string, CorpusPackage>, read = readSharedPackages): Promise<{ urls: string[]; blocked?: string }> {
   const { sources, blocked } = await withShared(await sourcesFor(dir, manifest, corpus), new Map(), read)
