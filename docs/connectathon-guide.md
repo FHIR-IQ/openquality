@@ -92,6 +92,10 @@ This writes one FHIR Bundle with the measure, its libraries and its test cases. 
 value sets. Its type is `collection`, so a FHIR server may refuse it as a POST. If so, load each `Library` and the
 `Measure` on its own.
 
+Some test cases were published with the same `id` as another test case of the same measure. In the output of
+`oq fhir-bundle` and `oq fhir-package`, each of those has an `id` made from its file name in `tests/`. The files in
+`tests/` keep the `id` they were published with.
+
 Loading that file does not load the test patients. Load those from the package's `tests/` directory: each file is a
 `transaction` Bundle, with the expected counts in its `MeasureReport`.
 [Two things](run-cms125.md#if-you-use-another-engine) can give wrong answers with no error, so check them first.

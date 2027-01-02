@@ -9,6 +9,7 @@
  * Pure functions over strings and objects. Writing the tarball needs a
  * filesystem and belongs in the CLI, the same split as manifest.ts and pack.ts.
  */
+import { createHash } from 'node:crypto'
 import type { Manifest } from './manifest.js'
 import { parseHeader, parseIncludes } from './cql.js'
 import { NOASSERTION, renderNotices, renderRights } from './rights.js'
@@ -27,6 +28,16 @@ export const CANONICAL_BASE = 'https://openquality.us/fhir'
 /** FHIR ids allow letters, digits, hyphen and dot, up to 64 characters. */
 function fhirId(name: string): string {
   return name.replace(/[^A-Za-z0-9.-]/g, '-').slice(0, 64)
+}
+
+/**
+ * An id from a file's name. A name too long for one is cut and ends in a hash of
+ * the whole name, because long names here often differ only at the end.
+ */
+function fileId(path: string): string {
+  const name = path.replace(/^.*\//, '').replace(/\.json$/, '')
+  if (name.length <= 64) return fhirId(name)
+  return `${fhirId(name).slice(0, 55)}-${createHash('sha256').update(name).digest('hex').slice(0, 8)}`
 }
 
 export interface CqlFile {
@@ -316,6 +327,10 @@ interface Member extends IndexedFile {
   own: boolean
 }
 
+function memberFilename(resource: Record<string, unknown>): string {
+  return `${String(resource.resourceType)}-${String(resource.id)}.json`
+}
+
 function packageMembers(
   manifest: Manifest,
   files: CqlFile[],
@@ -325,7 +340,7 @@ function packageMembers(
 ): Member[] {
   const fromCql: Member[] = files.map((file) => {
     const resource = buildLibrary(file, manifest, opts)
-    return { filename: `Library-${String(resource.id)}.json`, resource, own: true }
+    return { filename: memberFilename(resource), resource, own: true }
   })
 
   // Each dependency's Library is built against its own manifest, so it says
@@ -333,7 +348,7 @@ function packageMembers(
   const fromDependencies: Member[] = dependencies.flatMap((dep) =>
     dep.files.map((file) => {
       const resource = buildLibrary(file, dep.manifest, opts)
-      return { filename: `Library-${String(resource.id)}.json`, resource, own: false }
+      return { filename: memberFilename(resource), resource, own: false }
     }),
   )
 
@@ -342,13 +357,21 @@ function packageMembers(
   // FHIR package: it only needed someone to put it in the format. The exception
   // is a Measure, whose library reference has to resolve in here.
   const libraries = [...fromCql, ...fromDependencies].map((m) => m.resource)
-  const fromJson: Member[] = resources.map((file) => {
-    const packaged = packagedResource(file)
+  const withIds = resources.map((file) => ({ path: file.path, resource: packagedResource(file) }))
+  const names = [...libraries, ...withIds.map((w) => w.resource)].map(memberFilename)
+  const shared = new Set(names.filter((name, i) => names.indexOf(name) !== i))
+  const fromJson: Member[] = withIds.map(({ path, resource: own }) => {
+    // Upstream gives some test cases the id of another. Here an id names one
+    // resource, so each of those gets one from its file name instead.
+    const packaged = shared.has(memberFilename(own)) ? { ...own, id: fileId(path) } : own
     const resource = packaged.resourceType === 'Measure' ? packagedMeasure(packaged, libraries, manifest.provenance?.version) : packaged
-    return { filename: `${String(resource.resourceType)}-${String(resource.id)}.json`, resource, own: true }
+    return { filename: memberFilename(resource), resource, own: true }
   })
 
-  return [...fromCql, ...fromDependencies, ...fromJson].sort((a, b) => byCodeUnit(a.filename, b.filename))
+  const members = [...fromCql, ...fromDependencies, ...fromJson].sort((a, b) => byCodeUnit(a.filename, b.filename))
+  const repeated = members.find((m, i) => m.filename === members[i + 1]?.filename)
+  if (repeated) throw new Error(`two resources in ${manifest.id} would both be ${repeated.filename}`)
+  return members
 }
 
 /**
