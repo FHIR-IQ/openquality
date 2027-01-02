@@ -48,9 +48,9 @@ provenance:
 
 Two things there are load bearing.
 
-A package references value sets by OID and embeds no expansion. You still expand
-them against VSAC with your own account. That account is free, and it is a real
-step: the corpus does not remove it.
+A package references value sets by OID and embeds no expansion. To run a measure you
+need the expansions. For testing, step 4 downloads them from public sources. For
+anything you report, get them from VSAC with your own account, which is free.
 
 `relationship` is checked rather than asserted. CI re-runs the importer against
 that exact upstream commit and fails if the result differs from the committed
@@ -66,8 +66,8 @@ under `rights`. Read it before you reuse the measure.
 pnpm oq validate measures/cms-fhir-2026/breast-cancer-screening
 ```
 
-The last lines are below. Before them comes a warning for each file that
-references CPT.
+The last lines are below. Before them comes a warning for each test case that
+uses the CPT code system.
 
 ```text
 Level 1 (Described)
@@ -96,14 +96,23 @@ Checked 71 packages, 0 below Level 1
 ```
 
 That is 54 measures and the 17 CQL libraries they share. Warnings come before and
-after that line. They are about measures that include an older version of a library
-than the one published here, and they are
+after that line. They are about packages that include a library at a version not
+published here, or one they do not list, and they are
 [known](knowledge/corpus/2026-008-included-library-versions-not-published.md).
 
 ## 3. Watch the licensing rule fire
 
 The terminology policy is code, not a paragraph in a README. Write a package
-that gives a CPT code display text. The wording here is made up:
+that gives a CPT code display text. Copy the template, which has
+a manifest and a README, and put this file in place of its CQL:
+
+```bash
+cp -R measures/TEMPLATE demo-pkg
+mv demo-pkg/cql/TemplateMeasure.cql demo-pkg/cql/Demo.cql
+sed -i.bak 's/TemplateMeasure/Demo/' demo-pkg/openquality.yaml && rm demo-pkg/openquality.yaml.bak
+```
+
+Replace the text of `demo-pkg/cql/Demo.cql` with this. The wording is made up:
 
 ```cql
 library Demo version '0.1.0'

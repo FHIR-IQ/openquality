@@ -6,10 +6,10 @@ has every change, with its reason in the pull request.
 
 ## 2027-01-02
 
-- `oq` reads every usual layout of the `library`, `include` and `using` lines in CQL: indented, quoted, spread
-  over lines or split by comments ([#99](https://github.com/FHIR-IQ/openquality/pull/99),
-  [#105](https://github.com/FHIR-IQ/openquality/pull/105), [#110](https://github.com/FHIR-IQ/openquality/pull/110)).
-  It does not read a library line with no version or with a qualified name.
+- `oq` reads the usual layouts of the `library` and `using` lines in CQL: indented, quoted, spread over lines or split
+  by comments ([#105](https://github.com/FHIR-IQ/openquality/pull/105),
+  [#110](https://github.com/FHIR-IQ/openquality/pull/110)). Some library names are
+  [still not read](docs/running-measures.md#value-sets).
 - `oq test` and `oq score` run CQL that a manifest lists outside the `cql/` folder
   ([#108](https://github.com/FHIR-IQ/openquality/pull/108)).
 - `oq valuesets` names each value set that a terminology server says it left codes out of
@@ -30,6 +30,7 @@ has every change, with its reason in the pull request.
 - **Download value sets again if you used `tx.fhir.org` before this date.** `oq` now asks for the US edition of
   SNOMED CT. Before, US-only codes were left out. [How](docs/running-measures.md#value-sets)
   ([#88](https://github.com/FHIR-IQ/openquality/pull/88)).
+- `oq` reads the same layouts of an `include` line ([#99](https://github.com/FHIR-IQ/openquality/pull/99)).
 - `oq valuesets` counts every value set that a measure's CQL and its shared libraries use
   ([#90](https://github.com/FHIR-IQ/openquality/pull/90)).
 - `oq score` names every patient file it cannot use, and why ([#93](https://github.com/FHIR-IQ/openquality/pull/93)).
@@ -48,7 +49,8 @@ has every change, with its reason in the pull request.
   compares the counts, and `oq score` runs measures over your own patient files
   ([#38](https://github.com/FHIR-IQ/openquality/pull/38)). See [Running measures](docs/running-measures.md).
 - Each of the 52 CMS measures for 2026 has the test cases published with it, and `pnpm run-cms125` runs one measure
-  with one command ([#39](https://github.com/FHIR-IQ/openquality/pull/39)).
+  with one command ([#39](https://github.com/FHIR-IQ/openquality/pull/39)). One of the 52 cannot be run, because its
+  CQL does not translate.
 - **Each measure carries its own copyright and disclaimer text.** Before 2026-12-25 the imported measures were labelled
   CC0-1.0, which is what the upstream repository is offered under. Read the notice before you reuse a measure
   ([#28](https://github.com/FHIR-IQ/openquality/pull/28)).
