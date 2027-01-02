@@ -194,14 +194,15 @@ export interface FhirResourceFile {
  * An `id` is added when the resource has none, because a package index is keyed
  * by one and a resource without an id cannot be referenced. It is derived from
  * the resource's own name, or failing that its filename, so the same input
- * always yields the same id. Nothing else about the resource is touched: this
- * is packaging, not authorship, and rewriting someone's resource would make the
- * copy differ from the thing it claims to be.
+ * always yields the same id. An id that FHIR does not allow is replaced by one
+ * from the filename, because a server may refuse it. Nothing else about the
+ * resource is touched: this is packaging, not authorship, and rewriting
+ * someone's resource would make the copy differ from the thing it claims to be.
  */
 export function packagedResource(file: FhirResourceFile): Record<string, unknown> {
-  if (typeof file.resource.id === 'string' && file.resource.id.length > 0) return file.resource
-  const fallback = String(file.resource.name ?? file.path.replace(/^.*\//, '').replace(/\.json$/, ''))
-  return { ...file.resource, id: fhirId(fallback) }
+  const { id, name } = file.resource
+  if (typeof id === 'string' && /^[A-Za-z0-9.-]{1,64}$/.test(id)) return file.resource
+  return { ...file.resource, id: id || !name ? fileId(file.path) : fhirId(String(name)) }
 }
 
 /**
@@ -368,7 +369,7 @@ function packageMembers(
   // a FHIR resource, so a SQL-on-FHIR package needs no conversion to become a
   // FHIR package: it only needed someone to put it in the format. The exceptions
   // are a Measure, whose library reference has to resolve in here, and a resource
-  // that shares its id with another.
+  // that shares its id with another or has one that FHIR does not allow.
   const libraries = [...fromCql, ...fromDependencies].map((m) => m.resource)
   const withIds = resources.map((file) => ({ path: file.path, resource: packagedResource(file) }))
   const shared = repeatedNames([...libraries, ...withIds.map((w) => w.resource)])
