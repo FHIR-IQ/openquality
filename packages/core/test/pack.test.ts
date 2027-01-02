@@ -99,7 +99,11 @@ describe('symlinks in a package', () => {
 
 describe('createTarball', () => {
   // A tarball that lacks a file, or holds it under another name, is not a copy of the package.
-  it.each([['a file that is gone', 'gone.md', /ENOENT/], ['a name that tar would change', 'c:a.md', /c:/]])('refuses %s', async (_, path, reason) => {
+  it.each([
+    ['a file that is gone', 'gone.md', /ENOENT/],
+    ['a name that tar would change', 'c:a.md', /c:/],
+    ['a name that tar reads as another archive', '@a.tgz', /cannot start with @/],
+  ])('refuses %s', async (_, path, reason) => {
     if (path !== 'gone.md') await write(path, 'x')
     await expect(createTarball(dir, ['README.md', path])).rejects.toThrow(reason)
   })

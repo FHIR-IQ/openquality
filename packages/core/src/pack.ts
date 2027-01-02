@@ -78,6 +78,9 @@ const DETERMINISTIC = { gzip: { level: 9 as const }, portable: true, noMtime: tr
 
 /** The files at these paths under `cwd` as a tarball, in the order given. Throws if it cannot hold each one under its own path. */
 export async function createTarball(cwd: string, files: string[]): Promise<Buffer> {
+  // tar reads `@name` as "add what the archive `name` holds", and `strict` does not stop that.
+  const at = files.find((f) => f.startsWith('@'))
+  if (at !== undefined) throw new Error(`cannot pack ${at}: a name at the top of a package cannot start with @`)
   const chunks: Uint8Array[] = []
   for await (const chunk of create({ cwd, ...DETERMINISTIC }, files)) chunks.push(chunk)
   return Buffer.concat(chunks)
