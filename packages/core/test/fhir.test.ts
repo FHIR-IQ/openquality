@@ -134,6 +134,10 @@ describe('buildPackageJson', () => {
     expect(buildPackageJson(MANIFEST, [plain]).dependencies).toEqual({ 'hl7.fhir.r4.core': '4.0.1' })
   })
 
+  it.each(["  using QICore version '6.0.0'", `using "QICore" version '6.0.0'`])('declares QI-Core for %j', (using) => {
+    expect(buildPackageJson(MANIFEST, [{ path: 'a.cql', source: `library A version '1.0.0'\n${using}` }]).dependencies).toMatchObject({ 'hl7.fhir.us.qicore': '6.0.0' })
+  })
+
   it('declares US Quality Core when the CQL uses it', () => {
     const usqc: CqlFile = { path: 'a.cql', source: `library A version '1.0.0'\nusing USQualityCore version '0.5.0'` }
     expect(fhirVersionFor([usqc])).toBe('4.0.1')
