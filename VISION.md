@@ -42,8 +42,9 @@ founder.
 ## What exists today, honestly
 
 - **52 measure packages** under [`measures/`](measures/): the CMS eCQMs for
-  the 2026 reporting year, each self-contained, with the copyright and disclaimer
-  text its Measure resource carries, with machine-readable
+  the 2026 reporting year, each with the copyright and disclaimer text and the
+  synthetic test cases published for it, and the 17 CQL libraries they share.
+  Five drafts for the 2027 update are there for testing. Each has machine-readable
   provenance pinned to the upstream commit. A CI drift check re-runs the
   importer and fails on any difference, so "unmodified" is a verified claim,
   not an asserted one.
@@ -51,11 +52,14 @@ founder.
   conformance levels. Everything currently sits at Level 1: deep validation
   (CQL translation, FHIR profile checks, SQL parsing) does not exist yet, and
   we say so rather than badge it.
+- **A way to run measures** (`oq test`, `oq score`), with an existing open source
+  engine, against the published test cases or your own patient files. See
+  [Running measures](docs/running-measures.md).
 - **A typed knowledge corpus** under [`knowledge/`](knowledge/): interpretation
   issues, defects, and test cases, pinned to measure versions and aligned with
-  the ONC tracker's categories. Seven entries today, on one measure. This is
-  the layer no one else offers — and it is the emptiest. Filling it is the
-  point.
+  the ONC tracker's categories. On 2027-01-02 it had 28 entries: 16 on eight
+  measures, and 12 on CQL and on the corpus itself. This is the layer no one
+  else offers, and it is the emptiest. Filling it is the point.
 - **A terminology policy** ([TERMINOLOGY.md](TERMINOLOGY.md)) enforced by the
   validator, so the corpus stays legally redistributable.
 
