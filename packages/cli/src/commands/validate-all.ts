@@ -38,7 +38,7 @@ export async function runValidateAll(roots: string[], floor: number, write: Writ
     for (const inc of await unsatisfiedIncludes(pkg, resolved)) {
       includes++
       const provided = inc.available.length ? `provided: ${inc.available.join(', ')}` : 'not provided by this package or its dependencies'
-      write(`WARN  ${pkg.dir}  cql.includes: ${inc.path} includes ${inc.library} version '${inc.version}'; ${provided}`)
+      write(`WARN  ${pkg.dir}  cql.includes: ${inc.path} includes ${inc.library} ${inc.version ? `version '${inc.version}'` : 'with no version'}; ${provided}`)
     }
   }
 

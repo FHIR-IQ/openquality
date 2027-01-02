@@ -47,6 +47,30 @@ describe('parseIncludes', () => {
     expect(parseIncludes(cql)).toEqual([{ library: 'A', version: '1', alias: 'X' }])
   })
 
+  it('reads an include whose package name is an address in backticks', () => {
+    expect(parseIncludes("include `http://example.org/ns`.D version '1' called E")).toEqual([
+      { library: 'D', package: 'http://example.org/ns', version: '1', alias: 'E' },
+    ])
+  })
+
+  it.each(["codesystem `a/*b`: 'urn:x'", 'parameter P default Tuple { context: 1, define: 2 }'])('reads an include after %s', (before) => {
+    expect(parseIncludes(`${before}\ninclude A version '1'`)).toEqual([{ library: 'A', version: '1' }])
+  })
+
+  it('stops at a context statement', () => {
+    expect(parseIncludes("context Patient\ninclude A version '1'")).toEqual([])
+  })
+
+  it('reads past an escaped quote in a name', () => {
+    expect(parseIncludes(`codesystem "a\\" include B": 'urn:x'\ninclude A`)).toEqual([{ library: 'A' }])
+  })
+
+  it('takes linear time on a quote that is never closed', () => {
+    const start = performance.now()
+    expect(parseIncludes('"' + '\\"'.repeat(100_000))).toEqual([])
+    expect(performance.now() - start).toBeLessThan(2000)
+  })
+
   it('reads an include that names no version', () => {
     expect(parseIncludes('include A called X')).toEqual([{ library: 'A', alias: 'X' }])
   })

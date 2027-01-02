@@ -97,7 +97,8 @@ export interface UnsatisfiedInclude {
   /** Package-relative path of the CQL file holding the include. */
   path: string
   library: string
-  version: string
+  /** Absent when the include names none. */
+  version?: string
   /** Versions of that library the package and its dependencies do provide, sorted. */
   available: string[]
 }
@@ -145,7 +146,7 @@ export async function unsatisfiedIncludes(pkg: CorpusPackage, resolved: CorpusPa
       if (include.package) continue
       const versions = provided.get(include.library)
       if (versions && (!include.version || versions.has(include.version))) continue
-      out.push({ path, library: include.library, version: include.version ?? '(none named)', available: [...(versions ?? [])].sort() })
+      out.push({ path, library: include.library, version: include.version, available: [...(versions ?? [])].sort() })
     }
   }
   return out

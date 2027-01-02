@@ -82,7 +82,7 @@ async function corpusRows(dir: string, corpus: Map<string, CorpusPackage>): Prom
     const provided = inc.available.length
       ? `This package and its dependencies provide ${inc.available.join(', ')}.`
       : 'Neither this package nor its dependencies provide it; add it as a dependency or as a CQL file here.'
-    rows.push({ severity: 'warning', path: inc.path, message: `Includes ${inc.library} version '${inc.version}'. ${provided}` })
+    rows.push({ severity: 'warning', path: inc.path, message: `Includes ${inc.library} ${inc.version ? `version '${inc.version}'` : 'with no version'}. ${provided}` })
   }
   return rows
 }

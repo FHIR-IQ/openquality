@@ -31,7 +31,8 @@ export interface CqlInclude {
 const LIBRARY = /^library\s+([A-Za-z0-9_]+)\s+version\s+'([^']+)'/m
 const USING = /^using\s+([A-Za-z0-9_]+)(?:\s+version\s+'([^']+)')?/m
 // Quoted names and strings are one token each, so nothing inside them is read as CQL.
-const TOKEN = /"[^"\\]*(?:\\.[^"\\]*)*"|`[^`\\]*(?:\\.[^`\\]*)*`|'[^'\\]*(?:\\.[^'\\]*)*'|\w+|\S/gs
+// One that is never closed takes the rest of the file, which keeps the cost linear.
+const TOKEN = /"[^"\\]*(?:\\.?[^"\\]*)*(?:"|$)|`[^`\\]*(?:\\.?[^`\\]*)*(?:`|$)|'[^'\\]*(?:\\.?[^'\\]*)*(?:'|$)|\w+|\S/gs
 
 export function parseHeader(cql: string): CqlHeader | undefined {
   const library = cql.match(LIBRARY)
@@ -55,7 +56,9 @@ export function locateIncludes(cql: string): LocatedInclude[] {
   const unquoted = (text: string) => (/^["`']/.test(text) ? text.slice(1, -1) : text)
   const isName = (text?: string) => text !== undefined && /^["`\w]/.test(text)
   const found: LocatedInclude[] = []
-  for (let i = 0; i < tokens.length && !['define', 'context'].includes(tokens[i].text); i++) {
+  // Before a colon, either word is the name of a tuple element.
+  const ends = (i: number) => ['define', 'context'].includes(tokens[i].text) && tokens[i + 1]?.text !== ':'
+  for (let i = 0; i < tokens.length && !ends(i); i++) {
     if (tokens[i].text !== 'include' || !isName(tokens[i + 1]?.text)) continue
     const first = ++i
     while (tokens[i + 1]?.text === '.' && isName(tokens[i + 2]?.text)) i += 2
@@ -110,9 +113,9 @@ export function stripComments(cql: string): string {
   while (i < n) {
     const c = cql[i]
 
-    // Single quotes hold strings, double quotes hold identifiers. Neither can
-    // contain a comment, and both can contain something that looks like one.
-    if (c === "'" || c === '"') {
+    // Single quotes hold strings, double quotes and backticks hold identifiers.
+    // None can contain a comment, and all can contain something that looks like one.
+    if (c === "'" || c === '"' || c === '`') {
       const quote = c
       i++
       while (i < n) {
@@ -141,7 +144,7 @@ export function stripComments(cql: string): string {
 
     if (c === '/' && cql[i + 1] === '/') {
       const start = i
-      while (i < n && cql[i] !== '\n') i++
+      while (i < n && cql[i] !== '\n' && cql[i] !== '\r') i++
       for (let k = start; k < i; k++) out[k] = ' '
       continue
     }
