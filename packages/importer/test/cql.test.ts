@@ -38,6 +38,53 @@ describe('parseHeader', () => {
 })
 
 describe('parseIncludes', () => {
+  it.each([
+    ['indented', "  include A version '1' called X"],
+    ['quoted', 'include "A" version \'1\' called "X"'],
+    ['second on its line', "using FHIR include A version '1' called X"],
+    ['over several lines, with comments', "include // one\n A /* two */ version\n'1' called X"],
+  ])('reads an include that is %s', (_layout, cql) => {
+    expect(parseIncludes(cql)).toEqual([{ library: 'A', version: '1', alias: 'X' }])
+  })
+
+  it('reads an include whose package name is an address in backticks', () => {
+    expect(parseIncludes("include `http://example.org/ns`.D version '1' called E")).toEqual([
+      { library: 'D', package: 'http://example.org/ns', version: '1', alias: 'E' },
+    ])
+  })
+
+  it.each([
+    "codesystem `a/*b`: 'urn:x'",
+    'parameter P default Tuple { context: 1, define: 2, include: 3 }',
+    'parameter P Tuple { context Integer, define Integer, include Integer }',
+    'parameter P default Q.context parameter R default Q.include',
+  ])('reads an include after %s', (before) => {
+    expect(parseIncludes(`${before}\ninclude A version '1'`)).toEqual([{ library: 'A', version: '1' }])
+  })
+
+  it('stops at a context statement', () => {
+    expect(parseIncludes("context Patient\ninclude A version '1'")).toEqual([])
+  })
+
+  it('reads past an escaped quote in a name', () => {
+    expect(parseIncludes(`codesystem "a\\" include B": 'urn:x'\ninclude A`)).toEqual([{ library: 'A' }])
+  })
+
+  it('takes linear time on a quote that is never closed', () => {
+    const start = performance.now()
+    expect(parseIncludes('"' + '\\"'.repeat(100_000))).toEqual([])
+    expect(performance.now() - start).toBeLessThan(2000)
+  })
+
+  it('reads an include that names no version', () => {
+    expect(parseIncludes('include A called X')).toEqual([{ library: 'A', alias: 'X' }])
+  })
+
+  it('reads no include out of a comment, a string, a quoted name or the definitions', () => {
+    const cql = `// include A version '1'\n/*\ninclude B version '1'\n*/\ncodesystem "x\ninclude C version '1'": 'include D'\ndefine E: 1\ninclude F version '1'`
+    expect(parseIncludes(cql)).toEqual([])
+  })
+
   it('reads every include with its version and alias', () => {
     expect(parseIncludes(CMS122)).toEqual([
       { library: 'FHIRHelpers', version: '4.4.000', alias: 'FHIRHelpers' },

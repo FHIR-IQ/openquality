@@ -60,7 +60,7 @@ export function buildLibrary(file: CqlFile, manifest: Manifest, opts: FhirPackag
     .filter((inc) => !inc.package)
     .map((inc) => ({
       type: 'depends-on',
-      display: `${inc.library} version ${inc.version}`,
+      display: inc.version ? `${inc.library} version ${inc.version}` : inc.library,
       resource: `${CANONICAL_BASE}/Library/${fhirId(inc.library)}`,
     }))
     // Sorted so the resource is byte-identical across runs regardless of the

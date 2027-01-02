@@ -50,8 +50,8 @@ describe('runValueSets', () => {
     expect(lines.join()).toContain('x/gone 1.0.0')
   })
 
-  it('fails, but still handles the rest, when a package includes a library that no dependency provides', async () => {
-    await pkg('q', "library Q version '1.0.0'\ninclude Gone version '1.0.0'")
+  it.each(["include Gone version '1.0.0'", "  include Gone version '1.0.0'", 'include Gone'])('fails, but still handles the rest, when no dependency provides the library of: %s', async (include) => {
+    await pkg('q', `library Q version '1.0.0'\n${include}`)
     await mkdir(join(root, 'store'))
     await writeFile(join(root, 'store', '1.2.2.json'), JSON.stringify({ resourceType: 'ValueSet', url: url(2), expansion: { contains: [{ code: 'a' }] } }))
     expect(await run(join(root, 'q'), join(root, 'l'))).toBe(1)

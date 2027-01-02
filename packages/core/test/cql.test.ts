@@ -8,6 +8,10 @@ describe('stripComments', () => {
     expect(out).not.toContain('gone')
   })
 
+  it('ends a line comment at a carriage return', () => {
+    expect(stripComments('a // gone\rb')).toMatch(/^a {8}\rb$/)
+  })
+
   it('blanks a block comment and keeps its newlines', () => {
     expect(stripComments('a /* one\ntwo */ b')).toBe('a       \n       b')
   })
@@ -23,8 +27,7 @@ describe('stripComments', () => {
   })
 
   it('does not touch what looks like a comment inside a quoted identifier', () => {
-    const cql = `code "a // b": '1' from "S"`
-    expect(stripComments(cql)).toBe(cql)
+    for (const cql of [`code "a // b": '1' from "S"`, "code `a // b /*`: '1' from S"]) expect(stripComments(cql)).toBe(cql)
   })
 
   it('survives an escaped quote inside a string', () => {

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { create } from 'tar'
@@ -98,12 +98,18 @@ describe('withShared', () => {
   })
 
   it.each([
-    'include x.y.Common called C',
-    'include x.y."Common" version \'1.0.0\' called C',
-    "  include x.y.Common version '1.0.0' called C",
-  ])('does not take another library of the same name for %s', (include) => {
-    const sources = root(include).set('Common', "library Common version '1.0.0'\ndefine B: 1")
-    expect(compile('Root', sources, MODELS).errors.join()).toContain('Could not resolve namespace name x.y')
+    'include a.b.Common called C',
+    'include a.b."Common" version \'2.0.0\' called C',
+    "  include a.b.Common version '2.0.0' called C",
+    "include a . b /* x */ . Common\n  version '2.0.0'\n  called C",
+    "include Own version '1.0.0' include a.b.Common version '2.0.0' called C",
+  ])('runs an include by package name in any layout: %s', async (include) => {
+    const own = root(include).set('Own', "library Own version '1.0.0'")
+    const { sources, blocked } = await withShared(own, MODELS, packages)
+    expect(blocked).toBeUndefined()
+    const { elm, errors } = compile('Root', sources, MODELS)
+    expect(errors).toEqual([])
+    expect(elm.get('Root')!.library.includes!.def).toContainEqual(expect.objectContaining({ path: 'Common' }))
   })
 
   it.each([
@@ -112,15 +118,23 @@ describe('withShared', () => {
     "  include Helpers version '1.0.0' called H",
     "include /* x */ Helpers version '1.0.0' called H",
     "/*\ninclude a.b.Helpers version '1.0.0' called H\n*/ include Helpers called H",
-  ])('refuses a bare name it cannot read when a package provides that name: %s', async (include) => {
-    const { sources, blocked } = await withShared(root("include a.b.Common version '2.0.0' called C", include), MODELS, packages)
-    expect(blocked).toBeUndefined()
-    expect(compile('Root', sources, MODELS).errors).toEqual([expect.stringContaining('Root: cannot read its include of Helpers')])
+    "include a.b.Helpers version '1.0.0' called P include Helpers version '1.0.0' called H",
+  ])('is blocked by a bare name that only a package provides: %s', async (include) => {
+    const { blocked } = await withShared(root("include a.b.Common version '2.0.0' called C", include), MODELS, packages)
+    expect(blocked).toContain('it includes Helpers with no package name')
   })
 
-  it('refuses a second include on one line', async () => {
-    const { sources } = await withShared(root("include a.b.Common version '2.0.0' called C include Helpers version '1.0.0' called H"), MODELS, packages)
-    expect(compile('Root', sources, MODELS).errors).toEqual([expect.stringContaining('Root: cannot read its include of Helpers')])
+  it('refuses a translation, also from the cache, with an include the runner did not read', async () => {
+    const cacheDir = await mkdtemp(join(tmpdir(), 'oq-elm-'))
+    const sources = root("  include Own called O").set('Own', "library Own version '1.0.0'")
+    expect(compile('Root', sources, MODELS, { cacheDir }).errors).toEqual([])
+    expect(compile('Root', sources, MODELS, { cacheDir }).errors).toEqual([])
+    const file = join(cacheDir, (await readdir(cacheDir)).find((name) => name.startsWith('Root-'))!)
+    const translation = JSON.parse(await readFile(file, 'utf8'))
+    // A second include of a library that is also included in a way the runner reads.
+    translation.elm.library.includes.def.push({ localIdentifier: 'P', path: 'Own' })
+    await writeFile(file, JSON.stringify(translation))
+    expect(compile('Root', sources, MODELS, { cacheDir }).errors).toEqual([expect.stringContaining('Root: the translator includes Own')])
   })
 
   it('is blocked when two libraries share a name', async () => {

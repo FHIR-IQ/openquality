@@ -97,6 +97,13 @@ describe('unsatisfiedIncludes', () => {
     ])
   })
 
+  it('takes any version for an include that names none, and reports it when nothing provides the library', async () => {
+    const lib = await onDisk('cms/lib-status', "library Status version '1.15.000'\n")
+    const m = await onDisk('cms/m', "library M version '1.0.000'\ninclude Status\n", ['cms/lib-status'])
+    expect(await unsatisfiedIncludes(m, [lib])).toEqual([])
+    expect(await unsatisfiedIncludes(m, [])).toEqual([{ path: 'cql/Main.cql', library: 'Status', available: [] }])
+  })
+
   it('does not expect the corpus to provide a library included by package name', async () => {
     const m = await onDisk('community/m', "library M version '1.0.000'\ninclude hl7.fhir.uv.cql.FHIRHelpers version '4.0.1'\n")
     expect(await unsatisfiedIncludes(m, [])).toEqual([])

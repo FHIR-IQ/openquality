@@ -72,6 +72,13 @@ describe('buildLibrary', () => {
     expect(related.map((r) => r.resource)).toEqual([...related.map((r) => r.resource)].sort())
   })
 
+  it('states an include that names no version by its library name alone', () => {
+    const source = "library M version '1.0.0'\ninclude Status called S"
+    expect(buildLibrary({ path: 'cql/M.cql', source }, MANIFEST).relatedArtifact).toEqual([
+      { type: 'depends-on', display: 'Status', resource: `${CANONICAL_BASE}/Library/Status` },
+    ])
+  })
+
   it('omits relatedArtifact entirely when nothing is included', () => {
     const lib = buildLibrary({ path: 'cql/Leaf.cql', source: `library Leaf version '1.0.0'` }, MANIFEST)
     expect(lib.relatedArtifact).toBeUndefined()

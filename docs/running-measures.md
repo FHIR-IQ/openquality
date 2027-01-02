@@ -161,7 +161,6 @@ refuses a file whose SHA-256 is not the one recorded in [`shared.ts`](../package
 
 The translator gets each library by its bare name, so a measure that reaches two libraries with one name is blocked.
 Include a package's library by its package name and version, and your own libraries by bare name and version, as usual.
-Start each include on its own line with no indent; the runner refuses one it cannot read.
 `oq fhir-bundle` and `oq fhir-package` do not include those libraries, and do not list them as dependencies of the
 Library resources, so another engine needs the packages too.
 `oq score` is blocked for these measures: it does not know the US Quality Core profiles yet, and would miss records
