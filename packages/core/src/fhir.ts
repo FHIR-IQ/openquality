@@ -331,6 +331,18 @@ function memberFilename(resource: Record<string, unknown>): string {
   return `${String(resource.resourceType)}-${String(resource.id)}.json`
 }
 
+/** The names that more than one of these resources has. */
+function repeatedNames(resources: Record<string, unknown>[]): Set<string> {
+  const names = resources.map(memberFilename)
+  return new Set(names.filter((name, i) => names.indexOf(name) !== i))
+}
+
+/** Stops when a container would hold two resources under one name, because a reader keeps only one of them. */
+function refuseRepeated(manifest: Manifest, resources: Record<string, unknown>[]): void {
+  const [repeated] = repeatedNames(resources)
+  if (repeated) throw new Error(`two resources in ${manifest.id} would both be ${repeated}`)
+}
+
 function packageMembers(
   manifest: Manifest,
   files: CqlFile[],
@@ -354,12 +366,12 @@ function packageMembers(
 
   // Resources the package already holds go in as they are. A ViewDefinition is
   // a FHIR resource, so a SQL-on-FHIR package needs no conversion to become a
-  // FHIR package: it only needed someone to put it in the format. The exception
-  // is a Measure, whose library reference has to resolve in here.
+  // FHIR package: it only needed someone to put it in the format. The exceptions
+  // are a Measure, whose library reference has to resolve in here, and a resource
+  // that shares its id with another.
   const libraries = [...fromCql, ...fromDependencies].map((m) => m.resource)
   const withIds = resources.map((file) => ({ path: file.path, resource: packagedResource(file) }))
-  const names = [...libraries, ...withIds.map((w) => w.resource)].map(memberFilename)
-  const shared = new Set(names.filter((name, i) => names.indexOf(name) !== i))
+  const shared = repeatedNames([...libraries, ...withIds.map((w) => w.resource)])
   const fromJson: Member[] = withIds.map(({ path, resource: own }) => {
     // Upstream gives some test cases the id of another. Here an id names one
     // resource, so each of those gets one from its file name instead.
@@ -368,10 +380,7 @@ function packageMembers(
     return { filename: memberFilename(resource), resource, own: true }
   })
 
-  const members = [...fromCql, ...fromDependencies, ...fromJson].sort((a, b) => byCodeUnit(a.filename, b.filename))
-  const repeated = members.find((m, i) => m.filename === members[i + 1]?.filename)
-  if (repeated) throw new Error(`two resources in ${manifest.id} would both be ${repeated.filename}`)
-  return members
+  return [...fromCql, ...fromDependencies, ...fromJson].sort((a, b) => byCodeUnit(a.filename, b.filename))
 }
 
 /**
@@ -425,11 +434,13 @@ export function buildPackageBundle(
   const notices = renderNotices(manifest)
   if (notices) collection.copyright = notices
 
+  const contents = [collection, ...members.map((m) => m.resource)]
+  refuseRepeated(manifest, contents)
   return {
     resourceType: 'Bundle',
     id,
     type: 'collection',
-    entry: [collection, ...members.map((m) => m.resource)].map((resource) => ({
+    entry: contents.map((resource) => ({
       fullUrl: `${CANONICAL_BASE}/${String(resource.resourceType)}/${String(resource.id)}`,
       resource,
     })),
@@ -444,6 +455,7 @@ export function buildFhirPackage(
   dependencies: PackageDependency[] = [],
 ): FhirPackageFile[] {
   const indexed = packageMembers(manifest, files, resources, opts, dependencies)
+  refuseRepeated(manifest, indexed.map((m) => m.resource))
   // The FHIR version and QI-Core dependency come from every CQL file that ships,
   // including the ones pulled in from dependencies.
   const allCql = [...files, ...dependencies.flatMap((d) => d.files)]

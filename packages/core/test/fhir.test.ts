@@ -281,6 +281,12 @@ describe('resources that share an id', () => {
     expect(() => buildFhirPackage(MANIFEST, [], resources)).toThrow(/Bundle-A\.json/)
     expect(() => buildPackageBundle(MANIFEST, [], resources)).toThrow(/Bundle-A\.json/)
   })
+
+  it('refuses a library with the id of the Library that lists the contents', () => {
+    const library = { path: 'cql/X.cql', source: "library cms_diabetes_glycemic_status version '1.0.0'" }
+    expect(() => buildPackageBundle(MANIFEST, [library])).toThrow(/Library-cms-diabetes-glycemic-status\.json/)
+    expect(buildFhirPackage(MANIFEST, [library])).toHaveLength(3)
+  })
 })
 
 describe('packagedMeasure', () => {
