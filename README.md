@@ -226,7 +226,8 @@ attachment, with its `include` statements stated as `depends-on`. FHIR resources
 the package already holds, such as a SQL-on-FHIR `ViewDefinition`, are packaged
 as they are. A `Measure` is the exception: its `library` is pointed at the
 `Library` in the package, and the copy gets its own canonical URL and names the
-original as `derived-from`.
+original as `derived-from`, at the upstream version the manifest's `provenance`
+records.
 
 The resources are marked `experimental` and their canonical URLs point at
 `openquality.us` rather than at the measure steward, because a repackaged copy is

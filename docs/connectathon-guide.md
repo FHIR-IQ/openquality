@@ -106,7 +106,8 @@ A pull request is public. Read the package's `rights` text first, and decide whe
    An AI assistant can read the same through our [MCP server](https://openquality.us/mcp-setup).
 2. **Copy the package** into `measures/community/`. Do not edit `measures/cms-fhir-2026/`: it is generated.
 3. **Edit `openquality.yaml`.** Give it your own `id` and `version`. Under `provenance`, set `relationship` to
-   `derived`. Add each change to `modifications`, and keep the ones already there. Keep everything under `rights`.
+   `derived`. Keep its `version`, which is the upstream version you started from. Add each change to
+   `modifications`, and keep the ones already there. Keep everything under `rights`.
 4. **Change the CQL, and its version.** Put the same new version in the `library` line of the CQL and in `version` in
    the `Measure` file, with a label of your own, for example `0.5.000-yourname`. Otherwise your logic has the same
    identity as the published measure.
