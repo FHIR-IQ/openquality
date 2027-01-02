@@ -51,14 +51,16 @@ export function hasCodes(valueSet: ExpandedValueSet | undefined): boolean {
   return valueSet !== undefined && size(valueSet) > 0
 }
 
+/** No published definition was found. It is what tx.fhir.org sends, and HL7's tests for terminology servers use it. */
 const EXPANSION_ISSUE = 'http://hl7.org/fhir/StructureDefinition/expansion-issue'
 
 /**
- * How many codes the server said it left out of the expansion, because their code
- * system does not have them. tx.fhir.org gives one `code-invalid` issue for each
- * code, and repeats the whole list on every page. A server need not say anything.
+ * How many times the server warned that it left codes out of the expansion,
+ * because their code system does not have them. tx.fhir.org gives one warning for
+ * each code that a value set lists, but one for a whole filter that names such a
+ * code, so this is not a count of codes. A server need not say anything.
  */
-export function codesLeftOut(valueSet: ExpandedValueSet | undefined): number {
+export function leftOutWarnings(valueSet: ExpandedValueSet | undefined): number {
   const outcomes = (valueSet?.expansion?.extension ?? []).filter((e) => e.url === EXPANSION_ISSUE).map((e) => e.valueReference?.reference)
   return (valueSet?.contained ?? [])
     .filter((r) => r.resourceType === 'OperationOutcome' && outcomes.includes(`#${r.id}`))
@@ -213,6 +215,8 @@ export async function fetchExpansions(
       const contains: unknown[] = []
       let total: number | undefined
       let first: ExpandedValueSet | undefined
+      // tx.fhir.org can stop at 10,000 codes on an early page, before it reaches every code it will warn about.
+      let warned: ExpandedValueSet | undefined
       for (;;) {
         const { url: address, headers } = source.request(url, contains.length)
         const response = await fetch(address, { headers: { ...headers, accept: 'application/fhir+json' }, signal: AbortSignal.timeout(60_000) })
@@ -227,6 +231,7 @@ export async function fetchExpansions(
           break
         }
         first ??= page
+        if (!warned || leftOutWarnings(page) > leftOutWarnings(warned)) warned = page
         contains.push(...codes)
         total = page.expansion?.total
         if (codes.length === 0 || (total !== undefined && contains.length >= total)) break
@@ -234,9 +239,9 @@ export async function fetchExpansions(
       if (contains.length === 0) throw new Error('expansion is empty')
       if (total !== undefined && contains.length < total) throw new Error(`only ${contains.length} of ${total} codes were returned`)
       // The pages are joined, so the first page's offset and count no longer describe it.
-      const { offset: _, parameter, ...expansion } = (first?.expansion ?? {}) as { offset?: number; parameter?: { name: string }[] }
+      const { offset: _, parameter, ...expansion } = { ...first?.expansion, extension: warned?.expansion?.extension } as { offset?: number; parameter?: { name: string }[] }
       const kept = parameter?.filter(({ name }) => name !== 'offset' && name !== 'count')
-      const whole = { ...first, url, expansion: { ...expansion, ...(kept?.length ? { parameter: kept } : {}), contains } }
+      const whole = { ...first, contained: warned?.contained, url, expansion: { ...expansion, ...(kept?.length ? { parameter: kept } : {}), contains } }
       const path = join(dir, `${oid}.json`)
       await writeFile(`${path}.partial`, JSON.stringify(whole))
       await rename(`${path}.partial`, path)

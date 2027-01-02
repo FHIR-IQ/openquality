@@ -92,17 +92,20 @@ describe('runValueSets', () => {
     expect(lines.filter((l) => l.includes(url(2)))).toEqual([`  failed: ${url(2)} (HTTP 422)`])
   })
 
-  it('says how many codes the server left out of each set, when it downloads one and when it has one already', async () => {
+  it('says how often the server warned of codes left out of each needed set, when it downloads one and when it has one already', async () => {
     // As tx.fhir.org answers: one warning per code, in an outcome that the expansion points to.
     const left = (code: string) => ({ severity: 'warning', code: 'code-invalid', details: { text: `The value set includes the code '${code}', which is not in the code system 's', so it is not in the expansion` } })
-    const answer = (issue: object[]) => ({
+    const answer = (issue: object[], extra = {}) => ({
+      ...extra,
       resourceType: 'ValueSet',
-      contained: [{ resourceType: 'OperationOutcome', id: 'oo1', issue }, { resourceType: 'OperationOutcome', id: 'other', issue: [left('z')] }],
-      expansion: { extension: [{ url: 'http://hl7.org/fhir/StructureDefinition/expansion-issue', valueReference: { reference: '#oo1' } }], contains: [{ code: 'a' }] },
+      contained: [{ resourceType: 'OperationOutcome', id: 'oo1', issue }, { resourceType: 'OperationOutcome', id: 'other', issue: [left('z')] }, { resourceType: 'Basic', id: 'oo1', issue: [left('z')] }],
+      expansion: { extension: [{ url: 'http://hl7.org/fhir/StructureDefinition/expansion-issue', valueReference: { reference: '#oo1' } }, { url: 'http://x.org/else', valueReference: { reference: '#other' } }], contains: [{ code: 'a' }] },
     })
     const issues = new Map([[url(1), [left('b'), left('c'), { severity: 'information', code: 'informational' }]], [url(2), [left('d')]]])
     vi.stubGlobal('fetch', async (address: string) => new Response(JSON.stringify(answer(issues.get(new URL(address).searchParams.get('url')!)!))))
-    const warnings = [`  warning: the server left 2 codes out of ${url(1)}`, `  warning: the server left 1 code out of ${url(2)}`]
+    const warnings = [`  warning: codes were left out of ${url(1)} (2 warnings from the server)`, `  warning: codes were left out of ${url(2)} (1 warning from the server)`]
+    await mkdir(join(root, 'store'))
+    await writeFile(join(root, 'store', '1.2.3.json'), JSON.stringify(answer([left('e')], { url: url(3) })))
     const server = { corpus: [root], server: 'http://x.org', out: join(root, 'store') }
     expect(await runValueSets([join(root, 'm')], server, write)).toBe(0)
     expect(lines).toEqual(['2 value sets downloaded from http://x.org', `2 of 2 needed value sets are in ${join(root, 'store')}`, ...warnings])

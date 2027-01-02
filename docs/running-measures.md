@@ -150,10 +150,12 @@ The command exits with an error if a set is missing, if a package includes a lib
 and still ends with an error.
 
 A terminology server can leave codes out of a set when its version of the code system does not have them. When
-the server says so the way `tx.fhir.org` does, the command prints how many codes are missing from each set. The
-saved file in `.cache/valuesets/` names them. This is a warning only: the set still counts as present, the exit
-code does not change, and `oq test` and `oq score` use the set without repeating the warning. A patient with only
-such a code is not found by that set.
+the server says so the way `tx.fhir.org` does, the command names the set and prints how many warnings the server gave.
+That server gives one warning for each code that a set lists. When a set is defined by a filter that names an unknown
+code, one warning can stand for everything the filter would have added. The saved file in `.cache/valuesets/` has the
+text of each warning. The set still counts as present and the exit code does not change, unless no codes are left:
+then the download fails. `oq test` and `oq score` use the set without repeating the warning. A patient with only a
+code that was left out is not found by that set.
 
 An expansion changes from one VSAC release to the next, so record which release you used beside any result.
 

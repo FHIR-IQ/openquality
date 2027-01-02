@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { MODELINFO, closureOf, compile, fetchExpansions, rebindIncludes, resolveValueSets, scoreDeck, scorePopulation, terminologyServer, type LibrarySources, type MeasureResource, type TestBundle } from '../src/index.js'
+import { MODELINFO, closureOf, compile, fetchExpansions, leftOutWarnings, rebindIncludes, resolveValueSets, scoreDeck, scorePopulation, terminologyServer, type LibrarySources, type MeasureResource, type TestBundle } from '../src/index.js'
 
 // The smallest model the translator accepts. The real model files are fetched
 // at run time, and these tests must not need the network.
@@ -251,6 +251,21 @@ describe('fetchExpansions', () => {
     const edition = { name: 'system-version', valueUri: 'x' }
     serve((offset) => ({ total: 4, offset, parameter: [{ name: 'offset', valueInteger: offset }, { name: 'count', valueInteger: 2 }, edition], contains: all.slice(offset, offset + 2) }))
     expect((await fetchAll()).expansion).toEqual({ total: 4, parameter: [edition], contains: all })
+  })
+
+  it('keeps the warnings of the page that has the most', async () => {
+    const warnings = [0, 2, 1]
+    vi.stubGlobal('fetch', async (address: string) => {
+      const offset = Number(new URL(address).searchParams.get('offset'))
+      const issue = Array.from({ length: warnings[offset] }, () => ({ severity: 'warning', code: 'code-invalid' }))
+      const extension = [{ url: 'http://hl7.org/fhir/StructureDefinition/expansion-issue', valueReference: { reference: '#oo1' } }]
+      return new Response(JSON.stringify({ resourceType: 'ValueSet', ...(issue.length ? { contained: [{ resourceType: 'OperationOutcome', id: 'oo1', issue }] } : {}), expansion: { total: 3, ...(issue.length ? { extension } : {}), contains: [all[offset]] } }))
+    })
+    const dir = await mkdtemp(join(tmpdir(), 'oq-fetch-'))
+    await fetchExpansions(['http://example.org/a'], terminologyServer('http://example.org'), dir)
+    const { store } = await resolveValueSets(['http://example.org/a'], [dir])
+    expect(leftOutWarnings(store.get('http://example.org/a'))).toBe(2)
+    expect(store.get('http://example.org/a')?.expansion?.contains).toEqual(all.slice(0, 3))
   })
 
   it('refuses a first page sent again and again, when the total says there is more', async () => {
