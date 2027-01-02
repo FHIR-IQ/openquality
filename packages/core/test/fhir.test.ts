@@ -175,6 +175,21 @@ describe('buildPackageIndex', () => {
       'Library-B.json',
     ])
   })
+
+  it('takes each field from the resource, and leaves out one that is not text there', () => {
+    const index = buildPackageIndex([
+      { filename: 'Bundle-A.json', resource: { resourceType: 'Bundle', id: 'A', type: 'transaction', entry: [] } },
+      { filename: 'CodeSystem-B.json', resource: { resourceType: 'CodeSystem', id: 'B', content: 'supplement', supplements: 's' } },
+      { filename: 'Library-C.json', resource: { resourceType: 'Library', id: 'C', url: 'u', version: '1', type: { coding: [] }, content: [] } },
+      { filename: 'StructureDefinition-D.json', resource: { resourceType: 'StructureDefinition', id: 'D', url: 'u', kind: 'resource', type: 'Patient' } },
+    ])
+    expect(index.files).toEqual([
+      { filename: 'Bundle-A.json', resourceType: 'Bundle', id: 'A', type: 'transaction' },
+      { filename: 'CodeSystem-B.json', resourceType: 'CodeSystem', id: 'B', content: 'supplement', supplements: 's' },
+      { filename: 'Library-C.json', resourceType: 'Library', id: 'C', url: 'u', version: '1' },
+      { filename: 'StructureDefinition-D.json', resourceType: 'StructureDefinition', id: 'D', url: 'u', kind: 'resource', type: 'Patient' },
+    ])
+  })
 })
 
 describe('buildFhirPackage', () => {
@@ -252,13 +267,6 @@ describe('packaging resources the package already holds', () => {
       'package/ViewDefinition-patient-hba1c.json',
       'package/package.json',
     ])
-  })
-
-  it('omits the Library-only kind field for other resource types', () => {
-    const files = buildFhirPackage(MANIFEST, [], [VIEW])
-    const index = JSON.parse(files.find((f) => f.path.endsWith('.index.json'))!.content)
-    expect(index.files[0].kind).toBeUndefined()
-    expect(index.files[0].resourceType).toBe('ViewDefinition')
   })
 })
 

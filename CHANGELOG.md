@@ -11,6 +11,9 @@ has every change, with its reason in the pull request.
   cases now gets an `id` from its file name, there and in the output of `oq fhir-bundle`
   ([#118](https://github.com/FHIR-IQ/openquality/pull/118)). One test case of Hospital Harm, Severe Hypoglycemia gets one
   too, because its own is longer than FHIR allows ([#121](https://github.com/FHIR-IQ/openquality/pull/121)).
+- The `.index.json` in the output of `oq fhir-package` has only what each resource says. Before, it gave `Bundle` as the
+  `type` of every test case, a `kind` to every library, and an empty `url` or `version` where a resource has none
+  ([#122](https://github.com/FHIR-IQ/openquality/pull/122)).
 - `oq pack` and `oq fhir-package` use version 8 of the `tar` library, which fixes published security problems. The files
   they write are the same. `oq pack` now refuses a file with a name such as `c:notes.md`, which it used to rename, and a
   file at the top of a package with a name that starts with `@`, which it could replace with other files
