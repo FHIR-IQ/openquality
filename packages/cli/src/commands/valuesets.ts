@@ -1,7 +1,7 @@
 import { readdir, readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { findPackages, parseManifest, readCorpus, resolveDependencies } from '@openquality/core'
-import { VALUESET_DIR, addValueSets, fetchExpansions, hasCodes, isWhole, readValueSetDir, terminologyServer, valueSetsFor, vsac, writeValueSets } from '@openquality/runner'
+import { VALUESET_DIR, addValueSets, codesLeftOut, fetchExpansions, hasCodes, isWhole, readValueSetDir, terminologyServer, valueSetsFor, vsac, writeValueSets } from '@openquality/runner'
 import type { Writer } from './validate.js'
 
 /**
@@ -69,7 +69,7 @@ export async function runValueSets(roots: string[], options: { corpus: string[];
   const result = await needed(roots, options.corpus, write)
   if (!result) return 1
   const { wanted, partial } = result
-  const store = await readValueSetDir(out)
+  let store = await readValueSetDir(out)
   if (options.upstream) {
     const found = new Map()
     for await (const file of upstreamFiles(options.upstream)) addValueSets(found, JSON.parse(await readFile(file, 'utf8')))
@@ -86,8 +86,13 @@ export async function runValueSets(roots: string[], options: { corpus: string[];
     write(`${fetched.length} value sets downloaded from ${options.server ?? 'VSAC'}`)
     for (const f of failed) write(`  failed: ${f.url} (${f.reason})`)
     missing = failed.map((f) => f.url)
+    store = await readValueSetDir(out)
   }
   write(`${wanted.length - missing.length} of ${wanted.length} needed value sets are in ${out}`)
+  for (const url of wanted) {
+    const left = codesLeftOut(store.get(url))
+    if (left > 0) write(`  warning: the server left ${left} ${left === 1 ? 'code' : 'codes'} out of ${url}`)
+  }
   // With a source, each of these was already named as failed.
   if (!source) for (const url of missing.slice(0, 10)) write(`  missing: ${url}`)
   if (!source && missing.length > 10) write(`  and ${missing.length - 10} more`)

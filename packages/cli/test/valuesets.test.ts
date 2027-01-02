@@ -92,6 +92,25 @@ describe('runValueSets', () => {
     expect(lines.filter((l) => l.includes(url(2)))).toEqual([`  failed: ${url(2)} (HTTP 422)`])
   })
 
+  it('says how many codes the server left out of each set, when it downloads one and when it has one already', async () => {
+    // As tx.fhir.org answers: one warning per code, in an outcome that the expansion points to.
+    const left = (code: string) => ({ severity: 'warning', code: 'code-invalid', details: { text: `The value set includes the code '${code}', which is not in the code system 's', so it is not in the expansion` } })
+    const answer = (issue: object[]) => ({
+      resourceType: 'ValueSet',
+      contained: [{ resourceType: 'OperationOutcome', id: 'oo1', issue }, { resourceType: 'OperationOutcome', id: 'other', issue: [left('z')] }],
+      expansion: { extension: [{ url: 'http://hl7.org/fhir/StructureDefinition/expansion-issue', valueReference: { reference: '#oo1' } }], contains: [{ code: 'a' }] },
+    })
+    const issues = new Map([[url(1), [left('b'), left('c'), { severity: 'information', code: 'informational' }]], [url(2), [left('d')]]])
+    vi.stubGlobal('fetch', async (address: string) => new Response(JSON.stringify(answer(issues.get(new URL(address).searchParams.get('url')!)!))))
+    const warnings = [`  warning: the server left 2 codes out of ${url(1)}`, `  warning: the server left 1 code out of ${url(2)}`]
+    const server = { corpus: [root], server: 'http://x.org', out: join(root, 'store') }
+    expect(await runValueSets([join(root, 'm')], server, write)).toBe(0)
+    expect(lines).toEqual(['2 value sets downloaded from http://x.org', `2 of 2 needed value sets are in ${join(root, 'store')}`, ...warnings])
+    lines = []
+    expect(await run(join(root, 'm'))).toBe(0)
+    expect(lines).toEqual([`2 of 2 needed value sets are in ${join(root, 'store')}`, ...warnings])
+  })
+
   it('reads every form of declaration the CQL grammar allows, and none in a comment', async () => {
     await pkg('f', `library F version '1.0.0'
 public valueset "A": 'http://x.org/1'

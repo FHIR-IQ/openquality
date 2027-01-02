@@ -136,8 +136,7 @@ set their CQL needs, with the libraries they depend on, and writes them to `.cac
 - With `--server https://tx.fhir.org/r4`, from HL7's public terminology server, which holds many VSAC sets
   and needs no key. It is a shared test server: use it to develop, and use VSAC for anything you report.
   `oq` asks for the US edition of SNOMED CT. Without that the server uses the International edition and leaves
-  out US-only codes. Its response carries a warning that names them, but `oq` does not show such warnings, and
-  does not check which edition a server used. Older versions of `oq` did not ask for
+  out US-only codes. `oq` does not check which edition a server used. Older versions of `oq` did not ask for
   the US edition, and `oq` keeps what they downloaded. If you used one with this server, delete
   `.cache/valuesets/` and `.cache/cms125/`, and download again.
 - With `--upstream <dir>`, from a local checkout of
@@ -149,6 +148,12 @@ The command exits with an error if a set is missing, if a package includes a lib
 `library Name version '1.0.0'`; CQL also allows an indent, a quoted or qualified name, and no version.
 `hospital-at-home-eligibility` in `measures/community` does the second, so a run over that directory gets the other sets
 and still ends with an error.
+
+A terminology server can leave codes out of a set when its version of the code system does not have them. When
+the server says so the way `tx.fhir.org` does, the command prints how many codes are missing from each set. The
+saved file in `.cache/valuesets/` names them. This is a warning only: the set still counts as present, the exit
+code does not change, and `oq test` and `oq score` use the set without repeating the warning. A patient with only
+such a code is not found by that set.
 
 An expansion changes from one VSAC release to the next, so record which release you used beside any result.
 

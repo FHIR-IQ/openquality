@@ -6,7 +6,8 @@ export interface ExpandedValueSet {
   resourceType: 'ValueSet'
   url: string
   version?: string
-  expansion?: { timestamp?: string; total?: number; contains?: unknown[] }
+  expansion?: { timestamp?: string; total?: number; contains?: unknown[]; extension?: { url?: string; valueReference?: { reference?: string } }[] }
+  contained?: { resourceType?: string; id?: string; issue?: { code?: string }[] }[]
   compose?: { include?: { system?: string; concept?: { code?: string }[]; valueSet?: string[]; filter?: unknown[] }[]; exclude?: unknown[] }
 }
 
@@ -48,6 +49,20 @@ export function isWhole(valueSet: ExpandedValueSet | undefined): boolean {
 /** A value set with no codes is treated as absent: evaluating against it silently answers "no". */
 export function hasCodes(valueSet: ExpandedValueSet | undefined): boolean {
   return valueSet !== undefined && size(valueSet) > 0
+}
+
+const EXPANSION_ISSUE = 'http://hl7.org/fhir/StructureDefinition/expansion-issue'
+
+/**
+ * How many codes the server said it left out of the expansion, because their code
+ * system does not have them. tx.fhir.org gives one `code-invalid` issue for each
+ * code, and repeats the whole list on every page. A server need not say anything.
+ */
+export function codesLeftOut(valueSet: ExpandedValueSet | undefined): number {
+  const outcomes = (valueSet?.expansion?.extension ?? []).filter((e) => e.url === EXPANSION_ISSUE).map((e) => e.valueReference?.reference)
+  return (valueSet?.contained ?? [])
+    .filter((r) => r.resourceType === 'OperationOutcome' && outcomes.includes(`#${r.id}`))
+    .reduce((n, r) => n + (r.issue ?? []).filter((i) => i.code === 'code-invalid').length, 0)
 }
 
 /** Adds a ValueSet, or every ValueSet in a Bundle. The larger expansion wins. */
