@@ -231,13 +231,14 @@
       <a href="/discuss">Discuss</a>
       <a href="#levels">Levels</a>
       <a href="#status">Status</a>
+      <a href="#updates">Updates</a>
     </div>
     <a class="btn" href="https://github.com/FHIR-IQ/openquality">GitHub</a>
   </div>
 </nav>
 
 <header class="wrap">
-  <div class="status-pill"><span class="dot"></span> Seed corpus shipped &middot; 52 CMS eCQM packages, provenance verified in CI &middot; registry planned</div>
+  <div class="status-pill"><span class="dot"></span> 52 CMS measures for 2026, and five 2027 drafts &middot; now with test cases you can run</div>
   <h1>OPEN<br>QUALITY</h1>
   <p class="lede">
     An open corpus of healthcare quality measures — and a shared record of what
@@ -458,15 +459,23 @@
       </tr>
       <tr>
         <td><code>oq</code> CLI</td><td class="state shipped">shipped</td>
-        <td><code>oq validate</code>, <code>oq validate-all</code>, <code>oq pack</code>, <code>oq fhir-package</code>, <code>oq fhir-bundle</code>. Deterministic, content-addressed tarballs and CRMI Bundles.</td>
+        <td>Checks a package, writes it as a FHIR package or a CRMI Bundle, and runs it. Used from a clone of the repository.</td>
+      </tr>
+      <tr>
+        <td>Running measures</td><td class="state shipped">shipped</td>
+        <td><code>oq test</code> compares a measure with its published test cases, and <code>oq score</code> runs measures over your own patient files. It uses an open source engine, and its results are not for reporting. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md">How to run measures</a>.</td>
       </tr>
       <tr>
         <td>Seed corpus</td><td class="state shipped">shipped</td>
-        <td>52 CMS eCQM packages for the 2026 reporting year, each with the copyright and disclaimer text its Measure carries, and the 17 shared CQL libraries they depend on as packages of their own, provenance pinned to the upstream commit and re-verified byte-for-byte in CI on every change.</td>
+        <td>52 CMS eCQM packages for the 2026 reporting year, each with the copyright and disclaimer text its Measure carries, and the 17 shared CQL libraries they depend on as packages of their own, provenance pinned to the upstream commit and re-verified byte-for-byte in CI on every change. Each measure has the synthetic test cases published with it.</td>
+      </tr>
+      <tr>
+        <td>2027 drafts</td><td class="state shipped">shipped</td>
+        <td>Five draft CMS measures for the 2027 annual update, for testing only. <a href="https://github.com/FHIR-IQ/openquality/tree/main/measures/cms-fhir-2027-draft">See the drafts</a>.</td>
       </tr>
       <tr>
         <td>Knowledge corpus</td><td class="state shipped">seeded</td>
-        <td>Typed interpretation issues, defects, and test cases, pinned to measure versions. Thirteen entries so far: five on one measure, eight about the corpus itself. Growing it is the point, and the ask.</td>
+        <td>Typed interpretation issues, defects, and test cases, pinned to measure versions. The <a href="/library">library</a> lists every entry. Most measures have none yet. Growing it is the point, and the ask.</td>
       </tr>
       <tr>
         <td>MCP server</td><td class="state shipped">shipped</td>
@@ -474,7 +483,7 @@
       </tr>
       <tr>
         <td>Deep validators</td><td class="state">next</td>
-        <td>CQL&#8209;to&#8209;ELM, FHIR profile validation, SQL parsing, VSAC resolution. Level 2 needs these.</td>
+        <td>CQL&#8209;to&#8209;ELM, FHIR profile validation, SQL parsing, VSAC resolution. Level 2 needs these. Running a measure does not change its level.</td>
       </tr>
       <tr>
         <td>Registry</td><td class="state">planned</td>
@@ -492,8 +501,46 @@
 
 Checked 69 packages, 0 below Level 1
 
-<span class="c"># cql.translate, fhir.validate, and sql.parse will run on publish.</span>
-<span class="c"># They do not exist yet, which is why nothing is Level 2.</span></div>
+<span class="p">$</span> pnpm run-cms125
+
+CMS125 published test cases: 66 of 66 match
+
+<span class="c"># The checks for Level 2 (cql.translate, fhir.validate, sql.parse)</span>
+<span class="c"># do not exist yet, which is why nothing is Level 2.</span></div>
+</section>
+
+<section id="updates" class="wrap">
+  <div class="sec-head">
+    <h2>Latest updates</h2>
+    <span class="sec-note"><a href="/changelog">Full changelog</a></span>
+  </div>
+  <table>
+    <thead>
+      <tr><th>Date</th><th>What changed</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>January 2027</td>
+        <td><strong>Connectathon guide.</strong> How to take part in HL7 FHIR Connectathon 44, online, January 12&ndash;14. <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/connectathon-guide.md">Read the guide</a>.</td>
+      </tr>
+      <tr>
+        <td>January 2027</td>
+        <td><strong>Five 2027 draft measures</strong>, written for US Quality Core. <code>oq test</code> can run measures written for it.</td>
+      </tr>
+      <tr>
+        <td>January 2027</td>
+        <td><strong>Value sets from tx.fhir.org.</strong> <code>oq</code> now asks for the US edition of SNOMED CT. If you downloaded from that server before, <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/running-measures.md#value-sets">download again</a>.</td>
+      </tr>
+      <tr>
+        <td>December 2026</td>
+        <td><strong>Measures you can run.</strong> The 52 measures for 2026 have their published test cases, and one command runs <a href="https://github.com/FHIR-IQ/openquality/blob/main/docs/run-cms125.md">CMS125</a>.</td>
+      </tr>
+      <tr>
+        <td>December 2026</td>
+        <td><strong>Each measure&rsquo;s own notices.</strong> Every imported measure carries its copyright and disclaimer text. Before, they were labelled CC0-1.0.</td>
+      </tr>
+    </tbody>
+  </table>
 </section>
 
 <section class="wrap">

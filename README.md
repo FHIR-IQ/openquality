@@ -101,17 +101,18 @@ negotiate and no legacy vendor to pay for the right to discuss a measure in publ
 
 ## Status
 
-Pre-launch.
+Pre-launch. The [changelog](CHANGELOG.md) lists what is new.
 
 | Piece | State | What it is |
 |-------|-------|------------|
 | Package format | shipped | Manifest schema, conformance levels, license policy, content scanning, provenance |
 | Validation core | shipped | Validates a package directory and computes its level |
-| `oq` CLI | shipped | `oq validate`, `oq validate-all`, `oq pack`, `oq fhir-package`, `oq fhir-bundle` |
-| Seed corpus | shipped | 52 eCQM packages imported from cqframework, each with the copyright and disclaimer text its Measure carries, plus the 17 shared CQL libraries they depend on as packages of their own, with a CI drift check. Each measure has the synthetic test cases upstream publishes for it; see [Running measures](docs/running-measures.md) |
+| `oq` CLI | shipped | Check a package (`validate`, `validate-all`), package it (`pack`, `fhir-package`, `fhir-bundle`) and run it (`test`, `test-all`, `test-sql`, `score`, `valuesets`) |
+| Running measures | shipped | `oq test` compares a measure's results with its published test cases, and `oq score` runs measures over your own patient files. Uses the open source engine `fqm-execution`; see [Running measures](docs/running-measures.md). Not for reporting |
+| Seed corpus | shipped | 52 eCQM packages imported from cqframework, each with the copyright and disclaimer text its Measure carries, plus the 17 shared CQL libraries they depend on as packages of their own, with a CI drift check. Each measure has the synthetic test cases upstream publishes for it |
 | 2027 drafts | shipped, for testing only | Five draft CMS measures for the 2027 annual update, in [`measures/cms-fhir-2027-draft/`](measures/cms-fhir-2027-draft/), generated and checked for drift the same way |
 | MCP server | shipped | Read-only, five tools, at `https://openquality.us/mcp`; see [below](#connecting-an-agent-or-ide-mcp) |
-| Deep validators | next | CQL to ELM, FHIR profile validation, SQL parsing, VSAC resolution |
+| Deep validators | next | CQL to ELM, FHIR profile validation, SQL parsing, VSAC resolution. `oq test` translates CQL, but that does not count towards a level yet |
 | Registry | planned | Publish, search, install |
 | Registry-hosted feedback | planned | The [`knowledge/`](knowledge/) corpus, searchable and writable from a web UI instead of a pull request |
 
@@ -129,9 +130,11 @@ This is a single repository, laid out so the intent is legible at a glance.
 | [`measures/`](measures/) | Measure package collections, indexed by data model and year |
 | [`knowledge/`](knowledge/) | The interpretation-issue corpus — questions, defects, and test cases per measure |
 | [`TERMINOLOGY.md`](TERMINOLOGY.md) | Which code systems may be redistributed, and with or without display text |
-| `packages/` | The tooling: `@openquality/core`, the `oq` CLI, the importer, and the MCP server (`@openquality/mcp`) |
+| `packages/` | The tooling: `@openquality/core`, the `oq` CLI, the importer, the runner, and the MCP server (`@openquality/mcp`) |
 | `site/` | The openquality.us front end, and the hosted MCP endpoint (`site/api/mcp.ts`) |
-| `docs/` | Design specs, implementation plans, the [connectathon scenario](docs/connectathon-clinical-reasoning.md), and its [participant guide](docs/connectathon-guide.md) |
+| [CHANGELOG.md](CHANGELOG.md) | What changed, by date |
+| `databricks/` | A notebook, agent skills and table descriptions for Databricks |
+| `docs/` | How to [run measures](docs/running-measures.md), design specs, implementation plans, the [connectathon scenario](docs/connectathon-clinical-reasoning.md), and its [participant guide](docs/connectathon-guide.md) |
 
 ## Try it
 
@@ -149,7 +152,16 @@ Expected output:
 Checked 69 packages, 0 below Level 1
 ```
 
-That is 52 measures and the 17 shared CQL libraries they depend on, each published once.
+That is 52 measures and the 17 shared CQL libraries they depend on, each published once. The
+warnings around that line are about included library versions, and are [known](knowledge/corpus/2026-008-included-library-versions-not-published.md).
+
+To run a measure and compare it with its published test cases:
+
+```bash
+pnpm run-cms125
+```
+
+The first run downloads 17 MB of value sets. [Run CMS125](docs/run-cms125.md) shows what you should see.
 
 ## Reading the corpus from a tool
 
