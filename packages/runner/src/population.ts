@@ -154,7 +154,7 @@ export async function scorePopulation(
   const measurePath = path('fhir/Measure')
   if (!cqlPath || !measurePath) throw new Error(`${manifest.id} has no CQL measure`)
   const root = parseHeader(await readFile(join(dir, cqlPath), 'utf8'))?.name
-  if (!root) throw new Error(`${cqlPath} declares no library name and version`)
+  if (!root) throw new Error(`oq cannot read a library name and version in ${cqlPath}`)
   const measure = JSON.parse(await readFile(join(dir, measurePath), 'utf8')) as MeasureResource & Json
   const sources = await sourcesFor(dir, manifest, corpus)
   // profiles.ts has no US Quality Core profiles, so those retrieves could find nothing and the counts would look like results.

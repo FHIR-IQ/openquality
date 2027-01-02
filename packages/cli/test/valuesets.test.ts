@@ -61,7 +61,7 @@ describe('runValueSets', () => {
     ])
   })
 
-  it.each(['library L', `library "L" version '1.0.0'`])('fails and names the file, in a package or its dependency, when it cannot read: %s', async (header) => {
+  it.each(['library L', "library a.L version '1.0.0'"])('fails and names the file, in a package or its dependency, when it cannot read: %s', async (header) => {
     await pkg('l', `${header}\nvalueset "Two": '${url(2)}'`)
     for (const name of ['l', 'm']) {
       lines = []

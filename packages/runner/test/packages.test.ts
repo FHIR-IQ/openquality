@@ -73,10 +73,10 @@ async function write(files: Record<string, unknown>): Promise<string> {
   return dir
 }
 
-const cqlPackage = (measure: object, tests: Record<string, object> = {}) =>
+const cqlPackage = (measure: object, tests: Record<string, object> = {}, cql = CQL) =>
   write({
     'openquality.yaml': 'id: example/cql\nversion: 1.0.0\nlicense: MIT\nmeasure:\n  title: Example\nartifacts:\n  - path: cql/Example.cql\n    type: cql\n  - path: fhir/Measure.json\n    type: fhir/Measure\n',
-    'cql/Example.cql': CQL, 'fhir/Measure.json': measure,
+    'cql/Example.cql': cql, 'fhir/Measure.json': measure,
     ...Object.fromEntries(Object.entries(tests).map(([name, test]) => [`tests/${name}.json`, test])),
   })
 
@@ -91,6 +91,23 @@ describe('testPackage', () => {
     expect(result).toMatchObject({ id: 'example/cql', cases: 3, matched: 1 })
     expect(result.mismatched).toEqual([{ name: 'wrong', differences: [{ group: 0, population: 'numerator', expected: 1, actual: 0 }] }])
     expect(result.unscored).toEqual([{ name: 'broken', reason: expect.stringMatching(/^the engine stopped: .+/) }])
+  })
+})
+
+describe('the library declaration', () => {
+  const headed = (header: string) => CQL.replace("library Example version '1.0.0'", header)
+  const good = bundle(patient('p1', true), report(1))
+
+  it.each([`library "Example" version '1.0.0'`, "  /* draft */ library Example // v1\n  version '1.0.0'"])('runs a package that writes it as %j', async (header) => {
+    const dir = await cqlPackage(MEASURE('proportion'), { good }, headed(header))
+    expect(await testPackage(dir, new Map(), MODELS, [])).toMatchObject({ cases: 1, matched: 1, compileErrors: [] })
+  })
+
+  it.each(['library Example', "library a.Example version '1.0.0'"])('says what it cannot read, not that it is absent: %s', async (header) => {
+    const dir = await cqlPackage(MEASURE('proportion'), { good }, headed(header))
+    const reason = 'oq cannot read a library name and version in cql/Example.cql'
+    expect((await testPackage(dir, new Map(), MODELS, [])).blocked).toBe(reason)
+    await expect(scorePopulation(dir, new Map(), MODELS, [], dir, ['2026-01-01', '2026-12-31'])).rejects.toThrow(reason)
   })
 })
 

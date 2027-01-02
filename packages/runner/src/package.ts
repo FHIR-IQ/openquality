@@ -82,7 +82,7 @@ export async function testPackage(
   // A package of SQL views, for example. There is nothing here for a CQL engine to run.
   if (!cqlPath) return { ...empty, dir, id: manifest.id }
   const root = parseHeader(await readFile(join(dir, cqlPath), 'utf8'))?.name
-  if (!root) return { ...empty, dir, id: manifest.id, blocked: `${cqlPath} declares no library name and version` }
+  if (!root) return { ...empty, dir, id: manifest.id, blocked: `oq cannot read a library name and version in ${cqlPath}` }
   const { sources, models: known, blocked } = await withShared(await sourcesFor(dir, manifest, corpus), models)
   if (blocked) return { ...empty, dir, id: manifest.id, blocked }
 

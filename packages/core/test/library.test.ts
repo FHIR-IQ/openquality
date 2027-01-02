@@ -40,6 +40,11 @@ describe('checkLibraryIdentity', () => {
     expect(wrongVersion[0]!.message).toMatch(/4\.4\.000/)
   })
 
+  it('says what it cannot read when the header has no version', () => {
+    const [finding] = checkLibraryIdentity(manifest(), sources({ 'cql/FHIRHelpers.cql': 'library FHIRHelpers\n' }))
+    expect(finding!.message).toMatch(/has no library name and version that oq can read$/)
+  })
+
   it('requires exactly one CQL artifact', () => {
     const none = checkLibraryIdentity(manifest({ artifacts: [] }), sources({}))
     const two = checkLibraryIdentity(
