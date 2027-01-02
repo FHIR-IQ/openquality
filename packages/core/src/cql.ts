@@ -48,13 +48,11 @@ export function parseHeader(cql: string): CqlHeader | undefined {
   const tokens = source.matchAll(TOKEN)
   const next = (): string => tokens.next().value?.[0] ?? ''
   let library = next()
+  // The CQL guide shows words after a directive's value, which its grammar does not allow, so skip to the next one.
   while (library === '#') {
     next()
-    library = next()
-    if (library === ':') {
-      next()
-      library = next()
-    }
+    do library = next()
+    while (library && library !== '#' && library !== 'library')
   }
   const [name, keyword, version] = [next(), next(), next()]
   if (library !== 'library' || !/^(\w+|"\w+"|`\w+`)$/.test(name) || keyword !== 'version' || !/^'.+'$/s.test(version)) return undefined

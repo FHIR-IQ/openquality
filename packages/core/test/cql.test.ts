@@ -14,6 +14,8 @@ describe('parseHeader', () => {
     "/*\nlibrary Old version '0.1.0'\n*/\nlibrary L version '1.0.0'",
     "library L version '1.0.0'\n/*\nusing FHIR version '3.0.0'\n*/",
     "#AllowFluent\nlibrary L version '1.0.0'",
+    "#DefaultComparisonPrecision: 'minutes' check included libraries\nlibrary L version '1.0.0'",
+    "#AllowFluent\n#library: 'library Old'\nlibrary L version '1.0.0'",
     "#DefaultComparisonPrecision: 'minutes'\n#Other: minutes\n#AllowFluent\nlibrary L version '1.0.0'",
   ])('reads %j', (cql) => {
     expect(parseHeader(`${cql}\nusing QICore version '6.0.0'\ndefine A: true`)).toEqual({ ...identity, model: 'QICore', modelVersion: '6.0.0' })
