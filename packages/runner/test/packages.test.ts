@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { parseManifest } from '@openquality/core'
+import { parseManifest, type CorpusPackage } from '@openquality/core'
 import { scorePopulation, testPackage, testSqlPackage } from '../src/index.js'
 
 // Whole packages, written to a temporary directory and run from there.
@@ -138,22 +138,33 @@ describe('CQL outside the cql/ folder', () => {
   const COMMON = (version: string, yes: boolean) => `library Common version '${version}'\ndefine "Yes": ${yes}`
   const USES = CQL.replace(/(\nusing FHIR[^\n]*)/, "$1\ninclude Common version '2.0.0'").replace(/define "?Numerator"?:/, '$& Common."Yes" and')
   const OLD = CQL.replace(/define "?Numerator"?:/, '$& false and')
-  it.each([
+  it.each<[string, string, string[], Record<string, string>?]>([
     ['an old include outside cql/, listed last', USES, ['cql/Example.cql', 'cql/Common.cql', 'archive/Common.cql']],
     ['an old include outside cql/, listed before the current one', USES, ['cql/Example.cql', 'archive/Common.cql', 'cql/Common.cql']],
+    ['an old include listed after the current one, when only the measure is in cql/', USES, ['cql/Example.cql', 'src/Common.cql', 'archive/Common.cql']],
     ['an old include listed after the current one, when neither is in cql/', USES, ['src/Example.cql', 'src/Common.cql', 'archive/Common.cql']],
     ['an old copy of the measure outside cql/', CQL, ['cql/Example.cql', 'archive/Example.cql']],
     ['an old copy of the measure, when neither is in cql/', CQL, ['src/Example.cql', 'archive/Example.cql']],
+    ['an old copy of the measure outside cql/, listed first', CQL, ['archive/Example.cql', 'cql/Example.cql']],
     ['an old copy of the measure in cql/ that is not listed', CQL, ['src/Example.cql']],
-  ])('does not run %s', async (_, example, paths) => {
+    ['an old include outside cql/, when a dependency has the current one', USES, ['cql/Example.cql', 'archive/Common.cql'], { 'cql/Common.cql': COMMON('2.0.0', true) }],
+    ['an old include that one dependency has outside cql/, when another has the current one', USES, ['cql/Example.cql'], { 'cql/Common.cql': COMMON('2.0.0', true), 'Common.cql': COMMON('1.0.0', false) }],
+    ['an old include of a dependency, when the current one is listed and no listed file is in cql/', USES, ['src/Example.cql', 'src/Common.cql'], { 'cql/Common.cql': COMMON('1.0.0', false) }],
+  ])('does not run %s', async (_, example, paths, provided = {}) => {
     const dir = await write({
-      'openquality.yaml': `id: example/two\nversion: 1.0.0\nlicense: MIT\nmeasure:\n  title: Example\nartifacts:\n${paths.map((path) => `  - path: ${path}\n    type: cql\n`).join('')}  - path: Measure.json\n    type: fhir/Measure\n`,
+      'openquality.yaml': `id: example/two\nversion: 1.0.0\nlicense: MIT\nmeasure:\n  title: Example\n${Object.keys(provided).length ? 'dependencies:\n' : ''}${Object.keys(provided).map((_, n) => `  - id: example/lib${n}\n    version: 1.0.0\n`).join('')}artifacts:\n${paths.map((path) => `  - path: ${path}\n    type: cql\n`).join('')}  - path: Measure.json\n    type: fhir/Measure\n`,
       ...Object.fromEntries(paths.map((path) => [path, path.includes('Common') ? COMMON(path.startsWith('archive') ? '1.0.0' : '2.0.0', !path.startsWith('archive')) : path.startsWith('archive') ? OLD : example])),
-      ...(paths.length === 1 ? { 'cql/Example.cql': OLD } : {}),
+      ...(paths.join() === 'src/Example.cql' ? { 'cql/Example.cql': OLD } : {}),
       'Measure.json': MEASURE('proportion'),
       'tests/good.json': bundle(patient('p1', true), report(1)),
     })
-    expect(await testPackage(dir, new Map(), MODELS, [])).toMatchObject({ cases: 1, matched: 1, compileErrors: [], rebound: [] })
+    const corpus = new Map<string, CorpusPackage>()
+    for (const [n, [path, cql]] of Object.entries(provided).entries()) {
+      const manifest = `id: example/lib${n}\nversion: 1.0.0\nlicense: MIT\nartifacts:\n  - path: ${path}\n    type: cql\n`
+      const parsed = parseManifest(manifest)
+      if (parsed.ok) corpus.set(`example/lib${n}@1.0.0`, { dir: await write({ 'openquality.yaml': manifest, [path]: cql }), manifest: parsed.manifest })
+    }
+    expect(await testPackage(dir, corpus, MODELS, [])).toMatchObject({ cases: 1, matched: 1, compileErrors: [], rebound: [] })
   })
 })
 
