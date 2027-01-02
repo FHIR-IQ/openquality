@@ -262,6 +262,9 @@ export interface IndexedFile {
   resource: Record<string, unknown>
 }
 
+/** What the index says about a resource. The FHIR package page names these, and says to fill each from a text property of that name. */
+const INDEX_FIELDS = ['resourceType', 'id', 'url', 'version', 'kind', 'type', 'supplements', 'content']
+
 /** The `.index.json` a FHIR package carries so a consumer need not open every file. */
 export function buildPackageIndex(files: IndexedFile[]): Record<string, unknown> {
   return {
@@ -269,14 +272,7 @@ export function buildPackageIndex(files: IndexedFile[]): Record<string, unknown>
     files: files
       .map(({ filename, resource }) => ({
         filename,
-        resourceType: String(resource.resourceType ?? ''),
-        id: String(resource.id ?? ''),
-        url: String(resource.url ?? ''),
-        version: String(resource.version ?? ''),
-        // `kind` describes a Library's flavour and means nothing for anything
-        // else, so it is only emitted where it applies.
-        ...(resource.resourceType === 'Library' ? { kind: 'logic-library' } : {}),
-        type: String(resource.resourceType ?? ''),
+        ...Object.fromEntries(INDEX_FIELDS.filter((f) => typeof resource[f] === 'string').map((f) => [f, resource[f]])),
       }))
       .sort((a, b) => byCodeUnit(a.filename, b.filename)),
   }
