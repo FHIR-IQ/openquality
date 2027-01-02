@@ -78,9 +78,14 @@ writes. When two files have the same patient id, only the first is read, and the
 command reports the other. When at least one measure runs, it also names any
 file it could not use and why, and then exits with code 1. Such a file cannot be opened
 (a folder, for example), is not valid JSON, cannot be read as FHIR, has a
-Patient with no id, or is a `history` Bundle, which can hold several versions of a
-record and its deletion. A file without exactly one patient is also named, but does not
-change the exit code. Files whose names do not end
+Patient with no id, is a `history` Bundle, which can hold several versions of a
+record and its deletion, has an entry that deletes a record (`request.method` is `DELETE`), or
+has more than one entry of the same resource type with the same id, or more than one with the
+same `fullUrl`, among the resource types the measure reads. `oq`
+does not choose between versions. Records merged from two systems can share an id too, and
+such a file is also refused. Any other file with no patient, or with
+several that are all different, is named too but does not change the exit code, even when it
+deletes a record or repeats one. Files whose names do not end
 in `.json`, such as `.ndjson`, are not read, and the command lists them, except names
 that start with a dot. It warns when no patient is in the initial
 population, which often means that the period does not match the data.

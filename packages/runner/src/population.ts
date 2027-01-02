@@ -45,6 +45,20 @@ export interface PopulationScore extends Preparation {
 type Json = Record<string, any>
 
 /**
+ * The type of a resource the entries hold more than once, by id or by fullUrl.
+ * FHIR lets a Bundle hold several versions of a resource, and nothing in it has to say which is current.
+ */
+function repeatedType(entries: { fullUrl?: string; resource: Json }[]): string | undefined {
+  const named = new Set<string>()
+  for (const { fullUrl, resource } of entries) {
+    const names = new Set([fullUrl, resource.id && `${resource.resourceType}/${resource.id}`].filter(Boolean) as string[])
+    if ([...names].some((name) => named.has(name))) return resource.resourceType
+    for (const name of names) named.add(name)
+  }
+  return undefined
+}
+
+/**
  * A patient Bundle as an engine needs it. Synthea and other exporters link
  * entries by `urn:uuid:`, which logic that follows `Encounter/123` cannot
  * resolve, and QI-Core logic selects resources by profile (see profiles.ts).
@@ -57,8 +71,12 @@ export function readPatient(bundle: Json | null, types: ReadonlySet<string>): { 
   const all: Json[] = Array.isArray(bundle?.entry) ? bundle.entry : []
   const entries = all.filter((e) => e?.resource) as { fullUrl?: string; resource: Json }[]
   const patients = entries.filter((e) => e.resource.resourceType === 'Patient')
+  // Two versions of one patient are still one patient, and they would be missing from the counts.
+  const repeated = repeatedType(patients.length === 1 ? entries.filter((e) => types.has(e.resource.resourceType)) : patients)
+  if (repeated) return { unreadable: `more than one entry with the same id or fullUrl: ${repeated}` }
   if (patients.length !== 1) return undefined
   if (!patients[0].resource.id) return { unreadable: 'its Patient has no id' }
+  if (all.some((e) => e?.request?.method === 'DELETE')) return { unreadable: 'it deletes a record' }
   const local = new Map(entries.filter((e) => e.fullUrl?.startsWith('urn:')).map((e) => [e.fullUrl!, `${e.resource.resourceType}/${e.resource.id}`]))
   const relink = (node: unknown): unknown => {
     if (Array.isArray(node)) return node.map(relink)

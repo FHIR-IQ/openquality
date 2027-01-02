@@ -55,10 +55,30 @@ describe('reading a patient', () => {
     const types = new Set(['Patient', 'Encounter'])
     expect(readPatient({ entry: [...entry, { fullUrl: 'urn:uuid:9', request: { method: 'GET', url: 'Patient/p1' } }, null] }, types)).toEqual(readPatient({ entry }, types))
   })
-  it('refuses a bundle with no patient or with two', () => {
+  it('passes over a bundle with no patient or with two different ones', () => {
     expect(readPatient({ entry: entry.slice(1) }, new Set())).toBeUndefined()
-    expect(readPatient({ entry: [entry[0], entry[0]] }, new Set())).toBeUndefined()
+    expect(readPatient({ entry: [...entry, { resource: { resourceType: 'Patient', id: 'p2' } }, entry[1]] }, new Set(['Patient', 'Encounter']))).toBeUndefined()
+    expect(readPatient({ entry: [{ request: { method: 'DELETE', url: 'Patient/p1' } }] }, new Set())).toBeUndefined()
     expect(readPatient({ entry: {} }, new Set())).toBeUndefined()
+  })
+  it('refuses more than one version of a resource the logic retrieves, by id or by fullUrl', () => {
+    const types = new Set(['Patient', 'Encounter'])
+    const reason = { unreadable: 'more than one entry with the same id or fullUrl: Encounter' }
+    expect(readPatient({ entry: [...entry, { resource: { resourceType: 'Encounter', id: 'e1', meta: { versionId: '2' } } }] }, types)).toEqual(reason)
+    expect(readPatient({ entry: [...entry, { fullUrl: 'urn:uuid:e', resource: { resourceType: 'Encounter' } }] }, types)).toEqual(reason)
+    expect(readPatient({ entry: [...entry, entry[2]] }, types)).toEqual(readPatient({ entry }, types))
+    expect(readPatient({ entry: [entry[0], { resource: { resourceType: 'Encounter', id: 'p1' } }] }, types)).toMatchObject({ patient: 'p1' })
+    const noIds = [{ resource: { resourceType: 'Encounter' } }, { resource: { resourceType: 'Encounter' } }]
+    expect(readPatient({ entry: [entry[0], ...noIds] }, types)).toMatchObject({ patient: 'p1', bundle: { entry: { length: 3 } } })
+  })
+  it('refuses more than one version of the patient, by id or by fullUrl', () => {
+    const reason = { unreadable: 'more than one entry with the same id or fullUrl: Patient' }
+    const { fullUrl, resource } = entry[0] as { fullUrl: string; resource: object }
+    expect(readPatient({ entry: [...entry, { resource: { ...resource, meta: { versionId: '2' } } }] }, new Set(['Patient']))).toEqual(reason)
+    expect(readPatient({ entry: [...entry, { fullUrl, resource: { resourceType: 'Patient' } }] }, new Set(['Patient']))).toEqual(reason)
+  })
+  it.each(['batch', 'transaction'])('refuses a %s bundle that deletes a record', (type) => {
+    expect(readPatient({ type, entry: [...entry, { request: { method: 'DELETE', url: 'Encounter/e1' } }] }, new Set(['Patient']))).toEqual({ unreadable: 'it deletes a record' })
   })
   it('takes the types from the retrieves in the compiled logic', () => {
     const elm = { library: { statements: { def: [{ expression: { type: 'Query', source: [{ expression: { type: 'Retrieve', dataType: '{http://hl7.org/fhir}Encounter' } }] } }] } } }
