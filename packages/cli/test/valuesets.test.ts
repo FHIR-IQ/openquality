@@ -76,7 +76,7 @@ describe('runValueSets', () => {
     for (const name of ['l', 'm']) {
       await rename(join(root, name, 'cql', 'a.cql'), join(root, name, 'a.cql'))
       const manifest = join(root, name, 'openquality.yaml')
-      await writeFile(manifest, (await readFile(manifest, 'utf8')).replace('cql/a.cql', 'a.cql'))
+      await writeFile(manifest, (await readFile(manifest, 'utf8')).replace('cql/a.cql\n', 'a.cql\n').replace('type: cql\n', 'type: cql\n  - path: fhir/Measure.json\n    type: fhir/Measure\n'))
     }
     expect(await run(join(root, 'l'))).toBe(1)
     expect(lines.slice(0, 2)).toEqual([`0 of 1 needed value sets are in ${join(root, 'store')}`, `  missing: ${url(2)}`])

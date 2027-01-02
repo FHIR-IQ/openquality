@@ -51,13 +51,23 @@ export async function needSharedPackages(dirs: string[]): Promise<boolean> {
   return false
 }
 
-/** Reads the CQL in the package's `cql/` folder, then any that its manifest lists elsewhere. */
+/**
+ * Reads the CQL in the package's `cql/` folder and any that its manifest lists
+ * elsewhere. When two files declare one library, the last one read is used: the
+ * first file listed, which names the library to run, then `cql/`, then the rest.
+ */
 async function addSources(dir: string, sources: LibrarySources, unread: string[] = []): Promise<void> {
   const folder = (await readdir(join(dir, 'cql')).catch(() => [] as string[])).filter((file) => file.endsWith('.cql')).sort()
   const parsed = parseManifest(await readFile(join(dir, 'openquality.yaml'), 'utf8').catch(() => ''))
-  const listed = parsed.ok ? parsed.manifest.artifacts.filter((a) => a.type === 'cql').map((a) => a.path) : []
-  for (const path of new Set([...folder.map((file) => join(dir, 'cql', file)), ...listed.map((path) => join(dir, path))])) {
-    const cql = await readFile(path, 'utf8').catch(() => '')
+  const listed = parsed.ok ? parsed.manifest.artifacts.filter((a) => a.type === 'cql').map((a) => join(dir, a.path)) : []
+  const inFolder = folder.map((file) => join(dir, 'cql', file))
+  const elsewhere = listed.filter((path) => !inFolder.includes(path)).reverse()
+  const rest = [...elsewhere, ...inFolder].filter((path) => path !== listed[0])
+  for (const path of [...rest, ...listed.slice(0, 1)]) {
+    const cql = await readFile(path, 'utf8').catch((error) => {
+      if (inFolder.includes(path)) throw error
+      return ''
+    })
     const header = parseHeader(cql)
     if (header) sources.set(header.name, cql)
     else unread.push(path)

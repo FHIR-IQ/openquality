@@ -127,6 +127,34 @@ describe('CQL outside the cql/ folder', () => {
     const corpus = new Map([['example/lib@1.0.0', { dir: lib, manifest: parsed.manifest }]])
     expect(await testPackage(dir, corpus, MODELS, [])).toMatchObject({ cases: 1, matched: 1, compileErrors: [] })
   })
+
+  it('stops when a file in cql/ cannot be read, and does not go on without it', async () => {
+    const dir = await cqlPackage(MEASURE('proportion'), { good: bundle(patient('p1', true), report(1)) })
+    await mkdir(join(dir, 'cql', 'Shared.cql'))
+    await expect(testPackage(dir, new Map(), MODELS, [])).rejects.toThrow('EISDIR')
+  })
+
+  // Each old file would change the result: a library the measure includes, or the measure's own.
+  const COMMON = (version: string, yes: boolean) => `library Common version '${version}'\ndefine "Yes": ${yes}`
+  const USES = CQL.replace(/(\nusing FHIR[^\n]*)/, "$1\ninclude Common version '2.0.0'").replace(/define "?Numerator"?:/, '$& Common."Yes" and')
+  const OLD = CQL.replace(/define "?Numerator"?:/, '$& false and')
+  it.each([
+    ['an old include outside cql/, listed last', USES, ['cql/Example.cql', 'cql/Common.cql', 'archive/Common.cql']],
+    ['an old include outside cql/, listed before the current one', USES, ['cql/Example.cql', 'archive/Common.cql', 'cql/Common.cql']],
+    ['an old include listed after the current one, when neither is in cql/', USES, ['src/Example.cql', 'src/Common.cql', 'archive/Common.cql']],
+    ['an old copy of the measure outside cql/', CQL, ['cql/Example.cql', 'archive/Example.cql']],
+    ['an old copy of the measure, when neither is in cql/', CQL, ['src/Example.cql', 'archive/Example.cql']],
+    ['an old copy of the measure in cql/ that is not listed', CQL, ['src/Example.cql']],
+  ])('does not run %s', async (_, example, paths) => {
+    const dir = await write({
+      'openquality.yaml': `id: example/two\nversion: 1.0.0\nlicense: MIT\nmeasure:\n  title: Example\nartifacts:\n${paths.map((path) => `  - path: ${path}\n    type: cql\n`).join('')}  - path: Measure.json\n    type: fhir/Measure\n`,
+      ...Object.fromEntries(paths.map((path) => [path, path.includes('Common') ? COMMON(path.startsWith('archive') ? '1.0.0' : '2.0.0', !path.startsWith('archive')) : path.startsWith('archive') ? OLD : example])),
+      ...(paths.length === 1 ? { 'cql/Example.cql': OLD } : {}),
+      'Measure.json': MEASURE('proportion'),
+      'tests/good.json': bundle(patient('p1', true), report(1)),
+    })
+    expect(await testPackage(dir, new Map(), MODELS, [])).toMatchObject({ cases: 1, matched: 1, compileErrors: [], rebound: [] })
+  })
 })
 
 describe('scorePopulation', () => {
