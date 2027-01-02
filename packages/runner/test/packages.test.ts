@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { parseManifest } from '@openquality/core'
 import { scorePopulation, testPackage, testSqlPackage } from '../src/index.js'
 
 // Whole packages, written to a temporary directory and run from there.
@@ -108,6 +109,23 @@ describe('the library declaration', () => {
     const reason = 'oq cannot read a library name and version in cql/Example.cql'
     expect((await testPackage(dir, new Map(), MODELS, [])).blocked).toBe(reason)
     await expect(scorePopulation(dir, new Map(), MODELS, [], dir, ['2026-01-01', '2026-12-31'])).rejects.toThrow(reason)
+  })
+})
+
+describe('CQL outside the cql/ folder', () => {
+  it('is run, in a package and in one it depends on', async () => {
+    const list = (...paths: string[]) => `artifacts:\n${paths.map((path) => `  - path: ${path}\n    type: ${path.endsWith('.cql') ? 'cql' : 'fhir/Measure'}\n`).join('')}`
+    const lib = await write({ 'openquality.yaml': `id: example/lib\nversion: 1.0.0\nlicense: MIT\n${list('Shared.cql')}`, 'Shared.cql': "library Shared version '1.0.0'\ndefine \"Yes\": true" })
+    const dir = await write({
+      'openquality.yaml': `id: example/root\nversion: 1.0.0\nlicense: MIT\nmeasure:\n  title: Example\ndependencies:\n  - id: example/lib\n    version: 1.0.0\n${list('src/Example.cql', 'Measure.json')}`,
+      'src/Example.cql': CQL.replace(/(\nusing FHIR[^\n]*)/, "$1\ninclude Shared version '1.0.0'"),
+      'Measure.json': MEASURE('proportion'),
+      'tests/good.json': bundle(patient('p1', true), report(1)),
+    })
+    const parsed = parseManifest(readFileSync(join(lib, 'openquality.yaml'), 'utf8'))
+    if (!parsed.ok) throw new Error('the library manifest does not parse')
+    const corpus = new Map([['example/lib@1.0.0', { dir: lib, manifest: parsed.manifest }]])
+    expect(await testPackage(dir, corpus, MODELS, [])).toMatchObject({ cases: 1, matched: 1, compileErrors: [] })
   })
 })
 

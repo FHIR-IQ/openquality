@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rename, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -70,6 +70,26 @@ describe('runValueSets', () => {
     }
     // The sets that are known are still handled.
     expect(lines).toContain(`  missing: ${url(1)}`)
+  })
+
+  it('reads CQL that the manifest lists outside cql/, in a package or its dependency', async () => {
+    for (const name of ['l', 'm']) {
+      await rename(join(root, name, 'cql', 'a.cql'), join(root, name, 'a.cql'))
+      const manifest = join(root, name, 'openquality.yaml')
+      await writeFile(manifest, (await readFile(manifest, 'utf8')).replace('cql/a.cql', 'a.cql'))
+    }
+    expect(await run(join(root, 'l'))).toBe(1)
+    expect(lines.slice(0, 2)).toEqual([`0 of 1 needed value sets are in ${join(root, 'store')}`, `  missing: ${url(2)}`])
+    lines = []
+    expect(await run(join(root, 'm'))).toBe(1)
+    expect(lines[0]).toBe(`0 of 2 needed value sets are in ${join(root, 'store')}`)
+  })
+
+  it('fails and names a CQL file that the manifest lists and the package does not have', async () => {
+    await pkg('q', "library Q version '1.0.0'")
+    await writeFile(join(root, 'q', 'openquality.yaml'), `id: x/q\nversion: 1.0.0\nlicense: MIT\nartifacts:\n  - path: gone.cql\n    type: cql\n`)
+    expect(await run(join(root, 'q'))).toBe(1)
+    expect(lines[0]).toBe(`${join(root, 'q')}: oq cannot read a library name and version in ${join(root, 'q', 'gone.cql')}, so its list of value sets may not be complete`)
   })
 
   it('fails on a manifest that does not parse', async () => {
