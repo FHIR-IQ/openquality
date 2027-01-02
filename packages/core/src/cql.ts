@@ -48,18 +48,23 @@ export interface LocatedInclude extends CqlInclude {
 }
 
 /**
- * Every include in the source, whatever its layout. CQL puts includes before
- * the first definition, so reading stops there.
+ * The includes in the source, whatever their layout. CQL puts includes before
+ * the first definition, so reading stops there. Inside braces or after a dot,
+ * `include`, `define` and `context` are names.
  */
 export function locateIncludes(cql: string): LocatedInclude[] {
   const tokens = [...stripComments(cql).matchAll(TOKEN)].map((m) => ({ text: m[0], start: m.index, end: m.index + m[0].length }))
   const unquoted = (text: string) => (/^["`']/.test(text) ? text.slice(1, -1) : text)
   const isName = (text?: string) => text !== undefined && /^["`\w]/.test(text)
   const found: LocatedInclude[] = []
-  // Before a colon, either word is the name of a tuple element.
-  const ends = (i: number) => ['define', 'context'].includes(tokens[i].text) && tokens[i + 1]?.text !== ':'
-  for (let i = 0; i < tokens.length && !ends(i); i++) {
-    if (tokens[i].text !== 'include' || !isName(tokens[i + 1]?.text)) continue
+  let depth = 0
+  for (let i = 0; i < tokens.length; i++) {
+    const { text } = tokens[i]
+    if (text === '{') depth++
+    if (text === '}') depth--
+    if (depth > 0 || tokens[i - 1]?.text === '.') continue
+    if (text === 'define' || text === 'context') break
+    if (text !== 'include' || !isName(tokens[i + 1]?.text)) continue
     const first = ++i
     while (tokens[i + 1]?.text === '.' && isName(tokens[i + 2]?.text)) i += 2
     const include: LocatedInclude = { library: unquoted(tokens[i].text) }

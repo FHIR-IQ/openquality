@@ -76,9 +76,9 @@ export const withoutPackageNames = (cql: string): string =>
   locateIncludes(cql).reduceRight((text, { packageAt }) => (packageAt ? text.slice(0, packageAt[0]) + text.slice(packageAt[1]) : text), cql)
 
 /**
- * Libraries the translator included that `parseIncludes` does not read. None is
- * known. No check would see one, so the library behind the name could be the
- * wrong one.
+ * Libraries the translator included that `parseIncludes` does not read, such as
+ * a name written with escapes. No other check would see one, so the library
+ * behind the name could be the wrong one.
  */
 function unreadIncludes(cql: string, elm: ElmDocument): string[] {
   const read = parseIncludes(cql).map((i) => i.library)

@@ -53,7 +53,12 @@ describe('parseIncludes', () => {
     ])
   })
 
-  it.each(["codesystem `a/*b`: 'urn:x'", 'parameter P default Tuple { context: 1, define: 2 }'])('reads an include after %s', (before) => {
+  it.each([
+    "codesystem `a/*b`: 'urn:x'",
+    'parameter P default Tuple { context: 1, define: 2, include: 3 }',
+    'parameter P Tuple { context Integer, define Integer, include Integer }',
+    'parameter P default Q.context parameter R default Q.include',
+  ])('reads an include after %s', (before) => {
     expect(parseIncludes(`${before}\ninclude A version '1'`)).toEqual([{ library: 'A', version: '1' }])
   })
 
