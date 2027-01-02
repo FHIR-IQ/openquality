@@ -51,11 +51,11 @@ export function describeFiles(scores: PopulationScore[], files: string[], write:
     if (sorted.length > 0) write(`${label}, not read: ${sorted.join(', ')}`)
   }
   list('Files without exactly one patient', scores.flatMap((s) => s.skipped))
-  list('WARNING: files that are not valid JSON', scores.flatMap((s) => s.unreadable))
+  list('WARNING: files that could not be used', scores.flatMap((s) => s.unreadable))
   list('Files whose names do not end in .json', files.filter((f) => !f.endsWith('.json') && !f.startsWith('.')))
 }
 
-/** Exit code 0 only when every measure ran, every file was valid JSON, and every patient was evaluated. */
+/** Exit code 0 only when every measure ran, every file could be used, and every patient was evaluated. */
 export async function runScore(
   dirs: string[],
   options: { corpus: string[]; valuesets?: string[]; patients: string; period: string; jobs?: number; json?: string; sexFromBirthsex?: boolean },

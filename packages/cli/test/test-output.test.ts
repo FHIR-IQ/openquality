@@ -97,7 +97,7 @@ describe('a score', () => {
   })
 
   const scored = (...counts: Record<string, number>[]): PopulationScore => ({
-    ...emptyPreparation(), id: 'a', title: 'A', directionCorrected: false, sexNotStated: 0, skipped: ['two.json'], unreadable: ['bad.json'], patients: 2, failed: [],
+    ...emptyPreparation(), id: 'a', title: 'A', directionCorrected: false, sexNotStated: 0, skipped: ['two.json'], unreadable: ['bad.json (not valid JSON)'], patients: 2, failed: [],
     groups: counts.map((c) => ({ counts: c, gaps: [] })),
   })
   const printed = (print: (write: (line: string) => void) => void) => {
@@ -115,7 +115,7 @@ describe('a score', () => {
     const text = printed((write) => describeFiles([scored(), scored()], ['.DS_Store', 'bad.json', 'more.ndjson', 'ok.json', 'two.json'], write))
     expect(text.split('\n')).toEqual([
       'Files without exactly one patient, not read: two.json',
-      'WARNING: files that are not valid JSON, not read: bad.json',
+      'WARNING: files that could not be used, not read: bad.json (not valid JSON)',
       'Files whose names do not end in .json, not read: more.ndjson',
     ])
   })

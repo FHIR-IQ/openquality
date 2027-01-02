@@ -289,7 +289,7 @@ describe('library versions', () => {
   })
 })
 
-it('scores the other patients when one file is not valid JSON, and names that file', async () => {
+it('scores the other patients when some files cannot be used, and names each with why', async () => {
   const [dir, patients] = [await mkdtemp(join(tmpdir(), 'oq-package-')), await mkdtemp(join(tmpdir(), 'oq-patients-'))]
   await writeFile(join(dir, 'openquality.yaml'), 'id: example/a\nversion: 1.0.0\nlicense: MIT\nartifacts:\n  - path: cql/a.cql\n    type: cql\n  - path: a.json\n    type: fhir/Measure\n')
   await mkdir(join(dir, 'cql'))
@@ -297,9 +297,23 @@ it('scores the other patients when one file is not valid JSON, and names that fi
   await writeFile(join(dir, 'a.json'), JSON.stringify(MEASURE))
   await writeFile(join(patients, 'bad.json'), '{"resourceType": "Bundle", ')
   await writeFile(join(patients, 'null.json'), 'null')
+  await mkdir(join(patients, 'folder.json'))
+  const other = (extra: object, patient: object = { id: 'q' }, entry: object = {}) => JSON.stringify({ resourceType: 'Bundle', ...extra, entry: [{ ...entry, resource: { resourceType: 'Patient', ...patient } }] })
+  await writeFile(join(patients, 'history.json'), other({ type: 'history' }))
+  await writeFile(join(patients, 'noid.json'), other({}, {}))
+  await writeFile(join(patients, 'url.json'), other({}, { id: 'q' }, { fullUrl: 7 }))
+  await writeFile(join(patients, 'shape.json'), other({}, { id: 'q', category: { coding: 'private' } }))
   await writeFile(join(patients, 'ok.json'), JSON.stringify({ resourceType: 'Bundle', entry: [{ resource: { resourceType: 'Patient', id: 'p' } }] }))
   const score = await scorePopulation(dir, new Map(), MODELS, [], patients, ['2026-01-01', '2026-12-31'])
-  expect(score).toMatchObject({ patients: 1, unreadable: ['bad.json'], skipped: ['null.json'], groups: [{ counts: { 'initial-population': 1, numerator: 1 } }] })
+  const unreadable = [
+    'bad.json (not valid JSON)',
+    'folder.json (cannot be opened as a file)',
+    'history.json (a history Bundle)',
+    'noid.json (its Patient has no id)',
+    'shape.json (cannot be read as FHIR)',
+    'url.json (cannot be read as FHIR)',
+  ]
+  expect(score).toMatchObject({ patients: 1, unreadable, skipped: ['null.json'], groups: [{ counts: { 'initial-population': 1, numerator: 1 } }] })
 })
 
 it('pins the model files to a commit', () => {

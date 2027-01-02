@@ -34,7 +34,7 @@ export interface PopulationScore extends Preparation {
   sexNotStated: number
   /** Files that do not hold exactly one patient. */
   skipped: string[]
-  /** Files that are not valid JSON. Someone is missing from the counts. */
+  /** Files that could not be used, each with why. Someone is missing from the counts. */
   unreadable: string[]
   patients: number
   groups: GroupScore[]
@@ -48,13 +48,17 @@ type Json = Record<string, any>
  * A patient Bundle as an engine needs it. Synthea and other exporters link
  * entries by `urn:uuid:`, which logic that follows `Encounter/123` cannot
  * resolve, and QI-Core logic selects resources by profile (see profiles.ts).
+ * It can throw on content that is not valid FHIR.
  */
-export function readPatient(bundle: Json | null, types: ReadonlySet<string>): { patient: string; bundle: TestBundle } | undefined {
+export function readPatient(bundle: Json | null, types: ReadonlySet<string>): { patient: string; bundle: TestBundle } | { unreadable: string } | undefined {
+  // It can hold several versions of a record, and a deletion is an entry with no resource.
+  if (bundle?.type === 'history') return { unreadable: 'a history Bundle' }
   // FHIR allows an entry with only a request or response, and the file may be no Bundle at all.
   const all: Json[] = Array.isArray(bundle?.entry) ? bundle.entry : []
   const entries = all.filter((e) => e?.resource) as { fullUrl?: string; resource: Json }[]
   const patients = entries.filter((e) => e.resource.resourceType === 'Patient')
-  if (patients.length !== 1 || !patients[0].resource.id) return undefined
+  if (patients.length !== 1) return undefined
+  if (!patients[0].resource.id) return { unreadable: 'its Patient has no id' }
   const local = new Map(entries.filter((e) => e.fullUrl?.startsWith('urn:')).map((e) => [e.fullUrl!, `${e.resource.resourceType}/${e.resource.id}`]))
   const relink = (node: unknown): unknown => {
     if (Array.isArray(node)) return node.map(relink)
@@ -155,18 +159,33 @@ export async function scorePopulation(
   for (let i = 0; i < files.length; i += 10) {
     const batch = []
     for (const file of files.slice(i, i + 10)) {
-      const text = await readFile(join(patientsDir, file), 'utf8')
+      const text = await readFile(join(patientsDir, file), 'utf8').catch(() => undefined)
+      if (text === undefined) {
+        score.unreadable.push(`${file} (cannot be opened as a file)`)
+        continue
+      }
       let raw: Json | null
       try {
         raw = JSON.parse(text)
       } catch {
         // The parser's message quotes the file, which may be patient data.
-        score.unreadable.push(file)
+        score.unreadable.push(`${file} (not valid JSON)`)
         continue
       }
-      const read = readPatient(raw, types)
+      let read: ReturnType<typeof readPatient>
+      try {
+        read = readPatient(raw, types)
+      } catch {
+        // The error's message may quote the file too.
+        score.unreadable.push(`${file} (cannot be read as FHIR)`)
+        continue
+      }
       if (!read) {
         score.skipped.push(file)
+        continue
+      }
+      if ('unreadable' in read) {
+        score.unreadable.push(`${file} (${read.unreadable})`)
         continue
       }
       // The engine keys results by patient id, so a second file would be counted
