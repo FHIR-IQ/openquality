@@ -47,6 +47,7 @@ describe('every packaged Measure', () => {
         .filter((f) => f.path.endsWith('.json') && !/\/(package|\.index)\.json$/.test(f.path))
       const inPackage = expectLibrariesToResolve(files.map((f) => JSON.parse(f.content)), `${manifest.id} npm package`)
       expect(inPackage, manifest.id).toBe(inBundle)
+      for (const { resource } of bundle.entry) expect(resource.id, manifest.id).toMatch(/^[A-Za-z0-9.-]{1,64}$/)
       // A test case that shares its id with another has to be in both outputs too.
       const members = cql.length + dependencies.flatMap((d) => d.files).length + resources.length
       expect(new Set(files.map((f) => f.path)).size, `${manifest.id} npm package`).toBe(members)

@@ -214,9 +214,23 @@ describe('packaging resources the package already holds', () => {
     expect(packagedResource(VIEW).id).toBe('patient-hba1c')
   })
 
+  it('takes an empty id as none', () => {
+    expect(packagedResource({ ...VIEW, resource: { ...VIEW.resource, id: '' } }).id).toBe('patient-hba1c')
+  })
+
   it('leaves an existing id alone', () => {
     const withId = { ...VIEW, resource: { ...VIEW.resource, id: 'already-set' } }
     expect(packagedResource(withId).id).toBe('already-set')
+  })
+
+  it.each(['x'.repeat(65), 'under_score', 'a b'])('replaces an id that FHIR does not allow with the file name: %j', (id) => {
+    const resource = { resourceType: 'Bundle', id, type: 'transaction' }
+    expect(packagedResource({ path: 'tests/NUMERPass-A.json', resource })).toEqual({ ...resource, id: 'NUMERPass-A' })
+  })
+
+  it('keeps an id of 64 characters, the most that FHIR allows', () => {
+    const resource = { resourceType: 'Bundle', id: 'x'.repeat(64) }
+    expect(packagedResource({ path: 'tests/A.json', resource })).toBe(resource)
   })
 
   it('changes nothing else about the resource', () => {
