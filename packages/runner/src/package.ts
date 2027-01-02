@@ -18,7 +18,7 @@ export async function sourcesFor(dir: string, manifest: Manifest, corpus: Map<st
   const sources: LibrarySources = new Map()
   const { resolved } = resolveDependencies(manifest, (id, version) => corpus.get(`${id}@${version}`))
   for (const dependency of resolved) await addSources(dependency.dir, sources, unread)
-  await addSources(dir, sources, unread)
+  await addSources(dir, sources, unread, true)
   return sources
 }
 
@@ -51,13 +51,30 @@ export async function needSharedPackages(dirs: string[]): Promise<boolean> {
   return false
 }
 
-async function addSources(dir: string, sources: LibrarySources, unread: string[] = []): Promise<void> {
-  for (const file of (await readdir(join(dir, 'cql')).catch(() => [] as string[])).sort()) {
-    if (!file.endsWith('.cql')) continue
-    const cql = await readFile(join(dir, 'cql', file), 'utf8')
+/**
+ * Reads the CQL in the package's `cql/` folder, which replaces what its
+ * dependencies provide, then any that its manifest lists elsewhere. Those only
+ * add libraries not found so far, because one can be an old copy. When the package
+ * is the one to run (`own`) and its manifest lists none in `cql/`, they are its CQL
+ * and replace the rest. Of two with one name, the first one listed is used.
+ */
+async function addSources(dir: string, sources: LibrarySources, unread: string[] = [], own = false): Promise<void> {
+  const folder = (await readdir(join(dir, 'cql')).catch(() => [] as string[])).filter((file) => file.endsWith('.cql')).sort().map((file) => join(dir, 'cql', file))
+  for (const path of folder) {
+    const cql = await readFile(path, 'utf8')
     const header = parseHeader(cql)
     if (header) sources.set(header.name, cql)
-    else unread.push(join(dir, 'cql', file))
+    else unread.push(path)
+  }
+  const parsed = parseManifest(await readFile(join(dir, 'openquality.yaml'), 'utf8').catch(() => ''))
+  const listed = parsed.ok ? parsed.manifest.artifacts.filter((a) => a.type === 'cql').map((a) => join(dir, a.path)) : []
+  const elsewhere = listed.filter((path) => !folder.includes(path))
+  const replace = own && elsewhere.length === listed.length
+  for (const path of replace ? elsewhere.reverse() : elsewhere) {
+    const cql = await readFile(path, 'utf8').catch(() => '')
+    const header = parseHeader(cql)
+    if (!header) unread.push(path)
+    else if (replace || !sources.has(header.name)) sources.set(header.name, cql)
   }
 }
 
