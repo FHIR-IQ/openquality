@@ -26,6 +26,40 @@ describe('parseHeader', () => {
   })
 })
 
+describe('the model parseHeader reads', () => {
+  const model = (cql: string) => {
+    const header = parseHeader(`library L version '1.0.0'\n${cql}`)
+    return [header?.model, header?.modelVersion]
+  }
+
+  it.each([
+    "using QICore version '6.0.0'",
+    "  using QICore version '6.0.0'",
+    "using\n  QICore\n  version\n  '6.0.0'",
+    `using "QICore" version '6.0.0'`,
+    "using `QICore` version '6.0.0'",
+    "using /* a */ QICore // b\n version '6.0.0'",
+    "using QICore version '6.0.0' called Q\nusing FHIR version '4.0.1'",
+    "parameter P default Tuple { using: 1 }\nusing QICore version '6.0.0'",
+    "parameter P default A.using\nusing QICore version '6.0.0'",
+    "parameter P default (X L sort by using)\nusing QICore version '6.0.0'",
+  ])('reads %j', (cql) => {
+    expect(model(`${cql}\ndefine A: true`)).toEqual(['QICore', '6.0.0'])
+  })
+
+  it('keeps the namespace, because two publishers can use one name', () => {
+    expect(model("using acme . \"models\".QICore version '1.0.0'")).toEqual(['acme.models.QICore', '1.0.0'])
+  })
+
+  it.each(['using QICore', "using QICore version ''", "using QICore '6.0.0'"])('reads no version from %j', (cql) => {
+    expect(model(cql)).toEqual(['QICore', undefined])
+  })
+
+  it.each(['', 'using', "define A: 1\nusing QICore version '6.0.0'", "context Patient\nusing QICore version '6.0.0'", `parameter P default 'using QICore'`])('reads none from %j', (cql) => {
+    expect(model(cql)).toEqual([undefined, undefined])
+  })
+})
+
 describe('stripComments', () => {
   it('blanks a line comment but keeps the newline', () => {
     const out = stripComments('a // gone\nb')

@@ -134,8 +134,18 @@ describe('buildPackageJson', () => {
     expect(buildPackageJson(MANIFEST, [plain]).dependencies).toEqual({ 'hl7.fhir.r4.core': '4.0.1' })
   })
 
-  it('declares US Quality Core when the CQL uses it', () => {
-    const usqc: CqlFile = { path: 'a.cql', source: `library A version '1.0.0'\nusing USQualityCore version '0.5.0'` }
+  it.each(["  using QICore version '6.0.0'", `using "QICore" version '6.0.0'`, "using hl7.fhir.us.qicore.QICore version '6.0.0'"])('declares QI-Core for %j', (using) => {
+    expect(buildPackageJson(MANIFEST, [{ path: 'a.cql', source: `library A version '1.0.0'\n${using}` }]).dependencies).toMatchObject({ 'hl7.fhir.us.qicore': '6.0.0' })
+  })
+
+  it.each(["using acme.QICore version '1.0.0'", "using acme.FHIR version '9.0.0'"])("does not take another publisher's model for HL7's: %s", (using) => {
+    const pkg = buildPackageJson(MANIFEST, [{ path: 'a.cql', source: `library A version '1.0.0'\n${using}` }])
+    expect(pkg).toMatchObject({ fhirVersions: ['4.0.1'] })
+    expect(pkg.dependencies).toEqual({ 'hl7.fhir.r4.core': '4.0.1' })
+  })
+
+  it.each(['USQualityCore', 'fhir.onc."us-quality-core".USQualityCore'])('declares US Quality Core when the CQL uses %s', (model) => {
+    const usqc: CqlFile = { path: 'a.cql', source: `library A version '1.0.0'\nusing ${model} version '0.5.0'` }
     expect(fhirVersionFor([usqc])).toBe('4.0.1')
     expect(buildPackageJson(MANIFEST, [usqc]).dependencies).toEqual({
       'hl7.fhir.r4.core': '4.0.1',

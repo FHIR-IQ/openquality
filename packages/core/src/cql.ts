@@ -28,7 +28,6 @@ export interface CqlInclude {
   alias?: string
 }
 
-const USING = /^using\s+([A-Za-z0-9_]+)(?:\s+version\s+'([^']+)')?/m
 // Quoted names and strings are one token each, so nothing inside them is read as CQL.
 // One that is never closed takes the rest of the file, which keeps the cost linear.
 const TOKEN = /"[^"\\]*(?:\\.?[^"\\]*)*(?:"|$)|`[^`\\]*(?:\\.?[^`\\]*)*(?:`|$)|'[^'\\]*(?:\\.?[^'\\]*)*(?:'|$)|\w+|\S/gs
@@ -40,12 +39,13 @@ const unquoted = (text: string) => (/^["`']/.test(text) ? text.slice(1, -1) : te
  * directives (`#AllowFluent`) and comments can come before the declaration.
  * Undefined when the file does not start that way, or the declaration has no
  * version or an empty one, a qualified name (`a.b.C`), or a quoted name that holds
- * anything but unaccented letters, digits and underscores. The model is read only
- * from a line that starts with `using` and an unquoted name.
+ * anything but unaccented letters, digits and underscores. The model is the one in
+ * the first `using`, with its namespace if it has one (`acme.QICore`). CQL puts it
+ * before the first `define` or `context`, so reading stops there. Inside braces, or
+ * after a dot or `by`, those words are names.
  */
 export function parseHeader(cql: string): CqlHeader | undefined {
-  const source = stripComments(cql)
-  const tokens = source.matchAll(TOKEN)
+  const tokens = stripComments(cql).matchAll(TOKEN)
   const next = (): string => tokens.next().value?.[0] ?? ''
   let library = next()
   // The CQL guide shows words after a directive's value, which its grammar does not allow, so skip to the next one.
@@ -56,8 +56,25 @@ export function parseHeader(cql: string): CqlHeader | undefined {
   }
   const [name, keyword, version] = [next(), next(), next()]
   if (library !== 'library' || !/^(\w+|"\w+"|`\w+`)$/.test(name) || keyword !== 'version' || !/^'.+'$/s.test(version)) return undefined
-  const using = source.match(USING)
-  return { name: unquoted(name), version: unquoted(version), model: using?.[1], modelVersion: using?.[2] }
+  const header: CqlHeader = { name: unquoted(name), version: unquoted(version) }
+  let depth = 0
+  for (let before = version, token = next(); token; before = token, token = next()) {
+    if (token === '{') depth++
+    if (token === '}') depth--
+    if (depth > 0 || before === '.' || before === 'by') continue
+    if (token === 'define' || token === 'context') break
+    if (token !== 'using') continue
+    let [model, after] = [next(), next()]
+    if (!/^["`\w]/.test(model)) break
+    model = unquoted(model)
+    while (after === '.') {
+      model += `.${unquoted(next())}`
+      after = next()
+    }
+    const modelVersion = after === 'version' ? next() : ''
+    return { ...header, model, ...(/^'.+'$/s.test(modelVersion) ? { modelVersion: unquoted(modelVersion) } : {}) }
+  }
+  return header
 }
 
 /** An include, and where in the source its package name (with the last dot) and its version string are. */
