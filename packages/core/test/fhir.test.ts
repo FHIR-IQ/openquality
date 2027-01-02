@@ -267,6 +267,9 @@ describe('packaging resources the package already holds', () => {
       'package/ViewDefinition-patient-hba1c.json',
       'package/package.json',
     ])
+    expect(JSON.parse(files[0]!.content).files).toEqual([
+      { filename: 'ViewDefinition-patient-hba1c.json', resourceType: 'ViewDefinition', id: 'patient-hba1c' },
+    ])
   })
 })
 
