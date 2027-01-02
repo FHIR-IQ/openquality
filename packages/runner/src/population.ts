@@ -59,6 +59,14 @@ export function readPatient(bundle: Json | null, types: ReadonlySet<string>): { 
   const patients = entries.filter((e) => e.resource.resourceType === 'Patient')
   if (patients.length !== 1) return undefined
   if (!patients[0].resource.id) return { unreadable: 'its Patient has no id' }
+  if (all.some((e) => e?.request?.method === 'DELETE')) return { unreadable: 'it deletes a record' }
+  // FHIR lets a Bundle hold several versions of a resource, and nothing in it has to say which is current.
+  const named = new Set<string>()
+  for (const { fullUrl, resource } of entries.filter((e) => types.has(e.resource.resourceType))) {
+    const names = new Set([fullUrl, resource.id && `${resource.resourceType}/${resource.id}`].filter(Boolean) as string[])
+    if ([...names].some((name) => named.has(name))) return { unreadable: `more than one ${resource.resourceType} with the same id or fullUrl` }
+    for (const name of names) named.add(name)
+  }
   const local = new Map(entries.filter((e) => e.fullUrl?.startsWith('urn:')).map((e) => [e.fullUrl!, `${e.resource.resourceType}/${e.resource.id}`]))
   const relink = (node: unknown): unknown => {
     if (Array.isArray(node)) return node.map(relink)

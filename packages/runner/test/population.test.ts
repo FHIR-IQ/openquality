@@ -60,6 +60,18 @@ describe('reading a patient', () => {
     expect(readPatient({ entry: [entry[0], entry[0]] }, new Set())).toBeUndefined()
     expect(readPatient({ entry: {} }, new Set())).toBeUndefined()
   })
+  it('refuses more than one version of a resource the logic retrieves, by id or by fullUrl', () => {
+    const types = new Set(['Patient', 'Encounter'])
+    const reason = { unreadable: 'more than one Encounter with the same id or fullUrl' }
+    expect(readPatient({ entry: [...entry, { resource: { resourceType: 'Encounter', id: 'e1', meta: { versionId: '2' } } }] }, types)).toEqual(reason)
+    expect(readPatient({ entry: [...entry, { fullUrl: 'urn:uuid:e', resource: { resourceType: 'Encounter' } }] }, types)).toEqual(reason)
+    expect(readPatient({ entry: [...entry, entry[2]] }, types)).toEqual(readPatient({ entry }, types))
+    const noIds = [{ resource: { resourceType: 'Encounter' } }, { resource: { resourceType: 'Encounter' } }]
+    expect(readPatient({ entry: [entry[0], ...noIds] }, types)).toMatchObject({ patient: 'p1', bundle: { entry: { length: 3 } } })
+  })
+  it('refuses a bundle that deletes a record', () => {
+    expect(readPatient({ type: 'batch', entry: [...entry, { request: { method: 'DELETE', url: 'Encounter/e1' } }] }, new Set(['Patient']))).toEqual({ unreadable: 'it deletes a record' })
+  })
   it('takes the types from the retrieves in the compiled logic', () => {
     const elm = { library: { statements: { def: [{ expression: { type: 'Query', source: [{ expression: { type: 'Retrieve', dataType: '{http://hl7.org/fhir}Encounter' } }] } }] } } }
     const data = Buffer.from(JSON.stringify(elm)).toString('base64')
