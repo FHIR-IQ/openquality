@@ -100,7 +100,7 @@ describe('planPackage', () => {
 
   it('skips when the CQL declares no library header', () => {
     const result = planPackage(MEASURE, 'define "X": true', CONTEXT)
-    expect(result.skipped?.reason).toContain('library')
+    expect(result.skipped?.reason).toBe('oq cannot read a library name and version in the CQL')
   })
 
   it('records the measure name on every skip so the report can name it', () => {
@@ -214,6 +214,6 @@ describe('planLibrary', () => {
 
   it('skips a library with no header rather than guessing its identity', () => {
     const result = planLibrary('Bad', new Map([['Bad', 'define X: 1']]), CONTEXT, ['cms/m'])
-    expect(result.skipped?.reason).toMatch(/header/)
+    expect(result.skipped?.reason).toBe('oq cannot read a library name and version in the CQL')
   })
 })

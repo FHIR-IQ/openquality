@@ -28,17 +28,36 @@ export interface CqlInclude {
   alias?: string
 }
 
-const LIBRARY = /^library\s+([A-Za-z0-9_]+)\s+version\s+'([^']+)'/m
 const USING = /^using\s+([A-Za-z0-9_]+)(?:\s+version\s+'([^']+)')?/m
 // Quoted names and strings are one token each, so nothing inside them is read as CQL.
 // One that is never closed takes the rest of the file, which keeps the cost linear.
 const TOKEN = /"[^"\\]*(?:\\.?[^"\\]*)*(?:"|$)|`[^`\\]*(?:\\.?[^`\\]*)*(?:`|$)|'[^'\\]*(?:\\.?[^'\\]*)*(?:'|$)|\w+|\S/gs
 
+const unquoted = (text: string) => (/^["`']/.test(text) ? text.slice(1, -1) : text)
+
+/**
+ * The name and version in the library declaration, and the model. In CQL only
+ * directives (`#AllowFluent`) and comments can come before the declaration.
+ * Undefined when the file does not start that way, or the declaration has no
+ * version or an empty one, a qualified name (`a.b.C`), or a quoted name that holds
+ * anything but unaccented letters, digits and underscores. The model is read only
+ * from a line that starts with `using` and an unquoted name.
+ */
 export function parseHeader(cql: string): CqlHeader | undefined {
-  const library = cql.match(LIBRARY)
-  if (!library) return undefined
-  const using = cql.match(USING)
-  return { name: library[1], version: library[2], model: using?.[1], modelVersion: using?.[2] }
+  const source = stripComments(cql)
+  const tokens = source.matchAll(TOKEN)
+  const next = (): string => tokens.next().value?.[0] ?? ''
+  let library = next()
+  // The CQL guide shows words after a directive's value, which its grammar does not allow, so skip to the next one.
+  while (library === '#') {
+    next()
+    do library = next()
+    while (library && library !== '#' && library !== 'library')
+  }
+  const [name, keyword, version] = [next(), next(), next()]
+  if (library !== 'library' || !/^(\w+|"\w+"|`\w+`)$/.test(name) || keyword !== 'version' || !/^'.+'$/s.test(version)) return undefined
+  const using = source.match(USING)
+  return { name: unquoted(name), version: unquoted(version), model: using?.[1], modelVersion: using?.[2] }
 }
 
 /** An include, and where in the source its package name (with the last dot) and its version string are. */
@@ -54,7 +73,6 @@ export interface LocatedInclude extends CqlInclude {
  */
 export function locateIncludes(cql: string): LocatedInclude[] {
   const tokens = [...stripComments(cql).matchAll(TOKEN)].map((m) => ({ text: m[0], start: m.index, end: m.index + m[0].length }))
-  const unquoted = (text: string) => (/^["`']/.test(text) ? text.slice(1, -1) : text)
   const isName = (text?: string) => text !== undefined && /^["`\w]/.test(text)
   const found: LocatedInclude[] = []
   let depth = 0

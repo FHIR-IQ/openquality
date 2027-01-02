@@ -98,7 +98,7 @@ export function planPackage(
   }
 
   const header = parseHeader(cqlSource)
-  if (!header) return skip('the CQL declares no library header')
+  if (!header) return skip('oq cannot read a library name and version in the CQL')
 
   const dataModel = dataModelFor(header.model)
   if (!dataModel) {
@@ -213,7 +213,7 @@ export function planLibrary(
   if (source === undefined) return skip('library not present upstream')
 
   const header = parseHeader(source)
-  if (!header?.version) return skip('the CQL declares no library header with a version')
+  if (!header?.version) return skip('oq cannot read a library name and version in the CQL')
   const version = normalizeVersion(header.version)
   if (!version) return skip(`library version "${header.version}" is not a dotted numeric version`)
   const dataModel = dataModelFor(header.model)

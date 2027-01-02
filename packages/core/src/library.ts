@@ -44,7 +44,7 @@ export function checkLibraryIdentity(
 
   const header = parseHeader(source)
   if (header?.name !== library.name || header?.version !== library.version) {
-    const found = header ? `${header.name} version '${header.version ?? ''}'` : 'no library header'
+    const found = header ? `${header.name} version '${header.version ?? ''}'` : 'no library name and version that oq can read'
     return error(
       `library is declared as ${library.name} version '${library.version}', but ${path} has ${found}`,
       path,
