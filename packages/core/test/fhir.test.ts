@@ -12,7 +12,7 @@ import {
   packagedResource,
   type CqlFile,
 } from '../src/fhir.js'
-import type { Manifest } from '../src/manifest.js'
+import { parseManifest, type Manifest } from '../src/manifest.js'
 
 const MANIFEST = {
   id: 'cms/diabetes-glycemic-status',
@@ -249,6 +249,16 @@ describe('packagedMeasure', () => {
     expect(related).toHaveLength(2)
     expect(related[0]).toEqual(MEASURE.relatedArtifact[0])
     expect(related[1]).toMatchObject({ type: 'derived-from', resource: `${STEWARD}/Measure/CMS122|0.5.000` })
+  })
+
+  it('takes the version of the original from the manifest, in the Bundle and the FHIR package', () => {
+    const parsed = parseManifest("id: cms/a\nversion: 0.5.0-demo\nlicense: CC0-1.0\nartifacts: []\nprovenance:\n  version: '0.5.000'\n")
+    if (!parsed.ok) throw new Error(JSON.stringify(parsed.findings))
+    const files = [{ path: 'fhir/Measure.json', resource: { ...MEASURE, version: '0.5.000-demo' } }]
+    const original = `"resource":"${STEWARD}/Measure/CMS122|0.5.000"`
+    expect(JSON.stringify(buildPackageBundle(parsed.manifest, [MAIN], files))).toContain(original)
+    const packaged = buildFhirPackage(parsed.manifest, [MAIN], files).find((f) => f.path.includes('/Measure-'))!
+    expect(JSON.stringify(JSON.parse(packaged.content))).toContain(original)
   })
 
   it('names no version of the original when the manifest records none', () => {
