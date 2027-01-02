@@ -61,6 +61,15 @@ describe('runValueSets', () => {
     ])
   })
 
+  it('fails and names the file when a package or its dependency has CQL with no library version', async () => {
+    await pkg('l', `library L\nvalueset "Two": '${url(2)}'`)
+    for (const name of ['l', 'm']) {
+      lines = []
+      expect(await run(join(root, name))).toBe(1)
+      expect(lines[0]).toBe(`${join(root, name)}: ${join(root, 'l', 'cql', 'a.cql')} declares no library name and version, so its list of value sets may not be complete`)
+    }
+  })
+
   it('fails on a manifest that does not parse', async () => {
     await pkg('bad', "library Bad version '1.0.0'")
     await writeFile(join(root, 'bad', 'openquality.yaml'), 'id: [')
