@@ -202,7 +202,7 @@ export interface FhirResourceFile {
 export function packagedResource(file: FhirResourceFile): Record<string, unknown> {
   const { id, name } = file.resource
   if (typeof id === 'string' && /^[A-Za-z0-9.-]{1,64}$/.test(id)) return file.resource
-  return { ...file.resource, id: id || name == null ? fileId(file.path) : fhirId(String(name)) }
+  return { ...file.resource, id: id || !name ? fileId(file.path) : fhirId(String(name)) }
 }
 
 /**

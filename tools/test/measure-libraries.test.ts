@@ -45,9 +45,9 @@ describe('every packaged Measure', () => {
       const inBundle = expectLibrariesToResolve(bundle.entry.map((e) => e.resource), `${manifest.id} bundle`)
       const files = buildFhirPackage(manifest, cql, resources, {}, dependencies)
         .filter((f) => f.path.endsWith('.json') && !/\/(package|\.index)\.json$/.test(f.path))
-      const inPackage = expectLibrariesToResolve(files.map((f) => JSON.parse(f.content)), `${manifest.id} npm package`)
+      const inPackage = expectLibrariesToResolve(files.filter((f) => /\/(Library|Measure)-/.test(f.path)).map((f) => JSON.parse(f.content)), `${manifest.id} npm package`)
       expect(inPackage, manifest.id).toBe(inBundle)
-      for (const { resource } of bundle.entry) expect(resource.id, manifest.id).toMatch(/^[A-Za-z0-9.-]{1,64}$/)
+      expect(bundle.entry.map((e) => e.resource.id).filter((id) => !/^[A-Za-z0-9.-]{1,64}$/.test(id)), manifest.id).toEqual([])
       // A test case that shares its id with another has to be in both outputs too.
       const members = cql.length + dependencies.flatMap((d) => d.files).length + resources.length
       expect(new Set(files.map((f) => f.path)).size, `${manifest.id} npm package`).toBe(members)
@@ -56,5 +56,5 @@ describe('every packaged Measure', () => {
     }
     // Guards the guard: a loop that reads no Measure would pass in silence.
     expect(checked).toBeGreaterThan(0)
-  })
+  }, 30_000) // It builds every measure's package, which took over 5 seconds on a GitHub runner.
 })

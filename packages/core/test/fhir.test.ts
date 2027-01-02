@@ -218,6 +218,12 @@ describe('packaging resources the package already holds', () => {
     expect(packagedResource({ ...VIEW, resource: { ...VIEW.resource, id: '' } }).id).toBe('patient-hba1c')
   })
 
+  it.each([undefined, ''])('takes the id from the file name when the name is %j, with a hash when that is too long', (name) => {
+    const resource = { resourceType: 'Bundle', name }
+    expect(packagedResource({ path: 'tests/A.json', resource }).id).toBe('A')
+    expect(packagedResource({ path: `tests/${'x'.repeat(65)}.json`, resource }).id).toMatch(/^x{55}-[0-9a-f]{8}$/)
+  })
+
   it('leaves an existing id alone', () => {
     const withId = { ...VIEW, resource: { ...VIEW.resource, id: 'already-set' } }
     expect(packagedResource(withId).id).toBe('already-set')
