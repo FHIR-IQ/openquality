@@ -242,6 +242,53 @@ describe('packaging resources the package already holds', () => {
   })
 })
 
+describe('resources that share an id', () => {
+  const testCase = (path: string, patient: string, id = 'shared') => ({
+    path,
+    resource: { resourceType: 'Bundle', id, type: 'transaction', entry: [{ resource: { resourceType: 'Patient', id: patient } }] },
+  })
+  const bundles = (resources: ReturnType<typeof testCase>[]) =>
+    buildFhirPackage(MANIFEST, [], resources)
+      .filter((f) => f.path.startsWith('package/Bundle-'))
+      .map((f) => ({ path: f.path, resource: JSON.parse(f.content) }))
+
+  it('keeps each one, with an id from its file name, and changes nothing else', () => {
+    const resources = [testCase('tests/NUMERPass-A.json', 'a'), testCase('tests/NUMERPass-B.json', 'b'), testCase('tests/C.json', 'c', 'own')]
+    const before = structuredClone(resources)
+    expect(bundles(resources)).toEqual([
+      { path: 'package/Bundle-NUMERPass-A.json', resource: { ...resources[0]!.resource, id: 'NUMERPass-A' } },
+      { path: 'package/Bundle-NUMERPass-B.json', resource: { ...resources[1]!.resource, id: 'NUMERPass-B' } },
+      { path: 'package/Bundle-own.json', resource: resources[2]!.resource },
+    ])
+    expect(resources).toEqual(before)
+  })
+
+  it('gives the CRMI Bundle a fullUrl for each', () => {
+    const bundle = buildPackageBundle(MANIFEST, [], [testCase('tests/A.json', 'a'), testCase('tests/B.json', 'b')]) as any
+    expect(bundle.entry.map((e: any) => e.fullUrl.replace(CANONICAL_BASE, ''))).toEqual(['/Library/cms-diabetes-glycemic-status', '/Bundle/A', '/Bundle/B'])
+    expect(bundle.entry[0].resource.relatedArtifact.map((r: any) => r.resource)).toEqual(bundle.entry.slice(1).map((e: any) => e.fullUrl))
+  })
+
+  it('tells long file names apart within the 64 characters an id can have', () => {
+    const start = 'x'.repeat(64)
+    const ids = bundles([testCase(`tests/${start}-one.json`, 'a'), testCase(`tests/${start}-two.json`, 'b')]).map((b) => b.resource.id)
+    expect(new Set(ids).size).toBe(2)
+    for (const id of ids) expect(id).toMatch(/^[A-Za-z0-9.-]{64}$/)
+  })
+
+  it('refuses two that still have one id, rather than lose one', () => {
+    const resources = [testCase('tests/A.json', 'a'), testCase('more/A.json', 'b')]
+    expect(() => buildFhirPackage(MANIFEST, [], resources)).toThrow(/Bundle-A\.json/)
+    expect(() => buildPackageBundle(MANIFEST, [], resources)).toThrow(/Bundle-A\.json/)
+  })
+
+  it('refuses a library with the id of the Library that lists the contents', () => {
+    const library = { path: 'cql/X.cql', source: "library cms_diabetes_glycemic_status version '1.0.0'" }
+    expect(() => buildPackageBundle(MANIFEST, [library])).toThrow(/Library-cms-diabetes-glycemic-status\.json/)
+    expect(buildFhirPackage(MANIFEST, [library])).toHaveLength(3)
+  })
+})
+
 describe('packagedMeasure', () => {
   const STEWARD = 'https://madie.cms.gov'
   const LIBRARIES = [buildLibrary(MAIN, MANIFEST)]

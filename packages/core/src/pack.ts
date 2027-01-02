@@ -106,7 +106,8 @@ export async function packFiles(files: VirtualFile[]): Promise<PackResult> {
     for (const file of ordered) {
       const full = join(staging, file.path)
       await mkdir(dirname(full), { recursive: true })
-      await writeFile(full, file.content, 'utf8')
+      // `wx` stops at a second file with the same path, which would replace the first.
+      await writeFile(full, file.content, { encoding: 'utf8', flag: 'wx' })
     }
     const tarball = await createTarball(staging, ordered.map((f) => f.path))
     return {

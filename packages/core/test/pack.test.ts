@@ -134,6 +134,10 @@ describe('packFiles', () => {
     expect(backwards.digest).toBe(forwards.digest)
   })
 
+  it('refuses two files with one path, rather than keep only the last', async () => {
+    await expect(packFiles([...FILES, { path: FILES[0]!.path, content: 'other' }])).rejects.toThrow(/EEXIST/)
+  })
+
   it('reports the paths it packed, sorted', async () => {
     const { files } = await packFiles(FILES)
     expect(files).toEqual(['package/.index.json', 'package/package.json'])

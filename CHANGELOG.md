@@ -6,6 +6,10 @@ has every change, with its reason in the pull request.
 
 ## 2027-01-02
 
+- `oq fhir-package` keeps every test case. Some test cases have the same `id` as another test case of the same measure, and
+  only one of each group was in the package: 734 were missing, from 39 of the 52 measures for 2026. Each of those test
+  cases now gets an `id` from its file name, there and in the output of `oq fhir-bundle`
+  ([#118](https://github.com/FHIR-IQ/openquality/pull/118)).
 - `oq pack` and `oq fhir-package` use version 8 of the `tar` library, which fixes published security problems. The files
   they write are the same. `oq pack` now refuses a file with a name such as `c:notes.md`, which it used to rename, and a
   file at the top of a package with a name that starts with `@`, which it could replace with other files
