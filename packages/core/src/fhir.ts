@@ -122,11 +122,14 @@ export function fhirVersionFor(files: CqlFile[]): string {
 /**
  * The FHIR package that defines each CQL data model a measure may declare.
  * US Quality Core's id is taken from the cms-qmd IG's own package.json, which
- * lists `fhir.onc.us-quality-core#0.5.0`.
+ * lists `fhir.onc.us-quality-core#0.5.0`. A model with any other namespace is not
+ * one of these, whatever its name.
  */
 const MODEL_PACKAGES: Record<string, string> = {
   QICore: 'hl7.fhir.us.qicore',
+  'hl7.fhir.us.qicore.QICore': 'hl7.fhir.us.qicore',
   USQualityCore: 'fhir.onc.us-quality-core',
+  'fhir.onc.us-quality-core.USQualityCore': 'fhir.onc.us-quality-core',
 }
 
 export function buildPackageJson(

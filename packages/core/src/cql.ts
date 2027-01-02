@@ -40,8 +40,9 @@ const unquoted = (text: string) => (/^["`']/.test(text) ? text.slice(1, -1) : te
  * Undefined when the file does not start that way, or the declaration has no
  * version or an empty one, a qualified name (`a.b.C`), or a quoted name that holds
  * anything but unaccented letters, digits and underscores. The model is the one in
- * the first `using`, without any namespace. CQL puts it before the first definition,
- * so reading stops there. Inside braces or after a dot, `using` is a name.
+ * the first `using`, with its namespace if it has one (`acme.QICore`). CQL puts it
+ * before the first `define` or `context`, so reading stops there. Inside braces, or
+ * after a dot or `by`, those words are names.
  */
 export function parseHeader(cql: string): CqlHeader | undefined {
   const tokens = stripComments(cql).matchAll(TOKEN)
@@ -60,14 +61,18 @@ export function parseHeader(cql: string): CqlHeader | undefined {
   for (let before = version, token = next(); token; before = token, token = next()) {
     if (token === '{') depth++
     if (token === '}') depth--
-    if (depth > 0 || before === '.') continue
+    if (depth > 0 || before === '.' || before === 'by') continue
     if (token === 'define' || token === 'context') break
     if (token !== 'using') continue
     let [model, after] = [next(), next()]
-    while (after === '.') [model, after] = [next(), next()]
     if (!/^["`\w]/.test(model)) break
+    model = unquoted(model)
+    while (after === '.') {
+      model += `.${unquoted(next())}`
+      after = next()
+    }
     const modelVersion = after === 'version' ? next() : ''
-    return { ...header, model: unquoted(model), ...(/^'.+'$/s.test(modelVersion) ? { modelVersion: unquoted(modelVersion) } : {}) }
+    return { ...header, model, ...(/^'.+'$/s.test(modelVersion) ? { modelVersion: unquoted(modelVersion) } : {}) }
   }
   return header
 }
