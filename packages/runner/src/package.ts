@@ -37,7 +37,7 @@ export async function valueSetsFor(dir: string, manifest: Manifest, corpus: Map<
   const declared = [...sources.values()].flatMap((cql) => [...stripComments(cql).matchAll(VALUESET)].map((m) => m[1]))
   const urls = [...new Set([...(manifest.valueSets ?? []).flatMap((v) => v.url ?? []), ...declared])].sort()
   // First, because a file left out can also be why an include is absent.
-  if (unread.length > 0) return { urls, blocked: `${unread.join(', ')} declares no library name and version` }
+  if (unread.length > 0) return { urls, blocked: `oq cannot read a library name and version in ${unread.join(', ')}` }
   return { urls, blocked: blocked ?? (absent && `it includes ${absent.library}, which none of its dependencies provides`) }
 }
 
