@@ -53,6 +53,8 @@ const ValueSetSchema = z.object({
 const ProvenanceSchema = z.object({
   upstream: z.string().optional(),
   ref: z.string().optional(),
+  /** The version the upstream Measure states, kept when the copy is given one of its own. */
+  version: z.string().optional(),
   retrieved: z.string().optional(),
   relationship: z.string().optional(),
   modifications: z.array(z.string()).optional(),

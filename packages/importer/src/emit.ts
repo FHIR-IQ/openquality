@@ -6,6 +6,8 @@ import type { Collection } from './collections.js'
 export interface PlanProvenance {
   upstream: string
   ref: string
+  /** The upstream Measure's version, as it is written there. */
+  version?: string
   retrieved: string
   relationship: 'unmodified' | 'derived'
   modifications?: string[]
@@ -109,6 +111,7 @@ function provenanceFor(p: PlanProvenance): Record<string, unknown> {
   const provenance: Record<string, unknown> = {
     upstream: p.upstream,
     ref: p.ref,
+    ...(p.version ? { version: p.version } : {}),
     retrieved: p.retrieved,
     relationship: p.relationship,
   }

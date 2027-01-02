@@ -199,12 +199,15 @@ export function packagedResource(file: FhirResourceFile): Record<string, unknown
  * our Library, matched by name and, where the reference pins one, by version.
  *
  * That makes the copy differ from the original, so it stops using the original's
- * canonical and records it as `derived-from`. A Measure whose Library is not in
+ * canonical and records it as `derived-from`, at the version the manifest's
+ * provenance records. The Measure's own version is not used for that, because
+ * someone who changes a copy gives it a new one. A Measure whose Library is not in
  * the package, or already resolves, is returned as it is.
  */
 export function packagedMeasure(
   measure: Record<string, unknown>,
   libraries: Record<string, unknown>[],
+  upstreamVersion?: string,
 ): Record<string, unknown> {
   if (!Array.isArray(measure.library)) return measure
   const shipped = new Set(libraries.map((l) => l.url))
@@ -232,7 +235,7 @@ export function packagedMeasure(
       {
         type: 'derived-from',
         display: 'The original Measure. This copy differs in its url, its library reference and this entry.',
-        resource: typeof measure.version === 'string' ? `${measure.url}|${measure.version}` : measure.url,
+        resource: upstreamVersion ? `${measure.url}|${upstreamVersion}` : measure.url,
       },
     ]
   }
@@ -338,7 +341,7 @@ function packageMembers(
   const libraries = [...fromCql, ...fromDependencies].map((m) => m.resource)
   const fromJson: Member[] = resources.map((file) => {
     const packaged = packagedResource(file)
-    const resource = packaged.resourceType === 'Measure' ? packagedMeasure(packaged, libraries) : packaged
+    const resource = packaged.resourceType === 'Measure' ? packagedMeasure(packaged, libraries, manifest.provenance?.version) : packaged
     return { filename: `${String(resource.resourceType)}-${String(resource.id)}.json`, resource, own: true }
   })
 
