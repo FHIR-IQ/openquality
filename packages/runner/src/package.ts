@@ -12,12 +12,13 @@ export const TESTS_DIR = 'tests'
  * The CQL a package runs with: its own files, and those of the packages its
  * manifest depends on. Followed by package id rather than by library name,
  * because two collections can publish different content under one name and version.
+ * Files with no readable library name and version are left out, and added to `unread`.
  */
-export async function sourcesFor(dir: string, manifest: Manifest, corpus: Map<string, CorpusPackage>): Promise<LibrarySources> {
+export async function sourcesFor(dir: string, manifest: Manifest, corpus: Map<string, CorpusPackage>, unread: string[] = []): Promise<LibrarySources> {
   const sources: LibrarySources = new Map()
   const { resolved } = resolveDependencies(manifest, (id, version) => corpus.get(`${id}@${version}`))
-  for (const dependency of resolved) await addSources(dependency.dir, sources)
-  await addSources(dir, sources)
+  for (const dependency of resolved) await addSources(dependency.dir, sources, unread)
+  await addSources(dir, sources, unread)
   return sources
 }
 
@@ -30,10 +31,13 @@ const VALUESET = /\bvalueset(?:\s*"(?:\\.|[^"\\])*"|\s*`(?:\\.|[^`\\])*`|\s+[A-Z
  * libraries of published packages. `blocked` says why the list may not be whole.
  */
 export async function valueSetsFor(dir: string, manifest: Manifest, corpus: Map<string, CorpusPackage>, read = readSharedPackages): Promise<{ urls: string[]; blocked?: string }> {
-  const { sources, blocked } = await withShared(await sourcesFor(dir, manifest, corpus), new Map(), read)
+  const unread: string[] = []
+  const { sources, blocked } = await withShared(await sourcesFor(dir, manifest, corpus, unread), new Map(), read)
   const absent = [...sources.values()].flatMap((cql) => parseIncludes(cql)).find((i) => !sources.has(i.library))
   const declared = [...sources.values()].flatMap((cql) => [...stripComments(cql).matchAll(VALUESET)].map((m) => m[1]))
   const urls = [...new Set([...(manifest.valueSets ?? []).flatMap((v) => v.url ?? []), ...declared])].sort()
+  // First, because a file left out can also be why an include is absent.
+  if (unread.length > 0) return { urls, blocked: `oq cannot read a library name and version in ${unread.join(', ')}` }
   return { urls, blocked: blocked ?? (absent && `it includes ${absent.library}, which none of its dependencies provides`) }
 }
 
@@ -47,12 +51,13 @@ export async function needSharedPackages(dirs: string[]): Promise<boolean> {
   return false
 }
 
-async function addSources(dir: string, sources: LibrarySources): Promise<void> {
+async function addSources(dir: string, sources: LibrarySources, unread: string[] = []): Promise<void> {
   for (const file of (await readdir(join(dir, 'cql')).catch(() => [] as string[])).sort()) {
     if (!file.endsWith('.cql')) continue
     const cql = await readFile(join(dir, 'cql', file), 'utf8')
     const header = parseHeader(cql)
     if (header) sources.set(header.name, cql)
+    else unread.push(join(dir, 'cql', file))
   }
 }
 

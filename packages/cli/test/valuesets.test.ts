@@ -61,6 +61,17 @@ describe('runValueSets', () => {
     ])
   })
 
+  it.each(['library L', `library "L" version '1.0.0'`])('fails and names the file, in a package or its dependency, when it cannot read: %s', async (header) => {
+    await pkg('l', `${header}\nvalueset "Two": '${url(2)}'`)
+    for (const name of ['l', 'm']) {
+      lines = []
+      expect(await run(join(root, name))).toBe(1)
+      expect(lines[0]).toBe(`${join(root, name)}: oq cannot read a library name and version in ${join(root, 'l', 'cql', 'a.cql')}, so its list of value sets may not be complete`)
+    }
+    // The sets that are known are still handled.
+    expect(lines).toContain(`  missing: ${url(1)}`)
+  })
+
   it('fails on a manifest that does not parse', async () => {
     await pkg('bad', "library Bad version '1.0.0'")
     await writeFile(join(root, 'bad', 'openquality.yaml'), 'id: [')

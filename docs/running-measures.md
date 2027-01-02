@@ -139,7 +139,9 @@ set their CQL needs, with the libraries they depend on, and writes them to `.cac
   [`cqframework/ecqm-content-qicore-2025`](https://github.com/cqframework/ecqm-content-qicore-2025), which
   carries expansions for many of the sets its measures use.
 
-The command exits with an error if a set is missing, or if a package includes a library it does not list.
+The command exits with an error if a set is missing, if a package includes a library it does not list, or if
+`oq` cannot read a library name and version in a CQL file. It reads them only from a line that starts
+`library Name version '1.0.0'`; CQL also allows an indent, a quoted or qualified name, and no version.
 `hospital-at-home-eligibility` in `measures/community` does the second, so a run over that directory gets the other sets
 and still ends with an error.
 
