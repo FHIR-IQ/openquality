@@ -1,8 +1,10 @@
+import { createHash } from 'node:crypto'
+import { gunzipSync } from 'node:zlib'
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { mkdtemp, mkdir, writeFile, rm, symlink, readdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { listPackageFiles, listPackageSymlinks, packFiles, packPackage } from '../src/pack.js'
+import { createTarball, listPackageFiles, listPackageSymlinks, packFiles, packPackage } from '../src/pack.js'
 
 let dir: string
 
@@ -92,6 +94,20 @@ describe('symlinks in a package', () => {
     await expect(packPackage(dir)).rejects.toThrow(/symlink/)
     // The message has to name the offender, or an author cannot act on it.
     await expect(packPackage(dir)).rejects.toThrow(/cql\/link\.md/)
+  })
+})
+
+describe('createTarball', () => {
+  // A tarball that lacks a file, or holds it under another name, is not a copy of the package.
+  it.each([['a file that is gone', 'gone.md', /ENOENT/], ['a name that tar would change', 'c:a.md', /c:/]])('refuses %s', async (_, path, reason) => {
+    if (path !== 'gone.md') await write(path, 'x')
+    await expect(createTarball(dir, ['README.md', path])).rejects.toThrow(reason)
+  })
+
+  // The bytes before compression, because those after it depend on the zlib that Node has.
+  it('writes the same bytes as before tar 8', async () => {
+    const { tarball } = await packPackage(dir)
+    expect(createHash('sha256').update(gunzipSync(tarball)).digest('hex')).toBe('bd715044e5d2025e7aa1db70fbb816db318524ee6a87043d61b9d7ffe06dcc0d')
   })
 })
 

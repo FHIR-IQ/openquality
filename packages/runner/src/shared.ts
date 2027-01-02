@@ -49,11 +49,8 @@ export async function readSharedPackage(name: string, { version, sha256 }: { ver
   const shared: SharedPackage = { libraries: new Map(), models: new Map() }
   await list({
     file: path,
-    onReadEntry: (entry) => {
-      if (!/^package\/Library-[^/]+\.json$/.test(entry.path)) return
-      const chunks: Buffer[] = []
-      entry.on('data', (chunk: Buffer) => chunks.push(chunk))
-      entry.on('end', () => addLibrary(shared, JSON.parse(Buffer.concat(chunks).toString('utf8'))))
+    onEntry: async (entry) => {
+      if (/^package\/Library-[^/]+\.json$/.test(entry.path)) addLibrary(shared, JSON.parse(await entry.text()))
     },
   })
   return shared

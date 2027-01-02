@@ -67,19 +67,21 @@ async function collect(root: string, dir: string, files: string[], links: string
   }
 }
 
-async function toBuffer(stream: NodeJS.ReadableStream): Promise<Buffer> {
-  const chunks: Buffer[] = []
-  for await (const chunk of stream) chunks.push(Buffer.from(chunk))
-  return Buffer.concat(chunks)
-}
-
 /**
  * The settings that make a tarball reproducible: entries in the order given,
  * no mtime, no ownership metadata. Shared by every packer here so two of them
  * cannot disagree about what deterministic means, which is the way a digest
- * quietly stops addressing content.
+ * quietly stops addressing content. `strict` because tar otherwise leaves out a
+ * file it cannot find, and renames `c:a.txt` to `a.txt`, with no error.
  */
-const DETERMINISTIC = { gzip: { level: 9 as const }, portable: true, noMtime: true, preservePaths: false }
+const DETERMINISTIC = { gzip: { level: 9 as const }, portable: true, noMtime: true, preservePaths: false, strict: true }
+
+/** The files at these paths under `cwd` as a tarball, in the order given. Throws if it cannot hold each one under its own path. */
+export async function createTarball(cwd: string, files: string[]): Promise<Buffer> {
+  const chunks: Uint8Array[] = []
+  for await (const chunk of create({ cwd, ...DETERMINISTIC }, files)) chunks.push(chunk)
+  return Buffer.concat(chunks)
+}
 
 /** A file to pack that does not exist on disk yet. */
 export interface VirtualFile {
@@ -103,11 +105,7 @@ export async function packFiles(files: VirtualFile[]): Promise<PackResult> {
       await mkdir(dirname(full), { recursive: true })
       await writeFile(full, file.content, 'utf8')
     }
-    const stream = create(
-      { cwd: staging, ...DETERMINISTIC },
-      ordered.map((f) => f.path),
-    ) as unknown as NodeJS.ReadableStream
-    const tarball = await toBuffer(stream)
+    const tarball = await createTarball(staging, ordered.map((f) => f.path))
     return {
       tarball,
       digest: createHash('sha256').update(tarball).digest('hex'),
@@ -144,9 +142,7 @@ export async function packPackage(dir: string): Promise<PackResult> {
 
   const files = await listPackageFiles(dir)
 
-  const stream = create({ cwd: dir, ...DETERMINISTIC }, files) as unknown as NodeJS.ReadableStream
-
-  const tarball = await toBuffer(stream)
+  const tarball = await createTarball(dir, files)
   const digest = createHash('sha256').update(tarball).digest('hex')
   return { tarball, digest, files }
 }

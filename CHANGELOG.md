@@ -6,6 +6,9 @@ has every change, with its reason in the pull request.
 
 ## 2027-01-02
 
+- `oq pack` and `oq fhir-package` use version 8 of the `tar` library, which fixes published security problems. The files
+  they write are the same. `oq pack` now refuses a file with a name such as `c:notes.md`, which it used to rename
+  ([#115](https://github.com/FHIR-IQ/openquality/pull/115)).
 - `oq` reads the usual layouts of the `library` and `using` lines in CQL: indented, quoted, spread over lines or split
   by comments ([#105](https://github.com/FHIR-IQ/openquality/pull/105),
   [#110](https://github.com/FHIR-IQ/openquality/pull/110)). Some library names are
