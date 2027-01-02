@@ -146,9 +146,9 @@ set their CQL needs, with the libraries they depend on, and writes them to `.cac
 The command exits with an error if a set is missing, if a package includes a library it does not list, or if
 `oq` cannot read a library name and version in a CQL file. CQL also allows a library with no version and one with
 a qualified name, such as `a.b.Name`. `oq` reads neither. It reads a quoted name only when the name holds nothing but
-letters, digits and underscores. `oq test` and `oq score` do not run a measure whose own CQL file has this problem.
-`hospital-at-home-eligibility` in `measures/community` includes a library it does not list, so a run over that
-directory gets the other sets and still ends with an error.
+unaccented letters, digits and underscores. `oq test` and `oq score` do not run a measure whose own CQL file has
+this problem. `hospital-at-home-eligibility` in `measures/community` includes a library it does not list, so a run
+over that directory gets the other sets and still ends with an error.
 
 A terminology server can leave codes out of a set when its version of the code system does not have them. When
 the server says so the way `tx.fhir.org` does, the command names the set and prints how many warnings the server gave.

@@ -36,16 +36,27 @@ const TOKEN = /"[^"\\]*(?:\\.?[^"\\]*)*(?:"|$)|`[^`\\]*(?:\\.?[^`\\]*)*(?:`|$)|'
 const unquoted = (text: string) => (/^["`']/.test(text) ? text.slice(1, -1) : text)
 
 /**
- * The name and version in the library declaration, which CQL puts before
- * anything else, and the model. Undefined when the file has no declaration, or
- * has one with no version, with a qualified name (`a.b.C`), or with a quoted name
- * that holds anything but letters, digits and underscores.
+ * The name and version in the library declaration, and the model. In CQL only
+ * directives (`#AllowFluent`) and comments can come before the declaration.
+ * Undefined when the file does not start that way, or the declaration has no
+ * version or an empty one, a qualified name (`a.b.C`), or a quoted name that holds
+ * anything but unaccented letters, digits and underscores. The model is read only
+ * from a line that starts with `using` and an unquoted name.
  */
 export function parseHeader(cql: string): CqlHeader | undefined {
   const source = stripComments(cql)
   const tokens = source.matchAll(TOKEN)
   const next = (): string => tokens.next().value?.[0] ?? ''
-  const [library, name, keyword, version] = [next(), next(), next(), next()]
+  let library = next()
+  while (library === '#') {
+    next()
+    library = next()
+    if (library === ':') {
+      next()
+      library = next()
+    }
+  }
+  const [name, keyword, version] = [next(), next(), next()]
   if (library !== 'library' || !/^(\w+|"\w+"|`\w+`)$/.test(name) || keyword !== 'version' || !/^'.+'$/s.test(version)) return undefined
   const using = source.match(USING)
   return { name: unquoted(name), version: unquoted(version), model: using?.[1], modelVersion: using?.[2] }

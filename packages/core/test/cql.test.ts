@@ -12,11 +12,14 @@ describe('parseHeader', () => {
     "library `L` version '1.0.0'",
     "/* a */ library /* b */ L // c\nversion '1.0.0'",
     "/*\nlibrary Old version '0.1.0'\n*/\nlibrary L version '1.0.0'",
+    "library L version '1.0.0'\n/*\nusing FHIR version '3.0.0'\n*/",
+    "#AllowFluent\nlibrary L version '1.0.0'",
+    "#DefaultComparisonPrecision: 'minutes'\n#Other: minutes\n#AllowFluent\nlibrary L version '1.0.0'",
   ])('reads %j', (cql) => {
     expect(parseHeader(`${cql}\nusing QICore version '6.0.0'\ndefine A: true`)).toEqual({ ...identity, model: 'QICore', modelVersion: '6.0.0' })
   })
 
-  it.each(['', 'library L', "library a.b.L version '1.0.0'", `library "../L" version '1.0.0'`, "library L version ''", "// library L version '1.0.0'", "/*\nlibrary L version '1.0.0'\n*/"])('does not read %j', (cql) => {
+  it.each(['', '#', '#A:', '#AllowFluent', 'library L', "library L foo '1.0.0'", "library a.b.L version '1.0.0'", `library "../L" version '1.0.0'`, "library L version ''", "// library L version '1.0.0'", "/*\nlibrary L version '1.0.0'\n*/"])('does not read %j', (cql) => {
     expect(parseHeader(`${cql}\nusing QICore version '6.0.0'`)).toBeUndefined()
   })
 })
